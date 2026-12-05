@@ -1,34 +1,18 @@
-# round 2
-zenodo-24336925.json https://zenodo.org/api/records/24336925
-tla-2018.html https://nbn-resolving.org/urn:nbn:de:kobv:b4-opus4-29190
-oracc-http.json http://oracc.museum.upenn.edu/projects.json
-oracc-munich.json http://oracc.ub.uni-muenchen.de/projects.json
-oracc-json-page.html https://oracc.museum.upenn.edu/json/
-oracc-org.html https://oracc.org/
-ebible-hbo.zip https://ebible.org/Scriptures/hboWLC_usfm.zip
-ebible-onk.zip https://ebible.org/Scriptures/engoke_usfm.zip
-sefaria-onk-etheridge.json https://huggingface.co/Sefaria/database_export/resolve/main/json/Tanakh/Targum/Onkelos/Torah/Onkelos%20Genesis/English/J.W.%20Etheridge.%20The%20Targums%20of%20Onkelos%20and%20Jonathan%20Ben%20Uzziel%20on%20the%20Pentateuch.%20London%20Longmans,%20Green,%201862.json 20000
-sefaria-onk-taj.json https://huggingface.co/Sefaria/database_export/resolve/main/json/Tanakh/Targum/Onkelos/Torah/Onkelos%20Genesis/Hebrew/merged.json 20000
-sefaria-hf-root.json https://huggingface.co/api/models/Sefaria/database_export/tree/main/json
-sefaria-hf-mishnah.json https://huggingface.co/api/models/Sefaria/database_export/tree/main/json/Mishnah
-sefaria-hf-schemas.json https://huggingface.co/api/models/Sefaria/database_export/tree/main/schemas 20000
-sefaria-hf-targum-all.json https://huggingface.co/api/models/Sefaria/database_export/tree/main/json/Tanakh/Targum?recursive=1
-peshitta-about.md https://raw.githubusercontent.com/ETCBC/peshitta/master/docs/about.md
-dss-tree.json https://api.github.com/repos/ETCBC/dss/git/trees/master?recursive=1
-dss-about.md https://raw.githubusercontent.com/ETCBC/dss/master/docs/about.md
-extrabiblical-tree.json https://api.github.com/repos/ETCBC/extrabiblical/git/trees/master?recursive=1
-syriac-corpus.json https://api.github.com/repos/srophe/syriac-corpus
-coptic-bible-readme.md https://raw.githubusercontent.com/CopticScriptorium/corpora/master/bible/README.md
-coptic-readme.md https://raw.githubusercontent.com/CopticScriptorium/corpora/master/README.md
-cdli-cat.csv https://media.githubusercontent.com/media/cdli-gh/data/master/cdli_cat.csv 200000
-cdli-atf-tail https://media.githubusercontent.com/media/cdli-gh/data/master/cdliatf_unblocked.atf
-etcsl-index.html https://etcsl.orinst.ox.ac.uk/edition2/etcslbycat.php
-etcsl-bycat.html https://etcsl.orinst.ox.ac.uk/catalogue/catintro.htm
-etcsl-index2.html https://etcsl.orinst.ox.ac.uk/
-etcsl-c1.1.1.html https://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?text=c.1.1.1&display=Crit&charenc=gcirc
-etcsl-t1.1.1.html https://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?text=t.1.1.1
-betamasaheft.json https://api.github.com/repos/BetaMasaheft/works
-tla-late-tree.json https://huggingface.co/api/datasets/thesaurus-linguae-aegyptiae/tla-late_egyptian-v19-premium/tree/main
-tla-late-sample.jsonl https://huggingface.co/datasets/thesaurus-linguae-aegyptiae/tla-late_egyptian-v19-premium/resolve/main/train.jsonl 6000
-tla-api.html https://tla.digital/api 
-tla-text.html https://tla.digital/text/IBUBd2MbIgSaAkVRuEWZKzGqk5Y 30000
+# round 3
+nederhof.html https://mjn.host.cs.st-andrews.ac.uk/egyptian/texts/
+nederhof-corpus.html https://mjn.host.cs.st-andrews.ac.uk/egyptian/texts/corpus/
+syriac-corpus-tree.json https://api.github.com/repos/srophe/syriac-corpus/git/trees/main
+oracc-munich-json.html http://oracc.ub.uni-muenchen.de/json/
+oracc-munich-akklove.zip http://oracc.ub.uni-muenchen.de/json/akklove.zip
+zen-akklove.zip https://zenodo.org/records/24336925/files/akklove.zip?download=1
+sefaria-mishnah-berakhot.json https://huggingface.co/api/models/Sefaria/database_export/tree/main/json/Mishnah/Seder%20Zeraim/Mishnah%20Berakhot?recursive=1
+sefaria-talmud.json https://huggingface.co/api/models/Sefaria/database_export/tree/main/json/Talmud?recursive=1 300000
+sefaria-midrash.json https://huggingface.co/api/models/Sefaria/database_export/tree/main/json/Midrash?recursive=0
+sefaria-second-temple.json https://huggingface.co/api/models/Sefaria/database_export/tree/main/json/Second%20Temple?recursive=1 200000
+sefaria-tosefta.json https://huggingface.co/api/models/Sefaria/database_export/tree/main/json/Tosefta?recursive=0
+sefaria-schema-berakhot.json https://huggingface.co/Sefaria/database_export/resolve/main/schemas/Berakhot.json
+sefaria-schema-mberakhot.json https://huggingface.co/Sefaria/database_export/resolve/main/schemas/Mishnah_Berakhot.json
+ebible-grclxx.zip https://ebible.org/Scriptures/grclxx_usfm.zip
+ebible-brenton.zip https://ebible.org/Scriptures/eng-Brenton_usfm.zip
+coptic-doc.xml https://raw.githubusercontent.com/CopticScriptorium/corpora/master/abraham/shenoute.abraham_TEI/abraham.our.father.XL93-94.tt 6000
+betamasaheft-works.json https://api.github.com/repos/BetaMasaheft/works/git/trees/master

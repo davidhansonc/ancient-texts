@@ -3,7 +3,7 @@
 name: Probe sources
 on:
   push:
-    paths: [.github/workflows/probe.yml, probe/urls.txt]
+    paths: [.github/workflows/probe.yml, probe/urls.txt, probe/extra.sh]
   workflow_dispatch:
 permissions:
   contents: write
@@ -36,10 +36,12 @@ jobs:
             rm "$z"
           done
           # Trim big extracted files
-          find . -type f -size +400k -not -name cdli-atf-tail -exec sh -c 'head -c 400000 "$1" > "$1.head"; rm "$1"' _ {} \;
+          find . -type f -size +400k -not -name cdli-atf-tail -not -name '*.list' -exec sh -c 'head -c 400000 "$1" > "$1.head"; rm "$1"' _ {} \;
           # Drop all but 3 files from big directories
           find . -type d | while read d; do ls -1 "$d" | tail -n +40 | while read f; do [ -f "$d/$f" ] && rm "$d/$f"; done; done
           true
+      - name: Extra
+        run: bash probe/extra.sh || true
       - name: Commit
         run: |
           git config user.name "probe-bot"
