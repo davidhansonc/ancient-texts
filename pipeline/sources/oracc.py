@@ -16,6 +16,7 @@ from pathlib import Path
 
 from lxml import html as lhtml
 
+from sources import cuneify
 from db import ENGLISH, MODERN, ORIGINAL, Writer
 
 LICENSE = "CC0 (ORACC open data)"
@@ -198,6 +199,7 @@ def load(w: Writer, corpora: Path, limit: int | None = None) -> set[str]:
                               info=info or None, citation="line")
                 code = lang_code(c.get("language"))
                 src = f"{SITE}{ppath}/{tid}"
+                cuneify.add_signs(w, work, [(r, t) for r, t, _ in lines_tr], code, src, "oracc", corpora, None, title)
                 vid = w.version(work, "atf", f"{(c.get('language') or 'Cuneiform').split()[0]} · transliteration (ORACC)",
                                 code, ORIGINAL, license=LICENSE, source=src)
                 for ref, text, _ in lines_tr:

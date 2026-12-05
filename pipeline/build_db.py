@@ -65,7 +65,7 @@ def main():
     step("rabbinic", lambda: sefaria.load_rabbinic(w, None))
     step("coptic", lambda: coptic.load(w, corpora, a.limit))
     seen = step("oracc", lambda: oracc.load(w, corpora, a.limit)) or set()
-    step("etcsl", lambda: etcsl.load(w, a.limit))
+    step("etcsl", lambda: etcsl.load(w, a.limit, corpora))
     step("cdli", lambda: cdli.load(w, corpora, seen, a.limit))
 
     con = w.con

@@ -10,13 +10,21 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import app.anereader.R
 
 /**
  * Android's serif font with its Noto fallbacks covers Hebrew, Syriac, Greek, Coptic,
  * cuneiform and transliteration diacritics.
  */
 val TextFont: FontFamily = FontFamily.Serif
+
+/** Bundled Noto Sans Cuneiform (SIL OFL), so cuneiform signs show on every phone. */
+val CuneiformFont: FontFamily = FontFamily(Font(R.font.noto_sans_cuneiform))
+
+/** The font for a version's text. */
+fun fontFor(versionKey: String): FontFamily = if (versionKey == "cun") CuneiformFont else TextFont
 
 private val Light = lightColorScheme(
     primary = Color(0xFF8A4B2A),

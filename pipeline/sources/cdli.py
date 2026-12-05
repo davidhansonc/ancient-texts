@@ -6,6 +6,7 @@ import re
 import sys
 from pathlib import Path
 
+from sources import cuneify
 from db import ENGLISH, ORIGINAL, Writer
 from sources.atf import parse_body
 
@@ -94,6 +95,7 @@ def load(w: Writer, corpora: Path, skip: set[str], limit: int | None = None):
         title = f"{desig} ({pid})" if desig else pid
         work = w.work(gid, f"cdli.{pid}", title, info=info or None, citation="line")
         code = lang or "akk"
+        cuneify.add_signs(w, work, tab.lines, code, SOURCE + pid, "cdli", corpora, None, title)
         vid = w.version(work, "atf", f"{lname} · transliteration (CDLI)", code, ORIGINAL,
                         license=LICENSE, source=SOURCE + pid)
         for ref, text in tab.lines:

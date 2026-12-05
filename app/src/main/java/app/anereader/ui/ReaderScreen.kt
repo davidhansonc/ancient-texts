@@ -209,7 +209,12 @@ private fun ReaderBody(
     val mineByRef = remember(mine) { mine.groupBy { it.ref }.mapValues { (_, l) -> l.associateBy { it.target } } }
 
     // The version AI translations are made from: the main one, unless that is English.
-    val sourceVersion = if (primary.isEnglish) versions.firstOrNull { !it.isEnglish } ?: primary else primary
+    // (For cuneiform, the transliteration the signs were made from.)
+    val sourceVersion = if (primary.isEnglish || primary.key == "cun") {
+        versions.firstOrNull { !it.isEnglish && it.key != "cun" } ?: primary
+    } else {
+        primary
+    }
     val chapterSource = remember(byVersion, sourceVersion) { byVersion[sourceVersion.id] }
 
     var passageTarget by remember { mutableStateOf<PassageTarget?>(null) }
@@ -410,11 +415,15 @@ private fun ReaderBody(
     }
 }
 
-/** Default: the first (original-language) version, with the first English one beside it. */
+/**
+ * Default: the first (original-language) version, with the first English one beside it.
+ * Cuneiform signs also show their transliteration, since the signs are generated from it.
+ */
 private fun defaultLayers(versions: List<Version>): ReadingPrefs.Layers {
     val primary = versions.firstOrNull()
+    val translit = if (primary?.key == "cun") versions.firstOrNull { it != primary && it.kind == "original" } else null
     val english = versions.firstOrNull { it.isEnglish && it != primary }
-    return ReadingPrefs.Layers(primary?.key ?: "", listOfNotNull(english?.key), showMine = true)
+    return ReadingPrefs.Layers(primary?.key ?: "", listOfNotNull(translit?.key, english?.key), showMine = true)
 }
 
 /** Which shown version a selection most likely came from, by script. */
@@ -481,7 +490,7 @@ private fun RowBlock(
 private fun VersionText(p: Passage, v: Version, size: Float, tag: String?) {
     Text(
         if (tag == null) p.text else "$tag  ${p.text}",
-        fontFamily = TextFont,
+        fontFamily = fontFor(v.key),
         fontSize = size.sp,
         lineHeight = (size * 1.5f).sp,
         color = if (tag == null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -633,7 +642,7 @@ private fun PassageSheet(
                         row.cells[v.id]?.let { p ->
                             Text(v.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                             Text(
-                                p.text, fontFamily = TextFont,
+                                p.text, fontFamily = fontFor(v.key),
                                 style = TextStyle(textDirection = if (v.rtl) TextDirection.Rtl else TextDirection.Content),
                             )
                         }

@@ -38,6 +38,10 @@ if [ ! -d "$C/coptic/.git" ]; then
   git -C "$C/coptic" checkout -q
 fi
 
+# ORACC Sign List (CC0), for writing transliterations in cuneiform signs
+mkdir -p "$C/osl"
+get https://raw.githubusercontent.com/oracc/osl/master/00lib/osl.asl "$C/osl/osl.asl"
+
 # CDLI bulk dump (Git LFS files, served by media.githubusercontent.com)
 get https://media.githubusercontent.com/media/cdli-gh/data/master/cdliatf_unblocked.atf "$C/cdli/cdliatf_unblocked.atf"
 get https://media.githubusercontent.com/media/cdli-gh/data/master/cdli_cat.csv "$C/cdli/cdli_cat.csv"

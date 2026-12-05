@@ -18,7 +18,9 @@ chapter into English or first-century Koine Greek, and the translations are save
   versions of the Bible books, the Bohairic New Testament, Shenoute and Besa, the Gospel of Thomas,
   Pistis Sophia, lives of saints and martyrs, homilies and papyri, with English where it exists.
 - Cuneiform: ORACC projects (Akkadian, Sumerian and more, with English), the ETCSL corpus of
-  Sumerian literature (with translations), and CDLI transliterations.
+  Sumerian literature (with translations), and CDLI transliterations. Each text is also shown in
+  cuneiform signs, generated from the transliteration with the ORACC Sign List (CC0) and displayed
+  with the bundled Noto Sans Cuneiform font.
 
 Each version shows its source and license in the reader's Versions panel. Some sources are
 CC BY-NC (non-commercial).

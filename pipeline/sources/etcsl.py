@@ -9,6 +9,7 @@ from __future__ import annotations
 import html
 import re
 
+from sources import cuneify
 from db import ENGLISH, ORIGINAL, Writer
 from net import fetch
 
@@ -74,7 +75,7 @@ def parse_translation(page: str):
     return paras
 
 
-def load(w: Writer, limit: int | None = None):
+def load(w: Writer, limit: int | None = None, corpora=None):
     ids = composition_ids()
     print(f"  etcsl: {len(ids)} compositions")
     for n, cid in enumerate(ids):
@@ -91,8 +92,6 @@ def load(w: Writer, limit: int | None = None):
         cat = CATEGORIES.get(cid.split(".")[1], "Other literature")
         gid = w.group(("Cuneiform", "Sumerian literature (ETCSL)", cat))
         work = w.work(gid, f"etcsl.{cid[2:]}", title or cid, info=f"ETCSL {cid[2:]}", citation="line")
-        sux = w.version(work, "sux", "Sumerian · composite transliteration (ETCSL)", "sux", ORIGINAL,
-                        license=LICENSE, source=CGI + cid)
         # One passage per translation paragraph: the lines it covers, then its English.
         by_para: dict[str, list[tuple[str, str]]] = {}
         for pid, label, text in lines:
@@ -104,10 +103,17 @@ def load(w: Writer, limit: int | None = None):
         for pid, label, text in lines:
             if pid not in order:
                 order.append(pid)
+        chunks = []
         for pid in order:
             ls = by_para[pid]
             ref = refs.get(pid) or (ls[0][0] if len(ls) == 1 else f"{ls[0][0]}-{ls[-1][0]}")
-            w.passage(work, sux, None, title, ref, "\n".join(t for _, t in ls), "etcsl")
+            chunks.append((ref, "\n".join(t for _, t in ls)))
+        if corpora is not None:
+            cuneify.add_signs(w, work, chunks, "sux", CGI + cid, "etcsl", corpora, None, title)
+        sux = w.version(work, "sux", "Sumerian · composite transliteration (ETCSL)", "sux", ORIGINAL,
+                        license=LICENSE, source=CGI + cid)
+        for ref, text in chunks:
+            w.passage(work, sux, None, title, ref, text, "etcsl")
         if paras:
             en = w.version(work, "en", "English · ETCSL translation", "en", ENGLISH, license=LICENSE,
                            source=CGI + "t" + cid[1:])

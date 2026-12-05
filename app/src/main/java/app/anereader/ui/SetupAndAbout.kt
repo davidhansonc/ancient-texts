@@ -151,5 +151,7 @@ private val SOURCES = listOf(
         "CC BY-SA 3.0 unless a project states otherwise.",
     "Sumerian literature (ETCSL)" to "The Electronic Text Corpus of Sumerian Literature, University of Oxford " +
         "(etcsl.orinst.ox.ac.uk); for non-commercial use.",
+    "Cuneiform signs" to "Generated from the transliterations with the ORACC Sign List (github.com/oracc/osl, CC0), " +
+        "shown in Noto Sans Cuneiform (SIL Open Font License). Signs use standard modern shapes; broken text shows as ….",
     "Cuneiform (CDLI)" to "Cuneiform Digital Library Initiative transliterations (github.com/cdli-gh/data), CC0.",
 )
