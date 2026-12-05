@@ -1,0 +1,131 @@
+text_id,project,word_index,frag,ref,inst,form,lemma_form,sense,norm,raw_pos,lang,line,signs_reading,signs_break_pct,unicode,break_info
+P413919,akklove,0,{d}dumu-zi,P413919.3.1,+Dumuzi[]DN$,{d}dumu-zi,Dumuzi,1,Dumuzi,DN,akk-x-midass,3,{d}dumu-zi,0.0,𒀭; 𒌉; 𒍣,complete; complete; complete
+P413919,akklove,1,{d}iš₈-tar₂,P413919.3.2,+Ištar[]DN$,{d}iš₈-tar₂,Ištar,1,Ištar,DN,akk-x-midass,3,{d}iš₈-tar₂,0.0,𒀭; 𒀹; 𒁯,complete; complete; complete
+P413919,akklove,2,iš-te-ne₂-ʾi,P413919.3.3,+šeʾû[seek (out)//search]V'V$išteneʾʾi,iš-te-ne₂-ʾi,šeʾû,search,išteneʾʾi,V,akk-x-midass,3,iš-te-ne₂-ʾi,0.0,𒅖; 𒋼; 𒉌; 𒀪,complete; complete; complete; complete
+P413919,akklove,3,re-i-ia,P413919.3.4,+rēʾû[shepherd//shepherd]AJ'N$rēʾiya,re-i-ia,rēʾû,shepherd,rēʾiya,AJ,akk-x-midass,3,re-i-ia,0.0,𒊑; 𒄿; 𒅀,complete; complete; complete
+P413919,akklove,4,i-⸢še₂₀⸣-ʾi,P413919.3.5,+šeʾû[seek (out)//search]V'V$išeʾʾi,i-še₂₀-ʾi,šeʾû,search,išeʾʾi,V,akk-x-midass,3,i-⸢še₂₀⸣-ʾi,0.17,𒄿; 𒅆; 𒀪,complete; damaged; complete
+P413919,akklove,5,ri-i-⸢ta⸣,P413919.3.6,+rîtu[pasture//pasture]N'N$rîta,ri-i-ta,rîtu,pasture,rîta,N,akk-x-midass,3,ri-i-⸢ta⸣,0.17,𒊑; 𒄿; 𒋫,complete; complete; damaged
+P413919,akklove,6,it-te-ner-ru-bu-la-šu,P413919.4.1,+erēbu[enter//enter]V'V$ittenerrub&+būlu[animals//cattle]N'N$būlašu,it-te-ner-ru-bu-la-šu,erēbu,enter,ittenerrub,V,akk-x-midass,4,it-te-ner-ru-bu-la-šu,0.0,𒀉; 𒋼; 𒉪; 𒊒; 𒁍; 𒆷; 𒋗,complete; complete; complete; complete; complete; complete; complete
+P413919,akklove,7,it-te-ner-ru-bu-la-šu,P413919.4.1,+erēbu[enter//enter]V'V$ittenerrub&+būlu[animals//cattle]N'N$būlašu,it-te-ner-ru-bu-la-šu,būlu,cattle,būlašu,N,akk-x-midass,4,it-te-ner-ru-bu-la-šu,0.0,𒀉; 𒋼; 𒉪; 𒊒; 𒁍; 𒆷; 𒋗,complete; complete; complete; complete; complete; complete; complete
+P413919,akklove,8,i-sa-hur-ma,P413919.4.2,+sahāru[go around//search]V'V$isahhurma,i-sa-hur-ma,sahāru,search,isahhurma,V,akk-x-midass,4,i-sa-hur-ma,0.0,𒄿; 𒊓; 𒄯; 𒈠,complete; complete; complete; complete
+P413919,akklove,9,ri-⸢ta⸣,P413919.4.3,+rîtu[pasture//pasture]N'N$rîta,ri-ta,rîtu,pasture,rîta,N,akk-x-midass,4,ri-⸢ta⸣,0.25,𒊑; 𒋫,complete; damaged
+P413919,akklove,10,a-šar,P413919.4.4,+ašru[place//where]N'SBJ$ašar,a-šar,ašru,where,ašar,N,akk-x-midass,4,a-šar,0.0,𒀀; 𒊬,complete; complete
+P413919,akklove,11,di-šu,P413919.4.5,+dīšu[(spring) growth//grass]N'N$dīšu,di-šu,dīšu,grass,dīšu,N,akk-x-midass,4,di-šu,0.0,𒁲; 𒋗,complete; complete
+P413919,akklove,12,up-ta-ṣa-na,P413919.4.6,+paṣānu[cover up//veil]V'V$uptaṣṣana,up-ta-ṣa-na,paṣānu,veil,uptaṣṣana,V,akk-x-midass,4,up-ta-ṣa-na,0.0,𒌒; 𒋫; 𒍝; 𒈾,complete; complete; complete; complete
+P413919,akklove,13,nu-ru-⸢um-me⸣,P413919.4.7,+nurmû[pomegranate//pomegranate]N'N$nurummê,nu-ru-um-me,nurmû,pomegranate,nurummê,N,akk-x-midass,4,nu-ru-⸢um-me⸣,0.25,𒉡; 𒊒; 𒌝; 𒈨,complete; complete; damaged; damaged
+P413919,akklove,14,i-na,P413919.5.1,+ina[in//in]PRP'PRP$ina,i-na,ina,in,ina,PRP,akk-x-midass,5,i-na,0.0,𒄿; 𒈾,complete; complete
+P413919,akklove,15,ap-pa-<<pa>>-te,P413919.5.2,+appu[nose//top]N'N$appāte,ap-pa-te,appu,top,appāte,N,akk-x-midass,5,ap-pa-pa-te,0.0,𒀊; 𒉺; 𒉺; 𒋼,complete; complete; complete; complete
+P413919,akklove,16,ša,P413919.5.3,ša[of]DET,ša,ša,of,ša,DET,akk-x-midass,5,ša,0.0,𒊭,complete
+P413919,akklove,17,GIŠ,P413919.5.4,+iṣu[tree//tree]N'N$iṣṣī,GIŠ,iṣu,tree,iṣṣī,N,akk-x-midass,5,GIŠ,0.0,𒄑,complete
+P413919,akklove,18,ih-ta-nu-ba-ma,P413919.5.5,+hanābu[sprout//blossom]V'V$ihtannubāma,ih-ta-nu-ba-ma,hanābu,blossom,ihtannubāma,V,akk-x-midass,5,ih-ta-nu-ba-ma,0.0,𒄴; 𒋫; 𒉡; 𒁀; 𒈠,complete; complete; complete; complete; complete
+P413919,akklove,19,il-lu-ru,P413919.5.6,+illūru[(a flower)//illūru-flower]N'N$illūrū,il-lu-ru,illūru,illūru-flower,illūrū,N,akk-x-midass,5,il-lu-ru,0.0,𒅋; 𒇻; 𒊒,complete; complete; complete
+P413919,akklove,20,IGI{meš}šu,P413919.6.1,+īnu[eye//eye]N'N$īnāšu,IGI{meš}-šu,īnu,eye,īnāšu,N,akk-x-midass,6,IGI{meš}šu,0.0,𒅆; 𒎌; 𒋗,complete; complete; complete
+P413919,akklove,21,ri-ta,P413919.6.2,+rîtu[pasture//pasture]N'N$rîta,ri-ta,rîtu,pasture,rîta,N,akk-x-midass,6,ri-ta,0.0,𒊑; 𒋫,complete; complete
+P413919,akklove,22,qer-bi-ta,P413919.6.3,+qerbetu[environs (of a settlement)//meadowland]N'N$qerbita,qer-bi-ta,qerbetu,meadowland,qerbita,N,akk-x-midass,6,qer-bi-ta,0.0,𒄫; 𒁉; 𒋫,complete; complete; complete
+P413919,akklove,23,i-bir-ra-ma,P413919.6.4,+bêru[choose//examine]V'V$ibirrāma,i-bir-ra-ma,bêru,examine,ibirrāma,V,akk-x-midass,6,i-bir-ra-ma,0.0,𒄿; 𒄵; 𒊏; 𒈠,complete; complete; complete; complete
+P413919,akklove,24,ina,P413919.6.5,+ina[in//in]PRP'PRP$ina,ina,ina,in,ina,PRP,akk-x-midass,6,ina,0.0,𒀸,complete
+P413919,akklove,25,na-me₂-e,P413919.6.6,+nawû[pasturage//steppe]N'N$namê,na-me₂-e,nawû,steppe,namê,N,akk-x-midass,6,na-me₂-e,0.0,𒈾; 𒈪; 𒂊,complete; complete; complete
+P413919,akklove,26,qi₂-ša-ta,P413919.6.7,+qištu[forest//forest]N'N$qišāta,qi₂-ša-ta,qištu,forest,qišāta,N,akk-x-midass,6,qi₂-ša-ta,0.0,𒆠; 𒊭; 𒋫,complete; complete; complete
+P413919,akklove,27,KUR{meš},P413919.6.8,+šadû[mountain(s)//mountain(s)]N'N$šadî,KUR{meš},šadû,mountain(s),šadî,N,akk-x-midass,6,KUR{meš},0.0,𒆳; 𒎌,complete; complete
+P413919,akklove,28,i-še₂₀,P413919.6.9,+šeʾû[seek (out)//search]V'V$išê,i-še₂₀,šeʾû,search,išê,V,akk-x-midass,6,i-še₂₀,0.0,𒄿; 𒅆,complete; complete
+P413919,akklove,29,⸢ku-up⸣-pi,P413919.6.10,+kuppu[cistern//water-hole]N'N$kuppī,ku-up-pi,kuppu,water-hole,kuppī,N,akk-x-midass,6,⸢ku-up⸣-pi,0.33,𒆪; 𒌒; 𒉿,damaged; damaged; complete
+P413919,akklove,30,i-mur-ma,P413919.7.1,+amāru[see//see]V'V$īmurma,i-mur-ma,amāru,see,īmurma,V,akk-x-midass,7,i-mur-ma,0.0,𒄿; 𒄯; 𒈠,complete; complete; complete
+P413919,akklove,31,{d}iš₈-tar₂,P413919.7.2,+Ištar[]DN$,{d}iš₈-tar₂,Ištar,1,Ištar,DN,akk-x-midass,7,{d}iš₈-tar₂,0.0,𒀭; 𒀹; 𒁯,complete; complete; complete
+P413919,akklove,32,na-ra-ma,P413919.7.3,+narāmu[loved one//loved one]N'N$narāma,na-ra-ma,narāmu,loved one,narāma,N,akk-x-midass,7,na-ra-ma,0.0,𒈾; 𒊏; 𒈠,complete; complete; complete
+P413919,akklove,33,i-še₂₀-ʾu,P413919.7.4,+šeʾû[seek (out)//search]V'V$išeʾû,i-še₂₀-ʾu,šeʾû,search,išeʾû,V,akk-x-midass,7,i-še₂₀-ʾu,0.0,𒄿; 𒅆; 𒀪,complete; complete; complete
+P413919,akklove,34,a-na,P413919.7.5,+ana[to//in]PRP'PRP$ana,a-na,ana,in,ana,PRP,akk-x-midass,7,a-na,0.0,𒀀; 𒈾,complete; complete
+P413919,akklove,35,gu-up-ri,P413919.7.6,+gupru[shepherd's hut//shepherd's hut]N'N$gupri,gu-up-ri,gupru,shepherd's hut,gupri,N,akk-x-midass,7,gu-up-ri,0.0,𒄖; 𒌒; 𒊑,complete; complete; complete
+P413919,akklove,36,⸢EN,P413919.7.7,+bēlu[lord//lord]N'N$bēli,EN,bēlu,lord,bēli,N,akk-x-midass,7,⸢EN⸣,0.5,𒂗,damaged
+P413919,akklove,37,ta⸣-ma-ti-ma,P413919.7.8,+tamītu[oath//oath]N'N$tamâtima,ta-ma-ti-ma,tamītu,oath,tamâtima,N,akk-x-midass,7,⸢ta⸣-ma-ti-ma,0.12,𒋫; 𒈠; 𒋾; 𒈠,damaged; complete; complete; complete
+P413919,akklove,38,is-sa₃-qar-šu,P413919.7.9,+zakāru[speak//say]V'V$issaqaršu,is-sa₃-qar-šu,zakāru,say,issaqaršu,V,akk-x-midass,7,is-sa₃-qar-šu,0.0,𒄑; 𒍝; 𒃼; 𒋗,complete; complete; complete; complete
+P413919,akklove,39,[at]-⸢ta⸣,P413919.9.1,+attā[you//you]IP'IP$attā,at-ta,attā,you,attā,IP,akk-x-midass,9,[at]-⸢ta⸣,0.75,𒀜; 𒋫,missing; damaged
+P413919,akklove,40,al-ka,P413919.9.2,+alāku[go//come]V'V$alka,al-ka,alāku,come,alka,V,akk-x-midass,9,al-ka,0.0,𒀠; 𒅗,complete; complete
+P413919,akklove,41,re-i,P413919.9.3,+rēʾû[shepherd//shepherd]AJ'N$rēʾî,re-i,rēʾû,shepherd,rēʾî,AJ,akk-x-midass,9,re-i,0.0,𒊑; 𒄿,complete; complete
+P413919,akklove,42,aš-ra-ni,P413919.9.4,+ašru[place//place]N'N$ašrāni,aš-ra-ni,ašru,place,ašrāni,N,akk-x-midass,9,aš-ra-ni,0.0,𒀸; 𒊏; 𒉌,complete; complete; complete
+P413919,akklove,43,lu-ru-ku,P413919.9.5,+wâru[go (up to)//lead]V'V$lurruku,lu-ru-ku,wâru,lead,lurruku,V,akk-x-midass,9,lu-ru-ku,0.0,𒇻; 𒊒; 𒆪,complete; complete; complete
+P413919,akklove,44,re-i-ia,P413919.9.6,rēʾiya[shepherd]'N,re-i-ia,rēʾû,shepherd,rēʾiya,AJ,akk-x-midass,9,re-i-ia,0.0,𒊑; 𒄿; 𒅀,complete; complete; complete
+P413919,akklove,45,re-i-ʾi,P413919.9.7,+reʾû[pasture//direct cattle]V'V$reʾi,re-i-ʾi,reʾû,direct cattle,reʾi,V,akk-x-midass,9,re-i-ʾi,0.0,𒊑; 𒄿; 𒀪,complete; complete; complete
+P413919,akklove,46,bu-ul-ka,P413919.9.8,+būlu[animals//cattle]N'N$būlka,bu-ul-ka,būlu,cattle,būlka,N,akk-x-midass,9,bu-ul-ka,0.0,𒁍; 𒌌; 𒅗,complete; complete; complete
+P413919,akklove,47,[DUMU].⸢MUNUS⸣,P413919.10.1,mārat[daughter]N,DUMU.MUNUS,mārtu,daughter,mārat,N,akk-x-midass,10,[DUMU].⸢MUNUS⸣,0.75,𒌉; 𒊩,missing; damaged
+P413919,akklove,48,aš-šur,P413919.10.2,Aššur[1]DN,aš-šur,Aššur,1,Aššur,DN,akk-x-midass,10,aš-šur,0.0,𒀸; 𒋩,complete; complete
+P413919,akklove,49,SUM-na,P413919.10.3,+nadānu[give//bestow]V'V$iddina,SUM-na,nadānu,bestow,iddina,V,akk-x-midass,10,SUM-na,0.0,𒋧; 𒈾,complete; complete
+P413919,akklove,50,LI,P413919.10.4,+burāšu[(species of) juniper//juniper]N'N$burāša,LI,burāšu,juniper,burāša,N,akk-x-midass,10,LI,0.0,𒇷,complete
+P413919,akklove,51,a-na,P413919.10.5,+ana[to//on]PRP'PRP$ana,a-na,ana,on,ana,PRP,akk-x-midass,10,a-na,0.0,𒀀; 𒈾,complete; complete
+P413919,akklove,52,ri-ti-ni-ma,P413919.10.6,+rîtu[pasture//pasture]N'N$rîtinima,ri-ti-ni-ma,rîtu,pasture,rîtinima,N,akk-x-midass,10,ri-ti-ni-ma,0.0,𒊑; 𒋾; 𒉌; 𒈠,complete; complete; complete; complete
+P413919,akklove,53,ša,P413919.10.7,+ša[that//that]REL'REL$ša,ša,ša,that,ša,REL,akk-x-midass,10,ša,0.0,𒊭,complete
+P413919,akklove,54,šam-ha-at,P413919.10.8,+šamhu[luxuriant//abundant]AJ'AJ$šamhat,šam-ha-at,šamhu,abundant,šamhat,AJ,akk-x-midass,10,šam-ha-at,0.0,𒌑; 𒄩; 𒀜,complete; complete; complete
+P413919,akklove,55,⸢at⸣-ta-ma,P413919.11.1,+attā[you//you]IP'IP$attāma,at-ta-ma,attā,you,attāma,IP,akk-x-midass,11,⸢at⸣-ta-ma,0.17,𒀜; 𒋫; 𒈠,damaged; complete; complete
+P413919,akklove,56,ta-⸢mi⸣-ir-ta-ni,P413919.11.2,+tawwertu[(a type of) meadow//meadow]N'N$tamirtani,ta-mi-ir-ta-ni,tawwertu,meadow,tamirtani,N,akk-x-midass,11,ta-⸢mi⸣-ir-ta-ni,0.1,𒋫; 𒈪; 𒅕; 𒋫; 𒉌,complete; damaged; complete; complete; complete
+P413919,akklove,57,ta-re-ʾi,P413919.11.3,+reʾû[pasture//shepherd]V'V$tareʾʾi,ta-re-ʾi,reʾû,shepherd,tareʾʾi,V,akk-x-midass,11,ta-re-ʾi,0.0,𒋫; 𒊑; 𒀪,complete; complete; complete
+P413919,akklove,58,ter-⸢te-ne⸣-iʾ,P413919.11.4,+reʾû[pasture//shepherd]V'V$terteneʾʾi,ter-te-ne-iʾ,reʾû,shepherd,terteneʾʾi,V,akk-x-midass,11,ter-⸢te-ne⸣-iʾ,0.25,𒌁; 𒋼; 𒉈; 𒀪,complete; damaged; damaged; complete
+P413919,akklove,59,u₂-šal-li-ni-ma,P413919.11.5,+ušallu[(fields) along valley-bottom//river-flat]N'N$ušallīnima,u₂-šal-li-ni-ma,ušallu,river-flat,ušallīnima,N,akk-x-midass,11,u₂-šal-li-ni-ma,0.0,𒌑; 𒊩; 𒇷; 𒉌; 𒈠,complete; complete; complete; complete; complete
+P413919,akklove,60,ša,P413919.11.6,ša[that]REL,ša,ša,that,ša,REL,akk-x-midass,11,ša,0.0,𒊭,complete
+P413919,akklove,61,šam-⸢ha-at⸣,P413919.11.7,šamhat[abundant]AJ,šam-ha-at,šamhu,abundant,šamhat,AJ,akk-x-midass,11,šam-⸢ha-at⸣,0.33,𒌑; 𒄩; 𒀜,complete; damaged; damaged
+P413919,akklove,62,[(x)-x]-⸢x⸣,P413919.12.1,x,x-x-x,,,,,akk-x-midass,12,[x-x]-⸢x⸣,0.83,X; X; X,missing; missing; damaged
+P413919,akklove,63,ia-[x-x-(x)],P413919.12.2,x,ia-x-x-x,,,,,akk-x-midass,12,ia-[x-x-x],0.75,𒅀; X; X; X,complete; missing; missing; missing
+P413919,akklove,64,⸢x-x⸣-e,P413919.12.3,x,x-x-e,,,,,akk-x-midass,12,⸢x-x⸣-e,0.33,X; X; 𒂊,damaged; damaged; complete
+P413919,akklove,65,⸢DU⸣,P413919.12.4,x,DU,,,,,akk-x-midass,12,⸢DU⸣,0.5,𒁺,damaged
+P413919,akklove,66,si-pala-te,P413919.12.5,+supālu[(a) juniper//(a) juniper]N'N$sipālāte,si-pala-te,supālu,(a) juniper,sipālāte,N,akk-x-midass,12,si-pala-te,0.0,𒋛; 𒉆𒈗; 𒋼,complete; complete; complete
+P413919,akklove,67,ša,P413919.12.6,ša[that]REL,ša,ša,that,ša,REL,akk-x-midass,12,ša,0.0,𒊭,complete
+P413919,akklove,68,iš-⸢ru-ka⸣,P413919.12.7,+šarāku[present//grant]V'V$išruka,iš-ru-ka,šarāku,grant,išruka,V,akk-x-midass,12,iš-⸢ru-ka⸣,0.33,𒅖; 𒊒; 𒅗,complete; damaged; damaged
+P413919,akklove,69,a-ba-ia-ma,P413919.12.8,+abu[father//father]N'N$abayama,a-ba-ia-ma,abu,father,abayama,N,akk-x-midass,12,a-ba-ia-ma,0.0,𒀀; 𒁀; 𒅀; 𒈠,complete; complete; complete; complete
+P413919,akklove,70,⸢x⸣-[x-x]-x,P413919.12.9,x,x-x-x-x,,,,,akk-x-midass,12,⸢x⸣-[x-x-x],0.88,X; X; X; x,damaged; missing; missing; missing
+P413919,akklove,71,[x-x-x-x-x-x-x-x-(x-x-x)],P413919.13.1,u,x-x-x-x-x-x-x-x-x-x-x,,,,u,akk-x-midass,13,[x-x-x-x-x-x-x-x-x-x-x],1.0,X; X; X; X; X; X; X; X; X; X; X,missing; missing; missing; missing; missing; missing; missing; missing; missing; missing; missing
+P413919,akklove,72,⸢x-x⸣,P413919.13.2,u,x-x,,,,u,akk-x-midass,13,⸢x-x⸣,0.5,X; X,damaged; damaged
+P413919,akklove,73,ri-te,P413919.13.3,+rîtu[pasture//pasture]N'N$rîte,ri-te,rîtu,pasture,rîte,N,akk-x-midass,13,ri-te,0.0,𒊑; 𒋼,complete; complete
+P413919,akklove,74,ri-⸢piš,P413919.13.4,+rapāšu[be(come) broad//increase]V'V$ripiš,ri-piš,rapāšu,increase,ripiš,V,akk-x-midass,13,ri-⸢piš⸣,0.25,𒊑; 𒄫,complete; damaged
+P413919,akklove,75,x⸣-[x-(x)]-⸢x-x-(x)-[x-(x)]-zu,P413919.13.5,x,x-x-x-x-x-x-x-x-zu,,,,,akk-x-midass,13,⸢x⸣-[x-x]-⸢x-x-x⸣-[x-x]-zu,0.67,X; X; X; X; X; X; X; X; 𒍪,damaged; missing; missing; damaged; damaged; damaged; missing; missing; complete
+P413919,akklove,76,[x-x-x-x-x-x-x-(x-x)]-⸢x-x⸣-[x-x-(x)],P413919.15.1,x,x-x-x-x-x-x-x-x-x-x-x-x-x-x,,,,,akk-x-midass,15,[x-x-x-x-x-x-x-x-x]-⸢x-x⸣-[x-x-x],0.93,X; X; X; X; X; X; X; X; X; X; X; X; X; X,missing; missing; missing; missing; missing; missing; missing; missing; missing; damaged; damaged; missing; missing; missing
+P413919,akklove,77,⸢lu-na⸣-ad,P413919.15.2,+nâdu[praise//praise]V'V$lunaʾad,lu-na-ad,nâdu,praise,lunaʾad,V,akk-x-midass,15,⸢lu-na⸣-ad,0.33,𒇻; 𒈾; 𒀜,damaged; damaged; complete
+P413919,akklove,78,GEŠTIN,P413919.15.3,+karānu[wine//wine]N'N$karāna,GEŠTIN,karānu,wine,karāna,N,akk-x-midass,15,GEŠTIN,0.0,𒃾,complete
+P413919,akklove,79,ša,P413919.15.4,ša[of]DET,ša,ša,of,ša,DET,akk-x-midass,15,ša,0.0,𒊭,complete
+P413919,akklove,80,be-la-⸢ti⸣,P413919.15.5,+bēltu[lady//lady]N'N$bēlati,be-la-ti,bēltu,lady,bēlati,N,akk-x-midass,15,be-la-⸢ti⸣,0.17,𒁁; 𒆷; 𒋾,complete; complete; damaged
+P413919,akklove,81,[x-x-x-x-(x-x)],P413919.16.1,x,x-x-x-x-x-x,,,,,akk-x-midass,16,[x-x-x-x-x-x],1.0,X; X; X; X; X; X,missing; missing; missing; missing; missing; missing
+P413919,akklove,82,⸢ZIZ₂⸣.AN.NA,P413919.16.2,+kunāšu[emmer//emmer]N'N$kunāšu,ZIZ₂.AN.NA,kunāšu,emmer,kunāšu,N,akk-x-midass,16,⸢ZIZ₂⸣.AN.NA,0.17,𒍩; 𒀭; 𒈾,damaged; complete; complete
+P413919,akklove,83,u₃,P413919.16.3,+u[and//and]CNJ'CNJ$u,u₃,u,and,u,CNJ,akk-x-midass,16,u₃,0.0,𒅇,complete
+P413919,akklove,84,⸢GU₂.TUR⸣,P413919.16.4,+kakkû[lentil?//lentil]N'N$kakkû,GU₂.TUR,kakkû,lentil,kakkû,N,akk-x-midass,16,⸢GU₂⸣.⸢TUR⸣,0.5,𒄘; 𒌉,damaged; damaged
+P413919,akklove,85,[GU₂].GAL,P413919.16.5,+hallūru[peas//peas]N'N$hallūru,GU₂.GAL,hallūru,peas,hallūru,N,akk-x-midass,16,[GU₂].GAL,0.5,𒄘; 𒃲,missing; complete
+P413919,akklove,86,GIG,P413919.16.6,+kibtu[wheat//wheat]N'N$kibtu,GIG,kibtu,wheat,kibtu,N,akk-x-midass,16,GIG,0.0,𒍼,complete
+P413919,akklove,87,u₃,P413919.16.7,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-midass,16,u₃,0.0,𒅇,complete
+P413919,akklove,88,in-ni-nu,P413919.16.8,+ennēnu[(a kind of cereal)//barley]N'N$inninnu,in-ni-nu,ennēnu,barley,inninnu,N,akk-x-midass,16,in-ni-nu,0.0,𒅔; 𒉌; 𒉡,complete; complete; complete
+P413919,akklove,89,[x-x-x-x-(x-x)]-še,P413919.17.1,x,x-x-x-x-x-x-še,,,,,akk-x-midass,17,[x-x-x-x-x-x]-še,0.86,X; X; X; X; X; X; 𒊺,missing; missing; missing; missing; missing; missing; complete
+P413919,akklove,90,PI,P413919.17.2,x,PI,,,,,akk-x-midass,17,PI,0.0,𒉿,complete
+P413919,akklove,91,Aʾ-ša,P413919.17.3,x,Aʾ-ša,,,,,akk-x-midass,17,Aʾ-ša,0.0,𒀪; 𒊭,complete; complete
+P413919,akklove,92,⸢nam⸣-ha-ri,P413919.17.4,+namhāru[(a vessel)//beer-jar]N'N$namhāri,nam-ha-ri,namhāru,beer-jar,namhāri,N,akk-x-midass,17,⸢nam⸣-ha-ri,0.17,𒉆; 𒄩; 𒊑,damaged; complete; complete
+P413919,akklove,93,ṭu-ub,P413919.17.5,+ṭūbu[goodness//best]N'AJ$ṭūb,ṭu-ub,ṭūbu,best,ṭūb,N,akk-x-midass,17,ṭu-ub,0.0,𒂅; 𒌒,complete; complete
+P413919,akklove,94,ši-ka-ri,P413919.17.6,+šikaru[beer//beer]N'N$šikari,ši-ka-ri,šikaru,beer,šikari,N,akk-x-midass,17,ši-ka-ri,0.0,𒅆; 𒅗; 𒊑,complete; complete; complete
+P413919,akklove,95,⸢IGI-ša⸣,P413919.18.1,+īnu[eye//eye]N'N$īnša,IGI-ša,īnu,eye,īnša,N,akk-x-midass,18,⸢IGI-ša⸣,0.5,𒅆; 𒊭,damaged; damaged
+P413919,akklove,96,[x-x-(x)],P413919.18.2,x,x-x-x,,,,,akk-x-midass,18,[x-x-x],1.0,X; X; X,missing; missing; missing
+P413919,akklove,97,⸢par₂⸣-ṣi,P413919.18.3,+parṣu[office//rite]N'N$parṣī,par₂-ṣi,parṣu,rite,parṣī,N,akk-x-midass,18,⸢par₂⸣-ṣi,0.25,𒁇; 𒍢,damaged; complete
+P413919,akklove,98,ka-li-ku-nu,P413919.18.4,+kalû[all//all]N'N$kalîkunu,ka-li-ku-nu,kalû,all,kalîkunu,N,akk-x-midass,18,ka-li-ku-nu,0.0,𒅗; 𒇷; 𒆪; 𒉡,complete; complete; complete; complete
+P413919,akklove,99,⸢li⸣-riš,P413919.18.5,+riāšu[rejoice//rejoice]V'V$lirīš,li-riš,riāšu,rejoice,lirīš,V,akk-x-midass,18,⸢li⸣-riš,0.25,𒇷; 𒊕,damaged; complete
+P413919,akklove,100,{d}iš₈-tar₂,P413919.18.6,+Ištar[]DN$,{d}iš₈-tar₂,Ištar,1,Ištar,DN,akk-x-midass,18,{d}iš₈-tar₂,0.0,𒀭; 𒀹; 𒁯,complete; complete; complete
+P413919,akklove,101,a-na,P413919.18.7,+ana[to//before]PRP'PRP$ana,a-na,ana,before,ana,PRP,akk-x-midass,18,a-na,0.0,𒀀; 𒈾,complete; complete
+P413919,akklove,102,pa-ni-ku-nu,P413919.18.8,+pānu[front//face]N'N$pānīkunu,pa-ni-ku-nu,pānu,face,pānīkunu,N,akk-x-midass,18,pa-ni-ku-nu,0.0,𒉺; 𒉌; 𒆪; 𒉡,complete; complete; complete; complete
+P413919,akklove,103,ṣu-lu-⸢lu,P413919.19.1,+ṣulūlu[roof//protection]N'N$ṣulūlu,ṣu-lu-lu,ṣulūlu,protection,ṣulūlu,N,akk-x-midass,19,ṣu-lu-⸢lu⸣,0.17,𒍮; 𒇻; 𒇻,complete; complete; damaged
+P413919,akklove,104,lib⸣-ši,P413919.19.2,+bašû[be (at hand)//be]V'V$libši,lib-ši,bašû,be,libši,V,akk-x-midass,19,⸢lib⸣-ši,0.25,𒈜; 𒅆,damaged; complete
+P413919,akklove,105,UGU-ku-nu,P413919.19.3,+muhhu[skull//upon]N'PRP$muhhikunu,UGU-ku-nu,muhhu,upon,muhhikunu,N,akk-x-midass,19,UGU-ku-nu,0.0,𒌋𒅗; 𒆪; 𒉡,complete; complete; complete
+P413919,akklove,106,⸢LI⸣,P413919.19.4,x,LI,,,,,akk-x-midass,19,⸢LI⸣,0.5,𒇷,damaged
+P413919,akklove,107,A,P413919.19.5,x,A,,,,,akk-x-midass,19,A,0.0,𒀀,complete
+P413919,akklove,108,LU,P413919.19.6,x,LU,,,,,akk-x-midass,19,LU,0.0,𒇻,complete
+P413919,akklove,109,pa₂-ri,P413919.19.7,+pāru[hymn//pāru-hymn]N'N$pārī,pa₂-ri,pāru,pāru-hymn,pārī,N,akk-x-midass,19,pa₂-ri,0.0,𒁀; 𒊑,complete; complete
+P413919,akklove,110,a-bu-re-e,P413919.19.8,+aburru[water-meadow//pasture]N'N$aburrē,a-bu-re-e,aburru,pasture,aburrē,N,akk-x-midass,19,a-bu-re-e,0.0,𒀀; 𒁍; 𒊑; 𒂊,complete; complete; complete; complete
+P413919,akklove,111,A,P413919.19.9,x,A,,,,,akk-x-midass,19,A,0.0,𒀀,complete
+P413919,akklove,112,⸢x⸣-[(x)],P413919.19.10,x,x-x,,,,,akk-x-midass,19,⸢x⸣-[x],0.75,X; X,damaged; missing
+P413919,akklove,113,⸢ša,P413919.20.1,ša[of]DET,ša,ša,of,ša,DET,akk-x-midass,20,⸢ša⸣,0.5,𒊭,damaged
+P413919,akklove,114,{m}{d}DI-ma-nu⸣-SAG,P413919.20.2,+Salmānu-ašarēd[]RN$,{m}{d}DI-ma-nu-SAG,Salmānu-ašarēd,1,Salmānu-ašarēd,RN,akk-x-midass,20,{⸢m⸣}{⸢d⸣}⸢DI-ma-nu⸣-SAG,0.42,𒁹; 𒀭; 𒁲; 𒈠; 𒉡; 𒊕,damaged; damaged; damaged; damaged; damaged; complete
+P413919,akklove,115,ni-iš,P413919.20.3,+nīšu[lifting//raising]N'N$nīšu,ni-iš,nīšu,raising,nīšu,N,akk-x-midass,20,ni-iš,0.0,𒉌; 𒅖,complete; complete
+P413919,akklove,116,qa-⸢ta⸣-ti-šu,P413919.20.4,+qātu[hand//hand]N'N$qātātišu,qa-ta-ti-šu,qātu,hand,qātātišu,N,akk-x-midass,20,qa-⸢ta⸣-ti-šu,0.12,𒋡; 𒋫; 𒋾; 𒋗,complete; damaged; complete; complete
+P413919,akklove,117,im-ta-har,P413919.20.5,+mahāru[face//receive]V'V$imtahar,im-ta-har,mahāru,receive,imtahar,V,akk-x-midass,20,im-ta-har,0.0,𒅎; 𒋫; 𒄯,complete; complete; complete
+P413919,akklove,118,id-di-na-⸢šu,P413919.21.1,+nadānu[give//give]V'V$iddinaššu,id-di-na-šu,nadānu,give,iddinaššu,V,akk-x-midass,21,id-di-na-⸢šu⸣,0.12,𒀉; 𒁲; 𒈾; 𒋗,complete; complete; complete; damaged
+P413919,akklove,119,ša⸣,P413919.21.2,ša[that]REL'REL$ša,ša,ša,that,ša,REL,akk-x-midass,21,⸢ša⸣,0.5,𒊭,damaged
+P413919,akklove,120,e-ri-šu,P413919.21.3,+erēšu[request//request]V'V$ērišu,e-ri-šu,erēšu,request,ērišu,V,akk-x-midass,21,e-ri-šu,0.0,𒂊; 𒊑; 𒋗,complete; complete; complete
+P413919,akklove,121,⸢za-ma⸣-ru,P413919.21.4,+zamāru[song//song]N'N$zamāru,za-ma-ru,zamāru,song,zamāru,N,akk-x-midass,21,⸢za-ma⸣-ru,0.33,𒍝; 𒈠; 𒊒,damaged; damaged; complete
+P413919,akklove,122,ša,P413919.21.5,ša[that]REL,ša,ša,that,ša,REL,akk-x-midass,21,ša,0.0,𒊭,complete
+P413919,akklove,123,at-tu-ia,P413919.21.6,+attū-[belonging to//mine]PP'PP$attūya,at-tu-ia,attū-,mine,attūya,PP,akk-x-midass,21,at-tu-ia,0.0,𒀜; 𒌅; 𒅀,complete; complete; complete
+P413919,akklove,124,mim-ma,P413919.21.7,+mimma[anything//all]XP'XP$mimma,mim-ma,mimma,all,mimma,XP,akk-x-midass,21,mim-ma,0.0,𒊩; 𒈠,complete; complete
+P413919,akklove,125,ni-iz-za-mur,P413919.21.8,+zamāru[sing (of)//sing]V'V$nizzamur,ni-iz-za-mur,zamāru,sing,nizzamur,V,akk-x-midass,21,ni-iz-za-mur,0.0,𒉌; 𒄑; 𒍝; 𒄯,complete; complete; complete; complete
+P413919,akklove,126,MAN,P413919.23.1,x,MAN,,,,,akk-x-midass,23,MAN,0.0,𒎙,complete
+P413919,akklove,127,MAN,P413919.23.2,x,MAN,,,,,akk-x-midass,23,MAN,0.0,𒎙,complete
+P413919,akklove,128,ṭup-pi₂,P413919.25.1,+ṭuppu[(clay) tablet//(clay) tablet]N'N$ṭuppi,ṭup-pi₂,ṭuppu,(clay) tablet,ṭuppi,N,akk-x-midass,25,ṭup-pi₂,0.0,𒁾; 𒁉,complete; complete
+P413919,akklove,129,4-KAM₂.MA,P413919.25.2,n,4-KAM₂.MA,,,,n,akk-x-midass,25,4-KAM₂.MA,0.0,𒐉; 𒆚; 𒈠,complete; complete; complete

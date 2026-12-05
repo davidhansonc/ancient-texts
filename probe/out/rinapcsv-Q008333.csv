@@ -1,0 +1,30 @@
+text_id,project,word_index,frag,ref,inst,form,lemma_form,sense,norm,raw_pos,lang,line,signs_reading,signs_break_pct,unicode,break_info
+Q008333,rinap/rinap5,0,{m}AN.ŠAR₂-DU₃-A,Q008333.1.1,"Aššur-bani-apli[Ashurbanipal, king of Assyria]RN$",{m}AN.ŠAR₂-DU₃-A,Aššur-bani-apli,"Ashurbanipal, king of Assyria",Aššur-bani-apli,RN,akk,1,{m}AN.ŠAR₂-DU₃-A,0.0,𒁹; 𒀭; 𒊹; 𒆕; 𒀀,complete; complete; complete; complete; complete
+Q008333,rinap/rinap5,1,LUGAL,Q008333.1.2,šarru[king]N,LUGAL,šarru,king,šarru,N,akk,1,LUGAL,0.0,𒈗,complete
+Q008333,rinap/rinap5,2,GAL,Q008333.1.3,rabû[great]AJ,GAL,rabû,great,rabû,AJ,akk,1,GAL,0.0,𒃲,complete
+Q008333,rinap/rinap5,3,LUGAL,Q008333.1.4,šarru[king]N,LUGAL,šarru,king,šarru,N,akk,1,LUGAL,0.0,𒈗,complete
+Q008333,rinap/rinap5,4,dan-nu,Q008333.1.5,dannu[strong]AJ,dan-nu,dannu,strong,dannu,AJ,akk,1,dan-nu,0.0,𒆗; 𒉡,complete; complete
+Q008333,rinap/rinap5,5,LUGAL,Q008333.1.6,šar[king]N,LUGAL,šarru,king,šar,N,akk,1,LUGAL,0.0,𒈗,complete
+Q008333,rinap/rinap5,6,ŠAR₂,Q008333.1.7,kiššati[world]N,ŠAR₂,kiššatu,world,kiššati,N,akk,1,ŠAR₂,0.0,𒊹,complete
+Q008333,rinap/rinap5,7,LUGAL,Q008333.1.8,šar[king]N,LUGAL,šarru,king,šar,N,akk,1,LUGAL,0.0,𒈗,complete
+Q008333,rinap/rinap5,8,KUR,Q008333.1.9,māt[land]N,KUR,mātu,land,māt,N,akk,1,KUR,0.0,𒆳,complete
+Q008333,rinap/rinap5,9,aš-šur,Q008333.1.10,Aššur[Assyria]GN,aš-šur,Aššur,Assyria,Aššur,GN,akk,1,aš-šur,0.0,𒀸; 𒋩,complete; complete
+Q008333,rinap/rinap5,10,LUGAL,Q008333.2.1,šar[king]N,LUGAL,šarru,king,šar,N,akk,2,LUGAL,0.0,𒈗,complete
+Q008333,rinap/rinap5,11,kib-rat,Q008333.2.2,kibrāt[quarter]N,kib-rat,kibru,quarter,kibrāt,N,akk,2,kib-rat,0.0,𒄒; 𒋥,complete; complete
+Q008333,rinap/rinap5,12,LIMMU₂-ti,Q008333.2.3,erbe[four]NU$erbetti,LIMMU₂-ti,erbe,four,erbetti,NU,akk,2,LIMMU₂-ti,0.0,𒇹; 𒋾,complete; complete
+Q008333,rinap/rinap5,13,LUGAL,Q008333.2.4,šar[king]N,LUGAL,šarru,king,šar,N,akk,2,LUGAL,0.0,𒈗,complete
+Q008333,rinap/rinap5,14,LUGAL.MEŠ,Q008333.2.5,šarrāni[king]N,LUGAL.MEŠ,šarru,king,šarrāni,N,akk,2,LUGAL.MEŠ,0.0,𒈗; 𒎌,complete; complete
+Q008333,rinap/rinap5,15,NUN,Q008333.2.6,rubû[ruler]N,NUN,rubû,ruler,rubû,N,akk,2,NUN,0.0,𒉣,complete
+Q008333,rinap/rinap5,16,la,Q008333.2.7,lā[not]MOD,la,lā,not,lā,MOD,akk,2,la,0.0,𒆷,complete
+Q008333,rinap/rinap5,17,ša₂-na-an,Q008333.2.8,šanān[equal]'N,ša₂-na-an,šanānu,equal,šanān,V,akk,2,ša₂-na-an,0.0,𒃻; 𒈾; 𒀭,complete; complete; complete
+Q008333,rinap/rinap5,18,ša,Q008333.3.1,ša[who]REL,ša,ša,who,ša,REL,akk,3,ša,0.0,𒊭,complete
+Q008333,rinap/rinap5,19,ul-tu,Q008333.3.2,ultu[from]PRP,ul-tu,ištu,from,ultu,PRP,akk,3,ul-tu,0.0,𒌌; 𒌅,complete; complete
+Q008333,rinap/rinap5,20,tam-tim,Q008333.3.3,tâmtim[sea]N,tam-tim,tiāmtu,sea,tâmtim,N,akk,3,tam-tim,0.0,𒌓; 𒁴,complete; complete
+Q008333,rinap/rinap5,21,e-liti,Q008333.3.4,elīti[upper]AJ,e-liti,elû,upper,elīti,AJ,akk,3,e-liti,0.0,𒂊; 𒀖,complete; complete
+Q008333,rinap/rinap5,22,a-di,Q008333.3.5,adi[to]PRP,a-di,adi,to,adi,PRP,akk,3,a-di,0.0,𒀀; 𒁲,complete; complete
+Q008333,rinap/rinap5,23,tam-tim,Q008333.3.6,tâmtim[sea]N,tam-tim,tiāmtu,sea,tâmtim,N,akk,3,tam-tim,0.0,𒌓; 𒁴,complete; complete
+Q008333,rinap/rinap5,24,šap-liti,Q008333.3.7,šaplīti[lower]AJ,šap-liti,šaplû,lower,šaplīti,AJ,akk,3,šap-liti,0.0,𒉺𒅁; 𒀖,complete; complete
+Q008333,rinap/rinap5,25,i-be-lu-ma,Q008333.3.8,ibēluma[rule (over)]V,i-be-lu-ma,bêlu,rule (over),ibēluma,V,akk,3,i-be-lu-ma,0.0,𒄿; 𒁁; 𒇻; 𒈠,complete; complete; complete; complete
+Q008333,rinap/rinap5,26,gi-mir,Q008333.4.1,gimir[all]N,gi-mir,gimru,all,gimir,N,akk,4,gi-mir,0.0,𒄀; 𒂇,complete; complete
+Q008333,rinap/rinap5,27,ma-li-ki,Q008333.4.2,malikī[ruler]N,ma-li-ki,malku,ruler,malikī,N,akk,4,ma-li-ki,0.0,𒈠; 𒇷; 𒆠,complete; complete; complete
+Q008333,rinap/rinap5,28,u₂-šak-niš

@@ -1,0 +1,27 @@
+text_id,project,word_index,frag,ref,inst,form,lemma_form,sense,norm,raw_pos,lang,line,signs_reading,signs_break_pct,unicode,break_info
+X001009,akklove,0,[...]-⸢id⸣-du,X001009.3.1,x,x-id-du,,,,,akk-x-oldbab,3,[x]⸢id⸣-du,0.5,x; 𒀉; 𒁺,missing; damaged; complete
+X001009,akklove,1,[...],X001009.3.2,x,x,,,,,akk-x-oldbab,3,[x],1.0,x,missing
+X001009,akklove,2,⸢qe₂⸣-er-bu-⸢uš⸣,X001009.4.1,+qerbu[center//among]N'PRP$qerbuš,qe₂-er-bu-uš,qerbu,among,qerbuš,N,akk-x-oldbab,4,⸢qe₂⸣-er-bu-⸢uš⸣,0.25,𒆠; 𒅕; 𒁍; 𒍑,damaged; complete; complete; damaged
+X001009,akklove,3,[...],X001009.4.2,x,x,,,,,akk-x-oldbab,4,[x],1.0,x,missing
+X001009,akklove,4,iš₈-tar₂,X001009.5.1,Ištar[1]DN,iš₈-tar₂,Ištar,1,Ištar,DN,akk-x-oldbab,5,iš₈-tar₂,0.0,𒀹; 𒁯,complete; complete
+X001009,akklove,5,u₃,X001009.5.2,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,5,u₃,0.0,𒅇,complete
+X001009,akklove,6,a-nu-⸢um⸣,X001009.5.3,+Anum[]DN$,a-nu-um,Anum,1,Anum,DN,akk-x-oldbab,5,a-nu-⸢um⸣,0.17,𒀀; 𒉡; 𒌝,complete; complete; damaged
+X001009,akklove,7,[...],X001009.5.4,x,x,,,,,akk-x-oldbab,5,[x],1.0,x,missing
+X001009,akklove,8,ha-wi-ir-⸢ša⸣,X001009.6.1,+hāwiru[husband//beloved]N'AJ$hāwirša,ha-wi-ir-ša,hāwiru,beloved,hāwirša,N,akk-x-oldbab,6,ha-wi-ir-⸢ša⸣,0.12,𒄩; 𒉿; 𒅕; 𒊭,complete; complete; complete; damaged
+X001009,akklove,9,[...],X001009.6.2,x,x,,,,,akk-x-oldbab,6,[x],1.0,x,missing
+X001009,akklove,10,pe₂-el-lu-[du,X001009.7.1,+pelludû[cult(ic rites)//cult(ic rites)]N'N$pelludû,pe₂-el-lu-du,pelludû,cult(ic rites),pelludû,N,akk-x-oldbab,7,pe₂-el-lu-[du],0.25,𒁉; 𒂖; 𒇻; 𒁺,complete; complete; complete; missing
+X001009,akklove,11,...],X001009.7.2,x,x,,,,,akk-x-oldbab,7,[x],1.0,x,missing
+X001009,akklove,12,a-nu-um,X001009.8.1,Anum[1]DN,a-nu-um,Anum,1,Anum,DN,akk-x-oldbab,8,a-nu-um,0.0,𒀀; 𒉡; 𒌝,complete; complete; complete
+X001009,akklove,13,⸢u₃⸣,X001009.8.2,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,8,⸢u₃⸣,0.5,𒅇,damaged
+X001009,akklove,14,[iš₈-tar₂,X001009.8.3,Ištar[1]DN,iš₈-tar₂,Ištar,1,Ištar,DN,akk-x-oldbab,8,[iš₈-tar₂],1.0,𒀹; 𒁯,missing; missing
+X001009,akklove,15,...],X001009.8.4,x,x,,,,,akk-x-oldbab,8,[x],1.0,x,missing
+X001009,akklove,16,iš₈-tar₂,X001009.9.1,Ištar[1]DN,iš₈-tar₂,Ištar,1,Ištar,DN,akk-x-oldbab,9,iš₈-tar₂,0.0,𒀹; 𒁯,complete; complete
+X001009,akklove,17,u₃,X001009.9.2,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,9,u₃,0.0,𒅇,complete
+X001009,akklove,18,a-[nu-um,X001009.9.3,Anum[1]DN,a-nu-um,Anum,1,Anum,DN,akk-x-oldbab,9,a-[nu-um],0.67,𒀀; 𒉡; 𒌝,complete; missing; missing
+X001009,akklove,19,...],X001009.9.4,x,x,,,,,akk-x-oldbab,9,[x],1.0,x,missing
+X001009,akklove,20,ši-ma,X001009.10.1,+šī[she//she]IP'IP$šīma,ši-ma,šī,she,šīma,IP,akk-x-oldbab,10,ši-ma,0.0,𒅆; 𒈠,complete; complete
+X001009,akklove,21,x-[...],X001009.10.2,x,x-x,,,,,akk-x-oldbab,10,[x-x],1.0,x; x,missing; missing
+X001009,akklove,22,⸢šu⸣-30,X001009.11.1,Šū-Sîn[1]RN,šu-30,Šū-Sîn,1,Šū-Sîn,RN,akk-x-oldbab,11,⸢šu⸣-[30],0.75,𒋗; 𒌍,damaged; missing
+X001009,akklove,23,...],X001009.11.2,x,x,,,,,akk-x-oldbab,11,[x],1.0,x,missing
+X001009,akklove,24,x-[...],X001009.12.1,x,x-x,,,,,akk-x-oldbab,12,[x-x],1.0,x; x,missing; missing
+X001009,akklove,25,...,X001009.14.1,u,x,,,,u,akk-x-oldbab,14,[x],1.0,x,missing

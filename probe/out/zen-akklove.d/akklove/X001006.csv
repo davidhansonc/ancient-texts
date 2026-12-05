@@ -1,0 +1,106 @@
+text_id,project,word_index,frag,ref,inst,form,lemma_form,sense,norm,raw_pos,lang,line,signs_reading,signs_break_pct,unicode,break_info
+X001006,akklove,0,[...]-⸢x⸣-ki-⸢ni⸣,X001006.4.1,x,x-x-ki-ni,,,,,akk-x-oldbab,4,[x]⸢x⸣-ki-⸢ni⸣,0.5,x; X; 𒆠; 𒉌,missing; damaged; complete; damaged
+X001006,akklove,1,a-na-ku,X001006.4.2,anāku[I]IP,a-na-ku,anāku,I,anāku,IP,akk-x-oldbab,4,a-na-ku,0.0,𒀀; 𒈾; 𒆪,complete; complete; complete
+X001006,akklove,2,⸢x⸣-[...],X001006.4.3,x,x-x,,,,,akk-x-oldbab,4,⸢x⸣-[x],0.75,X; x,damaged; missing
+X001006,akklove,3,[tu-ru-uk],X001006.5.1,+tarāku[beat//beating]V'N$turruk,tu-ru-uk,tarāku,beating,turruk,V,akk-x-oldbab,5,[tu-ru-uk],1.0,𒌅; 𒊒; 𒊌,missing; missing; missing
+X001006,akklove,4,⸢li⸣-bi-ka,X001006.5.2,+libbu[interior//heart]N'N$libbika,li-bi-ka,libbu,heart,libbika,N,akk-x-oldbab,5,⸢li⸣-bi-ka,0.17,𒇷; 𒁉; 𒅗,damaged; complete; complete
+X001006,akklove,5,ni-gu-[tu/ta/ti,X001006.5.3,+nigûtu[joyful song//pleasant tune]N'N$nigûtu,ni-gu-tu,nigûtu,pleasant tune,nigûtu,N,akk-x-oldbab,5,ni-gu-[tu]/[ta]/[ti],0.6,𒉌; 𒄖; 𒌅; 𒋫; 𒋾,complete; complete; missing; missing; missing
+X001006,akklove,6,...],X001006.5.4,x,x,,,,,akk-x-oldbab,5,[x],1.0,x,missing
+X001006,akklove,7,ti-be₂-ma,X001006.6.1,+tebû[get up//rise]V'V$tibēma,ti-be₂-ma,tebû,rise,tibēma,V,akk-x-oldbab,6,ti-be₂-ma,0.0,𒋾; 𒁉; 𒈠,complete; complete; complete
+X001006,akklove,8,lu-⸢ur⸣-ta-ma-[ka-ma],X001006.6.2,+râmu[love//make love]V'V$lurtāmakama,lu-ur-ta-ma-ka-ma,râmu,make love,lurtāmakama,V,akk-x-oldbab,6,lu-⸢ur⸣-ta-ma-[ka-ma],0.42,𒇻; 𒌨; 𒋫; 𒈠; 𒅗; 𒈠,complete; damaged; complete; complete; missing; missing
+X001006,akklove,9,i-nu-ut-li-ka,X001006.7.1,+ina[in]PRP$&+utlu[lap//lap]N'N$utlika,i-nu-ut-li-ka,ina,in,ina,PRP,akk-x-oldbab,7,i-nu-ut-li-ka,0.0,𒄿; 𒉡; 𒌓; 𒇷; 𒅗,complete; complete; complete; complete; complete
+X001006,akklove,10,i-nu-ut-li-ka,X001006.7.1,+ina[in]PRP$&+utlu[lap//lap]N'N$utlika,i-nu-ut-li-ka,utlu,lap,utlika,N,akk-x-oldbab,7,i-nu-ut-li-ka,0.0,𒄿; 𒉡; 𒌓; 𒇷; 𒅗,complete; complete; complete; complete; complete
+X001006,akklove,11,ra-ab-bi,X001006.7.2,+rabbu[soft//soft]AJ'AJ$rabbi,ra-ab-bi,rabbu,soft,rabbi,AJ,akk-x-oldbab,7,ra-ab-bi,0.0,𒊏; 𒀊; 𒁉,complete; complete; complete
+X001006,akklove,12,ši,X001006.8.1,+šī[she//that]IP'IP$šī,ši,šī,that,šī,IP,akk-x-oldbab,8,ši,0.0,𒅆,complete
+X001006,akklove,13,mu-na-ma-ti,X001006.8.2,+munattu[morning slumber//waking-time]N'N$munāmāti,mu-na-ma-ti,munattu,waking-time,munāmāti,N,akk-x-oldbab,8,mu-na-ma-ti,0.0,𒈬; 𒈾; 𒈠; 𒋾,complete; complete; complete; complete
+X001006,akklove,14,da-du-⸢ka⸣,X001006.9.1,+dādu[darling//lovemaking]N'N$dādūka,da-du-ka,dādu,lovemaking,dādūka,N,akk-x-oldbab,9,da-du-⸢ka⸣,0.17,𒁕; 𒁺; 𒅗,complete; complete; damaged
+X001006,akklove,15,ṭa₃-a-bu,X001006.9.2,+ṭābu[good//sweet]AJ'AJ$ṭābū,ṭa₃-a-bu,ṭābu,sweet,ṭābū,AJ,akk-x-oldbab,9,ṭa₃-a-bu,0.0,𒄭; 𒀀; 𒁍,complete; complete; complete
+X001006,akklove,16,mu-uh₂-ta-an-bu,X001006.10.1,+muhtanbu[growing//profuse]AJ'AJ$muhtanbū,mu-uh₂-ta-an-bu,muhtanbu,profuse,muhtanbū,AJ,akk-x-oldbab,10,mu-uh₂-ta-an-bu,0.0,𒈬; 𒌔; 𒋫; 𒀭; 𒁍,complete; complete; complete; complete; complete
+X001006,akklove,17,in-bu-ka,X001006.10.2,+inbu[fruit//fruit]N'N$inbūka,in-bu-ka,inbu,fruit,inbūka,N,akk-x-oldbab,10,in-bu-ka,0.0,𒅔; 𒁍; 𒅗,complete; complete; complete
+X001006,akklove,18,ša₃,X001006.11.1,+ša[of//of]DET'DET$ša,ša₃,ša,of,ša,DET,akk-x-oldbab,11,ša₃,0.0,𒊮,complete
+X001006,akklove,19,ka-na-ka-ti,X001006.11.2,+kanaktu[(an incense-bearing tree)//incense]N'N$kanakāti,ka-na-ka-ti,kanaktu,incense,kanakāti,N,akk-x-oldbab,11,ka-na-ka-ti,0.0,𒅗; 𒈾; 𒅗; 𒋾,complete; complete; complete; complete
+X001006,akklove,20,mu-ni-i,X001006.11.3,+munû[(a type of bed)//bed]N'N$munî,mu-ni-i,munû,bed,munî,N,akk-x-oldbab,11,mu-ni-i,0.0,𒈬; 𒉌; 𒄿,complete; complete; complete
+X001006,akklove,21,ba-lu-ku-u₂,X001006.11.4,+ballukku[(a tree)//ballukku-plant]N'N$ballukkū,ba-lu-ku-u₂,ballukku,ballukku-plant,ballukkū,N,akk-x-oldbab,11,ba-lu-ku-u₂,0.0,𒁀; 𒇻; 𒆪; 𒌑,complete; complete; complete; complete
+X001006,akklove,22,me-<a>-mu,X001006.12.1,+mammu[tiara//crown]N'N$meammū,me-a-mu,mammu,crown,meammū,N,akk-x-oldbab,12,me-a-mu,0.0,𒈨; 𒀀; 𒈬,complete; complete; complete
+X001006,akklove,23,re-ši-ni,X001006.12.2,+rēšu[head//head]N'N$rēšīni,re-ši-ni,rēšu,head,rēšīni,N,akk-x-oldbab,12,re-ši-ni,0.0,𒊑; 𒅆; 𒉌,complete; complete; complete
+X001006,akklove,24,in-ṣa-bu,X001006.12.3,+anṣabtu[ring//ring]N'N$inṣabū,in-ṣa-bu,anṣabtu,ring,inṣabū,N,akk-x-oldbab,12,in-ṣa-bu,0.0,𒅔; 𒍝; 𒁍,complete; complete; complete
+X001006,akklove,25,uz-ni-ni,X001006.12.4,+uznu[ear//ear]N'N$uznīni,uz-ni-ni,uznu,ear,uznīni,N,akk-x-oldbab,12,uz-ni-ni,0.0,𒊻; 𒉌; 𒉌,complete; complete; complete
+X001006,akklove,26,ša₃-di-i,X001006.13.1,+šadû[mountain(s)//hill]N'N$šadî,ša₃-di-i,šadû,hill,šadî,N,akk-x-oldbab,13,ša₃-di-i,0.0,𒊮; 𒁲; 𒄿,complete; complete; complete
+X001006,akklove,27,bu-di-ni,X001006.13.2,+būdu[shoulder//shoulder]N'N$būdīni,bu-di-ni,būdu,shoulder,būdīni,N,akk-x-oldbab,13,bu-di-ni,0.0,𒁍; 𒁲; 𒉌,complete; complete; complete
+X001006,akklove,28,u₃,X001006.13.3,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,13,u₃,0.0,𒅇,complete
+X001006,akklove,29,⸢la⸣-lu,X001006.13.4,+lalû[plenty//attraction]N'N$lalû,la-lu,lalû,attraction,lalû,N,akk-x-oldbab,13,⸢la⸣-lu,0.25,𒆷; 𒇻,damaged; complete
+X001006,akklove,30,i-ir-ti-ni,X001006.13.5,+irtu[breast//breast]N'N$irtīni,i-ir-ti-ni,irtu,breast,irtīni,N,akk-x-oldbab,13,i-ir-ti-ni,0.0,𒄿; 𒅕; 𒋾; 𒉌,complete; complete; complete; complete
+X001006,akklove,31,si₂-in-⸢si₂⸣-nu,X001006.14.1,+sissinnu[date-palm spadix//date-palm spadix]N'N$sinsinnū,si₂-in-si₂-nu,sissinnu,date-palm spadix,sinsinnū,N,akk-x-oldbab,14,si₂-in-⸢si₂⸣-nu,0.12,𒍣; 𒅔; 𒍣; 𒉡,complete; complete; damaged; complete
+X001006,akklove,32,⸢qa₂⸣-ti-ni,X001006.14.2,+qātu[hand//hand]N'N$qātīni,qa₂-ti-ni,qātu,hand,qātīni,N,akk-x-oldbab,14,⸢qa₂⸣-ti-ni,0.17,𒂵; 𒋾; 𒉌,damaged; complete; complete
+X001006,akklove,33,hu-du-šu,X001006.15.1,+huduššu[frog (figure)//frog]N'N$huduššū,hu-du-šu,huduššu,frog,huduššū,N,akk-x-oldbab,15,hu-du-šu,0.0,𒄷; 𒁺; 𒋗,complete; complete; complete
+X001006,akklove,34,qa₂-ab-li-ni,X001006.15.2,+qablu[hips//waist]N'N$qablīni,qa₂-ab-li-ni,qablu,waist,qablīni,N,akk-x-oldbab,15,qa₂-ab-li-ni,0.0,𒂵; 𒀊; 𒇷; 𒉌,complete; complete; complete; complete
+X001006,akklove,35,bi-la-ma,X001006.16.1,+wabālu[carry//stretch]V'V$bīlamma,bi-la-ma,wabālu,stretch,bīlamma,V,akk-x-oldbab,16,bi-la-ma,0.0,𒁉; 𒆷; 𒈠,complete; complete; complete
+X001006,akklove,36,šu-me-le-ek,X001006.16.2,+šumēlu[the left//left hand]N'N$šumēlek,šu-me-le-ek,šumēlu,left hand,šumēlek,N,akk-x-oldbab,16,šu-me-le-ek,0.0,𒋗; 𒈨; 𒇷; 𒅅,complete; complete; complete; complete
+X001006,akklove,37,lu-pi₂-it-ma,X001006.16.3,+lapātu[touch//touch]V'V$luppitma,lu-pi₂-it-ma,lapātu,touch,luppitma,V,akk-x-oldbab,16,lu-pi₂-it-ma,0.0,𒇻; 𒁉; 𒀉; 𒈠,complete; complete; complete; complete
+X001006,akklove,38,hu-ur-da-at-ni,X001006.16.4,+hurdatu[female pudenda//vulva]N'N$hurdatni,hu-ur-da-at-ni,hurdatu,vulva,hurdatni,N,akk-x-oldbab,16,hu-ur-da-at-ni,0.0,𒄷; 𒌨; 𒁕; 𒀜; 𒉌,complete; complete; complete; complete; complete
+X001006,akklove,39,me-li-il,X001006.17.1,+mēlulu[play//play]V'V$melil,me-li-il,mēlulu,play,melil,V,akk-x-oldbab,17,me-li-il,0.0,𒈨; 𒇷; 𒅋,complete; complete; complete
+X001006,akklove,40,tu-li-i-ni,X001006.17.2,+tulû[breast//breast]N'N$tulîni,tu-li-i-ni,tulû,breast,tulîni,N,akk-x-oldbab,17,tu-li-i-ni,0.0,𒌅; 𒇷; 𒄿; 𒉌,complete; complete; complete; complete
+X001006,akklove,41,[er-ba,X001006.18.1,+erēbu[enter//enter]V'V$erbā,er-ba,erēbu,enter,erbā,V,akk-x-oldbab,18,[er-ba],1.0,𒅕; 𒁀,missing; missing
+X001006,akklove,42,ha-al]-la,X001006.18.2,+hallu[(upper) thigh//(upper) thigh]N'N$halla,ha-al-la,hallu,(upper) thigh,halla,N,akk-x-oldbab,18,[ha-al]-la,0.67,𒄩; 𒀠; 𒆷,missing; missing; complete
+X001006,akklove,43,ap-ti,X001006.18.3,+petû[open//open]V'V$apti,ap-ti,petû,open,apti,V,akk-x-oldbab,18,ap-ti,0.0,𒀊; 𒋾,complete; complete
+X001006,akklove,44,[...]-⸢x⸣-ti,X001006.19.1,x,x-x-ti,,,,,akk-x-oldbab,19,[x]⸢x⸣-ti,0.5,x; X; 𒋾,missing; damaged; complete
+X001006,akklove,45,[...]-⸢x⸣-[...],X001006.21.1,x,x-x-x,,,,,akk-x-oldbab,21,[x]⸢x⸣-[x],0.83,x; X; x,missing; damaged; missing
+X001006,akklove,46,[...]-bi-ma,X001006.22.1,x,x-bi-ma,,,,,akk-x-oldbab,22,[x]bi-ma,0.33,x; 𒁉; 𒈠,missing; complete; complete
+X001006,akklove,47,[...],X001006.22.2,x,x,,,,,akk-x-oldbab,22,[x],1.0,x,missing
+X001006,akklove,48,⸢ki,X001006.23.1,+kī[when//when]SBJ'SBJ$kī,ki,kī,when,kī,SBJ,akk-x-oldbab,23,⸢ki⸣,0.5,𒆠,damaged
+X001006,akklove,49,wa⸣-ar-hi-ka,X001006.23.2,+warhu[the moon//the moon]N'N$warhika,wa-ar-hi-ka,warhu,the moon,warhika,N,akk-x-oldbab,23,⸢wa⸣-ar-hi-ka,0.12,𒉿; 𒅈; 𒄭; 𒅗,damaged; complete; complete; complete
+X001006,akklove,50,ab/ap-[...],X001006.23.3,x,ab-x,,,,,akk-x-oldbab,23,ab/ap-[x],0.33,𒀊; 𒀊; x,complete; complete; missing
+X001006,akklove,51,ki,X001006.24.1,kī[when]SBJ,ki,kī,when,kī,SBJ,akk-x-oldbab,24,ki,0.0,𒆠,complete
+X001006,akklove,52,u₄-mi,X001006.24.2,+ūmu[day//day]N'N$ūmī,u₄-mi,ūmu,day,ūmī,N,akk-x-oldbab,24,u₄-mi,0.0,𒌓; 𒈪,complete; complete
+X001006,akklove,53,a-ma-ru-ma,X001006.24.3,+amāru[see//see]V'V$ammaruma,a-ma-ru-ma,amāru,see,ammaruma,V,akk-x-oldbab,24,a-ma-ru-ma,0.0,𒀀; 𒈠; 𒊒; 𒈠,complete; complete; complete; complete
+X001006,akklove,54,ši-ma-[at,X001006.24.4,+šimtu[mark//sign]N'N$šimāt,ši-ma-at,šimtu,sign,šimāt,N,akk-x-oldbab,24,ši-ma-[at],0.33,𒅆; 𒈠; 𒀜,complete; complete; missing
+X001006,akklove,55,...],X001006.24.5,x,x,,,,,akk-x-oldbab,24,[x],1.0,x,missing
+X001006,akklove,56,ar-hu-ti,X001006.25.1,+arhu[fast//quick]AJ'AJ$arhūti,ar-hu-ti,arhu,quick,arhūti,AJ,akk-x-oldbab,25,ar-hu-ti,0.0,𒅈; 𒄷; 𒋾,complete; complete; complete
+X001006,akklove,57,u₃,X001006.25.2,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,25,u₃,0.0,𒅇,complete
+X001006,akklove,58,še-ra-a-an,X001006.25.3,+šēru[morning//morning]N'N$šērān,še-ra-a-an,šēru,morning,šērān,N,akk-x-oldbab,25,še-ra-a-an,0.0,𒊺; 𒊏; 𒀀; 𒀭,complete; complete; complete; complete
+X001006,akklove,59,[...],X001006.25.4,x,x,,,,,akk-x-oldbab,25,[x],1.0,x,missing
+X001006,akklove,60,ki,X001006.26.1,kī[when]SBJ,ki,kī,when,kī,SBJ,akk-x-oldbab,26,ki,0.0,𒆠,complete
+X001006,akklove,61,u₄-mi,X001006.26.2,ūmī[day]N,u₄-mi,ūmu,day,ūmī,N,akk-x-oldbab,26,u₄-mi,0.0,𒌓; 𒈪,complete; complete
+X001006,akklove,62,ta-ha-a-zu,X001006.26.3,+ahāzu[take//grasp]V'V$tahhāzu,ta-ha-a-zu,ahāzu,grasp,tahhāzu,V,akk-x-oldbab,26,ta-ha-a-zu,0.0,𒋫; 𒄩; 𒀀; 𒍪,complete; complete; complete; complete
+X001006,akklove,63,i-[...],X001006.26.4,x,i-x,,,,,akk-x-oldbab,26,i-[x],0.5,𒄿; x,complete; missing
+X001006,akklove,64,an-na,X001006.27.1,anna[indeed]J,an-na,anna,indeed,anna,J,akk-x-oldbab,27,an-na,0.0,𒀭; 𒈾,complete; complete
+X001006,akklove,65,ši-tu-um,X001006.27.2,+šittu[sleep//sleep]N'N$šittum,ši-tu-um,šittu,sleep,šittum,N,akk-x-oldbab,27,ši-tu-um,0.0,𒅆; 𒌅; 𒌝,complete; complete; complete
+X001006,akklove,66,ta-re-[hi,X001006.27.3,+rehû[pour out//pour]V'V$tarehhi,ta-re-hi,rehû,pour,tarehhi,V,akk-x-oldbab,27,ta-re-[hi],0.33,𒋫; 𒊑; 𒄭,complete; complete; missing
+X001006,akklove,67,...],X001006.27.4,x,x,,,,,akk-x-oldbab,27,[x],1.0,x,missing
+X001006,akklove,68,ši-ip-ru-uk,X001006.28.1,+šipru[sending//message]N'N$šipruk,ši-ip-ru-uk,šipru,message,šipruk,N,akk-x-oldbab,28,ši-ip-ru-uk,0.0,𒅆; 𒅁; 𒊒; 𒊌,complete; complete; complete; complete
+X001006,akklove,69,li-li-ka,X001006.28.2,+alāku[go//come]V'V$lillika,li-li-ka,alāku,come,lillika,V,akk-x-oldbab,28,li-li-ka,0.0,𒇷; 𒇷; 𒅗,complete; complete; complete
+X001006,akklove,70,[...],X001006.28.3,x,x,,,,,akk-x-oldbab,28,[x],1.0,x,missing
+X001006,akklove,71,ši-ip-ru-uk,X001006.29.1,šipruk[message]N,ši-ip-ru-uk,šipru,message,šipruk,N,akk-x-oldbab,29,ši-ip-ru-uk,0.0,𒅆; 𒅁; 𒊒; 𒊌,complete; complete; complete; complete
+X001006,akklove,72,li-li-kam-⸢ma⸣,X001006.29.2,+alāku[go//come]V'V$lillikamma,li-li-kam-ma,alāku,come,lillikamma,V,akk-x-oldbab,29,li-li-kam-⸢ma⸣,0.12,𒇷; 𒇷; 𒄰; 𒈠,complete; complete; complete; damaged
+X001006,akklove,73,[...],X001006.29.3,x,x,,,,,akk-x-oldbab,29,[x],1.0,x,missing
+X001006,akklove,74,lu-uš₂-me,X001006.30.1,+šemû[hear//hear]V'V$lušmê,lu-uš₂-me,šemû,hear,lušmê,V,akk-x-oldbab,30,lu-uš₂-me,0.0,𒇻; 𒌀; 𒈨,complete; complete; complete
+X001006,akklove,75,šu-ul-ma-ka,X001006.30.2,+šulmu[completeness//well-being]N'N$šulmaka,šu-ul-ma-ka,šulmu,well-being,šulmaka,N,akk-x-oldbab,30,šu-ul-ma-ka,0.0,𒋗; 𒌌; 𒈠; 𒅗,complete; complete; complete; complete
+X001006,akklove,76,a-na-[ku,X001006.30.3,anāku[I]IP,a-na-ku,anāku,I,anāku,IP,akk-x-oldbab,30,a-na-[ku],0.33,𒀀; 𒈾; 𒆪,complete; complete; missing
+X001006,akklove,77,...],X001006.30.4,x,x,,,,,akk-x-oldbab,30,[x],1.0,x,missing
+X001006,akklove,78,i-ṣu₂-ru-um,X001006.31.1,+iṣṣūru[bird//bird]N'N$iṣṣūrum,i-ṣu₂-ru-um,iṣṣūru,bird,iṣṣūrum,N,akk-x-oldbab,31,i-ṣu₂-ru-um,0.0,𒄿; 𒍪; 𒊒; 𒌝,complete; complete; complete; complete
+X001006,akklove,79,tu-šu-di,X001006.31.2,+edû[know//make known]V'V$tušūdi,tu-šu-di,edû,make known,tušūdi,V,akk-x-oldbab,31,tu-šu-di,0.0,𒌅; 𒋗; 𒁲,complete; complete; complete
+X001006,akklove,80,li-[ša-na-am],X001006.31.3,+lišānu[tongue//news]N'N$lišānam,li-ša-na-am,lišānu,news,lišānam,N,akk-x-oldbab,31,li-[ša-na-am],0.75,𒇷; 𒊭; 𒈾; 𒄠,complete; missing; missing; missing
+X001006,akklove,81,qa₂-ti,X001006.32.1,+qātu[hand//hand]N'N$qātī,qa₂-ti,qātu,hand,qātī,N,akk-x-oldbab,32,qa₂-ti,0.0,𒂵; 𒋾,complete; complete
+X001006,akklove,82,ta-x-x-x,X001006.32.2,x,ta-x-x-x,,,,,akk-x-oldbab,32,ta-[x-x-x],0.75,𒋫; x; x; x,complete; missing; missing; missing
+X001006,akklove,83,da-mi-iq-[ta-am],X001006.32.3,+damqu[good//favor]AJ'N$damiqtam,da-mi-iq-ta-am,damqu,favor,damiqtam,AJ,akk-x-oldbab,32,da-mi-iq-[ta-am],0.4,𒁕; 𒈪; 𒅅; 𒋫; 𒄠,complete; complete; complete; missing; missing
+X001006,akklove,84,šu-ri-ni,X001006.33.1,+šuʾru[eyebrow//eyebrow]N'N$šūrīni,šu-ri-ni,šuʾru,eyebrow,šūrīni,N,akk-x-oldbab,33,šu-ri-ni,0.0,𒋗; 𒊑; 𒉌,complete; complete; complete
+X001006,akklove,85,u₃,X001006.33.2,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,33,u₃,0.0,𒅇,complete
+X001006,akklove,86,x-ni-ih-[...],X001006.33.3,x,x-ni-ih-x,,,,,akk-x-oldbab,33,[x]-ni-ih-[x],0.5,x; 𒉌; 𒄴; x,missing; complete; complete; missing
+X001006,akklove,87,ep-pu-⸢uš₂⸣,X001006.34.1,+epēšu[do//do]V'V$eppuš,ep-pu-uš₂,epēšu,do,eppuš,V,akk-x-oldbab,34,ep-pu-⸢uš₂⸣,0.17,𒅁; 𒁍; 𒌀,complete; complete; damaged
+X001006,akklove,88,[...],X001006.34.2,x,x,,,,,akk-x-oldbab,34,[x],1.0,x,missing
+X001006,akklove,89,u₃,X001006.35.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,35,u₃,0.0,𒅇,complete
+X001006,akklove,90,da-mi-[iq-ta-ka],X001006.35.2,+damqu[good//favor]AJ'N$damiqtaka,da-mi-iq-ta-ka,damqu,favor,damiqtaka,AJ,akk-x-oldbab,35,da-mi-[iq-ta-ka],0.6,𒁕; 𒈪; 𒅅; 𒋫; 𒅗,complete; complete; missing; missing; missing
+X001006,akklove,91,na-ah-šu,X001006.36.1,+nahšu[thriving//lusty one]AJ'N$nahšu,na-ah-šu,nahšu,lusty one,nahšu,AJ,akk-x-oldbab,36,na-ah-šu,0.0,𒈾; 𒄴; 𒋗,complete; complete; complete
+X001006,akklove,92,[...],X001006.36.2,x,x,,,,,akk-x-oldbab,36,[x],1.0,x,missing
+X001006,akklove,93,ta-sa₃-⸢ra⸣-[aq,X001006.38.1,+sarāqu[strew//sprinkle]V'V$tasarraq,ta-sa₃-ra-aq,sarāqu,sprinkle,tasarraq,V,akk-x-oldbab,38,ta-sa₃-⸢ra⸣-[aq],0.38,𒋫; 𒍝; 𒊏; 𒀝,complete; complete; damaged; missing
+X001006,akklove,94,...],X001006.38.2,x,x,,,,,akk-x-oldbab,38,[x],1.0,x,missing
+X001006,akklove,95,DI₄.DI₄.⸢LA⸣,X001006.39.1,+ṣuhāru[boy//servant]N'N$ṣuhārum,DI₄.DI₄.LA,ṣuhāru,servant,ṣuhārum,N,akk-x-oldbab,39,DI₄.DI₄.⸢LA⸣,0.17,𒌉; 𒌉; 𒆷,complete; complete; damaged
+X001006,akklove,96,[...],X001006.39.2,x,x,,,,,akk-x-oldbab,39,[x],1.0,x,missing
+X001006,akklove,97,EN₂-am₃,X001006.40.1,+šiptu[incantation//incantation]N'N$šiptam,EN₂-am₃,šiptu,incantation,šiptam,N,akk-x-oldbab,40,EN₂-am₃,0.0,𒋙𒀭; 𒀀𒀭,complete; complete
+X001006,akklove,98,⸢ka⸣-[...],X001006.40.2,x,ka-x,,,,,akk-x-oldbab,40,⸢ka⸣-[x],0.75,𒅗; x,damaged; missing
+X001006,akklove,99,ta-sa₃-ra-aq,X001006.41.1,tasarraq[sprinkle]V,ta-sa₃-ra-aq,sarāqu,sprinkle,tasarraq,V,akk-x-oldbab,41,ta-sa₃-ra-aq,0.0,𒋫; 𒍝; 𒊏; 𒀝,complete; complete; complete; complete
+X001006,akklove,100,[...],X001006.41.2,u,x,,,,u,akk-x-oldbab,41,[x],1.0,x,missing
+X001006,akklove,101,i-nu-uh-ši,X001006.42.1,+ina[in]PRP$&+nuhšu[abundance//abundance]N'N$nuhši,i-nu-uh-ši,ina,in,ina,PRP,akk-x-oldbab,42,i-nu-uh-ši,0.0,𒄿; 𒉡; 𒄴; 𒅆,complete; complete; complete; complete
+X001006,akklove,102,i-nu-uh-ši,X001006.42.1,+ina[in]PRP$&+nuhšu[abundance//abundance]N'N$nuhši,i-nu-uh-ši,nuhšu,abundance,nuhši,N,akk-x-oldbab,42,i-nu-uh-ši,0.0,𒄿; 𒉡; 𒄴; 𒅆,complete; complete; complete; complete
+X001006,akklove,103,i-[...],X001006.42.2,x,i-x,,,,,akk-x-oldbab,42,i-[x],0.5,𒄿; x,complete; missing
+X001006,akklove,104,x-ni-x-[...],X001006.43.1,x,x-ni-x-x,,,,,akk-x-oldbab,43,[x]-ni-[x-x],0.75,x; 𒉌; x; x,missing; complete; missing; missing

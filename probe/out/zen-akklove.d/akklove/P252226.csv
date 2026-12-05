@@ -1,0 +1,150 @@
+text_id,project,word_index,frag,ref,inst,form,lemma_form,sense,norm,raw_pos,lang,line,signs_reading,signs_break_pct,unicode,break_info
+P252226,akklove,0,[e-ze]-⸢e⸣-er,P252226.3.1,+zêru[dislike//scorn]V'V$ezêr,e-ze-e-er,zêru,scorn,ezêr,V,akk-x-oldbab,3,[e-ze]-⸢e⸣-er,0.62,𒂊; 𒍣; 𒂊; 𒅕,missing; missing; damaged; complete
+P252226,akklove,1,la,P252226.3.2,lā[not]MOD,la,lā,not,lā,MOD,akk-x-oldbab,3,la,0.0,𒆷,complete
+P252226,akklove,2,⸢mu⸣-se₂-⸢ep⸣-[pi-tam],P252226.3.3,+museppû[supplicant//adoring]AJ'AJ$museppītam,mu-se₂-ep-pi-tam,museppû,adoring,museppītam,AJ,akk-x-oldbab,3,⸢mu⸣-se₂-⸢ep⸣-[pi-tam],0.6,𒈬; 𒍣; 𒅁; 𒉿; 𒌓,damaged; complete; damaged; missing; missing
+P252226,akklove,3,⸢u₂-ul⸣,P252226.4.1,ul[not]MOD,u₂-ul,ul,not,ul,MOD,akk-x-oldbab,4,⸢u₂-ul⸣,0.5,𒌑; 𒌌,damaged; damaged
+P252226,akklove,4,a-ha-aš-ši-ih,P252226.4.2,+hašāhu[need//desire]V'V$ahašših,a-ha-aš-ši-ih,hašāhu,desire,ahašših,V,akk-x-oldbab,4,a-ha-aš-ši-ih,0.0,𒀀; 𒄩; 𒀸; 𒅆; 𒄴,complete; complete; complete; complete; complete
+P252226,akklove,5,la,P252226.4.3,lā[not]MOD,la,lā,not,lā,MOD,akk-x-oldbab,4,la,0.0,𒆷,complete
+P252226,akklove,6,mu-ka-⸢zi⸣-ib-tam,P252226.4.4,+mukazzibu[flattering//playing up to someone]AJ'AJ$mukazzibtam,mu-ka-zi-ib-tam,mukazzibu,playing up to someone,mukazzibtam,AJ,akk-x-oldbab,4,mu-ka-⸢zi⸣-ib-tam,0.1,𒈬; 𒅗; 𒍣; 𒅁; 𒌓,complete; complete; damaged; complete; complete
+P252226,akklove,7,u₂-ul,P252226.5.1,ul[not]MOD,u₂-ul,ul,not,ul,MOD,akk-x-oldbab,5,u₂-ul,0.0,𒌑; 𒌌,complete; complete
+P252226,akklove,8,a-na-ad-di-iš-ši-im,P252226.5.2,+nadānu[give//give]V'V$anaddiššim,a-na-ad-di-iš-ši-im,nadānu,give,anaddiššim,V,akk-x-oldbab,5,a-na-ad-di-iš-ši-im,0.0,𒀀; 𒈾; 𒀜; 𒁲; 𒅖; 𒅆; 𒅎,complete; complete; complete; complete; complete; complete; complete
+P252226,akklove,9,i-ri-mi,P252226.5.3,+irimmu[bead (necklace)//love-charm]N'N$irīmī,i-ri-mi,irimmu,love-charm,irīmī,N,akk-x-oldbab,5,i-ri-mi,0.0,𒄿; 𒊑; 𒈪,complete; complete; complete
+P252226,akklove,10,a-ša-aq-qu₂,P252226.6.1,+šaqû[be(come) high//stand high]V'V$ašaqqu,a-ša-aq-qu₂,šaqû,stand high,ašaqqu,V,akk-x-oldbab,6,a-ša-aq-qu₂,0.0,𒀀; 𒊭; 𒀝; 𒆪,complete; complete; complete; complete
+P252226,akklove,11,el-ša,P252226.6.2,+eli[on//over]PRP'PRP$elša,el-ša,eli,over,elša,PRP,akk-x-oldbab,6,el-ša,0.0,𒂖; 𒊭,complete; complete
+P252226,akklove,12,da-ba-bu-um,P252226.7.1,+dabābu[speak//talking]V'N$dabābum,da-ba-bu-um,dabābu,talking,dabābum,V,akk-x-oldbab,7,da-ba-bu-um,0.0,𒁕; 𒁀; 𒁍; 𒌝,complete; complete; complete; complete
+P252226,akklove,13,a-na,P252226.7.2,ana[for]PRP,a-na,ana,for,ana,PRP,akk-x-oldbab,7,a-na,0.0,𒀀; 𒈾,complete; complete
+P252226,akklove,14,la,P252226.7.3,lā[not]MOD,la,lā,not,lā,MOD,akk-x-oldbab,7,la,0.0,𒆷,complete
+P252226,akklove,15,ma-ga-⸢ri-im⸣,P252226.7.4,+magāru[consent//agreement]V'N$magārim,ma-ga-ri-im,magāru,agreement,magārim,V,akk-x-oldbab,7,ma-ga-⸢ri-im⸣,0.25,𒈠; 𒂵; 𒊑; 𒅎,complete; complete; damaged; damaged
+P252226,akklove,16,mi-nam,P252226.8.1,mīnu[what?//why?]QP'QP$mīnam,mi-nam,mīnu,why?,mīnam,QP,akk-x-oldbab,8,mi-nam,0.0,𒈪; 𒉆,complete; complete
+P252226,akklove,17,i-ba-aš-⸢ši⸣,P252226.8.2,+bašû[be (at hand)//exist]V'V$ibašši,i-ba-aš-ši,bašû,exist,ibašši,V,akk-x-oldbab,8,i-ba-aš-⸢ši⸣,0.12,𒄿; 𒁀; 𒀸; 𒅆,complete; complete; complete; damaged
+P252226,akklove,18,a-šar,P252226.9.1,+ašru[place//where]N'SBJ$ašar,a-šar,ašru,where,ašar,N,akk-x-oldbab,9,a-šar,0.0,𒀀; 𒊬,complete; complete
+P252226,akklove,19,li-ib-bi,P252226.9.2,+libbu[interior//heart]N'N$libbi,li-ib-bi,libbu,heart,libbi,N,akk-x-oldbab,9,li-ib-bi,0.0,𒇷; 𒅁; 𒁉,complete; complete; complete
+P252226,akklove,20,ek-le-[tim,P252226.9.3,+ekletu[darkness//darkness]N'N$ekletim,ek-le-tim,ekletu,darkness,ekletim,N,akk-x-oldbab,9,ek-le-[tim],0.33,𒅅; 𒇷; 𒁴,complete; complete; missing
+P252226,akklove,21,a-na]-⸢an⸣-di-in,P252226.9.4,+nadānu[give//give]V'V$anandin,a-na-an-di-in,nadānu,give,anandin,V,akk-x-oldbab,9,[a-na]-⸢an⸣-di-in,0.5,𒀀; 𒈾; 𒀭; 𒁲; 𒅔,missing; missing; damaged; complete; complete
+P252226,akklove,22,ra-mi,P252226.9.5,+râmu[love//love]V'N$râmī,ra-mi,râmu,love,râmī,V,akk-x-oldbab,9,ra-mi,0.0,𒊏; 𒈪,complete; complete
+P252226,akklove,23,u₂-ul,P252226.10.1,ul[not]MOD,u₂-ul,ul,not,ul,MOD,akk-x-oldbab,10,u₂-ul,0.0,𒌑; 𒌌,complete; complete
+P252226,akklove,24,u₂-sa₃-an-na-qa₂-⸢aš⸣-[šu/ni,P252226.10.2,+sanāqu[check//control]V'V$usannaqaššu,u₂-sa₃-an-na-qa₂-aš-šu,sanāqu,control,usannaqaššu,V,akk-x-oldbab,10,u₂-sa₃-an-na-qa₂-⸢aš⸣-[šu]/[ni],0.31,𒌑; 𒍝; 𒀭; 𒈾; 𒂵; 𒀸; 𒋗; 𒉌,complete; complete; complete; complete; complete; damaged; missing; missing
+P252226,akklove,25,ma-am]-ma-an,P252226.10.3,+mamman[somebody//anyone]XP'XP$mamman,ma-am-ma-an,mamman,anyone,mamman,XP,akk-x-oldbab,10,[ma-am]-ma-an,0.5,𒈠; 𒄠; 𒈠; 𒀭,missing; missing; complete; complete
+P252226,akklove,26,hu-uṣ-bi,P252226.12.1,+haṣābu[break off//break off]V'V$huṣbī,hu-uṣ-bi,haṣābu,break off,huṣbī,V,akk-x-oldbab,12,hu-uṣ-bi,0.0,𒄷; 𒊻; 𒁉,complete; complete; complete
+P252226,akklove,27,ez-bi,P252226.12.2,+ezēbu[leave//leave]V'V$ezbī,ez-bi,ezēbu,leave,ezbī,V,akk-x-oldbab,12,ez-bi,0.0,𒄑; 𒁉,complete; complete
+P252226,akklove,28,ta-aš-⸢ta⸣-[ak-ni],P252226.12.3,+šakānu[put//make]V'V$taštaknī,ta-aš-ta-ak-ni,šakānu,make,taštaknī,V,akk-x-oldbab,12,ta-aš-⸢ta⸣-[ak-ni],0.5,𒋫; 𒀸; 𒋫; 𒀝; 𒉌,complete; complete; damaged; missing; missing
+P252226,akklove,29,⸢qu₂⸣-li,P252226.12.4,+qūlu[silence//speechless]N'AJ$qūli,qu₂-li,qūlu,speechless,qūli,N,akk-x-oldbab,12,⸢qu₂⸣-li,0.25,𒆪; 𒇷,damaged; complete
+P252226,akklove,30,la,P252226.13.1,lā[not]MOD,la,lā,not,lā,MOD,akk-x-oldbab,13,la,0.0,𒆷,complete
+P252226,akklove,31,ma-gal,P252226.13.2,+magal[very (much)//greatly]AV'AV$magal,ma-gal,magal,greatly,magal,AV,akk-x-oldbab,13,ma-gal,0.0,𒈠; 𒃲,complete; complete
+P252226,akklove,32,da-[ba-bu-um],P252226.13.3,dabābum[talking]'N,da-ba-bu-um,dabābu,talking,dabābum,V,akk-x-oldbab,13,da-[ba-bu-um],0.75,𒁕; 𒁀; 𒁍; 𒌝,complete; missing; missing; missing
+P252226,akklove,33,qa₂-be₂-e,P252226.14.1,+qabû[say//saying]V'N$qabê,qa₂-be₂-e,qabû,saying,qabê,V,akk-x-oldbab,14,qa₂-be₂-e,0.0,𒂵; 𒁉; 𒂊,complete; complete; complete
+P252226,akklove,34,qa₂-bu-um-⸢ma⸣,P252226.14.2,+qabû[said//said]AJ'AJ$qabûmma,qa₂-bu-um-ma,qabû,said,qabûmma,AJ,akk-x-oldbab,14,qa₂-bu-um-⸢ma⸣,0.12,𒂵; 𒁍; 𒌝; 𒈠,complete; complete; complete; damaged
+P252226,akklove,35,[x-x-x-x],P252226.14.3,x,x-x-x-x,,,,,akk-x-oldbab,14,[x-x-x-x],1.0,X; X; X; X,missing; missing; missing; missing
+P252226,akklove,36,u₂-ul,P252226.15.1,ul[not]MOD,u₂-ul,ul,not,ul,MOD,akk-x-oldbab,15,u₂-ul,0.0,𒌑; 𒌌,complete; complete
+P252226,akklove,37,e-⸢ni⸣-[a-ak-ki]-⸢im⸣,P252226.15.2,+enû[change//change]V'V$enniakkim,e-ni-a-ak-ki-im,enû,change,enniakkim,V,akk-x-oldbab,15,e-⸢ni⸣-[a-ak-ki]-⸢im⸣,0.67,𒂊; 𒉌; 𒀀; 𒀝; 𒆠; 𒅎,complete; damaged; missing; missing; missing; damaged
+P252226,akklove,38,ša,P252226.16.1,ša[of]DET,ša,ša,of,ša,DET,akk-x-oldbab,16,ša,0.0,𒊭,complete
+P252226,akklove,39,a-na,P252226.16.2,ana[for]PRP,a-na,ana,for,ana,PRP,akk-x-oldbab,16,a-na,0.0,𒀀; 𒈾,complete; complete
+P252226,akklove,40,si₂-in-ni-iš-⸢tim⸣,P252226.16.3,+sinništu[woman//woman]N'N$sinništim,si₂-in-ni-iš-tim,sinništu,woman,sinništim,N,akk-x-oldbab,16,si₂-in-ni-iš-⸢tim⸣,0.1,𒍣; 𒅔; 𒉌; 𒅖; 𒁴,complete; complete; complete; complete; damaged
+P252226,akklove,41,[ip-pa-ra-qa₂-du],P252226.16.4,+naparqudu[lie on someone's back//lie down]V'V$ipparaqqadu,ip-pa-ra-qa₂-du,naparqudu,lie down,ipparaqqadu,V,akk-x-oldbab,16,[ip-pa-ra-qa₂-du],1.0,𒅁; 𒉺; 𒊏; 𒂵; 𒁺,missing; missing; missing; missing; missing
+P252226,akklove,42,sa₃-ma-an,P252226.17.1,+samānu[pest//weevil]N'N$samān,sa₃-ma-an,samānu,weevil,samān,N,akk-x-oldbab,17,sa₃-ma-an,0.0,𒍝; 𒈠; 𒀭,complete; complete; complete
+P252226,akklove,43,du-ri-im,P252226.17.2,dūrim[wall]N,du-ri-im,dūru,wall,dūrim,N,akk-x-oldbab,17,du-ri-im,0.0,𒁺; 𒊑; 𒅎,complete; complete; complete
+P252226,akklove,44,[šu-u₂],P252226.17.3,+šū[he//he]IP'IP$šū,šu-u₂,šū,he,šū,IP,akk-x-oldbab,17,[šu-u₂],1.0,𒋗; 𒌑,missing; missing
+P252226,akklove,45,šum-ma,P252226.18.1,+šumma[if//if]MOD'MOD$šumma,šum-ma,šumma,if,šumma,MOD,akk-x-oldbab,18,šum-ma,0.0,𒋳; 𒈠,complete; complete
+P252226,akklove,46,la,P252226.18.2,lā[not]MOD,la,lā,not,lā,MOD,akk-x-oldbab,18,la,0.0,𒆷,complete
+P252226,akklove,47,it-[ku-ud],P252226.18.3,+nakādu[beat//thrive]V'V$itkud,it-ku-ud,nakādu,thrive,itkud,V,akk-x-oldbab,18,it-[ku-ud],0.67,𒀉; 𒆪; 𒌓,complete; missing; missing
+P252226,akklove,48,⸢u₂-ul⸣,P252226.19.1,ul[not]MOD,u₂-ul,ul,not,ul,MOD,akk-x-oldbab,19,⸢u₂-ul⸣,0.5,𒌑; 𒌌,damaged; damaged
+P252226,akklove,49,a-wi-lum,P252226.19.2,+awīlu[man//man]N'N$awīlum,a-wi-lum,awīlu,man,awīlum,N,akk-x-oldbab,19,a-wi-lum,0.0,𒀀; 𒉿; 𒈝,complete; complete; complete
+P252226,akklove,50,⸢mi⸣-[hi-ir-šu],P252226.19.3,+mehru[copy//match]N'N$mihiršu,mi-hi-ir-šu,mehru,match,mihiršu,N,akk-x-oldbab,19,⸢mi⸣-[hi-ir-šu],0.88,𒈪; 𒄭; 𒅕; 𒋗,damaged; missing; missing; missing
+P252226,akklove,51,ma-⸢ra-at⸣,P252226.21.1,+mārtu[daughter//daughter]N'N$mārat,ma-ra-at,mārtu,daughter,mārat,N,akk-x-oldbab,21,ma-⸢ra-at⸣,0.33,𒈠; 𒊏; 𒀜,complete; damaged; damaged
+P252226,akklove,52,pu-hi,P252226.21.2,+pūhu[exchange//substitute]N'N$pūhi,pu-hi,pūhu,substitute,pūhi,N,akk-x-oldbab,21,pu-hi,0.0,𒁍; 𒄭,complete; complete
+P252226,akklove,53,wa-⸢al⸣-[da-ti],P252226.21.3,+waldu[born//born]AJ'AJ$waldāti,wa-al-da-ti,waldu,born,waldāti,AJ,akk-x-oldbab,21,wa-⸢al⸣-[da-ti],0.62,𒉿; 𒀠; 𒁕; 𒋾,complete; damaged; missing; missing
+P252226,akklove,54,i-na,P252226.22.1,+ina[in//with]PRP'PRP$ina,i-na,ina,with,ina,PRP,akk-x-oldbab,22,i-na,0.0,𒄿; 𒈾,complete; complete
+P252226,akklove,55,[la],P252226.22.2,lā[not]MOD,la,lā,not,lā,MOD,akk-x-oldbab,22,[la],1.0,𒆷,missing
+P252226,akklove,56,ši-ri-[ik-tim],P252226.22.3,+šeriktu[present//dowry]N'N$širiktim,ši-ri-ik-tim,šeriktu,dowry,širiktim,N,akk-x-oldbab,22,ši-ri-[ik-tim],0.5,𒅆; 𒊑; 𒅅; 𒁴,complete; complete; missing; missing
+P252226,akklove,57,ti-ši-i,P252226.23.1,+našû[lift//bear]V'V$tišši,ti-ši-i,našû,bear,tišši,V,akk-x-oldbab,23,ti-ši-i,0.0,𒋾; 𒅆; 𒄿,complete; complete; complete
+P252226,akklove,58,li-⸢pi⸣-it-tam,P252226.23.2,+lipittu[work-levy//mole]N'N$lipittam,li-pi-it-tam,lipittu,mole,lipittam,N,akk-x-oldbab,23,li-⸢pi⸣-it-tam,0.12,𒇷; 𒉿; 𒀉; 𒌓,complete; damaged; complete; complete
+P252226,akklove,59,[i-na],P252226.23.3,+ina[in//on]PRP'PRP$ina,i-na,ina,on,ina,PRP,akk-x-oldbab,23,[i-na],1.0,𒄿; 𒈾,missing; missing
+P252226,akklove,60,⸢pu-tim⸣,P252226.23.4,+pūtu[forehead//forehead]N'N$pūtim,pu-tim,pūtu,forehead,pūtim,N,akk-x-oldbab,23,⸢pu-tim⸣,0.5,𒁍; 𒁴,damaged; damaged
+P252226,akklove,61,a-di,P252226.24.1,+adi[until//until]PRP'SBJ$adi,a-di,adi,until,adi,PRP,akk-x-oldbab,24,a-di,0.0,𒀀; 𒁲,complete; complete
+P252226,akklove,62,⸢tu⸣-qal-la-⸢li⸣,P252226.24.2,+qalālu[be(come) light//show disrespect]V'V$tuqallalī,tu-qal-la-li,qalālu,show disrespect,tuqallalī,V,akk-x-oldbab,24,⸢tu⸣-qal-la-⸢li⸣,0.25,𒌅; 𒃲; 𒆷; 𒇷,damaged; complete; complete; damaged
+P252226,akklove,63,ta-[ab]-⸢ta⸣-aš-ši,P252226.24.3,+bâšu[be(come) ashamed//put oneself to shame]V'V$tabtaššī,ta-ab-ta-aš-ši,bâšu,put oneself to shame,tabtaššī,V,akk-x-oldbab,24,ta-[ab]-⸢ta⸣-aš-ši,0.3,𒋫; 𒀊; 𒋫; 𒀸; 𒅆,complete; missing; damaged; complete; complete
+P252226,akklove,64,lu-uq-bi-ki-im,P252226.25.1,+qabû[say//tell]V'V$luqbikkim,lu-uq-bi-ki-im,qabû,tell,luqbikkim,V,akk-x-oldbab,25,lu-uq-bi-ki-im,0.0,𒇻; 𒊌; 𒁉; 𒆠; 𒅎,complete; complete; complete; complete; complete
+P252226,akklove,65,ša,P252226.25.2,+ša[that//where]REL'SBJ$ša,ša,ša,where,ša,REL,akk-x-oldbab,25,ša,0.0,𒊭,complete
+P252226,akklove,66,aš-⸢ri⸣-[ki],P252226.25.3,+ašru[place//place]N'N$ašriki,aš-ri-ki,ašru,place,ašriki,N,akk-x-oldbab,25,aš-⸢ri⸣-[ki],0.5,𒀸; 𒊑; 𒆠,complete; damaged; missing
+P252226,akklove,67,u₂-ul,P252226.26.1,ul[not]MOD,u₂-ul,ul,not,ul,MOD,akk-x-oldbab,26,u₂-ul,0.0,𒌑; 𒌌,complete; complete
+P252226,akklove,68,te-še₂₀-em-me-en-ni,P252226.26.2,+šemû[hear//hear]V'V$tešemmênni,te-še₂₀-em-me-en-ni,šemû,hear,tešemmênni,V,akk-x-oldbab,26,te-še₂₀-em-me-en-ni,0.0,𒋼; 𒅆; 𒅎; 𒈨; 𒂗; 𒉌,complete; complete; complete; complete; complete; complete
+P252226,akklove,69,at-⸢ti⸣,P252226.26.3,+attī[you//you]IP'IP$attī,at-ti,attī,you,attī,IP,akk-x-oldbab,26,at-⸢ti⸣,0.25,𒀜; 𒋾,complete; damaged
+P252226,akklove,70,wa-ar-ku,P252226.27.1,+warku[posterity//after]N'PRP$warku,wa-ar-ku,warku,after,warku,N,akk-x-oldbab,27,wa-ar-ku,0.0,𒉿; 𒅈; 𒆪,complete; complete; complete
+P252226,akklove,71,li-ib-bi-i-ki,P252226.27.2,+libbu[interior//heart]N'N$libbīki,li-ib-bi-i-ki,libbu,heart,libbīki,N,akk-x-oldbab,27,li-ib-bi-i-ki,0.0,𒇷; 𒅁; 𒁉; 𒄿; 𒆠,complete; complete; complete; complete; complete
+P252226,akklove,72,u₂-⸢pe-e⸣,P252226.28.1,+upû[cloud//cloud]N'N$upê,u₂-pe-e,upû,cloud,upê,N,akk-x-oldbab,28,u₂-⸢pe-e⸣,0.33,𒌑; 𒉿; 𒂊,complete; damaged; damaged
+P252226,akklove,73,ra-ak-ba-ti-i-ma,P252226.28.2,+rakbu[mounted messenger//mounted]AJ'AJ$rakbātīma,ra-ak-ba-ti-i-ma,rakbu,mounted,rakbātīma,AJ,akk-x-oldbab,28,ra-ak-ba-ti-i-ma,0.0,𒊏; 𒀝; 𒁀; 𒋾; 𒄿; 𒈠,complete; complete; complete; complete; complete; complete
+P252226,akklove,74,ru-u₂-ʾa₄-am,P252226.29.1,+ruʾāmu[love//lover]N'N$ruʾām,ru-u₂-ʾa₄-am,ruʾāmu,lover,ruʾām,N,akk-x-oldbab,29,ru-u₂-ʾa₄-am,0.0,𒊒; 𒌑; 𒄩; 𒄠,complete; complete; complete; complete
+P252226,akklove,75,tu-uk-ta-na-aš-ša-di,P252226.29.2,+kašādu[reach//chase away]V'V$taktanaššadī,tu-uk-ta-na-aš-ša-di,kašādu,chase away,taktanaššadī,V,akk-x-oldbab,29,tu-uk-ta-na-aš-ša-di,0.0,𒌅; 𒊌; 𒋫; 𒈾; 𒀸; 𒊭; 𒁲,complete; complete; complete; complete; complete; complete; complete
+P252226,akklove,76,⸢et⸣-qe₂-et,P252226.31.1,+etqu[going past//going over (the limit)]AJ'AJ$etqet,et-qe₂-et,etqu,going over (the limit),etqet,AJ,akk-x-oldbab,31,⸢et⸣-qe₂-et,0.17,𒀉; 𒆠; 𒀉,damaged; complete; complete
+P252226,akklove,77,a-li,P252226.31.2,+ali[where?//where?]AV'AV$ali,a-li,ali,where?,ali,AV,akk-x-oldbab,31,a-li,0.0,𒀀; 𒇷,complete; complete
+P252226,akklove,78,bu-ur,P252226.31.3,+būru[cistern//source]N'N$būr,bu-ur,būru,source,būr,N,akk-x-oldbab,31,bu-ur,0.0,𒁍; 𒌨,complete; complete
+P252226,akklove,79,si₂-hi-i-ki,P252226.31.4,+sehû[rise up//rebellion]V'N$sihîki,si₂-hi-i-ki,sehû,rebellion,sihîki,V,akk-x-oldbab,31,si₂-hi-i-ki,0.0,𒍣; 𒄭; 𒄿; 𒆠,complete; complete; complete; complete
+P252226,akklove,80,uṣ-ṣi-i-ṣi,P252226.32.1,+wuṣṣuṣu[interrogate//ask]V'V$uṣṣiṣī,uṣ-ṣi-i-ṣi,wuṣṣuṣu,ask,uṣṣiṣī,V,akk-x-oldbab,32,uṣ-ṣi-i-ṣi,0.0,𒊻; 𒍢; 𒄿; 𒍢,complete; complete; complete; complete
+P252226,akklove,81,pa-ni-a-tim,P252226.32.2,+pānû[first//previous]AJ'AJ$pāniātim,pa-ni-a-tim,pānû,previous,pāniātim,AJ,akk-x-oldbab,32,pa-ni-a-tim,0.0,𒉺; 𒉌; 𒀀; 𒁴,complete; complete; complete; complete
+P252226,akklove,82,ki-ma,P252226.33.1,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,33,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P252226,akklove,83,A.ŠA₃{el},P252226.33.2,+eqlu[field//field]N'N$eqel,A.ŠA₃{+el},eqlu,field,eqel,N,akk-x-oldbab,33,A.ŠA₃{el},0.0,𒀀; 𒊮; 𒂖,complete; complete; complete
+P252226,akklove,84,id-ra-ni-im,P252226.33.3,+idrānu[potash//salt]N'N$idrānim,id-ra-ni-im,idrānu,salt,idrānim,N,akk-x-oldbab,33,id-ra-ni-im,0.0,𒀉; 𒊏; 𒉌; 𒅎,complete; complete; complete; complete
+P252226,akklove,85,[a]-ha-ad-du-u₂,P252226.34.1,+hadû[be(come) joyful//be(come) happy]V'V$ahaddū,a-ha-ad-du-u₂,hadû,be(come) happy,ahaddū,V,akk-x-oldbab,34,[a]-ha-ad-du-u₂,0.2,𒀀; 𒄩; 𒀜; 𒁺; 𒌑,missing; complete; complete; complete; complete
+P252226,akklove,86,ka-la-a-ma,P252226.34.2,+kalû[all//all (of it)]N'N$kalāma,ka-la-a-ma,kalû,all (of it),kalāma,N,akk-x-oldbab,34,ka-la-a-ma,0.0,𒅗; 𒆷; 𒀀; 𒈠,complete; complete; complete; complete
+P252226,akklove,87,⸢ah⸣-du-u₂,P252226.35.1,+hadû[be(come) joyful//be(come) happy]V'V$ahdu,ah-du-u₂,hadû,be(come) happy,ahdu,V,akk-x-oldbab,35,⸢ah⸣-du-u₂,0.17,𒄴; 𒁺; 𒌑,damaged; complete; complete
+P252226,akklove,88,in-ba-am,P252226.35.2,+inbu[fruit//fruit]N'N$inbam,in-ba-am,inbu,fruit,inbam,N,akk-x-oldbab,35,in-ba-am,0.0,𒅔; 𒁀; 𒄠,complete; complete; complete
+P252226,akklove,89,[a]-⸢ha-du-u₂⸣,P252226.36.1,+hadû[be(come) joyful//be(come) happy]V'V$ahaddū,a-ha-du-u₂,hadû,be(come) happy,ahaddū,V,akk-x-oldbab,36,[a]-⸢ha-du-u₂⸣,0.62,𒀀; 𒄩; 𒁺; 𒌑,missing; damaged; damaged; damaged
+P252226,akklove,90,ka-la-[a-ma],P252226.36.2,kalāma[all (of it)]N,ka-la-a-ma,kalû,all (of it),kalāma,N,akk-x-oldbab,36,ka-la-[a-ma],0.5,𒅗; 𒆷; 𒀀; 𒈠,complete; complete; missing; missing
+P252226,akklove,91,u₃,P252226.38.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,38,u₃,0.0,𒅇,complete
+P252226,akklove,92,[...],P252226.38.2,x,x,,,,,akk-x-oldbab,38,[x],1.0,x,missing
+P252226,akklove,93,pi-a-⸢am⸣,P252226.39.1,+pû[mouth//mouth]N'N$pīam,pi-a-am,pû,mouth,pīam,N,akk-x-oldbab,39,pi-a-⸢am⸣,0.17,𒉿; 𒀀; 𒄠,complete; complete; damaged
+P252226,akklove,94,[...],P252226.39.2,x,x,,,,,akk-x-oldbab,39,[x],1.0,x,missing
+P252226,akklove,95,ra-i-mu-⸢um⸣,P252226.40.1,+raʾīmu[loved//loved one]AJ'N$raʾīmum,ra-i-mu-um,raʾīmu,loved one,raʾīmum,AJ,akk-x-oldbab,40,ra-i-mu-⸢um⸣,0.12,𒊏; 𒄿; 𒈬; 𒌝,complete; complete; complete; damaged
+P252226,akklove,96,[...],P252226.40.2,x,x,,,,,akk-x-oldbab,40,[x],1.0,x,missing
+P252226,akklove,97,⸢la⸣,P252226.42.1,lā[not]MOD,la,lā,not,lā,MOD,akk-x-oldbab,42,⸢la⸣,0.5,𒆷,damaged
+P252226,akklove,98,ta(ŠA-)aš-ta-⸢ak⸣-[ka-ni,P252226.42.2,+šakānu[put//put]V'V$taštakkanī,ta-aš-ta-ak-ka-ni,šakānu,put,taštakkanī,V,akk-x-oldbab,42,taŠA-aš-ta-⸢ak⸣-[ka-ni],0.36,𒋫; 𒊭; 𒀸; 𒋫; 𒀝; 𒅗; 𒉌,complete; complete; complete; complete; damaged; missing; missing
+P252226,akklove,99,x-x]-x-nu-um,P252226.42.3,x,x-x-x-nu-um,,,,,akk-x-oldbab,42,[x-x-x]-nu-um,0.6,X; X; x; 𒉡; 𒌝,missing; missing; missing; complete; complete
+P252226,akklove,100,a-na,P252226.43.1,ana[to]PRP,a-na,ana,to,ana,PRP,akk-x-oldbab,43,a-na,0.0,𒀀; 𒈾,complete; complete
+P252226,akklove,101,pa-ti-i-⸢ki,P252226.43.2,+pattu[canal//canal]N'N$pattīki,pa-ti-i-ki,pattu,canal,pattīki,N,akk-x-oldbab,43,pa-ti-i-⸢ki⸣,0.12,𒉺; 𒋾; 𒄿; 𒆠,complete; complete; complete; damaged
+P252226,akklove,102,ma-ma-an⸣,P252226.43.3,mamman[anyone]XP,ma-ma-an,mamman,anyone,mamman,XP,akk-x-oldbab,43,⸢ma-ma-an⸣,0.5,𒈠; 𒈠; 𒀭,damaged; damaged; damaged
+P252226,akklove,103,[u₂]-ul,P252226.43.4,ul[not]MOD,u₂-ul,ul,not,ul,MOD,akk-x-oldbab,43,[u₂]-ul,0.5,𒌑; 𒌌,missing; complete
+P252226,akklove,104,i-ṭe₄-eh-<he>-ši,P252226.43.5,+ṭehû[be(come) near//come near]V'V$iṭehhēši,i-ṭe₄-eh-he-ši,ṭehû,come near,iṭehhēši,V,akk-x-oldbab,43,i-ṭe₄-eh-he-ši,0.0,𒄿; 𒋼; 𒄴; 𒄭; 𒅆,complete; complete; complete; complete; complete
+P252226,akklove,105,be-⸢la⸣-ki,P252226.44.1,+bēlu[lord//lord]N'N$bēlaki,be-la-ki,bēlu,lord,bēlaki,N,akk-x-oldbab,44,be-⸢la⸣-ki,0.17,𒁁; 𒆷; 𒆠,complete; damaged; complete
+P252226,akklove,106,e-ep-ši-e-et-ki,P252226.44.2,+epištu[deed//work]N'N$epšētki,e-ep-ši-e-et-ki,epištu,work,epšētki,N,akk-x-oldbab,44,e-ep-ši-e-et-ki,0.0,𒂊; 𒅁; 𒅆; 𒂊; 𒀉; 𒆠,complete; complete; complete; complete; complete; complete
+P252226,akklove,107,i-na,P252226.45.1,ina[in]PRP,i-na,ina,in,ina,PRP,akk-x-oldbab,45,i-na,0.0,𒄿; 𒈾,complete; complete
+P252226,akklove,108,⸢ṭa⸣-ab-tim,P252226.45.2,+ṭabtu[salt//salt]N'N$ṭabtim,ṭa-ab-tim,ṭabtu,salt,ṭabtim,N,akk-x-oldbab,45,⸢ṭa⸣-ab-tim,0.17,𒁕; 𒀊; 𒁴,damaged; complete; complete
+P252226,akklove,109,la,P252226.45.3,lā[not]MOD,la,lā,not,lā,MOD,akk-x-oldbab,45,la,0.0,𒆷,complete
+P252226,akklove,110,ta-ša-ak-ka-ni-<ni>,P252226.45.4,+šakānu[put//place]V'V$tašakkanīnni,ta-ša-ak-ka-ni-ni,šakānu,place,tašakkanīnni,V,akk-x-oldbab,45,ta-ša-ak-ka-ni-ni,0.0,𒋫; 𒊭; 𒀝; 𒅗; 𒉌; 𒉌,complete; complete; complete; complete; complete; complete
+P252226,akklove,111,A.ŠA₃-ki,P252226.46.1,+eqlu[field//field]N'N$eqelki,A.ŠA₃-ki,eqlu,field,eqelki,N,akk-x-oldbab,46,A.ŠA₃-ki,0.0,𒀀; 𒊮; 𒆠,complete; complete; complete
+P252226,akklove,112,hu-uk-ku-um,P252226.46.2,+hukkumu[understood//well-known]AJ'AJ$hukkum,hu-uk-ku-um,hukkumu,well-known,hukkum,AJ,akk-x-oldbab,46,hu-uk-ku-um,0.0,𒄷; 𒊌; 𒆪; 𒌝,complete; complete; complete; complete
+P252226,akklove,113,ša,P252226.48.1,ša[that]REL,ša,ša,that,ša,REL,akk-x-oldbab,48,ša,0.0,𒊭,complete
+P252226,akklove,114,la,P252226.48.2,lā[not]MOD,la,lā,not,lā,MOD,akk-x-oldbab,48,la,0.0,𒆷,complete
+P252226,akklove,115,tu-ub-lim,P252226.48.3,+wabālu[carry//bring]V'V$tūblīm,tu-ub-lim,wabālu,bring,tūblīm,V,akk-x-oldbab,48,tu-ub-lim,0.0,𒌅; 𒌒; 𒅆,complete; complete; complete
+P252226,akklove,116,i-na,P252226.48.4,ina[from]PRP,i-na,ina,from,ina,PRP,akk-x-oldbab,48,i-na,0.0,𒄿; 𒈾,complete; complete
+P252226,akklove,117,sa₃-as-su₂-ri-i-ki,P252226.48.5,+šassūru[womb//womb]N'N$sassūrīki,sa₃-as-su₂-ri-i-ki,šassūru,womb,sassūrīki,N,akk-x-oldbab,48,sa₃-as-su₂-ri-i-ki,0.0,𒍝; 𒊍; 𒍪; 𒊑; 𒄿; 𒆠,complete; complete; complete; complete; complete; complete
+P252226,akklove,118,ki-ma,P252226.49.1,+kīma[like//as]PRP'PRP$kīma,ki-ma,kīma,as,kīma,PRP,akk-x-oldbab,49,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P252226,akklove,119,še₂₀-er,P252226.49.2,+šīru[flesh//baby]N'N$šēr,še₂₀-er,šīru,baby,šēr,N,akk-x-oldbab,49,še₂₀-er,0.0,𒅆; 𒅕,complete; complete
+P252226,akklove,120,ni-ši,P252226.49.3,+nišu[people//men]N'N$nišī,ni-ši,nišu,men,nišī,N,akk-x-oldbab,49,ni-ši,0.0,𒉌; 𒅆,complete; complete
+P252226,akklove,121,ṭe₄-e-ma-am,P252226.49.4,+ṭēmu[(fore)thought//news]N'N$ṭēmam,ṭe₄-e-ma-am,ṭēmu,news,ṭēmam,N,akk-x-oldbab,49,ṭe₄-e-ma-am,0.0,𒋼; 𒂊; 𒈠; 𒄠,complete; complete; complete; complete
+P252226,akklove,122,a-na-ku,P252226.50.1,anāku[I]IP,a-na-ku,anāku,I,anāku,IP,akk-x-oldbab,50,a-na-ku,0.0,𒀀; 𒈾; 𒆪,complete; complete; complete
+P252226,akklove,123,iš-hi-il-ṣa-am,P252226.50.2,+išhilṣu[(pot)sherd//(pot)sherd]N'N$išhilṣam,iš-hi-il-ṣa-am,išhilṣu,(pot)sherd,išhilṣam,N,akk-x-oldbab,50,iš-hi-il-ṣa-am,0.0,𒅖; 𒄭; 𒅋; 𒍝; 𒄠,complete; complete; complete; complete; complete
+P252226,akklove,124,a-la-a-at,P252226.50.3,+laʾātu[swallow (up)//swallow]V'V$alaʾʾat,a-la-a-at,laʾātu,swallow,alaʾʾat,V,akk-x-oldbab,50,a-la-a-at,0.0,𒀀; 𒆷; 𒀀; 𒀜,complete; complete; complete; complete
+P252226,akklove,125,ka-al-ba-tam,P252226.51.1,+kalbatu[female dog//bitch]N'N$kalbatam,ka-al-ba-tam,kalbatu,bitch,kalbatam,N,akk-x-oldbab,51,ka-al-ba-tam,0.0,𒅗; 𒀠; 𒁀; 𒌓,complete; complete; complete; complete
+P252226,akklove,126,u₂-uš-ša-ar,P252226.51.2,+wašāru[sink down//release]V'V$uššar,u₂-uš-ša-ar,wašāru,release,uššar,V,akk-x-oldbab,51,u₂-uš-ša-ar,0.0,𒌑; 𒍑; 𒊭; 𒅈,complete; complete; complete; complete
+P252226,akklove,127,la-i-im,P252226.52.1,+lêmu[consumer//one who bolts down]AJ'AJ$lāʾim,la-i-im,lêmu,one who bolts down,lāʾim,AJ,akk-x-oldbab,52,la-i-im,0.0,𒆷; 𒄿; 𒅎,complete; complete; complete
+P252226,akklove,128,ab-nim,P252226.52.2,+abnu[stone//stone]N'N$abnu,ab-nim,abnu,stone,abnu,N,akk-x-oldbab,52,ab-nim,0.0,𒀊; 𒉏,complete; complete
+P252226,akklove,129,a-na,P252226.52.3,ana[to]PRP,a-na,ana,to,ana,PRP,akk-x-oldbab,52,a-na,0.0,𒀀; 𒈾,complete; complete
+P252226,akklove,130,wa-ša-ri-i-ki,P252226.52.4,+wašāru[sink down//release]V'N$wašārīki,wa-ša-ri-i-ki,wašāru,release,wašārīki,V,akk-x-oldbab,52,wa-ša-ri-i-ki,0.0,𒉿; 𒊭; 𒊑; 𒄿; 𒆠,complete; complete; complete; complete; complete
+P252226,akklove,131,ma-ti,P252226.53.1,+mati[when?//when?]AV'AV$mati,ma-ti,mati,when?,mati,AV,akk-x-oldbab,53,ma-ti,0.0,𒈠; 𒋾,complete; complete
+P252226,akklove,132,qa₂-ba-a-⸢šu⸣,P252226.53.2,+qabû[say//saying]V'N$qabâšu,qa₂-ba-a-šu,qabû,saying,qabâšu,V,akk-x-oldbab,53,qa₂-ba-a-⸢šu⸣,0.12,𒂵; 𒁀; 𒀀; 𒋗,complete; complete; complete; damaged
+P252226,akklove,133,li-iš-ku-un,P252226.53.3,+šakānu[put//place]V'V$liškun,li-iš-ku-un,šakānu,place,liškun,V,akk-x-oldbab,53,li-iš-ku-un,0.0,𒇷; 𒅖; 𒆪; 𒌦,complete; complete; complete; complete
+P252226,akklove,134,šu-ur-ru-um-ma,P252226.55.1,+šurrumma[indeed//indeed]AV'AV$šurrumma,šu-ur-ru-um-ma,šurrumma,indeed,šurrumma,AV,akk-x-oldbab,55,šu-ur-ru-um-ma,0.0,𒋗; 𒌨; 𒊒; 𒌝; 𒈠,complete; complete; complete; complete; complete
+P252226,akklove,135,at-ti,P252226.55.2,attī[you]IP,at-ti,attī,you,attī,IP,akk-x-oldbab,55,at-ti,0.0,𒀜; 𒋾,complete; complete
+P252226,akklove,136,i-nu-ma,P252226.55.3,+inūma[when//when]SBJ'SBJ$inūma,i-nu-ma,inūma,when,inūma,SBJ,akk-x-oldbab,55,i-nu-ma,0.0,𒄿; 𒉡; 𒈠,complete; complete; complete
+P252226,akklove,137,iq-ri-ba-⸢ak⸣-[ki-im],P252226.55.4,+qerēbu[be(come) close//come near]V'V$iqribakkim,iq-ri-ba-ak-ki-im,qerēbu,come near,iqribakkim,V,akk-x-oldbab,55,iq-ri-ba-⸢ak⸣-[ki-im],0.42,𒅅; 𒊑; 𒁀; 𒀝; 𒆠; 𒅎,complete; complete; complete; damaged; missing; missing
+P252226,akklove,138,ki-ma,P252226.56.1,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,56,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P252226,akklove,139,{d}bi-li-li,P252226.56.2,+Belili[]DN$,{d}bi-li-li,Belili,1,Belili,DN,akk-x-oldbab,56,{d}bi-li-li,0.0,𒀭; 𒁉; 𒇷; 𒇷,complete; complete; complete; complete
+P252226,akklove,140,ta-⸢du⸣-um-mi,P252226.56.3,+damāmu[wail//convulse]V'V$tadummī,ta-du-um-mi,damāmu,convulse,tadummī,V,akk-x-oldbab,56,ta-⸢du⸣-um-mi,0.12,𒋫; 𒁺; 𒌝; 𒈪,complete; damaged; complete; complete
+P252226,akklove,141,ta-su-ur₂-ri,P252226.57.1,+sâru[rotate//dance]V'V$tasurrī,ta-su-ur₂-ri,sâru,dance,tasurrī,V,akk-x-oldbab,57,ta-su-ur₂-ri,0.0,𒋫; 𒋢; 𒌫; 𒊑,complete; complete; complete; complete
+P252226,akklove,142,⸢ša⸣-at-tu-u₂-ri,P252226.57.2,+šāt[of//of]DET'DET$šāt&+urru[daytime//dawn]N'N$ūri,ša-at-tu-u₂-ri,šāt,of,šāt,DET,akk-x-oldbab,57,⸢ša⸣-at-tu-u₂-ri,0.1,𒊭; 𒀜; 𒌅; 𒌑; 𒊑,damaged; complete; complete; complete; complete
+P252226,akklove,143,⸢ša⸣-at-tu-u₂-ri,P252226.57.2,+šāt[of//of]DET'DET$šāt&+urru[daytime//dawn]N'N$ūri,ša-at-tu-u₂-ri,urru,dawn,ūri,N,akk-x-oldbab,57,⸢ša⸣-at-tu-u₂-ri,0.1,𒊭; 𒀜; 𒌅; 𒌑; 𒊑,damaged; complete; complete; complete; complete
+P252226,akklove,144,a-na,P252226.58.1,+ana[to//instead]PRP'PRP$ana,a-na,ana,instead,ana,PRP,akk-x-oldbab,58,a-na,0.0,𒀀; 𒈾,complete; complete
+P252226,akklove,145,ṣa-la-li-im,P252226.58.2,+ṣalālu[lie (down)//sleep]V'N$ṣalālim,ṣa-la-li-im,ṣalālu,sleep,ṣalālim,V,akk-x-oldbab,58,ṣa-la-li-im,0.0,𒍝; 𒆷; 𒇷; 𒅎,complete; complete; complete; complete
+P252226,akklove,146,te-em-mi-di,P252226.59.1,+emēdu[lean on//impose]V'V$tēmidī,te-em-mi-di,emēdu,impose,tēmidī,V,akk-x-oldbab,59,te-em-mi-di,0.0,𒋼; 𒅎; 𒈪; 𒁲,complete; complete; complete; complete
+P252226,akklove,147,ni-zi-iq-tam,P252226.59.2,+niziqtu[worry//grief]N'N$niziqtam,ni-zi-iq-tam,niziqtu,grief,niziqtam,N,akk-x-oldbab,59,ni-zi-iq-tam,0.0,𒉌; 𒍣; 𒅅; 𒌓,complete; complete; complete; complete
+P252226,akklove,148,ra-ma-⸢an⸣-[ki],P252226.59.3,+ramānu[self//self]RP'RP$ramānki,ra-ma-an-ki,ramānu,self,ramānki,RP,akk-x-oldbab,59,ra-ma-⸢an⸣-[ki],0.38,𒊏; 𒈠; 𒀭; 𒆠,complete; complete; damaged; missing

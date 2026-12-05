@@ -1,0 +1,28 @@
+text_id,project,word_index,frag,ref,inst,form,lemma_form,sense,norm,raw_pos,lang,line,signs_reading,signs_break_pct,unicode,break_info
+Q007631,rinap/rinap5,0,da-ba-bu,Q007631.6.1,dabābu[wording]N,da-ba-bu,dabābu,wording,dabābu,N,akk,6,da-ba-bu,0.0,𒁕; 𒁀; 𒁍,complete; complete; complete
+Q007631,rinap/rinap5,1,ša₂,Q007631.6.2,ša[that]REL,ša₂,ša,that,ša,REL,akk,6,ša₂,0.0,𒃻,complete
+Q007631,rinap/rinap5,2,ina,Q007631.6.3,ina[on]PRP,ina,ina,on,ina,PRP,akk,6,ina,0.0,𒀸,complete
+Q007631,rinap/rinap5,3,UGU,Q007631.6.4,muhhi[skull]N,UGU,muhhu,skull,muhhi,N,akk,6,UGU,0.0,𒌋𒅗,complete
+Q007631,rinap/rinap5,4,{giš}NA₂,Q007631.6.5,erši[bed]N,{GIŠ}NA₂,eršu,bed,erši,N,akk,6,{GIŠ}NA₂,0.0,𒄑; 𒈿,complete; complete
+Q007631,rinap/rinap5,5,ša₂,Q007631.6.6,ša[that]REL,ša₂,ša,that,ša,REL,akk,6,ša₂,0.0,𒃻,complete
+Q007631,rinap/rinap5,6,ina,Q007631.6.7,ina[on]PRP,ina,ina,on,ina,PRP,akk,6,ina,0.0,𒀸,complete
+Q007631,rinap/rinap5,7,UGU,Q007631.6.8,muhhi[skull]N,UGU,muhhu,skull,muhhi,N,akk,6,UGU,0.0,𒌋𒅗,complete
+Q007631,rinap/rinap5,8,{giš}GU.ZA,Q007631.6.9,kussî[throne]N,{GIŠ}GU.ZA,kussû,throne,kussî,N,akk,6,{GIŠ}GU.ZA,0.0,𒄑; 𒄖; 𒍝,complete; complete; complete
+Q007631,rinap/rinap5,9,ša,Q007631.6.10,ša[of]DET,ša,ša,of,ša,DET,akk,6,ša,0.0,𒊭,complete
+Q007631,rinap/rinap5,10,{d}EN,Q007631.6.11,Bel[1]DN,{d}EN,Bel,1,Bel,DN,akk,6,{d}EN,0.0,𒀭; 𒂗,complete; complete
+Q007631,rinap/rinap5,11,ša₂,Q007631.7.1,ša[that]REL,ša₂,ša,that,ša,REL,akk,7,ša₂,0.0,𒃻,complete
+Q007631,rinap/rinap5,12,ina,Q007631.7.2,ina[in]PRP,ina,ina,in,ina,PRP,akk,7,ina,0.0,𒀸,complete
+Q007631,rinap/rinap5,13,E₂,Q007631.7.3,bīt[house]N,E₂,bītu,house,bīt,N,akk,7,E₂,0.0,𒂍,complete
+Q007631,rinap/rinap5,14,AN.ŠAR₂,Q007631.7.4,Aššur[1]DN,AN.ŠAR₂,Aššur,1,Aššur,DN,akk,7,AN.ŠAR₂,0.0,𒀭; 𒊹,complete; complete
+Q007631,rinap/rinap5,15,kar-rat-u-ni,Q007631.7.5,karratūni[put down]AJ,kar-rat-u-ni,karru,put down,karratūni,AJ,akk,7,kar-rat-u-ni,0.0,𒋼𒀀; 𒋥; 𒌋; 𒉌,complete; complete; complete; complete
+Q007631,rinap/rinap5,16,pa-aš₂-šu-ṭu-u-ni,Q007631.7.6,paššuṭūni[erased]AJ,pa-aš₂-šu-ṭu-u-ni,puššuṭu,erased,paššuṭūni,AJ,akk,7,pa-aš₂-šu-ṭu-u-ni,0.0,𒉺; 𒀾; 𒋗; 𒂅; 𒌋; 𒉌,complete; complete; complete; complete; complete; complete
+Q007631,rinap/rinap5,17,MU,Q007631.8.1,šumu[name]N,MU,šumu,name,šumu,N,akk,8,MU,0.0,𒈬,complete
+Q007631,rinap/rinap5,18,ša₂,Q007631.8.2,ša[of]DET,ša₂,ša,of,ša,DET,akk,8,ša₂,0.0,𒃻,complete
+Q007631,rinap/rinap5,19,{m}AN.ŠAR₂-DU₃-A,Q007631.8.3,"Aššur-bani-apli[Ashurbanipal, king of Assyria]RN",{m}AN.ŠAR₂-DU₃-A,Aššur-bani-apli,"Ashurbanipal, king of Assyria",Aššur-bani-apli,RN,akk,8,{m}AN.ŠAR₂-DU₃-A,0.0,𒁹; 𒀭; 𒊹; 𒆕; 𒀀,complete; complete; complete; complete; complete
+Q007631,rinap/rinap5,20,ina,Q007631.8.4,ina[on]PRP,ina,ina,on,ina,PRP,akk,8,ina,0.0,𒀸,complete
+Q007631,rinap/rinap5,21,muḫ-ḫi,Q007631.8.5,muhhi[skull]N,muh-hi,muhhu,skull,muhhi,N,akk,8,muḫ-ḫi,0.0,𒌋𒅗; 𒄭,complete; complete
+Q007631,rinap/rinap5,22,ša₃-ṭir-u-ni,Q007631.8.6,šaṭiruni[written]AJ,ša₃-ṭir-u-ni,šaṭru,written,šaṭiruni,AJ,akk,8,ša₃-ṭir-u-ni,0.0,𒊮; 𒋛𒀀; 𒌋; 𒉌,complete; complete; complete; complete
+Q007631,rinap/rinap5,23,{iti}SIG₄,Q007631.9.1,Simanu[1]MN,{ITI}SIG₄,Simanu,1,Simanu,MN,akk,9,{ITI}SIG₄,0.0,𒌗; 𒋞,complete; complete
+Q007631,rinap/rinap5,24,UD.27.KAM,Q007631.9.2,u,UD.27.KAM,,,,u,akk,9,UD.⸢27⸣.KAM,0.17,𒌓; 𒎙; 𒄰,complete; damaged; complete
+Q007631,rinap/rinap5,25,lim-mu,Q007631.9.3,limmu[eponym (of year)]N,lim-mu,līmu,eponym (of year),limmu,N,akk,9,lim-mu,0.0,𒅆; 𒈬,complete; complete
+Q007631,rinap/rinap5,26,{m}a-u₂-ia-nu,Q007631.9.4,Awianu[governor of Que]PN,{m}a-u₂-ia-nu,Awianu,governor of Que,Awianu,PN,akk,9,{m}a-u₂-ia-nu,0.0,𒁹; 𒀀; 𒌑; 

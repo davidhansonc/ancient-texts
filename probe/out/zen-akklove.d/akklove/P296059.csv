@@ -1,0 +1,78 @@
+text_id,project,word_index,frag,ref,inst,form,lemma_form,sense,norm,raw_pos,lang,line,signs_reading,signs_break_pct,unicode,break_info
+P296059,akklove,0,e-re-mu,P296059.3.1,+irimmu[bead (necklace)//love-charm]N'N$erēmu,e-re-mu,irimmu,love-charm,erēmu,N,akk-x-oldbab,3,e-re-mu,0.0,𒂊; 𒊑; 𒈬,complete; complete; complete
+P296059,akklove,1,e-re-mu,P296059.3.2,erēmu[love-charm]N,e-re-mu,irimmu,love-charm,erēmu,N,akk-x-oldbab,3,e-re-mu,0.0,𒂊; 𒊑; 𒈬,complete; complete; complete
+P296059,akklove,2,qa₂-ar-na-šu,P296059.4.1,+qarnu[horn//horn]N'N$qarnāšu,qa₂-ar-na-šu,qarnu,horn,qarnāšu,N,akk-x-oldbab,4,qa₂-ar-na-šu,0.0,𒂵; 𒅈; 𒈾; 𒋗,complete; complete; complete; complete
+P296059,akklove,3,hu-ra-ṣum,P296059.4.2,+hurāṣu[gold//gold]N'N$hurāṣum,hu-ra-ṣum,hurāṣu,gold,hurāṣum,N,akk-x-oldbab,4,hu-ra-ṣum,0.0,𒄷; 𒊏; 𒍮,complete; complete; complete
+P296059,akklove,4,zi-ba-su₂(SI₂),P296059.5.1,+zibbatu[tail//tail]N'N$zibbassu,zi-ba-su₂,zibbatu,tail,zibbassu,N,akk-x-oldbab,5,zi-ba-su₂SI₂,0.0,𒍣; 𒁀; 𒍪; 𒍣,complete; complete; complete; complete
+P296059,akklove,5,uq-nu-um,P296059.5.2,+uqnû[lapis lazuli//lapis lazuli]N'N$uqnûm,uq-nu-um,uqnû,lapis lazuli,uqnûm,N,akk-x-oldbab,5,uq-nu-um,0.0,𒊌; 𒉡; 𒌝,complete; complete; complete
+P296059,akklove,6,e-lu-um,P296059.5.3,+ellu[pure//pure]AJ'AJ$ellum,e-lu-um,ellu,pure,ellum,AJ,akk-x-oldbab,5,e-lu-um,0.0,𒂊; 𒇻; 𒌝,complete; complete; complete
+P296059,akklove,7,ša-ki-in,P296059.6.1,+šaknu[placed//placed]AJ'AJ$šakin,ša-ki-in,šaknu,placed,šakin,AJ,akk-x-oldbab,6,ša-ki-in,0.0,𒊭; 𒆠; 𒅔,complete; complete; complete
+P296059,akklove,8,i-na,P296059.6.2,ina[in]PRP,i-na,ina,in,ina,PRP,akk-x-oldbab,6,i-na,0.0,𒄿; 𒈾,complete; complete
+P296059,akklove,9,li-bi-im,P296059.6.3,+libbu[interior//heart]N'N$libbim,li-bi-im,libbu,heart,libbim,N,akk-x-oldbab,6,li-bi-im,0.0,𒇷; 𒁉; 𒅎,complete; complete; complete
+P296059,akklove,10,ša,P296059.6.4,ša[of]DET,ša,ša,of,ša,DET,akk-x-oldbab,6,ša,0.0,𒊭,complete
+P296059,akklove,11,eš₄-tar₂,P296059.6.5,+Ištar[]DN$,eš₄-tar₂,Ištar,1,Ištar,DN,akk-x-oldbab,6,eš₄-tar₂,0.0,𒁹; 𒁯,complete; complete
+P296059,akklove,12,a-⸢si⸣-ši-im-⸢ma⸣,P296059.7.1,+šasû[shout//raise one's voice]V'V$assišimma,a-si-ši-im-ma,šasû,raise one's voice,assišimma,V,akk-x-oldbab,7,a-⸢si⸣-ši-im-⸢ma⸣,0.2,𒀀; 𒋛; 𒅆; 𒅎; 𒈠,complete; damaged; complete; complete; damaged
+P296059,akklove,13,u₂-ul,P296059.7.2,ul[not]MOD,u₂-ul,ul,not,ul,MOD,akk-x-oldbab,7,u₂-ul,0.0,𒌑; 𒌌,complete; complete
+P296059,akklove,14,i-tu-ra-am,P296059.7.3,+târu[turn//turn]V'V$itūram,i-tu-ra-am,târu,turn,itūram,V,akk-x-oldbab,7,i-tu-ra-am,0.0,𒄿; 𒌅; 𒊏; 𒄠,complete; complete; complete; complete
+P296059,akklove,15,a-mur-<<MA>>-ši-i-ma,P296059.8.1,+amāru[see//look]V'V$āmurma,a-mur-ši-i-ma,amāru,look,āmurma,V,akk-x-oldbab,8,a-mur-MA-ši-i-ma,0.0,𒀀; 𒄯; 𒈠; 𒅆; 𒄿; 𒈠,complete; complete; complete; complete; complete; complete
+P296059,akklove,16,u₂-ul,P296059.8.2,ul[not]MOD,u₂-ul,ul,not,ul,MOD,akk-x-oldbab,8,u₂-ul,0.0,𒌑; 𒌌,complete; complete
+P296059,akklove,17,i-pa-al-sa₃-⸢am⸣,P296059.8.3,+palāsu[look (at)//look (at)]V'V$ippalsam,i-pa-al-sa₃-am,palāsu,look (at),ippalsam,V,akk-x-oldbab,8,i-pa-al-sa₃-⸢am⸣,0.1,𒄿; 𒉺; 𒀠; 𒍝; 𒄠,complete; complete; complete; complete; damaged
+P296059,akklove,18,⸢šum⸣-ma,P296059.9.1,šumma[if]MOD,šum-ma,šumma,if,šumma,MOD,akk-x-oldbab,9,⸢šum⸣-ma,0.25,𒋳; 𒈠,damaged; complete
+P296059,akklove,19,qa₂-aš₂-da-at,P296059.9.2,+qadištu[(a type of priestess)//hierodule]N'N$qašdat,qa₂-aš₂-da-at,qadištu,hierodule,qašdat,N,akk-x-oldbab,9,qa₂-aš₂-da-at,0.0,𒂵; 𒀾; 𒁕; 𒀜,complete; complete; complete; complete
+P296059,akklove,20,li-im-qu₂-⸢ut⸣,P296059.9.3,+maqātu[fall//perish]V'V$limqut,li-im-qu₂-ut,maqātu,perish,limqut,V,akk-x-oldbab,9,li-im-qu₂-⸢ut⸣,0.12,𒇷; 𒅎; 𒆪; 𒌓,complete; complete; complete; damaged
+P296059,akklove,21,⸢da⸣-du-ša-a,P296059.10.1,+dādu[darling//sweetheart]N'N$dādušā,da-du-ša-a,dādu,sweetheart,dādušā,N,akk-x-oldbab,10,⸢da⸣-du-ša-a,0.12,𒁕; 𒁺; 𒊭; 𒀀,damaged; complete; complete; complete
+P296059,akklove,22,⸢šum⸣-ma,P296059.11.1,šumma[if]MOD,šum-ma,šumma,if,šumma,MOD,akk-x-oldbab,11,⸢šum⸣-ma,0.25,𒋳; 𒈠,damaged; complete
+P296059,akklove,23,na-di-a-at,P296059.11.2,nadīat[cloister-lady]N,na-di-a-at,nadītu,cloister-lady,nadīat,N,akk-x-oldbab,11,na-di-a-at,0.0,𒈾; 𒁲; 𒀀; 𒀜,complete; complete; complete; complete
+P296059,akklove,24,mu-pi₂-ir-ša,P296059.11.3,+muppiru[providing//provider]AJ'N$muppirša,mu-pi₂-ir-ša,muppiru,provider,muppirša,AJ,akk-x-oldbab,11,mu-pi₂-ir-ša,0.0,𒈬; 𒁉; 𒅕; 𒊭,complete; complete; complete; complete
+P296059,akklove,25,li-im-qu₂-ut,P296059.12.1,limqut[perish]V,li-im-qu₂-ut,maqātu,perish,limqut,V,akk-x-oldbab,12,li-im-qu₂-ut,0.0,𒇷; 𒅎; 𒆪; 𒌓,complete; complete; complete; complete
+P296059,akklove,26,ba-tu-ul-tum,P296059.13.1,+batultu[adolescent//nubile girl]N'N$batultum,ba-tu-ul-tum,batultu,nubile girl,batultum,N,akk-x-oldbab,13,ba-tu-ul-tum,0.0,𒁀; 𒌅; 𒌌; 𒌈,complete; complete; complete; complete
+P296059,akklove,27,ma-ra-tu,P296059.13.2,+mārtu[daughter//daughter]N'N$māratu,ma-ra-tu,mārtu,daughter,māratu,N,akk-x-oldbab,13,ma-ra-tu,0.0,𒈠; 𒊏; 𒌅,complete; complete; complete
+P296059,akklove,28,a-wi-li-im,P296059.13.3,+awīlu[man//gentleman]N'N$awīlim,a-wi-li-im,awīlu,gentleman,awīlim,N,akk-x-oldbab,13,a-wi-li-im,0.0,𒀀; 𒉿; 𒇷; 𒅎,complete; complete; complete; complete
+P296059,akklove,29,a-na,P296059.14.1,+ana[to//at]PRP'PRP$ana,a-na,ana,at,ana,PRP,akk-x-oldbab,14,a-na,0.0,𒀀; 𒈾,complete; complete
+P296059,akklove,30,ri-ig-mi-ia,P296059.14.2,+rigmu[voice//cry]N'N$rigmiya,ri-ig-mi-ia,rigmu,cry,rigmiya,N,akk-x-oldbab,14,ri-ig-mi-ia,0.0,𒊑; 𒅅; 𒈪; 𒅀,complete; complete; complete; complete
+P296059,akklove,31,a-na,P296059.15.1,ana[at]PRP,a-na,ana,at,ana,PRP,akk-x-oldbab,15,a-na,0.0,𒀀; 𒈾,complete; complete
+P296059,akklove,32,ša-gi-mi-ia,P296059.15.2,+šagīmu[roaring//shout]N'N$šagīmiya,ša-gi-mi-ia,šagīmu,shout,šagīmiya,N,akk-x-oldbab,15,ša-gi-mi-ia,0.0,𒊭; 𒄀; 𒈪; 𒅀,complete; complete; complete; complete
+P296059,akklove,33,<li>-⸢im⸣-qu₂-ut,P296059.16.1,+maqātu[fall//fall]V'V$limqut,li-im-qu₂-ut,maqātu,fall,limqut,V,akk-x-oldbab,16,li-⸢im⸣-qu₂-ut,0.12,𒇷; 𒅎; 𒆪; 𒌓,complete; damaged; complete; complete
+P296059,akklove,34,li-šu-um,P296059.16.2,+līšu[dough//dough]N'N$līšum,li-šu-um,līšu,dough,līšum,N,akk-x-oldbab,16,li-šu-um,0.0,𒇷; 𒋗; 𒌝,complete; complete; complete
+P296059,akklove,35,[ša],P296059.18.1,ša[of]DET,ša,ša,of,ša,DET,akk-x-oldbab,18,[ša],1.0,𒊭,missing
+P296059,akklove,36,qa₂-ti-ša-a,P296059.18.2,+qātu[hand//hand]N'N$qātīšā,qa₂-ti-ša-a,qātu,hand,qātīšā,N,akk-x-oldbab,18,qa₂-ti-ša-a,0.0,𒂵; 𒋾; 𒊭; 𒀀,complete; complete; complete; complete
+P296059,akklove,37,li-im-qu₂-ut,P296059.19.1,+limqut[fall]V,li-im-qu₂-ut,maqātu,fall,limqut,V,akk-x-oldbab,19,li-im-qu₂-ut,0.0,𒇷; 𒅎; 𒆪; 𒌓,complete; complete; complete; complete
+P296059,akklove,38,⸢ṣu₂⸣-ha-ru-um,P296059.19.2,+ṣuhāru[boy//little one]N'N$ṣuhārum,ṣu₂-ha-ru-um,ṣuhāru,little one,ṣuhārum,N,akk-x-oldbab,19,⸢ṣu₂⸣-ha-ru-um,0.12,𒍪; 𒄩; 𒊒; 𒌝,damaged; complete; complete; complete
+P296059,akklove,39,ša,P296059.20.1,ša[of]DET,ša,ša,of,ša,DET,akk-x-oldbab,20,ša,0.0,𒊭,complete
+P296059,akklove,40,a-hi-i-ša,P296059.20.2,+ahu[arm//arm]N'N$ahīša,a-hi-i-ša,ahu,arm,ahīša,N,akk-x-oldbab,20,a-hi-i-ša,0.0,𒀀; 𒄭; 𒄿; 𒊭,complete; complete; complete; complete
+P296059,akklove,41,⸢e⸣,P296059.21.1,ē[not]MOD,e,ē,not,ē,MOD,akk-x-oldbab,21,⸢e⸣,0.5,𒂊,damaged
+P296059,akklove,42,[ta-ar]-ku-si-im,P296059.21.2,+rakāsu[bind//attach]V'V$tarkusīm,ta-ar-ku-si-im,rakāsu,attach,tarkusīm,V,akk-x-oldbab,21,[ta-ar]-ku-si-im,0.4,𒋫; 𒅈; 𒆪; 𒋛; 𒅎,missing; missing; complete; complete; complete
+P296059,akklove,43,bi-it-ki,P296059.21.3,+bītu[house//house]N'N$bītki,bi-it-ki,bītu,house,bītki,N,akk-x-oldbab,21,bi-it-ki,0.0,𒁉; 𒀉; 𒆠,complete; complete; complete
+P296059,akklove,44,a-na,P296059.22.1,ana[at]PRP,a-na,ana,at,ana,PRP,akk-x-oldbab,22,a-na,0.0,𒀀; 𒈾,complete; complete
+P296059,akklove,45,[ri]-ik-si-im,P296059.22.2,+riksu[binding//task]N'N$riksim,ri-ik-si-im,riksu,task,riksim,N,akk-x-oldbab,22,[ri]-ik-si-im,0.25,𒊑; 𒅅; 𒋛; 𒅎,missing; complete; complete; complete
+P296059,akklove,46,[ša],P296059.22.3,ša[of]DET,ša,ša,of,ša,DET,akk-x-oldbab,22,[ša],1.0,𒊭,missing
+P296059,akklove,47,qa₂-ti-ki,P296059.22.4,+qātu[hand//hand]N'N$qātīki,qa₂-ti-ki,qātu,hand,qātīki,N,akk-x-oldbab,22,qa₂-ti-ki,0.0,𒂵; 𒋾; 𒆠,complete; complete; complete
+P296059,akklove,48,la/⸢e,P296059.23.1,lā[not]MOD,la,lā,not,lā,MOD,akk-x-oldbab,23,la/⸢e⸣,0.25,𒆷; 𒂊,complete; damaged
+P296059,akklove,49,ta⸣-[ap]-pa-[la/al]-si₂-i,P296059.23.2,+palāsu[look (at)//look (at)]V'V$tappallsī,ta-ap-pa-la-si₂-i,palāsu,look (at),tappallsī,V,akk-x-oldbab,23,⸢ta⸣-[ap]-pa-[la]/[al]-si₂-i,0.5,𒋫; 𒀊; 𒉺; 𒆷; 𒀠; 𒍣; 𒄿,damaged; missing; complete; missing; missing; complete; complete
+P296059,akklove,50,ki-ma,P296059.24.1,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,24,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P296059,akklove,51,šu-⸢um-ma⸣-ni-im,P296059.24.2,+šummannu[halter//halter]N'N$šummannim,šu-um-ma-ni-im,šummannu,halter,šummannim,N,akk-x-oldbab,24,šu-⸢um-ma⸣-ni-im,0.2,𒋗; 𒌝; 𒈠; 𒉌; 𒅎,complete; damaged; damaged; complete; complete
+P296059,akklove,52,i-ta-ap-la-si-ni,P296059.24.3,+palāsu[look (at)//look (at)]V'V$itaplasīnni,i-ta-ap-la-si-ni,palāsu,look (at),itaplasīnni,V,akk-x-oldbab,24,i-ta-ap-la-si-ni,0.0,𒄿; 𒋫; 𒀊; 𒆷; 𒋛; 𒉌,complete; complete; complete; complete; complete; complete
+P296059,akklove,53,ki-ma,P296059.25.1,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,25,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P296059,akklove,54,bu-ri-im,P296059.25.2,būrim[(bull) calf]N,bu-ri-im,būru,(bull) calf,būrim,N,akk-x-oldbab,25,bu-ri-im,0.0,𒁍; 𒊑; 𒅎,complete; complete; complete
+P296059,akklove,55,lu-i-ki-ni,P296059.25.3,+lêku[lick (up)//lick (up)]V'V$luʾʾikīnni,lu-i-ki-ni,lêku,lick (up),luʾʾikīnni,V,akk-x-oldbab,25,lu-i-ki-ni,0.0,𒇻; 𒄿; 𒆠; 𒉌,complete; complete; complete; complete
+P296059,akklove,56,a-mi-ni,P296059.26.1,ammīni[why?]AV,a-mi-ni,ammīni,why?,ammīni,AV,akk-x-oldbab,26,a-mi-ni,0.0,𒀀; 𒈪; 𒉌,complete; complete; complete
+P296059,akklove,57,ra-mi,P296059.26.2,râmī[love]'N,ra-mi,râmu,love,râmī,V,akk-x-oldbab,26,ra-mi,0.0,𒊏; 𒈪,complete; complete
+P296059,akklove,58,ki-ma,P296059.26.3,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,26,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P296059,akklove,59,pa-ar-[ši]-gi-im,P296059.26.4,+paršīgu[headdress//paršīgu-cover]N'N$paršīgim,pa-ar-ši-gi-im,paršīgu,paršīgu-cover,paršīgim,N,akk-x-oldbab,26,pa-ar-[ši]-gi-im,0.2,𒉺; 𒅈; 𒅆; 𒄀; 𒅎,complete; complete; missing; complete; complete
+P296059,akklove,60,ta-ar-ku-si,P296059.27.1,+rakāsu[bind//cover]V'V$tarkusī,ta-ar-ku-si,rakāsu,cover,tarkusī,V,akk-x-oldbab,27,ta-ar-ku-si,0.0,𒋫; 𒅈; 𒆪; 𒋛,complete; complete; complete; complete
+P296059,akklove,61,re-eš-ki,P296059.27.2,+rēšu[head//head]N'N$rēški,re-eš-ki,rēšu,head,rēški,N,akk-x-oldbab,27,re-eš-ki,0.0,𒊑; 𒌍; 𒆠,complete; complete; complete
+P296059,akklove,62,ki-ma,P296059.28.1,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,28,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P296059,akklove,63,⸢ne₂⸣-ba-[hi]-im,P296059.28.2,+nēbehu[band//belt]N'N$nēbahim,ne₂-ba-hi-im,nēbehu,belt,nēbahim,N,akk-x-oldbab,28,⸢ne₂⸣-ba-[hi]-im,0.38,𒉌; 𒁀; 𒄭; 𒅎,damaged; complete; missing; complete
+P296059,akklove,64,te-⸢zi-hi⸣-ma,P296059.29.1,+ezēhu[gird on//girdle]V'V$tēzihīma,te-zi-hi-ma,ezēhu,girdle,tēzihīma,V,akk-x-oldbab,29,te-⸢zi-hi⸣-ma,0.25,𒋼; 𒍣; 𒄭; 𒈠,complete; damaged; damaged; complete
+P296059,akklove,65,⸢qa₂⸣-[ab]-⸢la⸣-ki,P296059.29.2,+qablu[hips//loins]N'N$qablaki,qa₂-ab-la-ki,qablu,loins,qablaki,N,akk-x-oldbab,29,⸢qa₂⸣-[ab]-⸢la⸣-ki,0.5,𒂵; 𒀊; 𒆷; 𒆠,damaged; missing; damaged; complete
+P296059,akklove,66,⸢ṣi₂⸣-[ha-ti]-ia,P296059.30.1,+ṣīhtu[laughter//love-making]N'N$ṣīhātiya,ṣi₂-ha-ti-ia,ṣīhtu,love-making,ṣīhātiya,N,akk-x-oldbab,30,⸢ṣi₂⸣-[ha-ti]-ia,0.62,𒍣; 𒄩; 𒋾; 𒅀,damaged; missing; missing; complete
+P296059,akklove,67,⸢ki-ma⸣,P296059.30.2,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,30,⸢ki-ma⸣,0.5,𒆠; 𒈠,damaged; damaged
+P296059,akklove,68,ša-am-ni-im,P296059.30.3,šamnim[oil]N,ša-am-ni-im,šamnu,oil,šamnim,N,akk-x-oldbab,30,ša-am-ni-im,0.0,𒊭; 𒄠; 𒉌; 𒅎,complete; complete; complete; complete
+P296059,akklove,69,⸢na⸣-ši,P296059.31.1,x,na-ši,,,,,akk-x-oldbab,31,⸢na⸣-ši,0.25,𒈾; 𒅆,damaged; complete
+P296059,akklove,70,[i]-⸢ni⸣-ki,P296059.31.2,+niāku[have sexual intercourse//have sexual intercourse]V'V$inīkki,i-ni-ki,niāku,have sexual intercourse,inīkki,V,akk-x-oldbab,31,[i]-⸢ni⸣-ki,0.5,𒄿; 𒉌; 𒆠,missing; damaged; complete
+P296059,akklove,71,[al]-⸢ki⸣-ma,P296059.32.1,+alāku[go//come]V'V$alkīma,al-ki-ma,alāku,come,alkīma,V,akk-x-oldbab,32,[al]-⸢ki⸣-ma,0.5,𒀠; 𒆠; 𒈠,missing; damaged; complete
+P296059,akklove,72,[a]-⸢na⸣,P296059.32.2,ana[to]PRP,a-na,ana,to,ana,PRP,akk-x-oldbab,32,[a]-⸢na⸣,0.75,𒀀; 𒈾,missing; damaged
+P296059,akklove,73,ṣe-ri-ia,P296059.32.3,ṣēriya[upon]'PRP,ṣe-ri-ia,ṣēru,upon,ṣēriya,N,akk-x-oldbab,32,ṣe-ri-ia,0.0,𒍢; 𒊑; 𒅀,complete; complete; complete
+P296059,akklove,74,[x-x-x],P296059.33.1,x,x-x-x,,,,,akk-x-oldbab,33,[x-x-x],1.0,X; X; X,missing; missing; missing
+P296059,akklove,75,iš-im-⸢ma,P296059.33.2,x,iš-im-ma,,,,,akk-x-oldbab,33,iš-im-⸢ma⸣,0.17,𒅖; 𒅎; 𒈠,complete; complete; damaged
+P296059,akklove,76,šu⸣-mi-⸢im⸣,P296059.33.3,+šumu[name//name]N'N$šumim,šu-mi-im,šumu,name,šumim,N,akk-x-oldbab,33,⸢šu⸣-mi-⸢im⸣,0.33,𒋗; 𒈪; 𒅎,damaged; complete; damaged

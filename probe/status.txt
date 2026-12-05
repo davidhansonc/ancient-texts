@@ -1,0 +1,17 @@
+nederhof.html 200 1404 text/html https://mjn.host.cs.st-andrews.ac.uk/egyptian/texts/
+nederhof-corpus.html 403 153 text/html https://mjn.host.cs.st-andrews.ac.uk/egyptian/texts/corpus/
+syriac-corpus-tree.json 403 279 application/json; charset=utf-8 https://api.github.com/repos/srophe/syriac-corpus/git/trees/main
+oracc-munich-json.html 500 620 text/html; charset=iso-8859-1 http://oracc.ub.uni-muenchen.de/json/
+oracc-munich-akklove.zip 200 2194305 application/zip http://oracc.ub.uni-muenchen.de/json/akklove.zip
+zen-akklove.zip 200 193589 application/octet-stream https://zenodo.org/records/24336925/files/akklove.zip?download=1
+sefaria-mishnah-berakhot.json 200 2991 application/json; charset=utf-8 https://huggingface.co/api/models/Sefaria/database_export/tree/main/json/Mishnah/Seder%20Zeraim/Mishnah%20Berakhot?recursive=1
+sefaria-talmud.json 200 180822 application/json; charset=utf-8 https://huggingface.co/api/models/Sefaria/database_export/tree/main/json/Talmud?recursive=1
+sefaria-midrash.json 200 220 application/json; charset=utf-8 https://huggingface.co/api/models/Sefaria/database_export/tree/main/json/Midrash?recursive=0
+sefaria-second-temple.json 200 48880 application/json; charset=utf-8 https://huggingface.co/api/models/Sefaria/database_export/tree/main/json/Second%20Temple?recursive=1
+sefaria-tosefta.json 200 235 application/json; charset=utf-8 https://huggingface.co/api/models/Sefaria/database_export/tree/main/json/Tosefta?recursive=0
+sefaria-schema-berakhot.json 200 31605 text/plain; charset=utf-8 https://huggingface.co/Sefaria/database_export/resolve/main/schemas/Berakhot.json
+sefaria-schema-mberakhot.json 200 4058 text/plain; charset=utf-8 https://huggingface.co/Sefaria/database_export/resolve/main/schemas/Mishnah_Berakhot.json
+ebible-grclxx.zip 200 1675334 application/zip https://ebible.org/Scriptures/grclxx_usfm.zip
+ebible-brenton.zip 200 1424111 application/zip https://ebible.org/Scriptures/eng-Brenton_usfm.zip
+coptic-doc.xml 404 14 text/plain; charset=utf-8 https://raw.githubusercontent.com/CopticScriptorium/corpora/master/abraham/shenoute.abraham_TEI/abraham.our.father.XL93-94.tt
+betamasaheft-works.json 403 279 application/json; charset=utf-8 https://api.github.com/repos/BetaMasaheft/works/git/trees/master

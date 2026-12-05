@@ -1,0 +1,91 @@
+text_id,project,word_index,frag,ref,inst,form,lemma_form,sense,norm,raw_pos,lang,line,signs_reading,signs_break_pct,unicode,break_info
+P285640,akklove,0,{d}EN.KI,P285640.3.1,+Enki[]DN$,{d}EN.KI,Enki,1,Enki,DN,akk-x-oldakk,3,{d}EN.KI,0.0,𒀭; 𒂗; 𒆠,complete; complete; complete
+P285640,akklove,1,ir-e-ma-am,P285640.3.2,+irimmu[bead (necklace)//love-charm]N'N$irʾemam,ir-e-ma-am,irimmu,love-charm,irʾemam,N,akk-x-oldakk,3,ir-e-ma-am,0.0,𒅕; 𒂊; 𒈠; 𒄠,complete; complete; complete; complete
+P285640,akklove,2,e₃-ra-am,P285640.4.1,+râmu[love//love]V'V$erâm,e₃-ra-am,râmu,love,erâm,V,akk-x-oldakk,4,e₃-ra-am,0.0,𒌓𒁺; 𒊏; 𒄠,complete; complete; complete
+P285640,akklove,3,ir-e-mu-um,P285640.5.1,+irimmu[bead (necklace)//love-charm]N'N$irʾēmum,ir-e-mu-um,irimmu,love-charm,irʾēmum,N,akk-x-oldakk,5,ir-e-mu-um,0.0,𒅕; 𒂊; 𒈬; 𒌝,complete; complete; complete; complete
+P285640,akklove,4,DUMU,P285640.5.2,+māru[son//son]N'N$meraʾ,DUMU,māru,son,meraʾ,N,akk-x-oldakk,5,DUMU,0.0,𒌉,complete
+P285640,akklove,5,{d}INANA,P285640.5.3,+Ištar[]DN$,{d}INANA,Ištar,1,Ištar,DN,akk-x-oldakk,5,{d}INANA,0.0,𒀭; 𒈹,complete; complete
+P285640,akklove,6,in,P285640.6.1,+ina[in//in]PRP'PRP$in,in,ina,in,in,PRP,akk-x-oldakk,6,in,0.0,𒅔,complete
+P285640,akklove,7,sa₃-qi₃-[śa/śu,P285640.6.2,+sāqu[thigh//lap]N'N$sāqīša,sa₃-qi₃-śa,sāqu,lap,sāqīša,N,akk-x-oldakk,6,sa₃-qi₃-[śa]/[śu],0.5,𒍝; 𒄀; 𒊓; 𒋢,complete; complete; missing; missing
+P285640,akklove,8,u-ša]-⸢ab⸣,P285640.6.3,+wašābu[sit (down)//sit (down)]V'V$uššab,u-ša-ab,wašābu,sit (down),uššab,V,akk-x-oldakk,6,[u-ša]-⸢ab⸣,0.83,𒌋; 𒊭; 𒀊,missing; missing; damaged
+P285640,akklove,9,in,P285640.7.1,in[in]PRP,in,ina,in,in,PRP,akk-x-oldakk,7,in,0.0,𒅔,complete
+P285640,akklove,10,ru-uh₂-⸢ti⸣,P285640.7.2,+ruʾtu[spittle//sap]N'N$ruhti,ru-uh₂-ti,ruʾtu,sap,ruhti,N,akk-x-oldakk,7,ru-uh₂-⸢ti⸣,0.17,𒊒; 𒌔; 𒋾,complete; complete; damaged
+P285640,akklove,11,[ka₃-na]-ak-tim,P285640.7.3,+kanaktu[(an incense-bearing tree)//incense-tree]N'N$kanaktim,ka₃-na-ak-tim,kanaktu,incense-tree,kanaktim,N,akk-x-oldakk,7,[ka₃-na]-ak-tim,0.5,𒂵; 𒈾; 𒀝; 𒁴,missing; missing; complete; complete
+P285640,akklove,12,u₂-ta₂-ra,P285640.8.1,+târu[turn//turn]V'V$uttara,u₂-ta₂-ra,târu,turn,uttara,V,akk-x-oldakk,8,u₂-ta₂-ra,0.0,𒌑; 𒁕; 𒊏,complete; complete; complete
+P285640,akklove,13,wa-⸢ar-da⸣-ta₂,P285640.8.2,+wardatu[girl//maiden]N'N$wardatā,wa-ar-da-ta₂,wardatu,maiden,wardatā,N,akk-x-oldakk,8,wa-⸢ar-da⸣-ta₂,0.25,𒉿; 𒅈; 𒁕; 𒁕,complete; damaged; damaged; complete
+P285640,akklove,14,da-mi₃-iq-ta₂,P285640.9.1,+damqu[good//beautiful]AJ'AJ$damiqtā,da-mi₃-iq-ta₂,damqu,beautiful,damiqtā,AJ,akk-x-oldakk,9,da-mi₃-iq-ta₂,0.0,𒁕; 𒈨; 𒅅; 𒁕,complete; complete; complete; complete
+P285640,akklove,15,tu-uh₂-ta₂-na-ma,P285640.9.2,+hanāmu[thrive//bloom]V'V$tuhtannamā,tu-uh₂-ta₂-na-ma,hanāmu,bloom,tuhtannamā,V,akk-x-oldakk,9,tu-uh₂-ta₂-na-ma,0.0,𒌅; 𒌔; 𒁕; 𒈾; 𒈠,complete; complete; complete; complete; complete
+P285640,akklove,16,ki-ri₂-śum,P285640.10.1,+kirû[(fruit) plantation//garden]N'N$kirîśum,ki-ri₂-śum,kirû,garden,kirîśum,N,akk-x-oldakk,10,ki-ri₂-śum,0.0,𒆠; 𒌷; 𒋳,complete; complete; complete
+P285640,akklove,17,tu-ur₄-da,P285640.10.2,+warādu[go down//come down]V'V$tūrdā,tu-ur₄-da,warādu,come down,tūrdā,V,akk-x-oldakk,10,tu-ur₄-da,0.0,𒌅; 𒌴; 𒁕,complete; complete; complete
+P285640,akklove,18,tu-ur₄-da-ma,P285640.11.1,+warādu[go down//come down]V'V$tūrdāma,tu-ur₄-da-ma,warādu,come down,tūrdāma,V,akk-x-oldakk,11,tu-ur₄-da-ma,0.0,𒌅; 𒌴; 𒁕; 𒈠,complete; complete; complete; complete
+P285640,akklove,19,a-na,P285640.11.2,+ana[to]PRP'PRP$ana,a-na,ana,to,ana,PRP,akk-x-oldakk,11,a-na,0.0,𒀀; 𒈾,complete; complete
+P285640,akklove,20,{giš}KIRI₆,P285640.11.3,+kirû[(fruit) plantation//garden]N'N$kirîm,{giš}KIRI₆,kirû,garden,kirîm,N,akk-x-oldakk,11,{giš}KIRI₆,0.0,𒄑; 𒊬,complete; complete
+P285640,akklove,21,ru-uh₂-ti,P285640.12.1,ruhti[sap]N,ru-uh₂-ti,ruʾtu,sap,ruhti,N,akk-x-oldakk,12,ru-uh₂-ti,0.0,𒊒; 𒌔; 𒋾,complete; complete; complete
+P285640,akklove,22,ka₃-na-ak-tim,P285640.12.2,kanaktim[incense-tree]N,ka₃-na-ak-tim,kanaktu,incense-tree,kanaktim,N,akk-x-oldakk,12,ka₃-na-ak-tim,0.0,𒂵; 𒈾; 𒀝; 𒁴,complete; complete; complete; complete
+P285640,akklove,23,ti-ip-ta₂-at-qa₂,P285640.13.1,+patāqu[drink//drink]V'V$tiptatqā,ti-ip-ta₂-at-qa₂,patāqu,drink,tiptatqā,V,akk-x-oldakk,13,ti-ip-ta₂-at-qa₂,0.0,𒋾; 𒅁; 𒁕; 𒀜; 𒂵,complete; complete; complete; complete; complete
+P285640,akklove,24,a-hu-uzₓ(EŠ),P285640.14.1,+ahāzu[take//seize]V'V$āhuz,a-hu-uzₓ(EŠ),ahāzu,seize,āhuz,V,akk-x-oldakk,14,a-hu-uzₓ(EŠ),0.0,𒀀; 𒄷; 𒌍,complete; complete; complete
+P285640,akklove,25,pa₂-ki,P285640.14.2,+pû[mouth//mouth]N'N$pâki,pa₂-ki,pû,mouth,pâki,N,akk-x-oldakk,14,pa₂-ki,0.0,𒁀; 𒆠,complete; complete
+P285640,akklove,26,ša,P285640.14.3,+ša[of//of]DET'DET$ša,ša,ša,of,ša,DET,akk-x-oldakk,14,ša,0.0,𒊭,complete
+P285640,akklove,27,ru-qa₂-tim,P285640.14.4,+ruʾtu[spittle//sap]N'N$ruqātim,ru-qa₂-tim,ruʾtu,sap,ruqātim,N,akk-x-oldakk,14,ru-qa₂-tim,0.0,𒊒; 𒂵; 𒁴,complete; complete; complete
+P285640,akklove,28,a-hu-uzₓ(EŠ),P285640.15.1,āhuz[seize]V,a-hu-uzₓ(EŠ),ahāzu,seize,āhuz,V,akk-x-oldakk,15,a-hu-uzₓ(EŠ),0.0,𒀀; 𒄷; 𒌍,complete; complete; complete
+P285640,akklove,29,bu-ra-ma-ti,P285640.15.2,+burrumu[multicolored//shining]AJ'AJ$burramāti,bu-ra-ma-ti,burrumu,shining,burramāti,AJ,akk-x-oldakk,15,bu-ra-ma-ti,0.0,𒁍; 𒊏; 𒈠; 𒋾,complete; complete; complete; complete
+P285640,akklove,30,e-ne₂-ki,P285640.16.1,+īnu[eye//eye]N'N$ēnēki,e-ne₂-ki,īnu,eye,ēnēki,N,akk-x-oldakk,16,e-ne₂-ki,0.0,𒂊; 𒉌; 𒆠,complete; complete; complete
+P285640,akklove,31,a-hu-uzₓ(EŠ),P285640.17.1,āhuz[seize]V,a-hu-uzₓ(EŠ),ahāzu,seize,āhuz,V,akk-x-oldakk,17,a-hu-uzₓ(EŠ),0.0,𒀀; 𒄷; 𒌍,complete; complete; complete
+P285640,akklove,32,ur₄-ki,P285640.17.2,+ūru[pudenda//vulva]N'N$ūrki,ur₄-ki,ūru,vulva,ūrki,N,akk-x-oldakk,17,ur₄-ki,0.0,𒌴; 𒆠,complete; complete
+P285640,akklove,33,ša,P285640.18.1,ša[of]DET,ša,ša,of,ša,DET,akk-x-oldakk,18,ša,0.0,𒊭,complete
+P285640,akklove,34,ši-na-tim,P285640.18.2,+šīnātu[urine//urine]N'N$šīnātim,ši-na-tim,šīnātu,urine,šīnātim,N,akk-x-oldakk,18,ši-na-tim,0.0,𒅆; 𒈾; 𒁴,complete; complete; complete
+P285640,akklove,35,a-aš₂-hi-iṭ,P285640.19.1,+šahāṭu[jump (on)//leap]V'V$ašhiṭ,a-aš₂-hi-iṭ,šahāṭu,leap,ašhiṭ,V,akk-x-oldakk,19,a-aš₂-hi-iṭ,0.0,𒀀; 𒀾; 𒄭; 𒀉,complete; complete; complete; complete
+P285640,akklove,36,ki-ri₂-is₂,P285640.19.2,+kirû[(fruit) plantation//garden]N'N$kirîs,ki-ri₂-is₂,kirû,garden,kirîs,N,akk-x-oldakk,19,ki-ri₂-is₂,0.0,𒆠; 𒌷; 𒅖,complete; complete; complete
+P285640,akklove,37,{d}EN.ZU,P285640.20.1,+Sîn[]DN$,{d}EN.ZU,Sîn,1,Sîn,DN,akk-x-oldakk,20,{d}EN.ZU,0.0,𒀭; 𒂗; 𒍪,complete; complete; complete
+P285640,akklove,38,ab-tuq₃,P285640.21.1,+batāqu[cut off//cut]V'V$abtuq,ab-tuq₃,batāqu,cut,abtuq,V,akk-x-oldakk,21,ab-tuq₃,0.0,𒀊; 𒂁,complete; complete
+P285640,akklove,39,{giš}ASAL₂,P285640.21.2,+ṣarbatu[poplar//poplar]N'N$ṣarbatam,{giš}ASAL₂,ṣarbatu,poplar,ṣarbatam,N,akk-x-oldakk,21,{giš}ASAL₂,0.0,𒄑; X,complete; complete
+P285640,akklove,40,u-me-is₂-sa,P285640.23.1,+ūmu[day//day]N'N$ūmessa,u-me-is₂-sa,ūmu,day,ūmessa,N,akk-x-oldakk,23,u-me-is₂-sa,0.0,𒌋; 𒈨; 𒅖; 𒊓,complete; complete; complete; complete
+P285640,akklove,41,du-ri-ni,P285640.24.1,+duāru[surround//encircle]V'V$dūrīnni,du-ri-ni,duāru,encircle,dūrīnni,V,akk-x-oldakk,24,du-ri-ni,0.0,𒁺; 𒊑; 𒉌,complete; complete; complete
+P285640,akklove,42,i-ta₂-as-ka₃-ri-ni,P285640.24.2,+ina[in]PRP$&+taskarinnu[box tree//box tree]N'N$taskarinnī,i-ta₂-as-ka₃-ri-ni,ina,in,ina,PRP,akk-x-oldakk,24,i-ta₂-as-ka₃-ri-ni,0.0,𒄿; 𒁕; 𒊍; 𒂵; 𒊑; 𒉌,complete; complete; complete; complete; complete; complete
+P285640,akklove,43,i-ta₂-as-ka₃-ri-ni,P285640.24.2,+ina[in]PRP$&+taskarinnu[box tree//box tree]N'N$taskarinnī,i-ta₂-as-ka₃-ri-ni,taskarinnu,box tree,taskarinnī,N,akk-x-oldakk,24,i-ta₂-as-ka₃-ri-ni,0.0,𒄿; 𒁕; 𒊍; 𒂵; 𒊑; 𒉌,complete; complete; complete; complete; complete; complete
+P285640,akklove,44,ki,P285640.25.1,+kī[like//as]PRP'PRP$kī,ki,kī,as,kī,PRP,akk-x-oldakk,25,ki,0.0,𒆠,complete
+P285640,akklove,45,SIPA,P285640.25.2,+rēʾû[shepherd//shepherd]N'N$rēʾûm,SIPA,rēʾû,shepherd,rēʾûm,N,akk-x-oldakk,25,SIPA,0.0,𒉺𒇻,complete
+P285640,akklove,46,i₃-du-ru,P285640.25.3,+duāru[surround//encircle]V'V$idurru,i₃-du-ru,duāru,encircle,idurru,V,akk-x-oldakk,25,i₃-du-ru,0.0,𒉌; 𒁺; 𒊒,complete; complete; complete
+P285640,akklove,47,ṣa-nam,P285640.25.4,+ṣēnu[flock//flock]N'N$ṣānam,ṣa-nam,ṣēnu,flock,ṣānam,N,akk-x-oldakk,25,ṣa-nam,0.0,𒍝; 𒉆,complete; complete
+P285640,akklove,48,UZ₃,P285640.26.1,+enzu[goat//goat]N'N$enzum,UZ₃,enzu,goat,enzum,N,akk-x-oldakk,26,UZ₃,0.0,𒍚,complete
+P285640,akklove,49,ka₃-lu-ma-sa,P285640.26.2,+kalūmatu[lamb//kid]N'N$kalūmassa,ka₃-lu-ma-sa,kalūmatu,kid,kalūmassa,N,akk-x-oldakk,26,ka₃-lu-ma-sa,0.0,𒂵; 𒇻; 𒈠; 𒊓,complete; complete; complete; complete
+P285640,akklove,50,U₈,P285640.26.3,+lahru[sheep//ewe]N'N$lahrum,U₈,lahru,ewe,lahrum,N,akk-x-oldakk,26,U₈,0.0,𒇇,complete
+P285640,akklove,51,SILA₄-[sa₃],P285640.26.4,+puhādu[lamb//lamb]N'N$puhāssa,SILA₄-sa₃,puhādu,lamb,puhāssa,N,akk-x-oldakk,26,SILA₄-[sa₃],0.5,𒃢; 𒍝,complete; missing
+P285640,akklove,52,a-ta₂-num₂,P285640.27.1,+atānu[she-ass//donkey mare]N'N$atānum,a-ta₂-num₂,atānu,donkey mare,atānum,N,akk-x-oldakk,27,a-ta₂-num₂,0.0,𒀀; 𒁕; 𒈝,complete; complete; complete
+P285640,akklove,53,mu-ra-aś,P285640.27.2,+mūru[young animal//donkey foal]N'N$mūraś,mu-ra-aś,mūru,donkey foal,mūraś,N,akk-x-oldakk,27,mu-ra-aś,0.0,𒈬; 𒊏; 𒀾,complete; complete; complete
+P285640,akklove,54,se-er-gu-a,P285640.28.1,+šergû[adorned//adorned]AJ'AJ$sergūʾā,se-er-gu-a,šergû,adorned,sergūʾā,AJ,akk-x-oldakk,28,se-er-gu-a,0.0,𒋛; 𒅕; 𒄖; 𒀀,complete; complete; complete; complete
+P285640,akklove,55,i-da-śu,P285640.28.2,+idu[arm//arm]N'N$idāśu,i-da-śu,idu,arm,idāśu,N,akk-x-oldakk,28,i-da-śu,0.0,𒄿; 𒁕; 𒋢,complete; complete; complete
+P285640,akklove,56,I₃,P285640.29.1,+šamnu[oil//oil]N'N$šamnum,I₃,šamnu,oil,šamnum,N,akk-x-oldakk,29,I₃,0.0,𒉌,complete
+P285640,akklove,57,u₃,P285640.29.2,+u[and//and]CNJ'CNJ$u,u₃,u,and,u,CNJ,akk-x-oldakk,29,u₃,0.0,𒅇,complete
+P285640,akklove,58,ti-bu-ut-tum,P285640.29.3,+tibbuttu[(a musical instrument)//harp]N'N$tibbuttum,ti-bu-ut-tum,tibbuttu,harp,tibbuttum,N,akk-x-oldakk,29,ti-bu-ut-tum,0.0,𒋾; 𒁍; 𒌓; 𒌈,complete; complete; complete; complete
+P285640,akklove,59,śa-ap-ta₂-śu,P285640.30.1,+šaptu[lip//lip]N'N$šaptāšu,śa-ap-ta₂-śu,šaptu,lip,šaptāšu,N,akk-x-oldakk,30,śa-ap-ta₂-śu,0.0,𒊓; 𒀊; 𒁕; 𒋢,complete; complete; complete; complete
+P285640,akklove,60,a-sa₃-am,P285640.31.1,+ašnu[(a bowl)//cup]N'N$asam,a-sa₃-am,ašnu,cup,asam,N,akk-x-oldakk,31,a-sa₃-am,0.0,𒀀; 𒍝; 𒄠,complete; complete; complete
+P285640,akklove,61,I₃,P285640.31.2,+šamnu[oil//oil]N'N$šamnim,I₃,šamnu,oil,šamnim,N,akk-x-oldakk,31,I₃,0.0,𒉌,complete
+P285640,akklove,62,in,P285640.31.3,in[in]PRP,in,ina,in,in,PRP,akk-x-oldakk,31,in,0.0,𒅔,complete
+P285640,akklove,63,qa₂-ti-śu,P285640.31.4,+qātu[hand//hand]N'N$qātīśu,qa₂-ti-śu,qātu,hand,qātīśu,N,akk-x-oldakk,31,qa₂-ti-śu,0.0,𒂵; 𒋾; 𒋢,complete; complete; complete
+P285640,akklove,64,a-sa₃-am,P285640.32.1,asam[cup]N,a-sa₃-am,ašnu,cup,asam,N,akk-x-oldakk,32,a-sa₃-am,0.0,𒀀; 𒍝; 𒄠,complete; complete; complete
+P285640,akklove,65,i-ri-nim,P285640.32.2,+erēnu[cedar//cedar fragrance]N'N$irīnim,i-ri-nim,erēnu,cedar fragrance,irīnim,N,akk-x-oldakk,32,i-ri-nim,0.0,𒄿; 𒊑; 𒉏,complete; complete; complete
+P285640,akklove,66,in,P285640.32.3,in[in]PRP,in,ina,in,in,PRP,akk-x-oldakk,32,in,0.0,𒅔,complete
+P285640,akklove,67,bu-di₃-śu,P285640.32.4,+būdu[shoulder//shoulder]N'N$būdīśu,bu-di₃-śu,būdu,shoulder,būdīśu,N,akk-x-oldakk,32,bu-di₃-śu,0.0,𒁍; 𒋾; 𒋢,complete; complete; complete
+P285640,akklove,68,ir-e-mu,P285640.33.1,+irimmu[bead (necklace)//love-charm]N'N$irʾēmū,ir-e-mu,irimmu,love-charm,irʾēmū,N,akk-x-oldakk,33,ir-e-mu,0.0,𒅕; 𒂊; 𒈬,complete; complete; complete
+P285640,akklove,69,u₂-da-bi-bu-śi-ma,P285640.33.2,+dabābu[speak//persuade]V'V$udabbibūśima,u₂-da-bi-bu-śi-ma,dabābu,persuade,udabbibūśima,V,akk-x-oldakk,33,u₂-da-bi-bu-śi-ma,0.0,𒌑; 𒁕; 𒁉; 𒁍; 𒋛; 𒈠,complete; complete; complete; complete; complete; complete
+P285640,akklove,70,u₃,P285640.34.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldakk,34,u₃,0.0,𒅇,complete
+P285640,akklove,71,iš-ku-nu-śi,P285640.34.2,+šakānu[put//drive]V'V$iškunūśi,iš-ku-nu-śi,šakānu,drive,iškunūśi,V,akk-x-oldakk,34,iš-ku-nu-śi,0.0,𒅖; 𒆪; 𒉡; 𒋛,complete; complete; complete; complete
+P285640,akklove,72,a-na,P285640.34.3,ana[to]PRP,a-na,ana,to,ana,PRP,akk-x-oldakk,34,a-na,0.0,𒀀; 𒈾,complete; complete
+P285640,akklove,73,mu-hu-tim,P285640.34.4,+mahhūtu[female ecstatic//ecstasy]N'N$muhhūtim,mu-hu-tim,mahhūtu,ecstasy,muhhūtim,N,akk-x-oldakk,34,mu-hu-tim,0.0,𒈬; 𒄷; 𒁴,complete; complete; complete
+P285640,akklove,74,a-hu-uzₓ(EŠ),P285640.35.1,āhuz[seize]V,a-hu-uzₓ(EŠ),ahāzu,seize,āhuz,V,akk-x-oldakk,35,a-hu-uzₓ(EŠ),0.0,𒀀; 𒄷; 𒌍,complete; complete; complete
+P285640,akklove,75,pa₂-ki,P285640.35.2,pâki[mouth]N,pa₂-ki,pû,mouth,pâki,N,akk-x-oldakk,35,pa₂-ki,0.0,𒁀; 𒆠,complete; complete
+P285640,akklove,76,ša,P285640.35.3,ša[of]DET,ša,ša,of,ša,DET,akk-x-oldakk,35,ša,0.0,𒊭,complete
+P285640,akklove,77,da-di₃,P285640.35.4,+dādu[darling//lust]N'N$dādī,da-di₃,dādu,lust,dādī,N,akk-x-oldakk,35,da-di₃,0.0,𒁕; 𒋾,complete; complete
+P285640,akklove,78,{d}INANA,P285640.36.1,Ištar[1]DN,{d}INANA,Ištar,1,Ištar,DN,akk-x-oldakk,36,{d}INANA,0.0,𒀭; 𒈹,complete; complete
+P285640,akklove,79,u₃,P285640.36.2,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldakk,36,u₃,0.0,𒅇,complete
+P285640,akklove,80,{d}iš-ha-ra,P285640.36.3,+Išhara[]DN$,{d}iš-ha-ra,Išhara,1,Išhara,DN,akk-x-oldakk,36,{d}iš-ha-ra,0.0,𒀭; 𒅖; 𒄩; 𒊏,complete; complete; complete; complete
+P285640,akklove,81,u₃-tam₂-me-ki,P285640.37.1,+tamû[swear//conjure]V'V$utammēki,u₃-tam₂-me-ki,tamû,conjure,utammēki,V,akk-x-oldakk,37,u₃-tam₂-me-ki,0.0,𒅇; 𒁮; 𒈨; 𒆠,complete; complete; complete; complete
+P285640,akklove,82,a-di₄,P285640.38.1,+adi[until//until]SBJ'SBJ$adi,a-di₄,adi,until,adi,SBJ,akk-x-oldakk,38,a-di₄,0.0,𒀀; 𒌉,complete; complete
+P285640,akklove,83,ṣa-wa-ar-śu,P285640.38.2,+ṣawāru[neck//neck]N'N$ṣawārśu,ṣa-wa-ar-śu,ṣawāru,neck,ṣawārśu,N,akk-x-oldakk,38,ṣa-wa-ar-śu,0.0,𒍝; 𒉿; 𒅈; 𒋢,complete; complete; complete; complete
+P285640,akklove,84,u₃,P285640.39.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldakk,39,u₃,0.0,𒅇,complete
+P285640,akklove,85,ṣa-wa-ar-ki,P285640.39.2,+ṣawāru[neck//neck]N'N$ṣawārki,ṣa-wa-ar-ki,ṣawāru,neck,ṣawārki,N,akk-x-oldakk,39,ṣa-wa-ar-ki,0.0,𒍝; 𒉿; 𒅈; 𒆠,complete; complete; complete; complete
+P285640,akklove,86,la,P285640.40.1,+lā[not//not]MOD'MOD$lā,la,lā,not,lā,MOD,akk-x-oldakk,40,la,0.0,𒆷,complete
+P285640,akklove,87,e-tam₂-da,P285640.40.2,+emēdu[lean on//continually join together]V'V$ettāmdā,e-tam₂-da,emēdu,continually join together,ettāmdā,V,akk-x-oldakk,40,e-tam₂-da,0.0,𒂊; 𒁮; 𒁕,complete; complete; complete
+P285640,akklove,88,la,P285640.41.1,lā[not]MOD,la,lā,not,lā,MOD,akk-x-oldakk,41,la,0.0,𒆷,complete
+P285640,akklove,89,ta₂-pa₂-ša-hi-ni,P285640.41.2,+pašāhu[cool down//find peace]V'V$tapaššahīni,ta₂-pa₂-ša-hi-ni,pašāhu,find peace,tapaššahīni,V,akk-x-oldakk,41,ta₂-pa₂-ša-hi-ni,0.0,𒁕; 𒁀; 𒊭; 𒄭; 𒉌,complete; complete; complete; complete; complete

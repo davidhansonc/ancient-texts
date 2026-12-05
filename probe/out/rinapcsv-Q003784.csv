@@ -1,0 +1,30 @@
+text_id,project,word_index,frag,ref,inst,form,lemma_form,sense,norm,raw_pos,lang,line,signs_reading,signs_break_pct,unicode,break_info
+Q003784,rinap/rinap5,0,x,Q003784.4.1,u,x,,,,u,akk,4,[x],1.0,x,missing
+Q003784,rinap/rinap5,1,[...],Q003784.4.2,u,x,,,,u,akk,4,[x],1.0,x,missing
+Q003784,rinap/rinap5,2,x,Q003784.5.1,u,x,,,,u,akk,5,[x],1.0,x,missing
+Q003784,rinap/rinap5,3,[...],Q003784.5.2,u,x,,,,u,akk,5,[x],1.0,x,missing
+Q003784,rinap/rinap5,4,⸢it⸣-[...],Q003784.6.1,u,it-x,,,,u,akk,6,⸢it⸣-[x],0.75,𒀉; x,damaged; missing
+Q003784,rinap/rinap5,5,a-⸢na⸣,Q003784.7.1,ana[to]PRP,a-na,ana,to,ana,PRP,akk,7,a-⸢na⸣,0.25,𒀀; 𒈾,complete; damaged
+Q003784,rinap/rinap5,6,[...],Q003784.7.2,u,x,,,,u,akk,7,[x],1.0,x,missing
+Q003784,rinap/rinap5,7,{m}um-[man-i-gaš,Q003784.8.1,"Ummanigaš[Humban-nikas II, king of Elam]RN",{m}um-man-i-gaš,Ummanigaš,"Humban-nikas II, king of Elam",Ummanigaš,RN,akk,8,{m}um-[man-i-gaš],0.6,𒁹; 𒌝; 𒎙; 𒄿; 𒁉,complete; complete; missing; missing; missing
+Q003784,rinap/rinap5,8,...],Q003784.8.2,u,x,,,,u,akk,8,[x],1.0,x,missing
+Q003784,rinap/rinap5,9,ša,Q003784.9.1,ša[who]REL,ša,ša,who,ša,REL,akk,9,ša,0.0,𒊭,complete
+Q003784,rinap/rinap5,10,⸢in-nab⸣-[tu,Q003784.9.2,innabtu[run away]V,in-nab-tu,abātu,run away,innabtu,V,akk,9,⸢in-nab⸣-[tu],0.67,𒅔; 𒀮; 𒌅,damaged; damaged; missing
+Q003784,rinap/rinap5,11,...],Q003784.9.3,u,x,,,,u,akk,9,[x],1.0,x,missing
+Q003784,rinap/rinap5,12,qe₂-reb,Q003784.10.1,qereb[interior]N,qe₂-reb,qerbu,interior,qereb,N,akk,10,qe₂-reb,0.0,𒆠; 𒆗,complete; complete
+Q003784,rinap/rinap5,13,{uru}⸢šu⸣-[ša₂-an,Q003784.10.2,Šušan[Susa]SN,{URU}šu-ša₂-an,Šušan,Susa,Šušan,SN,akk,10,{URU}⸢šu⸣-[ša₂-an],0.62,𒌷; 𒋗; 𒃻; 𒀭,complete; damaged; missing; missing
+Q003784,rinap/rinap5,14,...],Q003784.10.3,u,x,,,,u,akk,10,[x],1.0,x,missing
+Q003784,rinap/rinap5,15,u₂-še-rib-⸢šu₂⸣,Q003784.11.1,ušēribšu[make enter]V,u₂-še-rib-šu₂,erēbu,make enter,ušēribšu,V,akk,11,u₂-še-rib-⸢šu₂⸣,0.12,𒌑; 𒊺; 𒆗; 𒋙,complete; complete; complete; damaged
+Q003784,rinap/rinap5,16,[...],Q003784.11.2,u,x,,,,u,akk,11,[x],1.0,x,missing
+Q003784,rinap/rinap5,17,ina,Q003784.12.1,ina[on]PRP,ina,ina,on,ina,PRP,akk,12,ina,0.0,𒀸,complete
+Q003784,rinap/rinap5,18,{giš}GU.ZA,Q003784.12.2,kussî[throne]N,{GIŠ}GU.ZA,kussû,throne,kussî,N,akk,12,{GIŠ}GU.ZA,0.0,𒄑; 𒄖; 𒍝,complete; complete; complete
+Q003784,rinap/rinap5,19,{m}te-⸢um⸣-[man,Q003784.12.3,Teumman[king of Elam]RN,{m}te-um-man,Teumman,king of Elam,Teumman,RN,akk,12,{m}te-⸢um⸣-[man],0.38,𒁹; 𒋼; 𒌝; 𒎙,complete; complete; damaged; missing
+Q003784,rinap/rinap5,20,u₂-še-šib,Q003784.12.4,ušēšib[make sit]V,u₂-še-šib,wašābu,make sit,ušēšib,V,akk,12,[u₂-še-šib],1.0,𒌑; 𒊺; 𒈨,missing; missing; missing
+Q003784,rinap/rinap5,21,...],Q003784.12.5,u,x,,,,u,akk,12,[x],1.0,x,missing
+Q003784,rinap/rinap5,22,{giš}GIGIR.MEŠ,Q003784.13.1,narkabāti[chariot]N,{GIŠ}GIGIR.MEŠ,narkabtu,chariot,narkabāti,N,akk,13,{GIŠ}GIGIR.MEŠ,0.0,𒄑; 𒇀; 𒎌,complete; complete; complete
+Q003784,rinap/rinap5,23,{giš}ṣu-um-⸢bi⸣,Q003784.13.2,ṣumbī[wagon]N,{GIŠ}ṣu-um-bi,ṣumbu,wagon,ṣumbī,N,akk,13,{GIŠ}ṣu-um-⸢bi⸣,0.12,𒄑; 𒍮; 𒌝; 𒁉,complete; complete; complete; damaged
+Q003784,rinap/rinap5,24,[...],Q003784.13.3,u,x,,,,u,akk,13,[x],1.0,x,missing
+Q003784,rinap/rinap5,25,ŠEŠ,Q003784.18.1,ahi[brother]N,ŠEŠ,ahu,brother,ahi,N,akk,18,ŠEŠ,0.0,𒋀,complete
+Q003784,rinap/rinap5,26,nak-⸢ri⸣,Q003784.18.2,nakri[hostile]AJ,nak-ri,nakru,hostile,nakri,AJ,akk,18,nak-⸢ri⸣,0.25,𒅘; 𒊑,complete; damaged
+Q003784,rinap/rinap5,27,[...],Q003784.18.3,u,x,,,,u,akk,18,[x],1.0,x,missing
+Q003784,rinap/rinap5,28,uš-te-eš-še-⸢ru⸣-[ni,Q003784.19.1,uštēšerūni[go straight ahead]V,uš-te-eš-še-ru-ni,ešēru,go straight ahead,uštēšerūni,V,akk,19,uš-te-eš-še-⸢ru⸣

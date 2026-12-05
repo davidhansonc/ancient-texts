@@ -1,0 +1,428 @@
+text_id,project,word_index,frag,ref,inst,form,lemma_form,sense,norm,raw_pos,lang,line,signs_reading,signs_break_pct,unicode,break_info
+P392087,akklove,0,⸢uz⸣-zu-uk-tam,P392087.4.1,x,uz-zu-uk-tam,,,,,akk-x-oldbab,4,⸢uz⸣-zu-uk-tam,0.12,𒊻; 𒍪; 𒊌; 𒌓,damaged; complete; complete; complete
+P392087,akklove,1,li-di-na-⸢am⸣,P392087.4.2,+nadānu[give//give]V'V$liddinam,li-di-na-am,nadānu,give,liddinam,V,akk-x-oldbab,4,li-di-na-⸢am⸣,0.12,𒇷; 𒁲; 𒈾; 𒄠,complete; complete; complete; damaged
+P392087,akklove,2,u₃,P392087.5.1,+u[and//and]CNJ'CNJ$u,u₃,u,and,u,CNJ,akk-x-oldbab,5,u₃,0.0,𒅇,complete
+P392087,akklove,3,hi-me-tim,P392087.5.2,+himētu[butter//ghee]N'N$himētim,hi-me-tim,himētu,ghee,himētim,N,akk-x-oldbab,5,hi-me-tim,0.0,𒄭; 𒈨; 𒁴,complete; complete; complete
+P392087,akklove,4,da-⸢di⸣-ka,P392087.5.3,+dādu[darling//passion]N'N$dādīka,da-di-ka,dādu,passion,dādīka,N,akk-x-oldbab,5,da-⸢di⸣-ka,0.17,𒁕; 𒁲; 𒅗,complete; damaged; complete
+P392087,akklove,5,e-ru-ub,P392087.6.1,+erēbu[enter//enter]V'V$ērub,e-ru-ub,erēbu,enter,ērub,V,akk-x-oldbab,6,e-ru-ub,0.0,𒂊; 𒊒; 𒌒,complete; complete; complete
+P392087,akklove,6,i-hu-ur-ši-im,P392087.6.2,+ina[in]PRP$&+huršu[(kitchen) storeroom//pantry]N'N$huršim,i-hu-ur-ši-im,ina,in,ina,PRP,akk-x-oldbab,6,i-hu-ur-ši-im,0.0,𒄿; 𒄷; 𒌨; 𒅆; 𒅎,complete; complete; complete; complete; complete
+P392087,akklove,7,i-hu-ur-ši-im,P392087.6.2,+ina[in]PRP$&+huršu[(kitchen) storeroom//pantry]N'N$huršim,i-hu-ur-ši-im,huršu,pantry,huršim,N,akk-x-oldbab,6,i-hu-ur-ši-im,0.0,𒄿; 𒄷; 𒌨; 𒅆; 𒅎,complete; complete; complete; complete; complete
+P392087,akklove,8,i-ba-lum,P392087.7.1,+ina[in]PRP$&+balu[without//without]PRP'PRP$balum,i-ba-lum,ina,in,ina,PRP,akk-x-oldbab,7,i-ba-lum,0.0,𒄿; 𒁀; 𒈝,complete; complete; complete
+P392087,akklove,9,i-ba-lum,P392087.7.1,+ina[in]PRP$&+balu[without//without]PRP'PRP$balum,i-ba-lum,balu,without,balum,PRP,akk-x-oldbab,7,i-ba-lum,0.0,𒄿; 𒁀; 𒈝,complete; complete; complete
+P392087,akklove,10,a-ka-lim,P392087.7.2,+akālu[eat//eating]V'N$akālim,a-ka-lim,akālu,eating,akālim,V,akk-x-oldbab,7,a-ka-lim,0.0,𒀀; 𒅗; 𒅆,complete; complete; complete
+P392087,akklove,11,ṣa-la-a-ku,P392087.7.3,+ṣallu[sleeping//sleeping]AJ'AJ$ṣallāku,ṣa-la-a-ku,ṣallu,sleeping,ṣallāku,AJ,akk-x-oldbab,7,ṣa-la-a-ku,0.0,𒍝; 𒆷; 𒀀; 𒆪,complete; complete; complete; complete
+P392087,akklove,12,⸢mu⸣-ra-mi-ik-ti,P392087.8.1,+murammiktu[washbasin//washbasin]N'N$murammiktī,mu-ra-mi-ik-ti,murammiktu,washbasin,murammiktī,N,akk-x-oldbab,8,⸢mu⸣-ra-mi-ik-ti,0.1,𒈬; 𒊏; 𒈪; 𒅅; 𒋾,damaged; complete; complete; complete; complete
+P392087,akklove,13,i-di-ni,P392087.8.2,+ina[in]PRP$&+dīnu[legal decision//judgment]N'N$dīni,i-di-ni,ina,in,ina,PRP,akk-x-oldbab,8,i-di-ni,0.0,𒄿; 𒁲; 𒉌,complete; complete; complete
+P392087,akklove,14,i-di-ni,P392087.8.2,+ina[in]PRP$&+dīnu[legal decision//judgment]N'N$dīni,i-di-ni,dīnu,judgment,dīni,N,akk-x-oldbab,8,i-di-ni,0.0,𒄿; 𒁲; 𒉌,complete; complete; complete
+P392087,akklove,15,di-a-ni,P392087.8.3,+diānu[judge//judging]V'N$diāni,di-a-ni,diānu,judging,diāni,V,akk-x-oldbab,8,di-a-ni,0.0,𒁲; 𒀀; 𒉌,complete; complete; complete
+P392087,akklove,16,mi-nam,P392087.9.1,+mīnu[what?//what?]QP'QP$mīnam,mi-nam,mīnu,what?,mīnam,QP,akk-x-oldbab,9,mi-nam,0.0,𒈪; 𒉆,complete; complete
+P392087,akklove,17,ep-še₂₀-e-ti-i-ma,P392087.9.2,+epšu[made//do]AJ'V$epšētīma,ep-še₂₀-e-ti-i-ma,epšu,do,epšētīma,AJ,akk-x-oldbab,9,ep-še₂₀-e-ti-i-ma,0.0,𒅁; 𒅆; 𒂊; 𒋾; 𒄿; 𒈠,complete; complete; complete; complete; complete; complete
+P392087,akklove,18,i-ba-lum,P392087.10.1,+ina[in]PRP$&balu[without]PRP,i-ba-lum,ina,in,ina,PRP,akk-x-oldbab,10,i-ba-lum,0.0,𒄿; 𒁀; 𒈝,complete; complete; complete
+P392087,akklove,19,i-ba-lum,P392087.10.1,+ina[in]PRP$&balu[without]PRP,i-ba-lum,balu,without,balum,PRP,akk-x-oldbab,10,i-ba-lum,0.0,𒄿; 𒁀; 𒈝,complete; complete; complete
+P392087,akklove,20,a-ka-lim,P392087.10.2,akālim[eating]'N,a-ka-lim,akālu,eating,akālim,V,akk-x-oldbab,10,a-ka-lim,0.0,𒀀; 𒅗; 𒅆,complete; complete; complete
+P392087,akklove,21,ṣa-⸢la-at⸣,P392087.10.3,+ṣallu[sleeping//sleeping]AJ'AJ$ṣallāt,ṣa-la-at,ṣallu,sleeping,ṣallāt,AJ,akk-x-oldbab,10,ṣa-⸢la-at⸣,0.33,𒍝; 𒆷; 𒀜,complete; damaged; damaged
+P392087,akklove,22,ki-ma,P392087.11.1,+kīma[like//like]PRP'PRP$kīma,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,11,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P392087,akklove,23,ha-aš-hu-ri-im,P392087.11.2,+hašhūru[apple (tree)//apple]N'N$hašhūrim,ha-aš-hu-ri-im,hašhūru,apple,hašhūrim,N,akk-x-oldbab,11,ha-aš-hu-ri-im,0.0,𒄩; 𒀸; 𒄷; 𒊑; 𒅎,complete; complete; complete; complete; complete
+P392087,akklove,24,ša,P392087.11.3,+ša[of//of]DET'DET$ša,ša,ša,of,ša,DET,akk-x-oldbab,11,ša,0.0,𒊭,complete
+P392087,akklove,25,si₂-ma(ZA);-a-ni-im,P392087.11.4,+simānu[(right) occasion//ripeness]N'N$simānim,si₂-ma-a-ni-im,simānu,ripeness,simānim,N,akk-x-oldbab,11,si₂-maZAa-ni-im,0.0,𒍣; 𒈠; 𒍝; 𒀀; 𒉌; 𒅎,complete; complete; complete; complete; complete; complete
+P392087,akklove,26,ša,P392087.12.1,+ša[that//that]REL'REL$ša,ša,ša,that,ša,REL,akk-x-oldbab,12,ša,0.0,𒊭,complete
+P392087,akklove,27,i-pa-an,P392087.12.2,+ina[in]PRP$&+pānu[front//beginning]N'N$pān,i-pa-an,ina,in,ina,PRP,akk-x-oldbab,12,i-pa-an,0.0,𒄿; 𒉺; 𒀭,complete; complete; complete
+P392087,akklove,28,i-pa-an,P392087.12.2,+ina[in]PRP$&+pānu[front//beginning]N'N$pān,i-pa-an,pānu,beginning,pān,N,akk-x-oldbab,12,i-pa-an,0.0,𒄿; 𒉺; 𒀭,complete; complete; complete
+P392087,akklove,29,ša-tim,P392087.12.3,+šattu[year//year]N'N$šattim,ša-tim,šattu,year,šattim,N,akk-x-oldbab,12,ša-tim,0.0,𒊭; 𒁴,complete; complete
+P392087,akklove,30,it-bu-⸢ku⸣,P392087.12.4,+tabāku[pour (out)//heap up]V'V$itbuku,it-bu-ku,tabāku,heap up,itbuku,V,akk-x-oldbab,12,it-bu-⸢ku⸣,0.17,𒀉; 𒁍; 𒆪,complete; complete; damaged
+P392087,akklove,31,i-ni-ib-šu,P392087.13.1,+inbu[fruit//fruit]N'N$inibšu,i-ni-ib-šu,inbu,fruit,inibšu,N,akk-x-oldbab,13,i-ni-ib-šu,0.0,𒄿; 𒉌; 𒅁; 𒋗,complete; complete; complete; complete
+P392087,akklove,32,i-ba-a-u₂-⸢ma⸣,P392087.13.2,+bâʾu[go along//pass over]V'V$ibāʾūma,i-ba-a-u₂-ma,bâʾu,pass over,ibāʾūma,V,akk-x-oldbab,13,i-ba-a-u₂-⸢ma⸣,0.1,𒄿; 𒁀; 𒀀; 𒌑; 𒈠,complete; complete; complete; complete; damaged
+P392087,akklove,33,bi-ir-qu₂,P392087.14.1,+berqu[lightning (flash)//lightning]N'N$birqu,bi-ir-qu₂,berqu,lightning,birqu,N,akk-x-oldbab,14,bi-ir-qu₂,0.0,𒁉; 𒅕; 𒆪,complete; complete; complete
+P392087,akklove,34,ša,P392087.14.2,ša[of]DET,ša,ša,of,ša,DET,akk-x-oldbab,14,ša,0.0,𒊭,complete
+P392087,akklove,35,{d}IM,P392087.14.3,+Adad[]DN$,{d}IM,Adad,1,Adad,DN,akk-x-oldbab,14,{d}IM,0.0,𒀭; 𒅎,complete; complete
+P392087,akklove,36,i-na,P392087.14.4,+ina[in//over]PRP'PRP$ina,i-na,ina,over,ina,PRP,akk-x-oldbab,14,i-na,0.0,𒄿; 𒈾,complete; complete
+P392087,akklove,37,ṣe₂-ri;-šu,P392087.14.5,+ṣēru[back//upon]N'PRP$ṣērišu,ṣe₂-ri-šu,ṣēru,upon,ṣērišu,N,akk-x-oldbab,14,ṣe₂-rišu,0.0,𒍣; 𒊑; 𒋗,complete; complete; complete
+P392087,akklove,38,ma,P392087.15.1,+mā[what!//indeed]J'J$mā,ma,mā,indeed,mā,J,akk-x-oldbab,15,ma,0.0,𒈠,complete
+P392087,akklove,39,ib-ta,P392087.15.2,+bâʾu[go along//pass over]V'V$ibtāʾ,ib-ta,bâʾu,pass over,ibtāʾ,V,akk-x-oldbab,15,ib-ta,0.0,𒅁; 𒋫,complete; complete
+P392087,akklove,40,bi-ir-qum,P392087.15.3,+berqu[lightning (flash)//lightning]N'N$birqum,bi-ir-qum,berqu,lightning,birqum,N,akk-x-oldbab,15,bi-ir-qum,0.0,𒁉; 𒅕; 𒄣,complete; complete; complete
+P392087,akklove,41,ša,P392087.16.1,ša[of]DET,ša,ša,of,ša,DET,akk-x-oldbab,16,ša,0.0,𒊭,complete
+P392087,akklove,42,ṣi₂-ha-tim,P392087.16.2,+ṣīhtu[laughter//love-making]N'N$ṣīhātim,ṣi₂-ha-tim,ṣīhtu,love-making,ṣīhātim,N,akk-x-oldbab,16,ṣi₂-ha-tim,0.0,𒍣; 𒄩; 𒁴,complete; complete; complete
+P392087,akklove,43,e-li-ia,P392087.16.3,+eli[on//over]PRP'PRP$eliya,e-li-ia,eli,over,eliya,PRP,akk-x-oldbab,16,e-li-ia,0.0,𒂊; 𒇷; 𒅀,complete; complete; complete
+P392087,akklove,44,ki-ma,P392087.17.1,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,17,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P392087,akklove,45,šu-bu-ul-tim,P392087.17.2,"+šubultu[ear, spike (of corn)//ear of corn]N'N$šubultim",šu-bu-ul-tim,šubultu,ear of corn,šubultim,N,akk-x-oldbab,17,šu-bu-ul-tim,0.0,𒋗; 𒁍; 𒌌; 𒁴,complete; complete; complete; complete
+P392087,akklove,46,ša,P392087.17.3,ša[of]DET,ša,ša,of,ša,DET,akk-x-oldbab,17,ša,0.0,𒊭,complete
+P392087,akklove,47,la,P392087.17.4,+lā[not//not]MOD'MOD$lā,la,lā,not,lā,MOD,akk-x-oldbab,17,la,0.0,𒆷,complete
+P392087,akklove,48,si₂;-ma-ni-im,P392087.17.5,+simānu[(right) occasion//appropriate time]N'N$simānim,si₂-ma-ni-im,simānu,appropriate time,simānim,N,akk-x-oldbab,17,si₂ma-ni-im,0.0,𒍣; 𒈠; 𒉌; 𒅎,complete; complete; complete; complete
+P392087,akklove,49,šu-pu-uk-tam,P392087.18.1,+šupuktu[heap//heap (of grain)]N'N$šupuktam,šu-pu-uk-tam,šupuktu,heap (of grain),šupuktam,N,akk-x-oldbab,18,šu-pu-uk-tam,0.0,𒋗; 𒁍; 𒊌; 𒌓,complete; complete; complete; complete
+P392087,akklove,50,it-tal-ku,P392087.18.2,+alāku[go//turn into]V'V$ittalku,it-tal-ku,alāku,turn into,ittalku,V,akk-x-oldbab,18,it-tal-ku,0.0,𒀉; 𒊑; 𒆪,complete; complete; complete
+P392087,akklove,51,u₃,P392087.19.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,19,u₃,0.0,𒅇,complete
+P392087,akklove,52,ki-ma,P392087.19.2,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,19,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P392087,akklove,53,e-re-eb,P392087.19.3,+erbu[income//income]N'N$ereb,e-re-eb,erbu,income,ereb,N,akk-x-oldbab,19,e-re-eb,0.0,𒂊; 𒊑; 𒅁,complete; complete; complete
+P392087,akklove,54,⸢ša-tim⸣,P392087.19.4,šattim[year]N,ša-tim,šattu,year,šattim,N,akk-x-oldbab,19,⸢ša-tim⸣,0.5,𒊭; 𒁴,damaged; damaged
+P392087,akklove,55,i-su-u₂-hu,P392087.20.1,+nasāhu[tear out//deduct]V'V$issuhū,i-su-u₂-hu,nasāhu,deduct,issuhū,V,akk-x-oldbab,20,i-su-u₂-hu,0.0,𒄿; 𒋢; 𒌑; 𒄷,complete; complete; complete; complete
+P392087,akklove,56,lu;-šu-[x-x]-⸢x-x⸣,P392087.20.2,x,lu-šu-x-x-x-x,,,,,akk-x-oldbab,20,lušu-[x-x]-⸢x-x⸣,0.5,𒇻; 𒋗; X; X; X; X,complete; complete; missing; missing; damaged; damaged
+P392087,akklove,57,im-ta-al-ku-ma,P392087.21.1,+malāku[discuss//consult]V'V$imtalkūma,im-ta-al-ku-ma,malāku,consult,imtalkūma,V,akk-x-oldbab,21,im-ta-al-ku-ma,0.0,𒅎; 𒋫; 𒀠; 𒆪; 𒈠,complete; complete; complete; complete; complete
+P392087,akklove,58,⸢it-ti⸣,P392087.21.2,+itti[with//with]PRP'PRP$itti,it-ti,itti,with,itti,PRP,akk-x-oldbab,21,⸢it-ti⸣,0.5,𒀉; 𒋾,damaged; damaged
+P392087,akklove,59,[x]-⸢x⸣;-šu,P392087.21.3,x,x-x-šu,,,,,akk-x-oldbab,21,[x]-⸢x⸣šu,0.5,X; X; 𒋗,missing; damaged; complete
+P392087,akklove,60,i-li-ku,P392087.22.1,+alāku[go//travel]V'V$illikū,i-li-ku,alāku,travel,illikū,V,akk-x-oldbab,22,i-li-ku,0.0,𒄿; 𒇷; 𒆪,complete; complete; complete
+P392087,akklove,61,ha-ra-na-am,P392087.22.2,+harrānu[way//road]N'N$harrānam,ha-ra-na-am,harrānu,road,harrānam,N,akk-x-oldbab,22,ha-ra-na-am,0.0,𒄩; 𒊏; 𒈾; 𒄠,complete; complete; complete; complete
+P392087,akklove,62,⸢a⸣-na-ku,P392087.23.1,+anāku[I//I]IP'IP$anāku,a-na-ku,anāku,I,anāku,IP,akk-x-oldbab,23,⸢a⸣-na-ku,0.17,𒀀; 𒈾; 𒆪,damaged; complete; complete
+P392087,akklove,63,a-na,P392087.23.2,+ana[to//to]PRP'PRP$ana,a-na,ana,to,ana,PRP,akk-x-oldbab,23,a-na,0.0,𒀀; 𒈾,complete; complete
+P392087,akklove,64,ma-ri-im,P392087.23.3,+māru[son//darling]N'N$mārim,ma-ri-im,māru,darling,mārim,N,akk-x-oldbab,23,ma-ri-im,0.0,𒈠; 𒊑; 𒅎,complete; complete; complete
+P392087,akklove,65,⸢li⸣-[x-x],P392087.23.4,x,li-x-x,,,,,akk-x-oldbab,23,⸢li⸣-[x-x],0.83,𒇷; X; X,damaged; missing; missing
+P392087,akklove,66,x-⸢ku⸣-tam,P392087.24.1,x,x-ku-tam,,,,,akk-x-oldbab,24,[x]-⸢ku⸣-tam,0.5,x; 𒆪; 𒌓,missing; damaged; complete
+P392087,akklove,67,a-si,P392087.24.2,x,a-si,,,,,akk-x-oldbab,24,a-si,0.0,𒀀; 𒋛,complete; complete
+P392087,akklove,68,x-(x),P392087.24.3,x,x-x,,,,,akk-x-oldbab,24,[x-x],1.0,x; x,missing; missing
+P392087,akklove,69,⸢i⸣-ni-⸢im⸣,P392087.24.4,+īnu[eye//eye]N'N$īnim,i-ni-im,īnu,eye,īnim,N,akk-x-oldbab,24,⸢i⸣-ni-⸢im⸣,0.33,𒄿; 𒉌; 𒅎,damaged; complete; damaged
+P392087,akklove,70,⸢u₂-la⸣,P392087.25.1,+ula[not//not]MOD'MOD$ula,u₂-la,ula,not,ula,MOD,akk-x-oldbab,25,⸢u₂-la⸣,0.5,𒌑; 𒆷,damaged; damaged
+P392087,akklove,71,i-še-a-am,P392087.25.2,+šêʾu[seek (out)//seek (out)]V'V$išeʾʾam,i-še-a-am,šêʾu,seek (out),išeʾʾam,V,akk-x-oldbab,25,i-še-a-am,0.0,𒄿; 𒊺; 𒀀; 𒄠,complete; complete; complete; complete
+P392087,akklove,72,⸢a⸣-mi-⸢ni⸣,P392087.25.3,+ammīni[why?//why?]AV'AV$ammīni,a-mi-ni,ammīni,why?,ammīni,AV,akk-x-oldbab,25,⸢a⸣-mi-⸢ni⸣,0.33,𒀀; 𒈪; 𒉌,damaged; complete; damaged
+P392087,akklove,73,x-[(x)],P392087.25.4,x,x-x,,,,,akk-x-oldbab,25,[x-x],1.0,x; X,missing; missing
+P392087,akklove,74,⸢u₃,P392087.26.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,26,⸢u₃⸣,0.5,𒅇,damaged
+P392087,akklove,75,i-ta/ša⸣-a-[x],P392087.26.2,x,i-ta-a-x,,,,,akk-x-oldbab,26,⸢i-ta⸣/⸢ša⸣-a-[x],0.5,𒄿; 𒋫; 𒊭; 𒀀; X,damaged; damaged; damaged; complete; missing
+P392087,akklove,76,it-ta-bi-i-ma,P392087.27.1,+tebû[get up//rise]V'V$ittabīma,it-ta-bi-i-ma,tebû,rise,ittabīma,V,akk-x-oldbab,27,it-ta-bi-i-ma,0.0,𒀉; 𒋫; 𒁉; 𒄿; 𒈠,complete; complete; complete; complete; complete
+P392087,akklove,77,[x-(x)]-uš,P392087.27.2,x,x-x-uš,,,,,akk-x-oldbab,27,[x-x]-uš,0.67,X; X; 𒍑,missing; missing; complete
+P392087,akklove,78,li-im-⸢ta-al⸣-[ku,P392087.28.1,+malāku[discuss//confer]V'V$limtalkū,li-im-ta-al-ku,malāku,confer,limtalkū,V,akk-x-oldbab,28,li-im-⸢ta-al⸣-[ku],0.4,𒇷; 𒅎; 𒋫; 𒀠; 𒆪,complete; complete; damaged; damaged; missing
+P392087,akklove,79,x-x],P392087.28.2,x,x-x,,,,,akk-x-oldbab,28,[x-x],1.0,X; X,missing; missing
+P392087,akklove,80,⸢i-na,P392087.28.3,+ina[in//in]PRP'PRP$ina,i-na,ina,in,ina,PRP,akk-x-oldbab,28,⸢i-na⸣,0.5,𒄿; 𒈾,damaged; damaged
+P392087,akklove,81,x-x⸣-šu,P392087.28.4,x,x-x-šu,,,,,akk-x-oldbab,28,⸢x-x⸣-šu,0.33,X; X; 𒋗,damaged; damaged; complete
+P392087,akklove,82,⸢li-li⸣-ku-ma,P392087.29.1,+alāku[go//travel]V'V$lillikūma,li-li-ku-ma,alāku,travel,lillikūma,V,akk-x-oldbab,29,⸢li-li⸣-ku-ma,0.25,𒇷; 𒇷; 𒆪; 𒈠,damaged; damaged; complete; complete
+P392087,akklove,83,⸢ha⸣-[ra-na-am],P392087.29.2,harrānam[road]N,ha-ra-na-am,harrānu,road,harrānam,N,akk-x-oldbab,29,⸢ha⸣-[ra-na-am],0.88,𒄩; 𒊏; 𒈾; 𒄠,damaged; missing; missing; missing
+P392087,akklove,84,⸢e-le⸣-qe₂,P392087.30.1,+leqû[take//take]V'V$eleqqe,e-le-qe₂,leqû,take,eleqqe,V,akk-x-oldbab,30,⸢e-le⸣-qe₂,0.33,𒂊; 𒇷; 𒆠,damaged; damaged; complete
+P392087,akklove,85,⸢x-x⸣-[x-x-x],P392087.30.2,x,x-x-x-x-x,,,,,akk-x-oldbab,30,⸢x-x⸣-[x-x-x],0.8,X; X; X; X; X,damaged; damaged; missing; missing; missing
+P392087,akklove,86,a-x-x-[x],P392087.31.1,x,a-x-x-x,,,,,akk-x-oldbab,31,a-[x-x-x],0.75,𒀀; x; x; X,complete; missing; missing; missing
+P392087,akklove,87,⸢ki-tam⸣,P392087.31.2,+kittu[steadiness//justice]N'N$kittam,ki-tam,kittu,justice,kittam,N,akk-x-oldbab,31,⸢ki-tam⸣,0.5,𒆠; 𒌓,damaged; damaged
+P392087,akklove,88,lum-[nam],P392087.31.3,+lumnu[evil//evil]N'N$lumnam,lum-nam,lumnu,evil,lumnam,N,akk-x-oldbab,31,lum-[nam],0.5,𒈝; 𒉆,complete; missing
+P392087,akklove,89,x-x-am,P392087.32.1,x,x-x-am,,,,,akk-x-oldbab,32,[x-x]-am,0.67,x; x; 𒄠,missing; missing; complete
+P392087,akklove,90,i-ka-la,P392087.32.2,+ina[in]PRP$&+kalû[all//every]N'N$kala,i-ka-la,ina,in,ina,PRP,akk-x-oldbab,32,i-ka-la,0.0,𒄿; 𒅗; 𒆷,complete; complete; complete
+P392087,akklove,91,i-ka-la,P392087.32.2,+ina[in]PRP$&+kalû[all//every]N'N$kala,i-ka-la,kalû,every,kala,N,akk-x-oldbab,32,i-ka-la,0.0,𒄿; 𒅗; 𒆷,complete; complete; complete
+P392087,akklove,92,šu-ub-ti,P392087.32.3,+šubtu[seat//dwelling (place)]N'N$šubti,šu-ub-ti,šubtu,dwelling (place),šubti,N,akk-x-oldbab,32,šu-ub-ti,0.0,𒋗; 𒌒; 𒋾,complete; complete; complete
+P392087,akklove,93,li-x-x,P392087.33.1,x,li-x-x,,,,,akk-x-oldbab,33,li-[x-x],0.67,𒇷; x; x,complete; missing; missing
+P392087,akklove,94,a-na,P392087.33.2,ana[to]PRP,a-na,ana,to,ana,PRP,akk-x-oldbab,33,a-na,0.0,𒀀; 𒈾,complete; complete
+P392087,akklove,95,i-lim,P392087.33.3,+ilu[god//god]N'N$ilim,i-lim,ilu,god,ilim,N,akk-x-oldbab,33,i-lim,0.0,𒄿; 𒅆,complete; complete
+P392087,akklove,96,da-a-a-nu,P392087.33.4,+dayyānu[judge//judge]N'N$dayyānū,da-a-a-nu,dayyānu,judge,dayyānū,N,akk-x-oldbab,33,da-a-a-nu,0.0,𒁕; 𒀀; 𒀀; 𒉡,complete; complete; complete; complete
+P392087,akklove,97,ma-a-⸢x⸣-x,P392087.34.1,x,ma-a-x-x,,,,,akk-x-oldbab,34,ma-a-⸢x⸣-[x],0.38,𒈠; 𒀀; X; x,complete; complete; damaged; missing
+P392087,akklove,98,ki,P392087.34.2,+kī[when//when]SBJ'SBJ$kī,ki,kī,when,kī,SBJ,akk-x-oldbab,34,ki,0.0,𒆠,complete
+P392087,akklove,99,le,P392087.34.3,x,le,,,,,akk-x-oldbab,34,le,0.0,𒇷,complete
+P392087,akklove,100,e,P392087.34.4,x,e,,,,,akk-x-oldbab,34,e,0.0,𒂊,complete
+P392087,akklove,101,šu-ma,P392087.34.5,x,šu-ma,,,,,akk-x-oldbab,34,šu-ma,0.0,𒋗; 𒈠,complete; complete
+P392087,akklove,102,a,P392087.35.1,x,a,,,,,akk-x-oldbab,35,a,0.0,𒀀,complete
+P392087,akklove,103,za-[x],P392087.35.2,x,za-x,,,,,akk-x-oldbab,35,za-[x],0.5,𒍝; X,complete; missing
+P392087,akklove,104,x-ši-i,P392087.35.3,x,x-ši-i,,,,,akk-x-oldbab,35,[x]-ši-i,0.33,x; 𒅆; 𒄿,missing; complete; complete
+P392087,akklove,105,[x-x],P392087.36.1,x,x-x,,,,,akk-x-oldbab,36,[x-x],1.0,X; X,missing; missing
+P392087,akklove,106,⸢il⸣-li-am,P392087.36.2,+elû[go up//go up]V'V$illīam,il-li-am,elû,go up,illīam,V,akk-x-oldbab,36,⸢il⸣-li-am,0.17,𒅋; 𒇷; 𒄠,damaged; complete; complete
+P392087,akklove,107,[x-x],P392087.37.1,x,x-x,,,,,akk-x-oldbab,37,[x-x],1.0,X; X,missing; missing
+P392087,akklove,108,ma-x,P392087.37.2,x,ma-x,,,,,akk-x-oldbab,37,ma-[x],0.5,𒈠; x,complete; missing
+P392087,akklove,109,⸢bu⸣-bu-tim,P392087.37.3,+bubbūtu[hunger//hunger]N'N$bubūtim,bu-bu-tim,bubbūtu,hunger,bubūtim,N,akk-x-oldbab,37,⸢bu⸣-bu-tim,0.17,𒁍; 𒁍; 𒁴,damaged; complete; complete
+P392087,akklove,110,[x-(x)],P392087.39.1,x,x-x,,,,,akk-x-oldbab,39,[x-x],1.0,X; X,missing; missing
+P392087,akklove,111,ta,P392087.39.2,x,ta,,,,,akk-x-oldbab,39,ta,0.0,𒋫,complete
+P392087,akklove,112,ti,P392087.39.3,x,ti,,,,,akk-x-oldbab,39,ti,0.0,𒋾,complete
+P392087,akklove,113,kum,P392087.39.4,x,kum,,,,,akk-x-oldbab,39,kum,0.0,𒄣,complete
+P392087,akklove,114,⸢e⸣-[li-ia/šu],P392087.39.5,eliya[over]PRP,e-li-ia,eli,over,eliya,PRP,akk-x-oldbab,39,⸢e⸣-[li-ia]/[šu],0.88,𒂊; 𒇷; 𒅀; 𒋗,damaged; missing; missing; missing
+P392087,akklove,115,ki-ma,P392087.40.1,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,40,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P392087,akklove,116,i-ṣu₂-ri-⸢im⸣,P392087.40.2,+iṣṣūru[bird//bird]N'N$iṣṣūrim,i-ṣu₂-ri-im,iṣṣūru,bird,iṣṣūrim,N,akk-x-oldbab,40,i-ṣu₂-ri-⸢im⸣,0.12,𒄿; 𒍪; 𒊑; 𒅎,complete; complete; complete; damaged
+P392087,akklove,117,[x-x-(x)],P392087.40.3,x,x-x-x,,,,,akk-x-oldbab,40,[x-x-x],1.0,X; X; X,missing; missing; missing
+P392087,akklove,118,ša,P392087.41.1,ša[that]REL,ša,ša,that,ša,REL,akk-x-oldbab,41,ša,0.0,𒊭,complete
+P392087,akklove,119,aš-⸢šum⸣,P392087.41.2,+aššu[because//because]SBJ'PRP$aššum,aš-šum,aššu,because,aššum,SBJ,akk-x-oldbab,41,aš-⸢šum⸣,0.25,𒀸; 𒋳,complete; damaged
+P392087,akklove,120,u₂-⸢um⸣,P392087.41.3,x,u₂-um,,,,,akk-x-oldbab,41,u₂-⸢um⸣,0.25,𒌑; 𒌝,complete; damaged
+P392087,akklove,121,[x-x-x-(x)],P392087.41.4,x,x-x-x-x,,,,,akk-x-oldbab,41,[x-x-x-x],1.0,X; X; X; X,missing; missing; missing; missing
+P392087,akklove,122,i-ta-na-ap-<ra>-⸢šu,P392087.42.1,+naprušu[fly//fly]V'V$ittanaprašu,i-ta-na-ap-ra-šu,naprušu,fly,ittanaprašu,V,akk-x-oldbab,42,i-ta-na-ap-ra-⸢šu⸣,0.08,𒄿; 𒋫; 𒈾; 𒀊; 𒊏; 𒋗,complete; complete; complete; complete; complete; damaged
+P392087,akklove,123,x⸣-[x-x]-x,P392087.42.2,x,x-x-x-x,,,,,akk-x-oldbab,42,⸢x⸣-[x-x-x],0.88,X; X; X; x,damaged; missing; missing; missing
+P392087,akklove,124,ki-ma,P392087.43.1,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,43,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P392087,akklove,125,za-bi-il,P392087.43.2,+zābilu[bearing//bearer]AJ'N$zābil,za-bi-il,zābilu,bearer,zābil,AJ,akk-x-oldbab,43,za-bi-il,0.0,𒍝; 𒁉; 𒅋,complete; complete; complete
+P392087,akklove,126,ša-ha-ar-[ri],P392087.43.3,"+šaharru[(a net for carrying straw, barley, etc.)//net]N'N$šaharri",ša-ha-ar-ri,šaharru,net,šaharri,N,akk-x-oldbab,43,ša-ha-ar-[ri],0.25,𒊭; 𒄩; 𒅈; 𒊑,complete; complete; complete; missing
+P392087,akklove,127,ša,P392087.44.1,ša[that]REL,ša,ša,that,ša,REL,akk-x-oldbab,44,ša,0.0,𒊭,complete
+P392087,akklove,128,ti-ib-ni-im,P392087.44.2,+tibnu[straw//straw]N'N$tibnim,ti-ib-ni-im,tibnu,straw,tibnim,N,akk-x-oldbab,44,ti-ib-ni-im,0.0,𒋾; 𒅁; 𒉌; 𒅎,complete; complete; complete; complete
+P392087,akklove,129,lu-qu₂-ta-at,P392087.44.3,+luqqutu[gathering together hastily//plunder]AJ'V$luqqutāt,lu-qu₂-ta-at,luqqutu,plunder,luqqutāt,AJ,akk-x-oldbab,44,lu-qu₂-ta-at,0.0,𒇻; 𒆪; 𒋫; 𒀜,complete; complete; complete; complete
+P392087,akklove,130,ka-ba-at-ti,P392087.45.1,+kabattu[liver//mood]N'N$kabattī,ka-ba-at-ti,kabattu,mood,kabattī,N,akk-x-oldbab,45,ka-ba-at-ti,0.0,𒅗; 𒁀; 𒀜; 𒋾,complete; complete; complete; complete
+P392087,akklove,131,i-zi-za-⸢am⸣,P392087.45.2,+izuzzu[stand//stand]V'V$izizam,i-zi-za-am,izuzzu,stand,izizam,V,akk-x-oldbab,45,i-zi-za-⸢am⸣,0.12,𒄿; 𒍣; 𒍝; 𒄠,complete; complete; complete; damaged
+P392087,akklove,132,u₄-mu-um,P392087.46.1,+ūmu[day//day]N'N$ūmum,u₄-mu-um,ūmu,day,ūmum,N,akk-x-oldbab,46,u₄-mu-um,0.0,𒌓; 𒈬; 𒌝,complete; complete; complete
+P392087,akklove,133,a-na,P392087.46.2,ana[to]PRP,a-na,ana,to,ana,PRP,akk-x-oldbab,46,a-na,0.0,𒀀; 𒈾,complete; complete
+P392087,akklove,134,pa-ša-ri-im,P392087.46.3,+pašāru[release//reconciliation]V'N$pašārim,pa-ša-ri-im,pašāru,reconciliation,pašārim,V,akk-x-oldbab,46,pa-ša-ri-im,0.0,𒉺; 𒊭; 𒊑; 𒅎,complete; complete; complete; complete
+P392087,akklove,135,ki-ma,P392087.47.1,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,47,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P392087,akklove,136,wu-lu-⸢di⸣-im,P392087.47.2,+walādu[give birth//giving birth]V'N$wulludim,wu-lu-di-im,walādu,giving birth,wulludim,V,akk-x-oldbab,47,wu-lu-⸢di⸣-im,0.12,𒉿; 𒇻; 𒁲; 𒅎,complete; complete; damaged; complete
+P392087,akklove,137,i-na-⸢ak-ki⸣-ir,P392087.47.3,+nakāru[be(come) different//be(come) difficult]V'V$inakkir,i-na-ak-ki-ir,nakāru,be(come) difficult,inakkir,V,akk-x-oldbab,47,i-na-⸢ak-ki⸣-ir,0.2,𒄿; 𒈾; 𒀝; 𒆠; 𒅕,complete; complete; damaged; damaged; complete
+P392087,akklove,138,i-qi₂-im,P392087.48.1,+ina[in]PRP$&+qû[flax//string]N'N$qîm,i-qi₂-im,ina,in,ina,PRP,akk-x-oldbab,48,i-qi₂-im,0.0,𒄿; 𒆠; 𒅎,complete; complete; complete
+P392087,akklove,139,i-qi₂-im,P392087.48.1,+ina[in]PRP$&+qû[flax//string]N'N$qîm,i-qi₂-im,qû,string,qîm,N,akk-x-oldbab,48,i-qi₂-im,0.0,𒄿; 𒆠; 𒅎,complete; complete; complete
+P392087,akklove,140,tu-še₂₀-ši-ba-an-ni,P392087.48.2,+wašābu[sit (down)//make sit]V'V$tušēšibanni,tu-še₂₀-ši-ba-an-ni,wašābu,make sit,tušēšibanni,V,akk-x-oldbab,48,tu-še₂₀-ši-ba-an-ni,0.0,𒌅; 𒅆; 𒅆; 𒁀; 𒀭; 𒉌,complete; complete; complete; complete; complete; complete
+P392087,akklove,141,a-na-ṭa₂-al,P392087.49.1,+naṭālu[look//look]V'V$anaṭṭal,a-na-ṭa₂-al,naṭālu,look,anaṭṭal,V,akk-x-oldbab,49,a-na-ṭa₂-al,0.0,𒀀; 𒈾; 𒋫; 𒀠,complete; complete; complete; complete
+P392087,akklove,142,ša-pa-ra-⸢am⸣,P392087.49.2,+šapāru[send//message]V'N$šapāram,ša-pa-ra-am,šapāru,message,šapāram,V,akk-x-oldbab,49,ša-pa-ra-⸢am⸣,0.12,𒊭; 𒉺; 𒊏; 𒄠,complete; complete; complete; damaged
+P392087,akklove,143,ša,P392087.50.1,ša[of]DET,ša,ša,of,ša,DET,akk-x-oldbab,50,ša,0.0,𒊭,complete
+P392087,akklove,144,ṣi-ha-ti-ia,P392087.50.2,+ṣīhtu[laughter//love-making]N'N$ṣīhātiya,ṣi-ha-ti-ia,ṣīhtu,love-making,ṣīhātiya,N,akk-x-oldbab,50,ṣi-ha-ti-ia,0.0,𒍢; 𒄩; 𒋾; 𒅀,complete; complete; complete; complete
+P392087,akklove,145,i-ka-la-an-⸢ni⸣,P392087.50.3,+kalû[hold (back)//withhold]V'V$ikallânni,i-ka-la-an-ni,kalû,withhold,ikallânni,V,akk-x-oldbab,50,i-ka-la-an-⸢ni⸣,0.1,𒄿; 𒅗; 𒆷; 𒀭; 𒉌,complete; complete; complete; complete; damaged
+P392087,akklove,146,u₃,P392087.51.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,51,u₃,0.0,𒅇,complete
+P392087,akklove,147,a-na,P392087.51.2,+ana[to//for]PRP'PRP$ana,a-na,ana,for,ana,PRP,akk-x-oldbab,51,a-na,0.0,𒀀; 𒈾,complete; complete
+P392087,akklove,148,mi-ni-im,P392087.51.3,+mīnu[what?//what?]QP'QP$mīnim,mi-ni-im,mīnu,what?,mīnim,QP,akk-x-oldbab,51,mi-ni-im,0.0,𒈪; 𒉌; 𒅎,complete; complete; complete
+P392087,akklove,149,ki-ma,P392087.51.4,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,51,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P392087,akklove,150,KU₃.BABBAR,P392087.51.5,+kaspu[silver//money]N'N$kasap,KU₃.BABBAR,kaspu,money,kasap,N,akk-x-oldbab,51,KU₃.BABBAR,0.0,𒆬; 𒌓,complete; complete
+P392087,akklove,151,hu-bu-ul-li-im,P392087.52.1,+hubullu[debt//debt]N'N$hubullim,hu-bu-ul-li-im,hubullu,debt,hubullim,N,akk-x-oldbab,52,hu-bu-ul-li-im,0.0,𒄷; 𒁍; 𒌌; 𒇷; 𒅎,complete; complete; complete; complete; complete
+P392087,akklove,152,⸢tu-sa⸣-[x-x],P392087.52.2,x,tu-sa-x-x,,,,,akk-x-oldbab,52,⸢tu-sa⸣-[x-x],0.75,𒌅; 𒊓; X; X,damaged; damaged; missing; missing
+P392087,akklove,153,ṣi-ha-a-ti,P392087.53.1,+ṣīhtu[laughter//love-making]N'N$ṣīhātim,ṣi-ha-a-ti,ṣīhtu,love-making,ṣīhātim,N,akk-x-oldbab,53,ṣi-ha-a-ti,0.0,𒍢; 𒄩; 𒀀; 𒋾,complete; complete; complete; complete
+P392087,akklove,154,a-na,P392087.53.2,ana[to]PRP,a-na,ana,to,ana,PRP,akk-x-oldbab,53,a-na,0.0,𒀀; 𒈾,complete; complete
+P392087,akklove,155,ṣa-ma-⸢ri⸣-[im],P392087.53.3,+ṣamāru[wish//striving]V'N$ṣamārim,ṣa-ma-ri-im,ṣamāru,striving,ṣamārim,V,akk-x-oldbab,53,ṣa-ma-⸢ri⸣-[im],0.38,𒍝; 𒈠; 𒊑; 𒅎,complete; complete; damaged; missing
+P392087,akklove,156,u₃,P392087.54.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,54,u₃,0.0,𒅇,complete
+P392087,akklove,157,at-ta,P392087.54.2,+attā[you//you]IP'IP$attā,at-ta,attā,you,attā,IP,akk-x-oldbab,54,at-ta,0.0,𒀜; 𒋫,complete; complete
+P392087,akklove,158,i-ṣa/za-⸢x-x-ru⸣,P392087.54.3,x,i-ṣa-x-x-ru,,,,,akk-x-oldbab,54,i-ṣa/za-⸢x-x-ru⸣,0.25,𒄿; 𒍝; 𒍝; X; X; 𒊒,complete; complete; complete; damaged; damaged; damaged
+P392087,akklove,159,i-ri-⸢iš-tu⸣-ka,P392087.55.1,+erištu[demand//desire]N'N$irištuka,i-ri-iš-tu-ka,erištu,desire,irištuka,N,akk-x-oldbab,55,i-ri-⸢iš-tu⸣-ka,0.2,𒄿; 𒊑; 𒅖; 𒌅; 𒅗,complete; complete; damaged; damaged; complete
+P392087,akklove,160,⸢i⸣-ta-la-ak-ma,P392087.56.1,+alāku[go//depart]V'V$ittalak,i-ta-la-ak-ma,alāku,depart,ittalak,V,akk-x-oldbab,56,⸢i⸣-ta-la-ak-ma,0.1,𒄿; 𒋫; 𒆷; 𒀝; 𒈠,damaged; complete; complete; complete; complete
+P392087,akklove,161,i-⸢še-er⸣,P392087.56.2,+ešēru[be(come) well//go straight (away)]V'V$išēr,i-še-er,ešēru,go straight (away),išēr,V,akk-x-oldbab,56,i-⸢še-er⸣,0.33,𒄿; 𒊺; 𒅕,complete; damaged; damaged
+P392087,akklove,162,{id₂}IDIGNA,P392087.57.1,+Idiglat[]WN$,{id₂}IDIGNA,Idiglat,1,Idiglat,WN,akk-x-oldbab,57,{id₂}IDIGNA,0.0,𒀀𒇉; 󰁗,complete; complete
+P392087,akklove,163,im-ma-tim-⸢ma⸣,P392087.57.2,+ina[in]PRP$&+mati[when?//when?]AV'AV$matimma,im-ma-tim-ma,ina,in,ina,PRP,akk-x-oldbab,57,im-ma-tim-⸢ma⸣,0.12,𒅎; 𒈠; 𒁴; 𒈠,complete; complete; complete; damaged
+P392087,akklove,164,im-ma-tim-⸢ma⸣,P392087.57.2,+ina[in]PRP$&+mati[when?//when?]AV'AV$matimma,im-ma-tim-ma,mati,when?,matimma,AV,akk-x-oldbab,57,im-ma-tim-⸢ma⸣,0.12,𒅎; 𒈠; 𒁴; 𒈠,complete; complete; complete; damaged
+P392087,akklove,165,i-ša-at-ti,P392087.58.1,+šatû[drink//drink]V'V$išatti,i-ša-at-ti,šatû,drink,išatti,V,akk-x-oldbab,58,i-ša-at-ti,0.0,𒄿; 𒊭; 𒀜; 𒋾,complete; complete; complete; complete
+P392087,akklove,166,el-lu-tim,P392087.58.2,+ellu[pure//pure]AJ'AJ$ellūtim,el-lu-tim,ellu,pure,ellūtim,AJ,akk-x-oldbab,58,el-lu-tim,0.0,𒂖; 𒇻; 𒁴,complete; complete; complete
+P392087,akklove,167,me-⸢e⸣,P392087.58.3,+mû[water//water]N'N$mê,me-e,mû,water,mê,N,akk-x-oldbab,58,me-⸢e⸣,0.25,𒈨; 𒂊,complete; damaged
+P392087,akklove,168,⸢il⸣-la-ak-ma,P392087.59.1,+alāku[go//walk]V'V$illakma,il-la-ak-ma,alāku,walk,illakma,V,akk-x-oldbab,59,⸢il⸣-la-ak-ma,0.12,𒅋; 𒆷; 𒀝; 𒈠,damaged; complete; complete; complete
+P392087,akklove,169,⸢i-mu⸣-tam,P392087.59.2,+emmūtu[heat//heat]N'N$immūtam,i-mu-tam,emmūtu,heat,immūtam,N,akk-x-oldbab,59,⸢i-mu⸣-tam,0.33,𒄿; 𒈬; 𒌓,damaged; damaged; complete
+P392087,akklove,170,{⸢id₂⸣}IDIGNA,P392087.60.1,Idiglat[1]WN,{id₂}IDIGNA,Idiglat,1,Idiglat,WN,akk-x-oldbab,60,{⸢id₂⸣}IDIGNA,0.25,𒀀𒇉; 󰁗,damaged; complete
+P392087,akklove,171,im-ma-tim,P392087.60.2,+ina[in]PRP$&+mati[when?//when?]AV'AV$matim,im-ma-tim,ina,in,ina,PRP,akk-x-oldbab,60,im-ma-tim,0.0,𒅎; 𒈠; 𒁴,complete; complete; complete
+P392087,akklove,172,im-ma-tim,P392087.60.2,+ina[in]PRP$&+mati[when?//when?]AV'AV$matim,im-ma-tim,mati,when?,matim,AV,akk-x-oldbab,60,im-ma-tim,0.0,𒅎; 𒈠; 𒁴,complete; complete; complete
+P392087,akklove,173,i-ša-⸢at⸣-[ti]-am,P392087.60.3,+šatû[drink//drink]V'V$išattīam,i-ša-at-ti-am,šatû,drink,išattīam,V,akk-x-oldbab,60,i-ša-⸢at⸣-[ti]-am,0.3,𒄿; 𒊭; 𒀜; 𒋾; 𒄠,complete; complete; damaged; missing; complete
+P392087,akklove,174,⸢LI⸣,P392087.60.4,x,LI,,,,,akk-x-oldbab,60,⸢LI⸣,0.5,𒇷,damaged
+P392087,akklove,175,a-hu-la-ap-ma,P392087.61.1,+ahulap[(it is) enough!//mercy!]J'J$ahulapma,a-hu-la-ap-ma,ahulap,mercy!,ahulapma,J,akk-x-oldbab,61,a-hu-la-ap-ma,0.0,𒀀; 𒄷; 𒆷; 𒀊; 𒈠,complete; complete; complete; complete; complete
+P392087,akklove,176,⸢iq⸣-bi,P392087.61.2,+qabû[say//say]V'V$iqbi,iq-bi,qabû,say,iqbi,V,akk-x-oldbab,61,⸢iq⸣-bi,0.25,𒅅; 𒁉,damaged; complete
+P392087,akklove,177,[x-x-x],P392087.61.3,x,x-x-x,,,,,akk-x-oldbab,61,[x-x-x],1.0,X; X; X,missing; missing; missing
+P392087,akklove,178,⸢x-x-im⸣,P392087.62.1,x,x-x-im,,,,,akk-x-oldbab,62,⸢x-x-im⸣,0.5,X; X; 𒅎,damaged; damaged; damaged
+P392087,akklove,179,ša,P392087.62.2,ša[that]REL,ša,ša,that,ša,REL,akk-x-oldbab,62,ša,0.0,𒊭,complete
+P392087,akklove,180,i-li-⸢ku⸣,P392087.62.3,+alāku[go//go]V'V$illiku,i-li-ku,alāku,go,illiku,V,akk-x-oldbab,62,i-li-⸢ku⸣,0.17,𒄿; 𒇷; 𒆪,complete; complete; damaged
+P392087,akklove,181,x-x-[x-(x-x)],P392087.62.4,x,x-x-x-x-x,,,,,akk-x-oldbab,62,[x-x-x-x-x],1.0,x; x; X; X; X,missing; missing; missing; missing; missing
+P392087,akklove,182,⸢x-ub⸣,P392087.63.1,u,x-ub,,,,u,akk-x-oldbab,63,⸢x-ub⸣,0.5,X; 𒌒,damaged; damaged
+P392087,akklove,183,SIPA-ma,P392087.63.2,+rēʾû[shepherd//shepherd]N'N$rēʾûmma,SIPA-ma,rēʾû,shepherd,rēʾûmma,N,akk-x-oldbab,63,SIPA-ma,0.0,𒉺𒇻; 𒈠,complete; complete
+P392087,akklove,184,a-na,P392087.63.3,ana[to]PRP,a-na,ana,to,ana,PRP,akk-x-oldbab,63,a-na,0.0,𒀀; 𒈾,complete; complete
+P392087,akklove,185,ra-i-im-tim,P392087.63.4,+raʾīmu[loved//beloved]AJ'AJ$raʾīmtim,ra-i-im-tim,raʾīmu,beloved,raʾīmtim,AJ,akk-x-oldbab,63,ra-i-im-tim,0.0,𒊏; 𒄿; 𒅎; 𒁴,complete; complete; complete; complete
+P392087,akklove,186,u₄-x-x,P392087.64.1,x,u₄-x-x,,,,,akk-x-oldbab,64,u₄-[x-x],0.67,𒌓; x; x,complete; missing; missing
+P392087,akklove,187,⸢a-na⸣,P392087.64.2,+ana[to//for]PRP'PRP$ana,a-na,ana,for,ana,PRP,akk-x-oldbab,64,⸢a-na⸣,0.5,𒀀; 𒈾,damaged; damaged
+P392087,akklove,188,li-bi,P392087.64.3,+libbu[interior//interior]N'N$libbi,li-bi,libbu,interior,libbi,N,akk-x-oldbab,64,li-bi,0.0,𒇷; 𒁉,complete; complete
+P392087,akklove,189,te-er-ti-im,P392087.64.4,+têrtu[instruction//message]N'N$têrtim,te-er-ti-im,têrtu,message,têrtim,N,akk-x-oldbab,64,te-er-ti-im,0.0,𒋼; 𒅕; 𒋾; 𒅎,complete; complete; complete; complete
+P392087,akklove,190,ba-⸢x-x-x-x⸣,P392087.65.1,x,ba-x-x-x-x,,,,,akk-x-oldbab,65,ba-⸢x-x-x-x⸣,0.4,𒁀; X; X; X; X,complete; damaged; damaged; damaged; damaged
+P392087,akklove,191,te-⸢x-x⸣,P392087.65.2,x,te-x-x,,,,,akk-x-oldbab,65,te-⸢x-x⸣,0.33,𒋼; X; X,complete; damaged; damaged
+P392087,akklove,192,⸢la,P392087.66.1,lā[not]MOD,la,lā,not,lā,MOD,akk-x-oldbab,66,⸢la⸣,0.5,𒆷,damaged
+P392087,akklove,193,i⸣-ha-x-x,P392087.66.2,x,i-ha-x-x,,,,,akk-x-oldbab,66,⸢i⸣-ha-[x-x],0.62,𒄿; 𒄩; x; x,damaged; complete; missing; missing
+P392087,akklove,194,ra-[i]-im-tim,P392087.66.3,raʾīmtim[beloved]AJ,ra-i-im-tim,raʾīmu,beloved,raʾīmtim,AJ,akk-x-oldbab,66,ra-[i]-im-tim,0.25,𒊏; 𒄿; 𒅎; 𒁴,complete; missing; complete; complete
+P392087,akklove,195,(x),P392087.66.4,x,x,,,,,akk-x-oldbab,66,⸢x⸣,0.5,X,damaged
+P392087,akklove,196,ma-ru-ma,P392087.67.1,+māru[son//darling]N'N$mārumma,ma-ru-ma,māru,darling,mārumma,N,akk-x-oldbab,67,ma-ru-ma,0.0,𒈠; 𒊒; 𒈠,complete; complete; complete
+P392087,akklove,197,a-x-x-(x),P392087.67.2,x,a-x-x-x,,,,,akk-x-oldbab,67,a-[x-x-x],0.75,𒀀; x; x; x,complete; missing; missing; missing
+P392087,akklove,198,le-qi₂,P392087.67.3,+leqû[taken//possessed]AJ'AJ$leqi,le-qi₂,leqû,possessed,leqi,AJ,akk-x-oldbab,67,le-qi₂,0.0,𒇷; 𒆠,complete; complete
+P392087,akklove,199,[x-x-x],P392087.68.1,x,x-x-x,,,,,akk-x-oldbab,68,[x-x-x],1.0,X; X; X,missing; missing; missing
+P392087,akklove,200,⸢za,P392087.68.2,x,za,,,,,akk-x-oldbab,68,⸢za⸣,0.5,𒍝,damaged
+P392087,akklove,201,zi⸣,P392087.68.3,x,zi,,,,,akk-x-oldbab,68,⸢zi⸣,0.5,𒍣,damaged
+P392087,akklove,202,x-x,P392087.68.4,x,x-x,,,,,akk-x-oldbab,68,[x-x],1.0,x; x,missing; missing
+P392087,akklove,203,ši,P392087.68.5,x,ši,,,,,akk-x-oldbab,68,ši,0.0,𒅆,complete
+P392087,akklove,204,x-x,P392087.68.6,x,x-x,,,,,akk-x-oldbab,68,[x-x],1.0,x; x,missing; missing
+P392087,akklove,205,ki-ša,P392087.69.1,+kīša[forgive me!//forgive me!]J'J$kīša,ki-ša,kīša,forgive me!,kīša,J,akk-x-oldbab,69,ki-ša,0.0,𒆠; 𒊭,complete; complete
+P392087,akklove,206,x-x-x-x-x-x-x-x-(x),P392087.69.2,u,x-x-x-x-x-x-x-x-x,,,,u,akk-x-oldbab,69,[x-x-x-x-x-x-x-x-x],1.0,x; x; x; x; x; x; x; x; x,missing; missing; missing; missing; missing; missing; missing; missing; missing
+P392087,akklove,207,⸢a-ša⸣-am,P392087.70.1,x,a-ša-am,,,,,akk-x-oldbab,70,⸢a-ša⸣-am,0.33,𒀀; 𒊭; 𒄠,damaged; damaged; complete
+P392087,akklove,208,⸢da⸣-x-x-x-x-x-(x),P392087.70.2,x,da-x-x-x-x-x-x,,,,,akk-x-oldbab,70,⸢da⸣-[x-x-x-x-x-x],0.93,𒁕; x; x; x; x; x; x,damaged; missing; missing; missing; missing; missing; missing
+P392087,akklove,209,x-x-x-x-[x-x-x-x-x-x],P392087.71.1,x,x-x-x-x-x-x-x-x-x-x,,,,,akk-x-oldbab,71,[x-x-x-x-x-x-x-x-x-x],1.0,x; x; x; x; X; X; X; X; X; X,missing; missing; missing; missing; missing; missing; missing; missing; missing; missing
+P392087,akklove,210,i-li-li-a-tim,P392087.72.1,+ina[in]PRP$&+līliātu[evening//evening]N'N$līliātim,i-li-li-a-tim,ina,in,ina,PRP,akk-x-oldbab,72,i-li-li-a-tim,0.0,𒄿; 𒇷; 𒇷; 𒀀; 𒁴,complete; complete; complete; complete; complete
+P392087,akklove,211,i-li-li-a-tim,P392087.72.1,+ina[in]PRP$&+līliātu[evening//evening]N'N$līliātim,i-li-li-a-tim,līliātu,evening,līliātim,N,akk-x-oldbab,72,i-li-li-a-tim,0.0,𒄿; 𒇷; 𒇷; 𒀀; 𒁴,complete; complete; complete; complete; complete
+P392087,akklove,212,[(x-x-x)],P392087.72.2,x,x-x-x,,,,,akk-x-oldbab,72,[x-x-x],1.0,X; X; X,missing; missing; missing
+P392087,akklove,213,x-x-x-x,P392087.73.1,x,x-x-x-x,,,,,akk-x-oldbab,73,[x-x-x-x],1.0,x; x; x; x,missing; missing; missing; missing
+P392087,akklove,214,[(x-x-x-x-x)],P392087.73.2,x,x-x-x-x-x,,,,,akk-x-oldbab,73,[x-x-x-x-x],1.0,X; X; X; X; X,missing; missing; missing; missing; missing
+P392087,akklove,215,[...],P392087.76.1,x,x,,,,,akk-x-oldbab,76,[x],1.0,x,missing
+P392087,akklove,216,x-[x-x-x-x-x-x-x-x-x],P392087.77.1,x,x-x-x-x-x-x-x-x-x-x,,,,,akk-x-oldbab,77,[x-x-x-x-x-x-x-x-x-x],1.0,x; X; X; X; X; X; X; X; X; X,missing; missing; missing; missing; missing; missing; missing; missing; missing; missing
+P392087,akklove,217,ki-ma,P392087.78.1,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,78,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P392087,akklove,218,a-⸢ar⸣,P392087.78.2,x,a-ar,,,,,akk-x-oldbab,78,a-⸢ar⸣,0.25,𒀀; 𒅈,complete; damaged
+P392087,akklove,219,[x-x-x-x-x-x],P392087.78.3,x,x-x-x-x-x-x,,,,,akk-x-oldbab,78,[x-x-x-x-x-x],1.0,X; X; X; X; X; X,missing; missing; missing; missing; missing; missing
+P392087,akklove,220,i-⸢šu⸣-ti-ma,P392087.79.1,+ina[in]PRP$&+šuttu[dream//dream]N'N$šuttimma,i-šu-ti-ma,ina,in,ina,PRP,akk-x-oldbab,79,i-⸢šu⸣-ti-ma,0.12,𒄿; 𒋗; 𒋾; 𒈠,complete; damaged; complete; complete
+P392087,akklove,221,i-⸢šu⸣-ti-ma,P392087.79.1,+ina[in]PRP$&+šuttu[dream//dream]N'N$šuttimma,i-šu-ti-ma,šuttu,dream,šuttimma,N,akk-x-oldbab,79,i-⸢šu⸣-ti-ma,0.12,𒄿; 𒋗; 𒋾; 𒈠,complete; damaged; complete; complete
+P392087,akklove,222,x-[x-x-x]-a-ši,P392087.79.2,x,x-x-x-x-a-ši,,,,,akk-x-oldbab,79,[x-x-x-x]-a-ši,0.67,x; X; X; X; 𒀀; 𒅆,missing; missing; missing; missing; complete; complete
+P392087,akklove,223,it-ta-am,P392087.80.1,+ittu[sign//sign]N'N$ittam,it-ta-am,ittu,sign,ittam,N,akk-x-oldbab,80,it-ta-am,0.0,𒀉; 𒋫; 𒄠,complete; complete; complete
+P392087,akklove,224,⸢da-am-qa⸣-am,P392087.80.2,+damqu[good//good fortune]AJ'N$damqam,da-am-qa-am,damqu,good fortune,damqam,AJ,akk-x-oldbab,80,⸢da-am-qa⸣-am,0.38,𒁕; 𒄠; 𒋡; 𒄠,damaged; damaged; damaged; complete
+P392087,akklove,225,i-x-x-x-x-x-x,P392087.81.1,x,i-x-x-x-x-x-x,,,,,akk-x-oldbab,81,i-[x-x-x-x-x-x],0.86,𒄿; x; x; x; x; x; x,complete; missing; missing; missing; missing; missing; missing
+P392087,akklove,226,[x],P392087.82.1,x,x,,,,,akk-x-oldbab,82,[x],1.0,X,missing
+P392087,akklove,227,ša-ak-ti-x,P392087.82.2,x,ša-ak-ti-x,,,,,akk-x-oldbab,82,ša-ak-ti-[x],0.25,𒊭; 𒀝; 𒋾; x,complete; complete; complete; missing
+P392087,akklove,228,[x-x]-bi-ka,P392087.82.3,x,x-x-bi-ka,,,,,akk-x-oldbab,82,[x-x]-bi-ka,0.5,X; X; 𒁉; 𒅗,missing; missing; complete; complete
+P392087,akklove,229,[x],P392087.83.1,x,x,,,,,akk-x-oldbab,83,[x],1.0,X,missing
+P392087,akklove,230,la,P392087.83.2,x,la,,,,,akk-x-oldbab,83,la,0.0,𒆷,complete
+P392087,akklove,231,u₂,P392087.83.3,x,u₂,,,,,akk-x-oldbab,83,u₂,0.0,𒌑,complete
+P392087,akklove,232,ta,P392087.83.4,x,ta,,,,,akk-x-oldbab,83,ta,0.0,𒋫,complete
+P392087,akklove,233,i-ši-[x-(x)]-x,P392087.83.5,x,i-ši-x-x-x,,,,,akk-x-oldbab,83,i-ši-[x-x-x],0.6,𒄿; 𒅆; X; X; x,complete; complete; missing; missing; missing
+P392087,akklove,234,⸢aṭ⸣-ṭu₂-ul-ma,P392087.84.1,+naṭālu[look//look]V'V$aṭṭulma,aṭ-ṭu₂-ul-ma,naṭālu,look,aṭṭulma,V,akk-x-oldbab,84,⸢aṭ⸣-ṭu₂-ul-ma,0.12,𒀜; 𒌅; 𒌌; 𒈠,damaged; complete; complete; complete
+P392087,akklove,235,ṣi₂-ha-tu-ka,P392087.84.2,+ṣīhtu[laughter//love-making]N'N$ṣīhātukka,ṣi₂-ha-tu-ka,ṣīhtu,love-making,ṣīhātukka,N,akk-x-oldbab,84,ṣi₂-ha-tu-ka,0.0,𒍣; 𒄩; 𒌅; 𒅗,complete; complete; complete; complete
+P392087,akklove,236,i-ta,P392087.85.1,x,i-ta,,,,,akk-x-oldbab,85,i-ta,0.0,𒄿; 𒋫,complete; complete
+P392087,akklove,237,x-x-i-x,P392087.85.2,x,x-x-i-x,,,,,akk-x-oldbab,85,[x-x]-i-[x],0.75,x; x; 𒄿; x,missing; missing; complete; missing
+P392087,akklove,238,am-bi-il-x,P392087.85.3,x,am-bi-il-x,,,,,akk-x-oldbab,85,am-bi-il-[x],0.25,𒄠; 𒁉; 𒅋; x,complete; complete; complete; missing
+P392087,akklove,239,ar-ha-at,P392087.86.1,+arhu[fast//quick]AJ'AJ$arhat,ar-ha-at,arhu,quick,arhat,AJ,akk-x-oldbab,86,ar-ha-at,0.0,𒅈; 𒄩; 𒀜,complete; complete; complete
+P392087,akklove,240,x,P392087.86.2,x,x,,,,,akk-x-oldbab,86,[x],1.0,x,missing
+P392087,akklove,241,ši,P392087.86.3,x,ši,,,,,akk-x-oldbab,86,ši,0.0,𒅆,complete
+P392087,akklove,242,im,P392087.86.4,x,im,,,,,akk-x-oldbab,86,im,0.0,𒅎,complete
+P392087,akklove,243,be-x,P392087.86.5,x,be-x,,,,,akk-x-oldbab,86,be-[x],0.5,𒁁; x,complete; missing
+P392087,akklove,244,u₂,P392087.87.1,x,u₂,,,,,akk-x-oldbab,87,u₂,0.0,𒌑,complete
+P392087,akklove,245,šu-ti-šu,P392087.87.2,+šuttu[dream//dream]N'N$šuttiššu,šu-ti-šu,šuttu,dream,šuttiššu,N,akk-x-oldbab,87,šu-ti-šu,0.0,𒋗; 𒋾; 𒋗,complete; complete; complete
+P392087,akklove,246,it-ba,P392087.87.3,+tebû[get up//rise]V'V$itba,it-ba,tebû,rise,itba,V,akk-x-oldbab,87,it-ba,0.0,𒀉; 𒁀,complete; complete
+P392087,akklove,247,x-šar-ru,P392087.87.4,x,x-šar-ru,,,,,akk-x-oldbab,87,[x]-šar-ru,0.33,x; 𒊬; 𒊒,missing; complete; complete
+P392087,akklove,248,be-lum,P392087.88.1,+bēlu[lord//lord]N'N$b̄ēlum,be-lum,bēlu,lord,b̄ēlum,N,akk-x-oldbab,88,be-lum,0.0,𒁁; 𒈝,complete; complete
+P392087,akklove,249,e-hi-id-ma,P392087.88.2,+naʾādu[be(come) attentive//pay attention]V'V$ehid,e-hi-id-ma,naʾādu,pay attention,ehid,V,akk-x-oldbab,88,e-hi-id-ma,0.0,𒂊; 𒄭; 𒀉; 𒈠,complete; complete; complete; complete
+P392087,akklove,250,ṣi-ha-⸢tim⸣  ;,P392087.88.3,+ṣīhtu[laughter//love-making]N'N$ṣīhātim,ṣi-ha-tim,ṣīhtu,love-making,ṣīhātim,N,akk-x-oldbab,88,ṣi-ha-⸢tim⸣,0.17,𒍢; 𒄩; 𒁴,complete; complete; damaged
+P392087,akklove,251,x-⸢ri⸣-x,P392087.88.4,x,x-ri-x,,,,,akk-x-oldbab,88,[x]-⸢ri⸣-[x],0.83,x; 𒊑; x,missing; damaged; missing
+P392087,akklove,252,x-x-x-x,P392087.89.1,x,x-x-x-x,,,,,akk-x-oldbab,89,[x-x-x-x],1.0,x; x; x; x,missing; missing; missing; missing
+P392087,akklove,253,[x-x-x-x],P392087.89.2,x,x-x-x-x,,,,,akk-x-oldbab,89,[x-x-x-x],1.0,X; X; X; X,missing; missing; missing; missing
+P392087,akklove,254,⸢ki,P392087.90.1,kī[when]SBJ,ki,kī,when,kī,SBJ,akk-x-oldbab,90,⸢ki⸣,0.5,𒆠,damaged
+P392087,akklove,255,x-x-x-x⸣-am,P392087.90.2,x,x-x-x-x-am,,,,,akk-x-oldbab,90,⸢x-x-x-x⸣-am,0.4,X; X; X; X; 𒄠,damaged; damaged; damaged; damaged; complete
+P392087,akklove,256,[x-x]-⸢x⸣,P392087.90.3,x,x-x-x,,,,,akk-x-oldbab,90,[x-x]-⸢x⸣,0.83,X; X; X,missing; missing; damaged
+P392087,akklove,257,a-na,P392087.91.1,ana[to]PRP,a-na,ana,to,ana,PRP,akk-x-oldbab,91,a-na,0.0,𒀀; 𒈾,complete; complete
+P392087,akklove,258,ki,P392087.91.2,kī[when]SBJ,ki,kī,when,kī,SBJ,akk-x-oldbab,91,ki,0.0,𒆠,complete
+P392087,akklove,259,⸢gi⸣-ri-⸢im⸣,P392087.91.3,+girimmu[(a kind of fruit)//(a kind of fruit)]N'N$girim,gi-ri-im,girimmu,(a kind of fruit),girim,N,akk-x-oldbab,91,⸢gi⸣-ri-⸢im⸣,0.33,𒄀; 𒊑; 𒅎,damaged; complete; damaged
+P392087,akklove,260,x-[x-x]-x-x,P392087.91.4,x,x-x-x-x-x,,,,,akk-x-oldbab,91,[x-x-x-x-x],1.0,x; X; X; x; x,missing; missing; missing; missing; missing
+P392087,akklove,261,[x-x-x-x]-x,P392087.92.1,x,x-x-x-x-x,,,,,akk-x-oldbab,92,[x-x-x-x-x],1.0,X; X; X; X; x,missing; missing; missing; missing; missing
+P392087,akklove,262,ša,P392087.92.2,ša[that]REL,ša,ša,that,ša,REL,akk-x-oldbab,92,ša,0.0,𒊭,complete
+P392087,akklove,263,me-eh-⸢ru⸣,P392087.92.3,+mehru[copy//equal]N'N$mehru,me-eh-ru,mehru,equal,mehru,N,akk-x-oldbab,92,me-eh-⸢ru⸣,0.17,𒈨; 𒄴; 𒊒,complete; complete; damaged
+P392087,akklove,264,[x]-x-x,P392087.92.4,x,x-x-x,,,,,akk-x-oldbab,92,[x-x-x],1.0,X; x; x,missing; missing; missing
+P392087,akklove,265,[x-x-x-x],P392087.93.1,x,x-x-x-x,,,,,akk-x-oldbab,93,[x-x-x-x],1.0,X; X; X; X,missing; missing; missing; missing
+P392087,akklove,266,ṣi-ha-tim,P392087.93.2,ṣīhātim[love-making]N,ṣi-ha-tim,ṣīhtu,love-making,ṣīhātim,N,akk-x-oldbab,93,ṣi-ha-tim,0.0,𒍢; 𒄩; 𒁴,complete; complete; complete
+P392087,akklove,267,i-x-[x-x],P392087.93.3,x,i-x-x-x,,,,,akk-x-oldbab,93,i-[x-x-x],0.75,𒄿; x; X; X,complete; missing; missing; missing
+P392087,akklove,268,[x-x-x-x],P392087.94.1,x,x-x-x-x,,,,,akk-x-oldbab,94,[x-x-x-x],1.0,X; X; X; X,missing; missing; missing; missing
+P392087,akklove,269,⸢u₃⸣,P392087.94.2,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,94,⸢u₃⸣,0.5,𒅇,damaged
+P392087,akklove,270,ši-nu-nu-tum,P392087.94.3,+šinūnūtu[(type of) swallow//swallow]N'N$šinūnūtum,ši-nu-nu-tum,šinūnūtu,swallow,šinūnūtum,N,akk-x-oldbab,94,ši-nu-nu-tum,0.0,𒅆; 𒉡; 𒉡; 𒌈,complete; complete; complete; complete
+P392087,akklove,271,[x-x-x],P392087.94.4,x,x-x-x,,,,,akk-x-oldbab,94,[x-x-x],1.0,X; X; X,missing; missing; missing
+P392087,akklove,272,[x-x-x-x-x],P392087.95.1,x,x-x-x-x-x,,,,,akk-x-oldbab,95,[x-x-x-x-x],1.0,X; X; X; X; X,missing; missing; missing; missing; missing
+P392087,akklove,273,x-x-[x-x],P392087.95.2,x,x-x-x-x,,,,,akk-x-oldbab,95,[x-x-x-x],1.0,x; x; X; X,missing; missing; missing; missing
+P392087,akklove,274,[x-x],P392087.96.1,x,x-x,,,,,akk-x-oldbab,96,[x-x],1.0,X; X,missing; missing
+P392087,akklove,275,ṣi,P392087.96.2,x,ṣi,,,,,akk-x-oldbab,96,ṣi,0.0,𒍢,complete
+P392087,akklove,276,[x-x]-x-a,P392087.96.3,x,x-x-x-a,,,,,akk-x-oldbab,96,[x-x-x]-a,0.75,X; X; x; 𒀀,missing; missing; missing; complete
+P392087,akklove,277,[x-x-x],P392087.96.4,x,x-x-x,,,,,akk-x-oldbab,96,[x-x-x],1.0,X; X; X,missing; missing; missing
+P392087,akklove,278,⸢ki-ma,P392087.97.1,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,97,⸢ki-ma⸣,0.5,𒆠; 𒈠,damaged; damaged
+P392087,akklove,279,bu⸣-ri-im,P392087.97.2,+būru[(bull) calf//(bull) calf]N'N$būrim,bu-ri-im,būru,(bull) calf,būrim,N,akk-x-oldbab,97,⸢bu⸣-ri-im,0.17,𒁍; 𒊑; 𒅎,damaged; complete; complete
+P392087,akklove,280,x-[x-x-x],P392087.97.3,x,x-x-x-x,,,,,akk-x-oldbab,97,[x-x-x-x],1.0,x; X; X; X,missing; missing; missing; missing
+P392087,akklove,281,[x-x]-x-x,P392087.98.1,x,x-x-x-x,,,,,akk-x-oldbab,98,[x-x-x-x],1.0,X; X; x; x,missing; missing; missing; missing
+P392087,akklove,282,⸢ṣa⸣-ah-⸢ha⸣-[ar,P392087.98.2,+ṣehheru[tiny//small]AJ'AJ$ṣahhar,ṣa-ah-ha-ar,ṣehheru,small,ṣahhar,AJ,akk-x-oldbab,98,⸢ṣa⸣-ah-⸢ha⸣-[ar],0.5,𒍝; 𒄴; 𒄩; 𒅈,damaged; complete; damaged; missing
+P392087,akklove,283,x-x-x],P392087.98.3,x,x-x-x,,,,,akk-x-oldbab,98,[x-x-x],1.0,X; X; X,missing; missing; missing
+P392087,akklove,284,ki-ma,P392087.99.1,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,99,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P392087,akklove,285,x-x,P392087.99.2,x,x-x,,,,,akk-x-oldbab,99,[x-x],1.0,x; x,missing; missing
+P392087,akklove,286,⸢ṭi₃-id⸣-di-im,P392087.99.3,+ṭīdu[clay//clay]N'N$ṭiddim,ṭi₃-id-di-im,ṭīdu,clay,ṭiddim,N,akk-x-oldbab,99,⸢ṭi₃-id⸣-di-im,0.25,𒋾; 𒀉; 𒁲; 𒅎,damaged; damaged; complete; complete
+P392087,akklove,287,i-[x-x-x-x],P392087.99.4,x,i-x-x-x-x,,,,,akk-x-oldbab,99,i-[x-x-x-x],0.8,𒄿; X; X; X; X,complete; missing; missing; missing; missing
+P392087,akklove,288,x-x-x-x-a,P392087.100.1,x,x-x-x-x-a,,,,,akk-x-oldbab,100,[x-x-x-x]-a,0.8,x; x; x; x; 𒀀,missing; missing; missing; missing; complete
+P392087,akklove,289,[x-x-x],P392087.100.2,x,x-x-x,,,,,akk-x-oldbab,100,[x-x-x],1.0,X; X; X,missing; missing; missing
+P392087,akklove,290,u₂-ṣa-am-ma,P392087.101.1,+waṣû[go out//go out]V'V$uṣâmma,u₂-ṣa-am-ma,waṣû,go out,uṣâmma,V,akk-x-oldbab,101,u₂-ṣa-am-ma,0.0,𒌑; 𒍝; 𒄠; 𒈠,complete; complete; complete; complete
+P392087,akklove,291,a-na,P392087.101.2,ana[to]PRP,a-na,ana,to,ana,PRP,akk-x-oldbab,101,a-na,0.0,𒀀; 𒈾,complete; complete
+P392087,akklove,292,ṣi-⸢ha-ti⸣-[šu],P392087.101.3,+ṣīhtu[laughter//love-making]N'N$ṣīhātišu,ṣi-ha-ti-šu,ṣīhtu,love-making,ṣīhātišu,N,akk-x-oldbab,101,ṣi-⸢ha-ti⸣-[šu],0.5,𒍢; 𒄩; 𒋾; 𒋗,complete; damaged; damaged; missing
+P392087,akklove,293,la,P392087.102.1,lā[not]MOD,la,lā,not,lā,MOD,akk-x-oldbab,102,la,0.0,𒆷,complete
+P392087,akklove,294,i-na-di-na,P392087.102.2,+nadānu[give//give]V'V$inaddina,i-na-di-na,nadānu,give,inaddina,V,akk-x-oldbab,102,i-na-di-na,0.0,𒄿; 𒈾; 𒁲; 𒈾,complete; complete; complete; complete
+P392087,akklove,295,ka-ia-⸢na⸣,P392087.102.3,+kayyānu[constant//regularly]AJ'AV$kayyāna,ka-ia-na,kayyānu,regularly,kayyāna,AJ,akk-x-oldbab,102,ka-ia-⸢na⸣,0.17,𒅗; 𒅀; 𒈾,complete; complete; damaged
+P392087,akklove,296,[x-x],P392087.102.4,x,x-x,,,,,akk-x-oldbab,102,[x-x],1.0,X; X,missing; missing
+P392087,akklove,297,lu-uš-pu-ur,P392087.103.1,+šapāru[send//send]V'V$lušpur,lu-uš-pu-ur,šapāru,send,lušpur,V,akk-x-oldbab,103,lu-uš-pu-ur,0.0,𒇻; 𒍑; 𒁍; 𒌨,complete; complete; complete; complete
+P392087,akklove,298,a-ka-pa-⸢x-ka⸣,P392087.103.2,x,a-ka-pa-x-ka,,,,,akk-x-oldbab,103,a-ka-pa-⸢x-ka⸣,0.2,𒀀; 𒅗; 𒉺; X; 𒅗,complete; complete; complete; damaged; damaged
+P392087,akklove,299,li-il-ka,P392087.104.1,+alāku[go//come]V'V$lilka,li-il-ka,alāku,come,lilka,V,akk-x-oldbab,104,li-il-ka,0.0,𒇷; 𒅋; 𒅗,complete; complete; complete
+P392087,akklove,300,su₂-⸢ri⸣-[iš],P392087.104.2,+surriš[quickly//soon]AV'AV$surriš,su₂-ri-iš,surriš,soon,surriš,AV,akk-x-oldbab,104,su₂-⸢ri⸣-[iš],0.5,𒍪; 𒊑; 𒅖,complete; damaged; missing
+P392087,akklove,301,na-na-ri-ka(RA),P392087.105.1,+nawāru[be(come) bright//luminosity]V'N$nanārikka,na-na-ri-ka,nawāru,luminosity,nanārikka,V,akk-x-oldbab,105,na-na-ri-kaRA,0.0,𒈾; 𒈾; 𒊑; 𒅗; 𒊏,complete; complete; complete; complete; complete
+P392087,akklove,302,am-ma-⸢ar⸣,P392087.105.2,+amāru[see//look]V'V$ammar,am-ma-ar,amāru,look,ammar,V,akk-x-oldbab,105,am-ma-⸢ar⸣,0.17,𒄠; 𒈠; 𒅈,complete; complete; damaged
+P392087,akklove,303,im-⸢ri⸣,P392087.105.3,+imru[observation//appearance]N'N$imrī,im-ri,imru,appearance,imrī,N,akk-x-oldbab,105,im-⸢ri⸣,0.25,𒅎; 𒊑,complete; damaged
+P392087,akklove,304,zi-mi-ka,P392087.106.1,+zīmu[face//face]N'N$zīmika,zi-mi-ka,zīmu,face,zīmika,N,akk-x-oldbab,106,zi-mi-ka,0.0,𒍣; 𒈪; 𒅗,complete; complete; complete
+P392087,akklove,305,lu-mu-ur,P392087.106.2,+amāru[see//see]V'V$lūmur,lu-mu-ur,amāru,see,lūmur,V,akk-x-oldbab,106,lu-mu-ur,0.0,𒇻; 𒈬; 𒌨,complete; complete; complete
+P392087,akklove,306,u₃,P392087.107.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,107,u₃,0.0,𒅇,complete
+P392087,akklove,307,⸢a-na⸣-ṭa₂-al,P392087.107.2,anaṭṭal[look]V,a-na-ṭa₂-al,naṭālu,look,anaṭṭal,V,akk-x-oldbab,107,⸢a-na⸣-ṭa₂-al,0.25,𒀀; 𒈾; 𒋫; 𒀠,damaged; damaged; complete; complete
+P392087,akklove,308,ru-a-am,P392087.107.3,+ruʾāmu[love//love]N'N$ruʾām,ru-a-am,ruʾāmu,love,ruʾām,N,akk-x-oldbab,107,ru-a-am,0.0,𒊒; 𒀀; 𒄠,complete; complete; complete
+P392087,akklove,309,[x]-ti,P392087.107.4,x,x-ti,,,,,akk-x-oldbab,107,[x]-ti,0.5,X; 𒋾,missing; complete
+P392087,akklove,310,lu-pu;-uš,P392087.107.5,+epēšu[do//make]V'V$lūpuš,lu-pu-uš,epēšu,make,lūpuš,V,akk-x-oldbab,107,lu-puuš,0.0,𒇻; 𒁍; 𒍑,complete; complete; complete
+P392087,akklove,311,ba-ni,P392087.108.1,+banû[good//beautiful]AJ'AJ$bani,ba-ni,banû,beautiful,bani,AJ,akk-x-oldbab,108,ba-ni,0.0,𒁀; 𒉌,complete; complete
+P392087,akklove,312,qe₂-er-bi-i-tim,P392087.108.2,+qerbītu[center//loins]N'N$qerbītim,qe₂-er-bi-i-tim,qerbītu,loins,qerbītim,N,akk-x-oldbab,108,qe₂-er-bi-i-tim,0.0,𒆠; 𒅕; 𒁉; 𒄿; 𒁴,complete; complete; complete; complete; complete
+P392087,akklove,313,x-re-ši,P392087.109.1,x,x-re-ši,,,,,akk-x-oldbab,109,[x]-re-ši,0.33,x; 𒊑; 𒅆,missing; complete; complete
+P392087,akklove,314,x-eš-tum,P392087.109.2,x,x-eš-tum,,,,,akk-x-oldbab,109,[x]-eš-tum,0.33,x; 𒌍; 𒌈,missing; complete; complete
+P392087,akklove,315,[x-x]-x-x,P392087.110.1,x,x-x-x-x,,,,,akk-x-oldbab,110,[x-x-x-x],1.0,X; X; x; x,missing; missing; missing; missing
+P392087,akklove,316,[x-x]-x-x-x,P392087.110.2,x,x-x-x-x-x,,,,,akk-x-oldbab,110,[x-x-x-x-x],1.0,X; X; x; x; x,missing; missing; missing; missing; missing
+P392087,akklove,317,i-na,P392087.111.1,ina[in]PRP,i-na,ina,in,ina,PRP,akk-x-oldbab,111,i-na,0.0,𒄿; 𒈾,complete; complete
+P392087,akklove,318,x-x,P392087.111.2,x,x-x,,,,,akk-x-oldbab,111,[x-x],1.0,x; x,missing; missing
+P392087,akklove,319,⸢a⸣-bu-⸢uk⸣,P392087.111.3,x,a-bu-uk,,,,,akk-x-oldbab,111,⸢a⸣-bu-⸢uk⸣,0.33,𒀀; 𒁍; 𒊌,damaged; complete; damaged
+P392087,akklove,320,tu-⸢uš⸣-ta-am-ri-iṣ,P392087.112.1,+marāṣu[be(come) ill//be(come) troubled]V'V$tuštamriṣ,tu-uš-ta-am-ri-iṣ,marāṣu,be(come) troubled,tuštamriṣ,V,akk-x-oldbab,112,tu-⸢uš⸣-ta-am-ri-iṣ,0.08,𒌅; 𒍑; 𒋫; 𒄠; 𒊑; 𒄑,complete; damaged; complete; complete; complete; complete
+P392087,akklove,321,⸢ša⸣,P392087.114.1,x,ša,,,,,akk-x-oldbab,114,⸢ša⸣,0.5,𒊭,damaged
+P392087,akklove,322,bi,P392087.114.2,x,bi,,,,,akk-x-oldbab,114,bi,0.0,𒁉,complete
+P392087,akklove,323,šu,P392087.114.3,x,šu,,,,,akk-x-oldbab,114,šu,0.0,𒋗,complete
+P392087,akklove,324,(x),P392087.114.4,x,x,,,,,akk-x-oldbab,114,[x],1.0,x,missing
+P392087,akklove,325,i-zi-iq-ni-ka,P392087.114.5,+ina[in]PRP$&+ziqnu[beard//beard]N'N$ziqnika,i-zi-iq-ni-ka,ina,in,ina,PRP,akk-x-oldbab,114,i-zi-iq-ni-ka,0.0,𒄿; 𒍣; 𒅅; 𒉌; 𒅗,complete; complete; complete; complete; complete
+P392087,akklove,326,i-zi-iq-ni-ka,P392087.114.5,+ina[in]PRP$&+ziqnu[beard//beard]N'N$ziqnika,i-zi-iq-ni-ka,ziqnu,beard,ziqnika,N,akk-x-oldbab,114,i-zi-iq-ni-ka,0.0,𒄿; 𒍣; 𒅅; 𒉌; 𒅗,complete; complete; complete; complete; complete
+P392087,akklove,327,ša-ar-ti-ka,P392087.115.1,+šārtu[hair//hair]N'N$šārtika,ša-ar-ti-ka,šārtu,hair,šārtika,N,akk-x-oldbab,115,ša-ar-ti-ka,0.0,𒊭; 𒅈; 𒋾; 𒅗,complete; complete; complete; complete
+P392087,akklove,328,ša-ak-⸢na⸣,P392087.116.1,+šaknu[placed//set]AJ'AJ$šaknā,ša-ak-na,šaknu,set,šaknā,AJ,akk-x-oldbab,116,ša-ak-⸢na⸣,0.17,𒊭; 𒀝; 𒈾,complete; complete; damaged
+P392087,akklove,329,ša-ap-ta-a-a,P392087.116.2,+šaptu[lip//lip]N'N$šaptāya,ša-ap-ta-a-a,šaptu,lip,šaptāya,N,akk-x-oldbab,116,ša-ap-ta-a-a,0.0,𒊭; 𒀊; 𒋫; 𒀀; 𒀀,complete; complete; complete; complete; complete
+P392087,akklove,330,⸢um⸣-ma,P392087.117.1,+umma[saying//saying]PRP'PRP$umma,um-ma,umma,saying,umma,PRP,akk-x-oldbab,117,⸢um⸣-ma,0.25,𒌝; 𒈠,damaged; complete
+P392087,akklove,331,ša(TA),P392087.117.2,ša[of]DET,ša,ša,of,ša,DET,akk-x-oldbab,117,šaTA,0.0,𒊭; 𒋫,complete; complete
+P392087,akklove,332,du-ri-im,P392087.117.3,+dūru[(city) wall//wall]N'N$dūrim,du-ri-im,dūru,wall,dūrim,N,akk-x-oldbab,117,du-ri-im,0.0,𒁺; 𒊑; 𒅎,complete; complete; complete
+P392087,akklove,333,lu-pu-⸢uš⸣  ;,P392087.117.4,+epēšu[do//build]V'V$lūpuš,lu-pu-uš,epēšu,build,lūpuš,V,akk-x-oldbab,117,lu-pu-⸢uš⸣,0.17,𒇻; 𒁍; 𒍑,complete; complete; damaged
+P392087,akklove,334,AL,P392087.117.5,x,AL,,,,,akk-x-oldbab,117,AL,0.0,𒀠,complete
+P392087,akklove,335,u₃,P392087.118.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,118,u₃,0.0,𒅇,complete
+P392087,akklove,336,ma-⸢ri⸣,P392087.118.2,+māru[son//darling]N'N$mārī,ma-ri,māru,darling,mārī,N,akk-x-oldbab,118,ma-⸢ri⸣,0.25,𒈠; 𒊑,complete; damaged
+P392087,akklove,337,<i>-qa₂-ba-an-ni,P392087.118.3,+qabû[say//say]V'V$iqabbânni,i-qa₂-ba-an-ni,qabû,say,iqabbânni,V,akk-x-oldbab,118,i-qa₂-ba-an-ni,0.0,𒄿; 𒂵; 𒁀; 𒀭; 𒉌,complete; complete; complete; complete; complete
+P392087,akklove,338,u₃,P392087.119.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,119,u₃,0.0,𒅇,complete
+P392087,akklove,339,u₂-še-⸢eš-mi⸣-an-ni,P392087.119.2,+šemû[hear//make hear]V'V$ušēšmianni,u₂-še-eš-mi-an-ni,šemû,make hear,ušēšmianni,V,akk-x-oldbab,119,u₂-še-⸢eš-mi⸣-an-ni,0.17,𒌑; 𒊺; 𒌍; 𒈪; 𒀭; 𒉌,complete; complete; damaged; damaged; complete; complete
+P392087,akklove,340,a-na,P392087.120.1,ana[to]PRP,a-na,ana,to,ana,PRP,akk-x-oldbab,120,a-na,0.0,𒀀; 𒈾,complete; complete
+P392087,akklove,341,um-mi-im,P392087.120.2,+ummu[mother//mother]N'N$ummim,um-mi-im,ummu,mother,ummim,N,akk-x-oldbab,120,um-mi-im,0.0,𒌝; 𒈪; 𒅎,complete; complete; complete
+P392087,akklove,342,ša,P392087.120.3,ša[that]REL,ša,ša,that,ša,REL,akk-x-oldbab,120,ša,0.0,𒊭,complete
+P392087,akklove,343,[x-x]-⸢u₂⸣,P392087.120.4,x,x-x-u₂,,,,,akk-x-oldbab,120,[x-x]-⸢u₂⸣,0.83,X; X; 𒌑,missing; missing; damaged
+P392087,akklove,344,u₃,P392087.121.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,121,u₃,0.0,𒅇,complete
+P392087,akklove,345,a-na,P392087.121.2,ana[to]PRP,a-na,ana,to,ana,PRP,akk-x-oldbab,121,a-na,0.0,𒀀; 𒈾,complete; complete
+P392087,akklove,346,[x-x-x-x-x-x]-šu,P392087.121.3,x,x-x-x-x-x-x-šu,,,,,akk-x-oldbab,121,[x-x-x-x-x-x]-šu,0.86,X; X; X; X; X; X; 𒋗,missing; missing; missing; missing; missing; missing; complete
+P392087,akklove,347,ša,P392087.122.1,ša[that]REL,ša,ša,that,ša,REL,akk-x-oldbab,122,ša,0.0,𒊭,complete
+P392087,akklove,348,⸢ak-lu,P392087.122.2,x,ak-lu,,,,,akk-x-oldbab,122,⸢ak-lu⸣,0.5,𒀝; 𒇻,damaged; damaged
+P392087,akklove,349,x⸣-[x-x-x]-⸢tim⸣,P392087.122.3,x,x-x-x-x-tim,,,,,akk-x-oldbab,122,⸢x⸣-[x-x-x]-⸢tim⸣,0.8,X; X; X; X; 𒁴,damaged; missing; missing; missing; damaged
+P392087,akklove,350,⸢u₃⸣,P392087.123.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,123,⸢u₃⸣,0.5,𒅇,damaged
+P392087,akklove,351,[x-x-x-x-x-x]-x-nam,P392087.123.2,x,x-x-x-x-x-x-x-nam,,,,,akk-x-oldbab,123,[x-x-x-x-x-x-x]-nam,0.88,X; X; X; X; X; X; x; 𒉆,missing; missing; missing; missing; missing; missing; missing; complete
+P392087,akklove,352,⸢u₃⸣,P392087.124.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,124,⸢u₃⸣,0.5,𒅇,damaged
+P392087,akklove,353,[x-x-x-x-x-x-x]-tim,P392087.124.2,x,x-x-x-x-x-x-x-tim,,,,,akk-x-oldbab,124,[x-x-x-x-x-x-x]-tim,0.88,X; X; X; X; X; X; X; 𒁴,missing; missing; missing; missing; missing; missing; missing; complete
+P392087,akklove,354,⸢x-x-x-x-x-x-x-ta⸣-am,P392087.125.1,x,x-x-x-x-x-x-x-ta-am,,,,,akk-x-oldbab,125,⸢x-x-x-x-x-x-x-ta⸣-am,0.44,X; X; X; X; X; X; X; 𒋫; 𒄠,damaged; damaged; damaged; damaged; damaged; damaged; damaged; damaged; complete
+P392087,akklove,355,x-x-[x-x-x],P392087.126.1,x,x-x-x-x-x,,,,,akk-x-oldbab,126,[x-x-x-x-x],1.0,x; x; X; X; X,missing; missing; missing; missing; missing
+P392087,akklove,356,a-x-⸢ka,P392087.126.2,x,a-x-ka,,,,,akk-x-oldbab,126,a-[x]-⸢ka⸣,0.5,𒀀; x; 𒅗,complete; missing; damaged
+P392087,akklove,357,ra-bi-im⸣,P392087.126.3,+rabû[big//big]AJ'AJ$rabîm,ra-bi-im,rabû,big,rabîm,AJ,akk-x-oldbab,126,⸢ra-bi-im⸣,0.5,𒊏; 𒁉; 𒅎,damaged; damaged; damaged
+P392087,akklove,358,tu-⸢ur₂⸣,P392087.127.1,+târu[turn//return]V'V$tūr,tu-ur₂,târu,return,tūr,V,akk-x-oldbab,127,tu-⸢ur₂⸣,0.25,𒌅; 𒌫,complete; damaged
+P392087,akklove,359,te-x,P392087.127.2,x,te-x,,,,,akk-x-oldbab,127,te-[x],0.5,𒋼; x,complete; missing
+P392087,akklove,360,x-am,P392087.127.3,x,x-am,,,,,akk-x-oldbab,127,[x]-am,0.5,x; 𒄠,missing; complete
+P392087,akklove,361,ra-⸢bi-ka⸣,P392087.127.4,+rabû[big//big]AJ'AJ$rabîka,ra-bi-ka,rabû,big,rabîka,AJ,akk-x-oldbab,127,ra-⸢bi-ka⸣,0.33,𒊏; 𒁉; 𒅗,complete; damaged; damaged
+P392087,akklove,362,ti-i-ba,P392087.128.1,+tebû[get up//rise]V'V$tība,ti-i-ba,tebû,rise,tība,V,akk-x-oldbab,128,ti-i-ba,0.0,𒋾; 𒄿; 𒁀,complete; complete; complete
+P392087,akklove,363,it-tu-⸢ur₂⸣,P392087.128.2,+târu[turn//return]V'V$ittūr,it-tu-ur₂,târu,return,ittūr,V,akk-x-oldbab,128,it-tu-⸢ur₂⸣,0.17,𒀉; 𒌅; 𒌫,complete; complete; damaged
+P392087,akklove,364,[(x)],P392087.128.3,x,x,,,,,akk-x-oldbab,128,[x],1.0,X,missing
+P392087,akklove,365,i-na,P392087.129.1,ina[in]PRP,i-na,ina,in,ina,PRP,akk-x-oldbab,129,i-na,0.0,𒄿; 𒈾,complete; complete
+P392087,akklove,366,šu,P392087.129.2,x,šu,,,,,akk-x-oldbab,129,šu,0.0,𒋗,complete
+P392087,akklove,367,x-ma,P392087.129.3,x,x-ma,,,,,akk-x-oldbab,129,[x]-ma,0.5,x; 𒈠,missing; complete
+P392087,akklove,368,ta-x-[x]-⸢ni⸣,P392087.129.4,x,ta-x-x-ni,,,,,akk-x-oldbab,129,ta-[x-x]-⸢ni⸣,0.62,𒋫; x; X; 𒉌,complete; missing; missing; damaged
+P392087,akklove,369,u₃,P392087.130.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,130,u₃,0.0,𒅇,complete
+P392087,akklove,370,x-[x-x-x]-⸢a-ni⸣,P392087.130.2,x,x-x-x-x-a-ni,,,,,akk-x-oldbab,130,[x-x-x-x]-⸢a-ni⸣,0.83,x; X; X; X; 𒀀; 𒉌,missing; missing; missing; missing; damaged; damaged
+P392087,akklove,371,ki-ma,P392087.131.1,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,131,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P392087,akklove,372,ši,P392087.131.2,x,ši,,,,,akk-x-oldbab,131,ši,0.0,𒅆,complete
+P392087,akklove,373,x-[x-x-x-x],P392087.131.3,x,x-x-x-x-x,,,,,akk-x-oldbab,131,[x-x-x-x-x],1.0,x; X; X; X; X,missing; missing; missing; missing; missing
+P392087,akklove,374,ṣi-i-tam,P392087.132.1,+ṣītu[exit//sunrise]N'N$ṣītam,ṣi-i-tam,ṣītu,sunrise,ṣītam,N,akk-x-oldbab,132,ṣi-i-tam,0.0,𒍢; 𒄿; 𒌓,complete; complete; complete
+P392087,akklove,375,⸢ta⸣-[x-x-x],P392087.132.2,x,ta-x-x-x,,,,,akk-x-oldbab,132,⸢ta⸣-[x-x-x],0.88,𒋫; X; X; X,damaged; missing; missing; missing
+P392087,akklove,376,[x-x],P392087.133.1,x,x-x,,,,,akk-x-oldbab,133,[x-x],1.0,X; X,missing; missing
+P392087,akklove,377,i-na,P392087.133.2,ina[in]PRP,i-na,ina,in,ina,PRP,akk-x-oldbab,133,i-na,0.0,𒄿; 𒈾,complete; complete
+P392087,akklove,378,[x-x-x-x],P392087.133.3,x,x-x-x-x,,,,,akk-x-oldbab,133,[x-x-x-x],1.0,X; X; X; X,missing; missing; missing; missing
+P392087,akklove,379,[x]-ti,P392087.134.1,x,x-ti,,,,,akk-x-oldbab,134,[x]-ti,0.5,X; 𒋾,missing; complete
+P392087,akklove,380,a-wi-[x-x-x-x-x],P392087.134.2,x,a-wi-x-x-x-x-x,,,,,akk-x-oldbab,134,a-wi-[x-x-x-x-x],0.71,𒀀; 𒉿; X; X; X; X; X,complete; complete; missing; missing; missing; missing; missing
+P392087,akklove,381,e,P392087.135.1,x,e,,,,,akk-x-oldbab,135,e,0.0,𒂊,complete
+P392087,akklove,382,ti-di-im,P392087.135.2,x,ti-di-im,,,,,akk-x-oldbab,135,ti-di-im,0.0,𒋾; 𒁲; 𒅎,complete; complete; complete
+P392087,akklove,383,[x-x-x-x-x]  ;,P392087.135.3,x,x-x-x-x-x,,,,,akk-x-oldbab,135,[x-x-x-x-x],1.0,X; X; X; X; X,missing; missing; missing; missing; missing
+P392087,akklove,384,x-ir,P392087.135.4,x,x-ir,,,,,akk-x-oldbab,135,[x]-ir,0.5,x; 𒅕,missing; complete
+P392087,akklove,385,ta-[x]-x,P392087.136.1,x,ta-x-x,,,,,akk-x-oldbab,136,ta-[x-x],0.67,𒋫; X; x,complete; missing; missing
+P392087,akklove,386,[x-x-x-x]-ni,P392087.136.2,x,x-x-x-x-ni,,,,,akk-x-oldbab,136,[x-x-x-x]-ni,0.8,X; X; X; X; 𒉌,missing; missing; missing; missing; complete
+P392087,akklove,387,ki-i,P392087.137.1,+kī[when//when]SBJ'SBJ$kī,ki-i,kī,when,kī,SBJ,akk-x-oldbab,137,ki-i,0.0,𒆠; 𒄿,complete; complete
+P392087,akklove,388,x-x-[x-x-x]-x-x,P392087.137.2,x,x-x-x-x-x-x-x,,,,,akk-x-oldbab,137,[x-x-x-x-x-x-x],1.0,x; x; X; X; X; x; x,missing; missing; missing; missing; missing; missing; missing
+P392087,akklove,389,ab-[x]-ma,P392087.138.1,x,ab-x-ma,,,,,akk-x-oldbab,138,ab-[x]-ma,0.33,𒀊; X; 𒈠,complete; missing; complete
+P392087,akklove,390,is-x-ti,P392087.138.2,x,is-x-ti,,,,,akk-x-oldbab,138,is-[x]-ti,0.33,𒄑; x; 𒋾,complete; missing; complete
+P392087,akklove,391,x-ri-⸢im⸣,P392087.138.3,x,x-ri-im,,,,,akk-x-oldbab,138,[x]-ri-⸢im⸣,0.5,x; 𒊑; 𒅎,missing; complete; damaged
+P392087,akklove,392,ki-ma,P392087.139.1,kīma[like]PRP,ki-ma,kīma,like,kīma,PRP,akk-x-oldbab,139,ki-ma,0.0,𒆠; 𒈠,complete; complete
+P392087,akklove,393,i-⸢ṣu-ur,P392087.139.2,+iṣṣūru[bird//bird]N'N$iṣṣūr,i-ṣu-ur,iṣṣūru,bird,iṣṣūr,N,akk-x-oldbab,139,i-⸢ṣu-ur⸣,0.33,𒄿; 𒍮; 𒌨,complete; damaged; damaged
+P392087,akklove,394,hu-ri-im⸣,P392087.139.3,+hurru[hole//ravine]N'N$hurrim,hu-ri-im,hurru,ravine,hurrim,N,akk-x-oldbab,139,⸢hu-ri-im⸣,0.5,𒄷; 𒊑; 𒅎,damaged; damaged; damaged
+P392087,akklove,395,⸢il⸣-li-⸢ik⸣,P392087.140.1,+alāku[go//go]V'V$illik,il-li-ik,alāku,go,illik,V,akk-x-oldbab,140,⸢il⸣-li-⸢ik⸣,0.33,𒅋; 𒇷; 𒅅,damaged; complete; damaged
+P392087,akklove,396,x-am-ša,P392087.140.2,x,x-am-ša,,,,,akk-x-oldbab,140,[x]-am-ša,0.33,x; 𒄠; 𒊭,missing; complete; complete
+P392087,akklove,397,x-x-(x),P392087.141.1,x,x-x-x,,,,,akk-x-oldbab,141,[x-x-x],1.0,x; x; x,missing; missing; missing
+P392087,akklove,398,a-⸢na⸣,P392087.141.2,ana[to]PRP,a-na,ana,to,ana,PRP,akk-x-oldbab,141,a-⸢na⸣,0.25,𒀀; 𒈾,complete; damaged
+P392087,akklove,399,mi-ma-šu,P392087.141.3,+mimma[anything//anything]XP'XP$mimmašu,mi-ma-šu,mimma,anything,mimmašu,XP,akk-x-oldbab,141,mi-ma-šu,0.0,𒈪; 𒈠; 𒋗,complete; complete; complete
+P392087,akklove,400,[x-x],P392087.142.1,x,x-x,,,,,akk-x-oldbab,142,[x-x],1.0,X; X,missing; missing
+P392087,akklove,401,ṣa-am,P392087.142.2,x,ṣa-am,,,,,akk-x-oldbab,142,ṣa-am,0.0,𒍝; 𒄠,complete; complete
+P392087,akklove,402,[x-x],P392087.142.3,x,x-x,,,,,akk-x-oldbab,142,[x-x],1.0,X; X,missing; missing
+P392087,akklove,403,⸢ša⸣,P392087.142.4,ša[of]DET,ša,ša,of,ša,DET,akk-x-oldbab,142,⸢ša⸣,0.5,𒊭,damaged
+P392087,akklove,404,x-x  ;,P392087.142.5,x,x-x,,,,,akk-x-oldbab,142,[x-x],1.0,x; x,missing; missing
+P392087,akklove,405,x-x,P392087.142.6,x,x-x,,,,,akk-x-oldbab,142,[x-x],1.0,x; x,missing; missing
+P392087,akklove,406,[x-x]-x-x,P392087.143.1,x,x-x-x-x,,,,,akk-x-oldbab,143,[x-x-x-x],1.0,X; X; x; x,missing; missing; missing; missing
+P392087,akklove,407,is,P392087.143.2,x,is,,,,,akk-x-oldbab,143,is,0.0,𒄑,complete
+P392087,akklove,408,ur₂,P392087.143.3,x,ur₂,,,,,akk-x-oldbab,143,ur₂,0.0,𒌫,complete
+P392087,akklove,409,x,P392087.143.4,x,x,,,,,akk-x-oldbab,143,[x],1.0,x,missing
+P392087,akklove,410,[x-x-x-x],P392087.144.1,x,x-x-x-x,,,,,akk-x-oldbab,144,[x-x-x-x],1.0,X; X; X; X,missing; missing; missing; missing
+P392087,akklove,411,ṣi-i-ru-⸢tim⸣,P392087.144.2,+ṣīru[exalted//exalted one]AJ'N$ṣīrūtim,ṣi-i-ru-tim,ṣīru,exalted one,ṣīrūtim,AJ,akk-x-oldbab,144,ṣi-i-ru-⸢tim⸣,0.12,𒍢; 𒄿; 𒊒; 𒁴,complete; complete; complete; damaged
+P392087,akklove,412,i-ša-x,P392087.145.1,x,i-ša-x,,,,,akk-x-oldbab,145,i-ša-[x],0.33,𒄿; 𒊭; x,complete; complete; missing
+P392087,akklove,413,[x-x-x],P392087.145.2,x,x-x-x,,,,,akk-x-oldbab,145,[x-x-x],1.0,X; X; X,missing; missing; missing
+P392087,akklove,414,pa-⸢am⸣,P392087.145.3,x,pa-am,,,,,akk-x-oldbab,145,pa-⸢am⸣,0.25,𒉺; 𒄠,complete; damaged
+P392087,akklove,415,⸢i-ta-na-bi-ra-ma⸣,P392087.146.1,+ebēru[cross over//cross over]V'V$ītanabbirāma,i-ta-na-bi-ra-ma,ebēru,cross over,ītanabbirāma,V,akk-x-oldbab,146,⸢i-ta-na-bi-ra-ma⸣,0.5,𒄿; 𒋫; 𒈾; 𒁉; 𒊏; 𒈠,damaged; damaged; damaged; damaged; damaged; damaged
+P392087,akklove,416,u₃,P392087.147.1,u[and]CNJ,u₃,u,and,u,CNJ,akk-x-oldbab,147,u₃,0.0,𒅇,complete
+P392087,akklove,417,a-na-ku,P392087.147.2,anāku[I]IP,a-na-ku,anāku,I,anāku,IP,akk-x-oldbab,147,a-na-ku,0.0,𒀀; 𒈾; 𒆪,complete; complete; complete
+P392087,akklove,418,i-qa₂-⸢at⸣,P392087.147.3,+ina[in]PRP$&+qātu[hand//means]N'N$qāt,i-qa₂-at,ina,in,ina,PRP,akk-x-oldbab,147,i-qa₂-⸢at⸣,0.17,𒄿; 𒂵; 𒀜,complete; complete; damaged
+P392087,akklove,419,i-qa₂-⸢at⸣,P392087.147.3,+ina[in]PRP$&+qātu[hand//means]N'N$qāt,i-qa₂-at,qātu,means,qāt,N,akk-x-oldbab,147,i-qa₂-⸢at⸣,0.17,𒄿; 𒂵; 𒀜,complete; complete; damaged
+P392087,akklove,420,⸢ra⸣-mi-ka,P392087.148.1,+râmu[love//love]V'N$râmika,ra-mi-ka,râmu,love,râmika,V,akk-x-oldbab,148,⸢ra⸣-mi-ka,0.17,𒊏; 𒈪; 𒅗,damaged; complete; complete
+P392087,akklove,421,i-qa₂-at,P392087.150.1,+ina[in]PRP$&+qātu[hand//means]N'N$qāt,i-qa₂-at,ina,in,ina,PRP,akk-x-oldbab,150,i-qa₂-at,0.0,𒄿; 𒂵; 𒀜,complete; complete; complete
+P392087,akklove,422,i-qa₂-at,P392087.150.1,+ina[in]PRP$&+qātu[hand//means]N'N$qāt,i-qa₂-at,qātu,means,qāt,N,akk-x-oldbab,150,i-qa₂-at,0.0,𒄿; 𒂵; 𒀜,complete; complete; complete
+P392087,akklove,423,<ṣi>-ha-ti-ka,P392087.150.2,+ṣīhtu[laughter//love-making]N'N$ṣīhātika,ṣi-ha-ti-ka,ṣīhtu,love-making,ṣīhātika,N,akk-x-oldbab,150,ṣi-ha-ti-ka,0.0,𒍢; 𒄩; 𒋾; 𒅗,complete; complete; complete; complete
+P392087,akklove,424,da-am-qa₂-tim,P392087.150.3,+damqu[good//good]AJ'AJ$damqātim,da-am-qa₂-tim,damqu,good,damqātim,AJ,akk-x-oldbab,150,da-am-qa₂-tim,0.0,𒁕; 𒄠; 𒂵; 𒁴,complete; complete; complete; complete
+P392087,akklove,425,a-ta-na-ha-az,P392087.150.4,+ahāzu[take//find]V'V$ātanahhaz,a-ta-na-ha-az,ahāzu,find,ātanahhaz,V,akk-x-oldbab,150,a-ta-na-ha-az,0.0,𒀀; 𒋫; 𒈾; 𒄩; 𒊍,complete; complete; complete; complete; complete
+P392087,akklove,426,pu-uz-ra-⸢am⸣,P392087.150.5,+puzru[concealment//refuge]N'N$puzram,pu-uz-ra-am,puzru,refuge,puzram,N,akk-x-oldbab,150,pu-uz-ra-⸢am⸣,0.12,𒁍; 𒊻; 𒊏; 𒄠,complete; complete; complete; damaged
