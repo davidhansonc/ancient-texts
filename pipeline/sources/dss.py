@@ -40,21 +40,35 @@ def load(w: Writer, corpora: Path):
         except Exception:  # noqa: BLE001
             return False
 
-    # Pick the text format that renders Hebrew letters.
-    sample_line = next(iter(F.otype.s("line")), None)
+    # Pick the format that renders the text in Hebrew letters only: text-orig-full where it exists,
+    # else the "text-" format whose sample has Hebrew and the fewest Latin letters (never "lex-",
+    # which renders lexeme codes).
+    sample_lines = list(F.otype.s("line"))[:200:20]
+    formats = sorted(T.formats)
+    print(f"  dss formats: {formats}")
     fmt = None
-    for f in sorted(T.formats):
+    best = None
+    for f in formats:
+        if not f.startswith("text-"):
+            continue
         try:
-            if sample_line and HEBREW.search(T.text(sample_line, fmt=f)):
-                fmt = f
-                break
+            sample = " ".join(T.text(ln, fmt=f) for ln in sample_lines)
         except Exception:  # noqa: BLE001
             continue
+        if not HEBREW.search(sample):
+            continue
+        score = (len(re.findall(r"[A-Za-z]", sample)), f != "text-orig-full", f)
+        if best is None or score < best:
+            best, fmt = score, f
     print(f"  dss: {version.name}, format {fmt}")
 
+    def tidy(t: str) -> str:
+        # ׳ marks a morpheme (suffix) boundary in the ETCBC encoding and ╱ the end of a line:
+        # neither is written in the scroll.
+        return re.sub(r"\s+", " ", t.replace("׳", "").replace("╱", "")).strip()
+
     def line_text(ln):
-        t = T.text(ln, fmt=fmt) if fmt else T.text(ln)
-        return t.strip()
+        return tidy(T.text(ln, fmt=fmt) if fmt else T.text(ln))
 
     for scroll in F.otype.s("scroll"):
         name = F.scroll.v(scroll)
@@ -94,4 +108,4 @@ def load(w: Writer, corpora: Path):
                 bwork = w.work(bgid, bible.work_key(book_id), bible.NAMES[book_id], title_native=native)
                 bvid = w.version(bwork, f"dss.{name}", f"Hebrew · {name} (Dead Sea Scroll)", "hbo", ANCIENT,
                                  license=LICENSE, source=SOURCE)
-                w.passage(bwork, bvid, c, f"Chapter {c}", v, "".join(verses[(b, c, v)]).strip(), "dss-bible")
+                w.passage(bwork, bvid, c, f"Chapter {c}", v, tidy("".join(verses[(b, c, v)])), "dss-bible")
