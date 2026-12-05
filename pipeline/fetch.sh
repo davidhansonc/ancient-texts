@@ -31,6 +31,13 @@ names=[x['name'] for x in json.load(sys.stdin) if x['type']=='dir']
 print(sorted(names, key=lambda n: [int(p) if p.isdigit() else 0 for p in n.split('.')])[-1])")
 sparse ETCBC/dss dss "tf/$dss_tf"
 
+# Coptic SCRIPTORIUM: metadata and the TreeTagger files (folders and zips) only
+if [ ! -d "$C/coptic/.git" ]; then
+  git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/CopticScriptorium/corpora "$C/coptic"
+  git -C "$C/coptic" sparse-checkout set --no-cone '/meta.json' '/*/*_TT.zip' '/*/*_TT/'
+  git -C "$C/coptic" checkout -q
+fi
+
 # CDLI bulk dump (Git LFS files, served by media.githubusercontent.com)
 get https://media.githubusercontent.com/media/cdli-gh/data/master/cdliatf_unblocked.atf "$C/cdli/cdliatf_unblocked.atf"
 get https://media.githubusercontent.com/media/cdli-gh/data/master/cdli_cat.csv "$C/cdli/cdli_cat.csv"

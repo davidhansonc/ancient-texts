@@ -14,6 +14,9 @@ chapter into English or first-century Koine Greek, and the translations are save
 - Dead Sea Scrolls (non-biblical and biblical), line by line.
 - Rabbinic literature from Sefaria: Mishnah, Tosefta, both Talmuds, halakhic midrash, Midrash Rabbah
   and more, with English where an open translation exists.
+- Coptic (in Coptic script) from Coptic SCRIPTORIUM: the Sahidic and Bohairic Old Testament as
+  versions of the Bible books, the Bohairic New Testament, Shenoute and Besa, the Gospel of Thomas,
+  Pistis Sophia, lives of saints and martyrs, homilies and papyri, with English where it exists.
 - Cuneiform: ORACC projects (Akkadian, Sumerian and more, with English), the ETCSL corpus of
   Sumerian literature (with translations), and CDLI transliterations.
 

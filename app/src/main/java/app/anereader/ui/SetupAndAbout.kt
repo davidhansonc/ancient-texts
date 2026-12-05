@@ -144,6 +144,9 @@ private val SOURCES = listOf(
     "Dead Sea Scrolls" to "ETCBC DSS, based on Martin Abegg's transcriptions (github.com/ETCBC/dss), CC BY-NC 4.0.",
     "Targums and rabbinic literature" to "Sefaria (sefaria.org) database export; each version keeps its own " +
         "license (public domain, CC0, CC BY, CC BY-SA, CC BY-NC).",
+    "Coptic" to "Coptic SCRIPTORIUM (copticscriptorium.org, github.com/CopticScriptorium/corpora): Sahidic and " +
+        "Bohairic Bible, Shenoute, Nag Hammadi and other texts, with their English translations; CC BY 4.0 or " +
+        "CC BY-SA 4.0 (a few CC BY-NC-SA 4.0). English New Testament: World English Bible (public domain).",
     "Cuneiform (ORACC)" to "Open Richly Annotated Cuneiform Corpus projects, from the ORACC Zenodo snapshot; " +
         "CC BY-SA 3.0 unless a project states otherwise.",
     "Sumerian literature (ETCSL)" to "The Electronic Text Corpus of Sumerian Literature, University of Oxford " +

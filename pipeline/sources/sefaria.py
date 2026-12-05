@@ -46,15 +46,18 @@ RABBINIC = [
 COMMENTARY = re.compile(r"Commentary|Rishonim|Acharonim|on Mishnah|on Talmud|on Tosefta|Quoting|Guides", re.I)
 
 
-def _tree(path: str, recursive: bool = True) -> list[dict]:
-    url = HF_TREE + urllib.parse.quote(path) + ("?recursive=1" if recursive else "")
+def _tree(path: str, depth: int = 0) -> list[dict]:
+    """All files below path. Lists one folder at a time: the API caps a recursive listing at
+    one page, which cut off big folders like the Talmud. Commentary folders are skipped."""
+    page = fetch_json(HF_TREE + urllib.parse.quote(path), delay=0.3)
     out = []
-    while url:
-        page = fetch_json(url, delay=0.3)
-        if page is None:
-            break
-        out.extend(page if isinstance(page, list) else [])
-        url = None  # the tree API returns everything for these folder sizes
+    for item in page if isinstance(page, list) else []:
+        if item.get("type") == "directory":
+            name = item.get("path", "").rsplit("/", 1)[-1]
+            if depth < 7 and not COMMENTARY.search(name):
+                out.extend(_tree(item["path"], depth + 1))
+        else:
+            out.append(item)
     return out
 
 
@@ -180,17 +183,23 @@ def load_rabbinic(w: Writer, only_titles: set[str] | None = None):
     seen = set()
     for root, group, include in RABBINIC:
         texts = _texts(root)
+        stats = {"texts": len(texts), "no Hebrew file": 0, "no open Hebrew version": 0, "loaded": 0}
         for title, files in sorted(texts.items()):
             if title in seen or (include and not include.search(title)):
                 continue
             if only_titles and title not in only_titles:
                 continue
             if "Hebrew" not in files:
+                stats["no Hebrew file"] += 1
                 continue
             seen.add(title)
             chosen = _choose(title, files)
             if "Hebrew" not in chosen:
+                stats["no open Hebrew version"] += 1
+                if stats["no open Hebrew version"] <= 3:
+                    print(f"  skip {title}: open versions {sorted(chosen)}; files {[p.rsplit('/', 1)[1] for p in files['Hebrew']][:4]}")
                 continue
+            stats["loaded"] += 1
             schema = fetch_json(HF_FILE + "schemas/" + urllib.parse.quote(title.replace(" ", "_")) + ".json", delay=0.2) or {}
             node = schema.get("schema") or {}
             kinds = node.get("addressTypes") or ["Integer", "Integer"]
@@ -227,3 +236,4 @@ def load_rabbinic(w: Writer, only_titles: set[str] | None = None):
                         book, ref = addr[0], ".".join(a for a in addr[1:] if a)
                     label_b = f"{sections[0]} {book}" if book is not None else title
                     w.passage(work, vid, book, label_b, ref or "1", strip_html(seg), "rabbinic")
+        print(f"  {root}: {stats}")

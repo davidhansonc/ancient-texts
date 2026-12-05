@@ -20,7 +20,7 @@ sys.path.insert(0, str(HERE))
 import net  # noqa: E402
 from db import Writer  # noqa: E402
 
-SOURCES = ["bible", "peshitta", "targums", "dss", "rabbinic", "oracc", "etcsl", "cdli"]
+SOURCES = ["bible", "peshitta", "targums", "dss", "rabbinic", "coptic", "oracc", "etcsl", "cdli"]
 
 
 def main():
@@ -56,13 +56,14 @@ def main():
             timings[name] = round(time.time() - t)
             print(f"   {name}: {timings[name]}s, {sum(w.counts.values())} passages so far", flush=True)
 
-    from sources import cdli, dss, etcsl, oracc, peshitta, sefaria, usfm
+    from sources import cdli, coptic, dss, etcsl, oracc, peshitta, sefaria, usfm
 
     step("bible", lambda: usfm.load(w, corpora, books))
     step("peshitta", lambda: peshitta.load(w, corpora, books))
     step("targums", lambda: sefaria.load_targums(w, books))
     step("dss", lambda: dss.load(w, corpora))
     step("rabbinic", lambda: sefaria.load_rabbinic(w, None))
+    step("coptic", lambda: coptic.load(w, corpora, a.limit))
     seen = step("oracc", lambda: oracc.load(w, corpora, a.limit)) or set()
     step("etcsl", lambda: etcsl.load(w, a.limit))
     step("cdli", lambda: cdli.load(w, corpora, seen, a.limit))

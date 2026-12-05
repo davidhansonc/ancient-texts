@@ -115,6 +115,18 @@ def cdl_lines(d: dict) -> list[tuple[str, str]]:
     return [(lab, " ".join(ws)) for lab, ws in lines if ws]
 
 
+def _json(zf: zipfile.ZipFile, name: str | None) -> dict:
+    """A JSON member, or {} when it is missing, empty or broken (some projects ship empty files)."""
+    if not name:
+        return {}
+    try:
+        data = json.loads(zf.read(name).decode("utf-8", errors="replace") or "{}")
+    except (ValueError, KeyError):
+        print(f"  ! bad json {zf.filename}:{name}")
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 def _project_zips(corpora: Path) -> list[Path]:
     root = corpora / "oracc" / "jsonzip"
     zips = sorted(root.glob("*.zip")) if root.exists() else []
@@ -142,8 +154,8 @@ def load(w: Writer, corpora: Path, limit: int | None = None) -> set[str]:
             members = zf.namelist()
             meta_name = next((m for m in members if m.endswith("metadata.json")), None)
             cat_name = next((m for m in members if m.endswith("catalogue.json")), None)
-            meta = json.loads(zf.read(meta_name)) if meta_name else {}
-            cat = (json.loads(zf.read(cat_name)).get("members") or {}) if cat_name else {}
+            meta = _json(zf, meta_name)
+            cat = _json(zf, cat_name).get("members") or {}
             pname = (meta.get("config") or {}).get("name") or z.stem
             ppath = (meta.get("config") or {}).get("pathname") or z.stem.replace("-", "/")
             names[ppath] = pname
