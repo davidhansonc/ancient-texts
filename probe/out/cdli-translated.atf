@@ -1,0 +1,483 @@
+&P001282 = ATU 5, pl. 066, W 9579,ai
+#atf: lang qpc 
+@tablet 
+@obverse 
+1. 3(N01) 3(N08) , U8 UR2# UMBIN~a 
+#tr.en: 3 + 3 (lamb) ewes, ...; 
+2. 2(N01) , MASZ GURUSZDA MUSZ3~a 
+#tr.en: 2 goats, ...; 
+@reverse 
+$ blank space 
+ 
+
+&P001392 = ATU 5, pl. 081, W 9655,t
+#atf: lang qpc 
+@tablet 
+@obverse 
+@column 1 
+1.a1. 3(N01) 2(N08) , ZATU693 KID~c |SAL.KUR~a| 
+#tr.en: 3 (adult), 2 (child) slaves, female and male: ZATU693.KID; 
+1.a2. 1(N01) , 3(N57) ZATU693 KUR~a 
+#tr.en: 1 male slave, ZATU693.3(N57); 
+1.b. , KISAL~b1 GESZTU~b PAP~a 
+#tr.en: ... 
+@reverse 
+$ blank space 
+ 
+
+&P001684 = ATU 5, pl. 118, W 09827
+#atf: lang qpc 
+@tablet 
+@obverse 
+@column 1 
+1. [...] 2(N14)# 3(N01)# , BA SAL# [...] 
+#tr.en: ... 23 female slaves, inspected, ...; 
+$ rest broken 
+@column 2 
+1. 2(N14)# 2(N01)# [...] , [...] 
+#tr.en: 22 ... slaves, ...; 
+$ rest broken 
+@reverse 
+1. 3(N34)# 3(N14)# 3(N01)#? , |SAL.KUR~a| [...] 
+#tr.en: 213(?) female and male slaves, ... . 
+
+&P003118 = ATU 7, pl. 014, W 19408,76+
+#atf: lang qpc 
+@tablet 
+@obverse 
+@column 1 
+1. 2(N48) , 1(N57) 
+#tr.en: 1200 (ninda, ca. 6m), the (first) length, 
+2. 2(N48)# , [1(N57)] 
+#tr.en: 1200, the (second) length; 
+@column 2 
+1. 1(N48) 5(N34)# 3(N14)# , 1(N58) 
+#tr.en: 930, the (first) width, 
+2. [1(N48)] 4(N34)# 3(N14)# , 1(N58) 
+#tr.en: 870, the (second) width. 
+# calculation (implied): (1200 + 1200)/2 × (930 + 870)/2 = 10,800 iku = 10 šar2 
+@reverse 
+@column 1 
+1. [1(N48)] 6(N34)# [3(N14)] , 1(N57)# 
+#tr.en: 990, the (first) length, 
+2. 2(N48) 3(N34)# 3(N14)# , [1(N57)] 
+#tr.en: 1410, the (second) length; 
+@column 2 
+1. 2(N48)# [1(N34) 2(N14)] , [1(N58)] 
+#tr.en: 1280, the (first) width, 
+2. 8(N34)# 4(N14) , 1(N58) 
+#tr.en: 520, the (second) width. 
+# calculation (implied): (990 + 1410)/2 × (1280 + 520)/2 = 10,800 iku = 10 šar2 
+ 
+
+&P005068 = MSVO 1, 001
+#atf: lang qpc 
+@tablet 
+@obverse 
+@column 1 
+1.a. 2(N50) 4(N14)# 4(N01) , GAN2# |SZE~a&SZE~a|# GAL~a SZAB~a 
+#tr.en: 25 bur3 4 iku field, in barley, of the chief exchange agent, 
+1.b. 2(N14)# , GURUSZ~a SAL 
+#tr.en: 2 bur3, male and female laborers, 
+1.c. 4(N50)# 7(N14)# [N] , GAN2 KI A 
+#tr.en: 47(+) bur3 field, irrigated; 
+2.a. 3(N50)#? 2(N22) 4(N01) , |SZE~a&SZE~a| GAN2# GIR3@g~b# PA~a 
+#tr.en: 30 bur3 2 eše3 4 iku field, in barley, of the equid herder, 
+2.b. 2(N14) , GURUSZ~a SAL 
+#tr.en: 2 bur3, male and female laborers, 
+2.c. 4(N50) 2(N14) 1(N22) 5(N01) , GAN2 KI# A# 
+#tr.en: 42 bur3 1 eše3 5 iku field, irrigated; 
+3.a. 3(N50)# [...] 1(N14) 1(N01) , |SZE~a&SZE~a| BA [GAN2] NAM2# DI# 
+#tr.en: 31(+) bur3 1 iku field, in barley, of the chief justice, 
+3.b. 4(N14) , GURUSZ~a# [SAL] 
+#tr.en: 4 bur3, male and female laborers, 
+3.c. 3(N50)# 8(N14)# 1(N22)# 2(N01) , GAN2# KI# A# 
+#tr.en: 38 bur3 1 eše3 2 iku field, irrigated; 
+@column 2 
+1.a. [2(N50) N] , [|SZE~a&SZE~a| GAN2] EN~c# SAL# 
+#tr.en: 20(+) field, in barley, of the wife of the lord, 
+1.b. [2(N14) N?] , [GURUSZ~a SAL] 
+#tr.en: 2(+) bur3, male and female laborers, 
+1.c. [N] , [GAN2 KI A] 
+#tr.en: ... field, irrigated; 
+2.a. 1(N50) [n?] 4(N14) 2(N22)# , |SZE~a&SZE~a|# ME~a# |NI~a.RU| 
+#tr.en: 14(+) bur3 2 eše3 field, in barley, of the priest of NIRU (Jemdet Nasr), 
+2.b. 2(N14)# [n?] , GURUSZ~a# SAL# 
+#tr.en: 2 bur3 ... male and female laborers, 
+2.c. [N] , [GAN2 KI A] 
+#tr.en: ... field, irrigated; 
+3. , U4 |NI~a.RU| A#? KI BU~a AB~a# 
+#tr.en: ... of NIRU, measured fields of the households; 
+@reverse 
+@column 1 
+1. [1(N45)] 5(N50)# [N] , [GAN2 |SZE~a&SZE~a|] 
+#tr.en: 1 šar2 50 ... bur3 field, in barley, 
+# calculation: total of all “fields in barley” 
+2. 1(N50)# [2(N14) n] , [GURUSZ~a SAL] 
+#tr.en: 12(+) bur3, male and female laborers, 
+# calculation: total of all “fields of laborers” 
+3. 3(N45)# 2(N50)# 5(N14)# [N] , [GAN2 KI A] 
+#tr.en: 3 šar2 25(+) bur3 field, irrigated; 
+# calculation: total of all “irrigated fields” 
+@column 2 
+1. 5(N45)# 3(N50)# 4(N14)# 3(N01) , LAGAB~b GAN2 BU~a KI |NI~a.RU| AB~a APIN~a# 
+#tr.en: 5 šar2 34 bur3 3 iku, total field, measured land of NIRU, agricultural household. 
+# calculation in bur3: 110(+) + 12(+) + 205(+) = 334 bur3 3 iku (only 7 bur3 missing) 
+ 
+
+&P005069 = MSVO 1, 002
+#atf: lang qpc 
+@tablet 
+@obverse 
+1.a1. [4(N34)] 5(N14)# , [1(N57)] GAL~a SZAB~a 
+#tr.en: 290 (ninda), the length, of the chief exchange agent, 
+1.a2. 1(N34) 4(N14) , 1(N58) 
+#tr.en: 100, the width: 
+1.b1. 1(N50) 6(N14) , GAN2 
+#tr.en: 16 bur3 field, 
+1.b2. 2(N22) , BAR 
+#tr.en: 2 eše3 perimeter; 
+# calculation: 290 × 100 = 29,000 sar, = 16 bur3 + 2 iku (?) 
+2.a1. 5(N34) 1(N14) 2(N01) , [1(N57)] PA~a# GIR3@g~b 
+#tr.en: 312 (ninda), the length, of the equid herder, 
+2.a2. 1(N34) 3(N14)# , 1(N58)# 
+#tr.en: 90, the width: 
+2.b1. 1(N50) 5(N14) , GAN2# 
+#tr.en: 15 bur3 field, 
+2.b2. 1(N22) 4(N01) 7(N08) , 
+#tr.en: 1 eše3 4 7/10 iku; 
+# calculation: 312 × 90 = 28,080 sar, = 15 bur3 + 10 8/10 iku 
+3.a1. 4(N34) 5(N14) , 1(N57) NAM2 DI 
+#tr.en: 290 (ninda), the length, of the chief justice, 
+3.a2. 1(N34) 3(N14) 3(N01) , 1(N58) 
+#tr.en: 93, the width: 
+3.b. 1(N50) 5(N14) , GAN2 
+#tr.en: 15 bur3 field, 
+# calculation: 290 × 93 = 26,970 sar, = 15 bur3 less 3/10 iku 
+4.a1. 4(N34) 5(N14) , 1(N57) ME~a 
+#tr.en: 290 (ninda), the length, of the priest, 
+4.a2. 1(N34) 2(N01) , 1(N58) 
+#tr.en: 62, the width: 
+4.b. 1(N50) 2(N08) , GAN2 
+#tr.en: 10 bur3 2/10 iku field, 
+# calculation: 290 × 62 = 17,980 sar, = 10 bur3 less 2/10 iku (?) 
+5.a1. 5(N34) , [1(N57)] EN~c SAL 
+#tr.en: 300 (ninda), the length, of the wife of the lord, 
+5.a2. 1(N34) 5(N14) , 1(N58) 
+#tr.en: 110, the width: 
+5.b1. 1(N50) 8(N14) , GAN2 
+#tr.en: 18 bur3 field, 
+5.b2. 1(N14) 2(N22) , [...] 
+#tr.en: 1 bur3 2 eše3 ... 
+# calculation: 300 × 110 = 31,900 sar, = 18 bur3 6 iku 
+@reverse 
+@column 1 
+1. 2(N45) 3(N50) 4(N14) , EN~a GAN2 
+#tr.en: 2 šar2 34 bur3 field of the lord; 
+# calculation in bur3: 77 × 2 = 154 
+2. 1(N45) 1(N50) 7(N14) , KI BU~a 
+#tr.en: 1 šar2 17 bur3 field, measured; 
+# calculation in bur3: 16 + 15 + 15 + 10 + 17 = 73 (?; using “correct” calculations, not entries to text) 
+3. 1(N14) 2(N22) 5(N01) , GISZ KI BAR 
+#tr.en: 1 bur3 2 ee3 5 iku, wooded perimeter land; 
+# calculation in iku: 12 + 10 8/10 - 3/10 - 2/10 + 13 = 35 (?; using “correct” calculations, not entries to text) 
+@column 2 
+1. 3(N45) 5(N50) 2(N14) 2(N22) 5(N01) , GAN2 AB~a |NI~a.RU| IL# [...] 
+#tr.en: 3 šar2 52 bur3 2 eše3 5 iku, field, households of NIRU, ... . 
+# calculation: 2 šar2 34 bur3 + 1 šar2 17 bur3 + 1 bur3 2 eše3 5 iku = 3 šar2 52 bur3 2 eše3 5 iku 
+
+&P005070 = MSVO 1, 003
+#atf: lang qpc 
+@tablet 
+@obverse 
+1.a1. 1(N34) 4(N14) 2(N01) , 1(N57) EN~c# SAL# 
+#tr.en: 102 (ninda), the length, of the wife of the lord, 
+1.a2. 1(N34)# 4(N14)# , 1(N58)# 
+#tr.en: 100, the width: 
+1.b. 5(N14) 2(N22) , [GAN2] 
+#tr.en: 5 bur3 2 eše3 field, 
+# calculation: 102 × 100 = 10,200 sar, = 5 2/3 bur3 
+2.a1. 1(N34) 4(N14) 2(N01) , 1(N57)# PA~a# GIR3@g~b# 
+#tr.en: 102 (ninda), the length, of the equid herder, 
+2.a2. 1(N34) 4(N14) , 1(N58) 
+#tr.en: 100, the width: 
+2.b. 5(N14) 2(N22) , GAN2# 
+#tr.en: 5 bur3 2 eše3 field 
+# calculation: 102 × 100 = 10,200 sar, = 5 2/3 bur3 
+3.a1. 1(N34) 4(N14) 2(N01) , [1(N57) GAL~a] SZAB~a# 
+#tr.en: 102 (ninda), the length, of the chief trade agent, 
+3.a2. 1(N34)# 4(N14)# , [1(N58)] 
+#tr.en: 100, the width: 
+3.b. 5(N14)# 2(N22)# , GAN2# 
+#tr.en: 5 bur3 2 eše3 field 
+# calculation: 102 × 100 = 10,200 sar, = 5 2/3 bur3 
+4.a1. 3(N14)# 6(N01)# [4(N08)?] , [1(N57)] ME~a# 
+#tr.en: 36 4/10 (ninda), the length, of the priest, 
+4.a2. 1(N34) 4(N14) , 1(N58)# 
+#tr.en: 100, the width: 
+4.b1. 2(N14) , GAN2# 
+#tr.en: 2 bur3 field 
+4.b2. 4(N08)# , BAR# 
+#tr.en: 4/10 iku, perimeter; 
+# calculation: 36 4/10 × 100 = 3640 sar, = 2 bur3 + 4/10 iku 
+5.a1. [1(N34) 4(N14) 2(N01)] , [1(N57)] NAM2# DI 
+#tr.en: 102 (ninda), the length, of the chief justice, 
+5.a2. 1(N34) 4(N14) , 1(N58)# 
+#tr.en: 100, the width: 
+5.b. 5(N14)# 2(N22)# , GAN2# 
+#tr.en: 5 bur3 2 eše3 field 
+# calculation: 102 × 100 = 10,200 sar, = 5 2/3 bur3 
+6. , [...] GAN2# KI# SZAGAN 
+#tr.en: ... field, land of ...; 
+@reverse 
+@column 1 
+1. 4(N50)# 9(N14)# 1(N22) , EN~a# GAN2# 
+#tr.en: 49 bur3 1 eše3 field of the lord; 
+# calculation in bur3: 24 2/3 × 2 = 49 1/3 
+2. 2(N50)# 4(N14)# 2(N22)# , KI BU~a# 
+#tr.en: 24 bur3 2 eše3 field, measured; 
+# calculation in bur3: 5 2/3 + 5 2/3 + 5 2/3 + 2 + 5 2/3 = 24 2/3 
+3. 4(N08) , GISZ KI# BAR 
+#tr.en: 4/10 iku, wooded perimeter land; 
+# calculation in iku: 4/10 = 4/10 
+@column 2 
+1. 1(N45)# 1(N50) 4(N14) 4(N08)# , LAGAB~b# GAN2 KI# SZAGAN# 
+#tr.en: 1 šar2 14 bur3 4/10 iku, total, field, ... . 
+# calculation: 49 bur3 1 eše3 + 24 bur3 2 eše3 + 4/10 iku = 1 šar2 14 bur3 4/10 iku 
+
+&P005071 = MSVO 1, 004
+#atf: lang qpc 
+@tablet 
+@obverse 
+1.a1. 5(N34) 2(N14) , 1(N57) GAL~a SZAB~a 
+#tr.en: 320 (ninda), the length, of the chief exchange agent, 
+1.a2. 4(N14) 2(N01) , 1(N58) 
+#tr.en: 42, the width: 
+1.b1. 7(N14) , GAN2# 
+#tr.en: 7 bur3 field, 
+1.b2. [1(N22) 2(N01) 4(N08)?] , [KI] BAR# 
+#tr.en: 1 eše3 2 4/10 iku, perimeter land; 
+# calculation: 320 × 42 = 13,440 sar, = 7 bur3 + 8 4/10 iku 
+2.a1. 5(N34) 2(N14) , 1(N57) PA~a GIR3@g~b 
+#tr.en: 320, the length, of the equid herder, 
+2.a2. 4(N14) 5(N01) , 1(N58) 
+#tr.en: 45, the width: 
+2.b1. 6(N14) , GAN2 
+#tr.en: 6 bur3 field, 
+2.b2. 2(N14) , KI BAR 
+#tr.en: 2 bur3, perimeter land; 
+# calculation: 320 × 45 = 14,400 sar, = 6 bur3 + 2 bur3 
+3.a1. 5(N34) 5(N14) 4(N01)? , 1(N57) NAM2 DI 
+#tr.en: 354, the length, of the chief justice, 
+3.a2. 3(N14) 7(N01) , 1(N58) 
+#tr.en: 37, the width: 
+3.b1. 7(N14)# , [GAN2] 
+#tr.en: 7 bur3 field, 
+3.b2. 5(N01)# , BAR# 
+#tr.en: 5 iku, perimeter land; 
+# calculation: 354 × 37 = 13,098 sar, = 7 bur3 + 4 98/100 iku 
+4.a1. 5(N34) 5(N14) 4(N01)#? , [1(N57) ...] 
+#tr.en: 354, the length, of the ..., 
+4.a2. 3(N14)# 7(N01)# , 1(N58) 
+#tr.en: 37, the width: 
+4.b1. <7(N14) , GAN2> 
+#tr.en: 7 bur3 field, 
+4.b2. 5(N01) , KI BAR 
+#tr.en: 5 iku, perimeter land; 
+# calculation: 354 × 37 = 13,098 sar, = 7 bur3 + 4 98/100 iku 
+5.a1. 5(N34)# [...] , [1(N57) ...] 
+#tr.en: 290, the length, of the ..., 
+5.a2. [...] , [1(N58)] 
+#tr.en: ..., the width: 
+5.b1. 3(N14)# , [GAN2] 
+#tr.en: 3 bur3 field, 
+5.b2. 1(N01) 7(N08) , [KI BAR] 
+#tr.en: 1 7/10 iku, perimeter land; 
+# calculation: 354 × 37 = 13,098 sar, = 7 bur3 + 4 98/100 iku 
+@reverse 
+@column 1 
+1. 1(N45)# , EN~a [GAN2] 
+#tr.en: 1 šar2 field of the lord; 
+# calculation in bur3: 30 × 2 = 60 
+2. 3(N50) , KI BU~a 
+#tr.en: 30 bur3 field, measured; 
+# calculation in bur3: 7 + 6 + 7 + 7 + 3 = 30 
+3. 2(N14) 2(N01) 1(N08) , GISZ KI BAR 
+#tr.en: 2 bur3 2 1/10 iku, wooded perimeter land; 
+# calculation in iku: 8 4/10 + 36 + 5 + 5 + 1 7/10 = 56 1/10 (text has 38 1/10, leaving out 2 bur3 of 2.d.) 
+@column 2 
+1. 1(N45) 3(N50)# 2(N14)# 2(N01)# 1(N08) , GAN2 X GU4@g |NUN~a+NAM2| IL |HIxLAGAB~a| 
+#tr.en: 1 šar2 32 bur3 2 1/10 iku field, ... . 
+# calculation: 1 šar2 + 30 bur3 + 2 bur3 2 1/10 iku = 1 šar2 32 bur3 2 1/10 iku 
+
+&P005072 = MSVO 1, 005 + 006
+#atf: lang qpc 
+@tablet 
+@obverse 
+1.a1. 4(N34) 5(N14) 3(N01) , 1(N57) ME~a# 
+#tr.en: 293 (ninda), the length, of the priest, 
+1.a2. [...] , [1(N58)] 
+#tr.en: ..., the width: 
+1.b1. [...] , [GAN2] 
+#tr.en: ... field, 
+1.b2. [3(N14) ...] , [KI BAR] 
+#tr.en: ..., perimeter land; 
+2.a1. 5(N34) , 1(N57) GAL~a# SZAB~a# 
+#tr.en: 300, the length, of the chief exchange agent, 
+2.a2. [...] , [1(N58)] 
+#tr.en: ..., the width: 
+2.b. [...] , [GAN2] 
+#tr.en: ... field; 
+3.a1. 5(N34) , 1(N57) GIR3@g~b# [PA~a] 
+#tr.en: 300, the length, of the equid herder, 
+3.a2. [...] , [1(N58)] 
+#tr.en: ..., the width: 
+3.b. [...] , [GAN2] 
+#tr.en: ... field; 
+4.a1. 5(N34) , 1(N57)# NAM2# [DI] 
+#tr.en: 300 (ninda), the length, of the chief justice, 
+4.a2. [4(N34)] , [1(N58)] 
+#tr.en: 240, the width: 
+4.b. 4(N50)# , [GAN2] 
+#tr.en: 40 bur3 field; 
+# calculation: 300 × 240 = 72,000 sar, = 40 bur3 
+5.a1. 5(N34)# , [1(N57)] EN~c SAL# 
+#tr.en: 300, the length, of the wife of the lord, 
+5.a2. 4(N34) , 1(N58) 
+#tr.en: 240, the width: 
+5.b. 4(N50) , GAN2# 
+#tr.en: 40 bur3 field; 
+# calculation: 300 × 240 = 72,000 sar, = 40 bur3 
+6. , AB~a |NI~a.RU| IL GAN2 |HIxLAGAB~a| 
+#tr.en: households of NIRU, ... 
+@reverse 
+@column 1 
+1. 6(N45) , GAN2 EN~a#? 
+#tr.en: 6 šar2 field of the lord; 
+# calculation in bur3: 30 × 2 = 60 
+2. [3(N45)] , [KI BU~a] 
+#tr.en: 3 šar2 field, measured; 
+# calculation in bur3: n + n + n + 40 + 40 = 180 
+3. 3(N14) [...] , [GISZ BAR KI] 
+#tr.en: 3 bur3 ..., wooded perimeter land; 
+# calculation in iku: 18 ... = 18 ... 
+@column 2 
+1. 9(N45)# [3(N14) ...] , X X GAN2# X AB~a# |NI~a.RU| IL |HIxLAGAB~a| 
+#tr.en: 9 šar2 3 bur3 ... field, households of NIRU, ... . 
+# calculation: 6 šar2 + 3 šar2 + 3 bur3 ... = 9 šar2 3 bur3 ... 
+ 
+
+&P005077 = MSVO 1, 010
+#atf: lang qpc 
+@tablet 
+@obverse 
+1. 2(N45) 5(N14)# , SZE~a 
+#tr.en: 150 N1 units of barley, 
+2.a. , |GISZ.TE|# DU ME~a 
+#tr.en: for ..., 
+2.b. , SZUBUR E2~a# SANGA~a# 
+#tr.en: pigsty accountant; 
+@reverse 
+1. 1(N50) , GAN2 
+#tr.en: 10 bur3 field. 
+# calculation: 150N1 ÷ 10 = 15N1 barley per bur3 
+# following later tradition and assuming this is a seeding account, it would support an identification of the base unit in grain metrology, N1, with ca. 20-25 liters 
+ 
+
+&P005340 = MSVO 3, 29
+#atf: lang qpc 
+@tablet 
+@obverse 
+1. 3(N48) 1(N34) 6(N14) 1(N01) 1(N39~a) , |U4x(3(N14).7(N01))| SZE~a DUB~a |LAGAB~bxLAGAB~b| (KU~b1 SZIM~a)a SZAM2 
+#tr.en: 5617 1/5 N1’s, exchange barley, 37 months, Kushim’s final account. 
+# ca. 135,000 liters 
+@reverse 
+$ blank space 
+
+&P005429 = MSVO 4, 27
+#atf: lang qpc 
+@tablet 
+@obverse 
+@column 1 
+1.a. 4(N14)# , |U4x(2(N14).4(N01))| GAR SZE~a 
+#tr.en: 4N14 grain in 24 months: GAR(-rations), 
+# 4N14 = 720N30 
+# calculation: 24 x 30 = 720 days, 1N30 each day 
+1.b. 2(N01)# 2(N39~a) , TAR~a 
+#tr.en: 2N1 2N39 are “the cut”; 
+# 2N1 2N39 = 72N30 
+# calculation: 720 ÷ 10 = 72 
+2. [...] 1(N01)# , [...] 
+#tr.en: ... 1N1 ... 
+@column 2 
+1.a. 4(N14) , X GA~a SU~a# E2~a# SZAGAN 
+#tr.en: 4N14, GA ... for SU-E2-ŠAGAN, 
+# 4N14 = 720N30 
+# calculation: 24 x 30 = 720 days, 1N30 each day 
+1.b. 2(N01)# 2(N39~a) , TAR~a 
+#tr.en: 2N1 2N39 are “the cut”; 
+# 2N1 2N39 = 72N30 
+# calculation: 720 ÷ 10 = 72 
+@reverse 
+@column 1 
+1. [...] , ERIM2# X [...] 
+#tr.en: ... 
+ 
+
+&P005463 = MSVO 4, 61
+#atf: lang qpc 
+@tablet 
+@obverse 
+1. 2(N14)# 5(N01)# , UD5~a 
+#tr.en: 25 nanny goats, 
+2.a. 5(N01) , MASZ2 
+#tr.en: 5 billy goats: 
+2.b. EN~a KU6~a RAD~a 
+#tr.en: Lord KURAD; 
+@reverse 
+1. 3(N14) , UDU~a [...] 
+#tr.en: (total:) 30 small cattle. 
+# calculation: 25 + 5 = 30 
+
+&P008001 = MDP 06, 201 
+#atf: lang qpc 
+@tablet 
+@obverse 
+1. M157# , 
+# header 
+2. M319 M032 , 1(N14) 7(N01)# 
+3. M321~j# , 1(N01) 
+4. M321#? , 2(N01) 
+5. M005 , 4(N01) 
+6. M376 , 1(N34) 3(N01) 1(N08) 
+7. M310#? M376 , 1(N14) 9(N01) 
+8. M149~a , 9(N01) 
+9. M381#? M149~a , 2(N01) 
+10. M218 M039~b? , 
+#tr.en: (subscript) 
+@reverse 
+$ blank 
+
+&P008012 = MDP 06, 212 
+#atf: lang qpc 
+@tablet 
+@obverse 
+1. M157~a , 
+# header 
+2. M343 M388 M004 |M218+M101|? M371 M346 , 2(N14) 2(N01) 
+#tr.en: 22 female sheep belonging to x 
+3. M139# M004 |M218+M101?|# M371 , 9(N01) 
+#tr.en: 9 belonging to x 
+4. M352~c M346 , 1(N14) 8(N01)# 
+#tr.en: 18 female sheep belonging to x 
+5. M057~a1 M346 , 1(N14) 6(N01) 
+#tr.en: 16 female sheep belonging to x 
+@reverse 
+@column 1 
+1. M346 , 6(N14) 5(N01) 
+#tr.en: (total) 65 female sheep 
+$ seal 1 
+# seal 1 = PES0094 
+@top 
+1. M139 , 
+

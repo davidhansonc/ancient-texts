@@ -1,0 +1,43 @@
+  93135 #atf: lang sux 
+  20394 #atf: lang akk 
+   7864 #atf: lang qpc 
+   5888 #atf: lang sux
+   1409 #atf: lang akk
+    955 #atf: lang qeb 
+    804 #atf: lang sux  
+    466 #atf: lang qpc
+    461 #atf: lang nlc 
+    404 #atf: lang qeb
+    128 #atf: lang akk  
+     76 #atf: lang elx 
+     33 #atf: lang sux   
+     27 #atf: lang akk   
+     26 #atf: lang qcu 
+     21 #atf: lang xhu 
+     10 #atf: lang qpe
+      5 #atf: lang sux, akk 
+      2 #atf:lang akk 
+      2 #atf: lang urartian 
+      2 #atf: lang und 
+      2 #atf: lang sux&akk 
+      2 #atf: lang akk _sux
+      2 #atf: lang %eop elx akk egy 
+      2 #atf: lang  akk 
+      1 #atf:lang sux 
+      1 #atf: lang xur 
+      1 #atf: lang xhu
+      1 #atf: lang uga 
+      1 #atf: lang sux _akk_
+      1 #atf: lang sux _akk
+      1 #atf: lang qpe 
+      1 #atf: lang peo
+      1 #atf: lang hit _logo 
+      1 #atf: lang hit _logo
+      1 #atf: lang elx
+      1 #atf: lang arc 
+      1 #atf: lang arc
+      1 #atf: lang akk _sux 
+      1 #atf: lang akk 1
+      1 #atf: lang akk    
+      1 #atf: lang  
+      1 #atf: lang
