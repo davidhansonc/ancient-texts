@@ -15,7 +15,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextField
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +53,15 @@ fun SetupScreen(vm: LibraryViewModel, error: String?) {
         if (error != null) Text(error, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
         UpdateControls(vm, firstInstall = true)
         var token by remember { mutableStateOf(vm.prefs.githubToken) }
+        var restoreMsg by remember { mutableStateOf<String?>(null) }
+        val scope = rememberCoroutineScope()
+        val openFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
+            if (u == null) return@rememberLauncherForActivityResult
+            scope.launch {
+                restoreMsg = vm.keysBackup.restoreFrom(u).fold({ it }, { it.message ?: "Couldn't read the file." })
+                token = vm.prefs.githubToken
+            }
+        }
         OutlinedTextField(
             value = token,
             onValueChange = { token = it.trim(); vm.prefs.githubToken = token },
@@ -56,6 +70,10 @@ fun SetupScreen(vm: LibraryViewModel, error: String?) {
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
         )
+        TextButton(onClick = { openFile.launch(arrayOf("application/json", "text/plain", "*/*")) }) {
+            Text("Restore keys from backup file…")
+        }
+        restoreMsg?.let { Text(it, textAlign = TextAlign.Center) }
     }
 }
 

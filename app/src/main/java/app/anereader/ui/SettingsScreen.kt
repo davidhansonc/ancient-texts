@@ -34,13 +34,20 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import app.anereader.data.AiClient
 import app.anereader.data.AiSettings
+import app.anereader.data.KeysBackup
 import app.anereader.data.ReadingPrefs
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
     ai: AiSettings,
     prefs: ReadingPrefs,
+    backup: KeysBackup,
     onBack: () -> Unit,
 ) {
     var key by remember { mutableStateOf(ai.apiKey) }
@@ -51,11 +58,43 @@ fun SettingsScreen(
     var status by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
+    var backupName by remember { mutableStateOf<String?>(null) }
+    var backupStatus by remember { mutableStateOf<Pair<String, Boolean>?>(null) }   // message, is error
+
     fun save() {
+        val changed = ai.apiKey != key || ai.model != model || ai.divineName != divineName || prefs.githubToken != token
         ai.apiKey = key
         ai.model = model
         ai.divineName = divineName
         prefs.githubToken = token
+        if (changed) backup.updateLater()   // keep the backup file in step
+    }
+    fun reload() {
+        key = ai.apiKey; model = ai.model; divineName = ai.divineName; token = prefs.githubToken
+    }
+    LaunchedEffect(Unit) { backupName = withContext(Dispatchers.IO) { backup.fileName() } }
+
+    val saveFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { u ->
+        if (u == null) return@rememberLauncherForActivityResult
+        save()
+        scope.launch {
+            backup.saveTo(u)
+                .onSuccess { name -> backupName = name; backupStatus = "Saved to $name. It will be kept up to date." to false }
+                .onFailure { backupStatus = (it.message ?: "Couldn't write the file.") to true }
+        }
+    }
+    val openFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
+        if (u == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            backup.restoreFrom(u)
+                .onSuccess { msg ->
+                    reload()
+                    backup.updateLater()
+                    backupName = withContext(Dispatchers.IO) { backup.fileName() }
+                    backupStatus = msg to false
+                }
+                .onFailure { backupStatus = (it.message ?: "Couldn't read the file.") to true }
+        }
     }
     // Also save when leaving by the system back gesture.
     DisposableEffect(Unit) { onDispose { save() } }
@@ -91,7 +130,8 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                "The key is stored only on this device, in the app's private storage, and is not included in backups.",
+                "The key is stored only on this device, in the app's private storage, and is not included in Android's " +
+                    "backups. To keep it through an uninstall, use the backup file below.",
                 style = MaterialTheme.typography.bodySmall,
             )
 
@@ -127,7 +167,7 @@ fun SettingsScreen(
                     },
                 ) { Text("Test key") }
                 if (key.isNotBlank()) {
-                    TextButton(onClick = { key = ""; ai.apiKey = ""; status = "Key removed." }) { Text("Remove") }
+                    TextButton(onClick = { key = ""; save(); status = "Key removed." }) { Text("Remove") }
                 }
             }
             status?.let { Text(it) }
@@ -171,6 +211,40 @@ fun SettingsScreen(
             )
             Text(
                 "The token is only sent to github.com when downloading the library.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+
+            HorizontalDivider()
+            Text("Backup file", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "The API key and GitHub token are erased if the app is uninstalled. Save them to a file on the phone " +
+                    "(e.g. Documents) and restore from it after reinstalling. Installing a new APK over the old one " +
+                    "keeps them anyway. Restore also reads the Greek and Spanish readers' backup files (their API key).",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                backupName?.let { "Kept up to date in: $it" } ?: "No backup file yet.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(onClick = { backupStatus = null; saveFile.launch(KeysBackup.SUGGESTED_NAME) }) {
+                    Text("Save backup file…")
+                }
+                OutlinedButton(onClick = { backupStatus = null; openFile.launch(arrayOf("application/json", "text/plain", "*/*")) }) {
+                    Text("Restore…")
+                }
+            }
+            if (backupName != null) {
+                TextButton(onClick = {
+                    backup.forget(); backupName = null
+                    backupStatus = "The file is kept, but no longer updated." to false
+                }) { Text("Stop updating the file") }
+            }
+            backupStatus?.let { (msg, bad) ->
+                Text(msg, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+            }
+            Text(
+                "The file holds the key and token in plain text: keep it on the phone, not in a shared or synced folder.",
                 style = MaterialTheme.typography.bodySmall,
             )
         }

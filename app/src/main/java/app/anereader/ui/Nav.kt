@@ -73,7 +73,7 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
             )
         }
         composable("settings") {
-            SettingsScreen(ai = vm.ai, prefs = vm.prefs, onBack = { nav.popBackStack() })
+            SettingsScreen(ai = vm.ai, prefs = vm.prefs, backup = vm.keysBackup, onBack = { nav.popBackStack() })
         }
         composable("about") {
             AboutScreen(library = library, vm = vm, onBack = { nav.popBackStack() })

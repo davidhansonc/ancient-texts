@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.anereader.data.AiSettings
+import app.anereader.data.KeysBackup
 import app.anereader.data.Library
 import app.anereader.data.LibraryInstaller
 import app.anereader.data.LibraryManifest
@@ -43,6 +44,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     val prefs = ReadingPrefs(app)
     val installer = LibraryInstaller(app) { prefs.githubToken }
     val ai = AiSettings(app)
+    val keysBackup = KeysBackup(app, ai, prefs)
     val translations = TranslationStore(app)
     /** Runs AI translations; lives here so a chapter keeps translating when you leave the reader. */
     val translator = Translator(translations, ai, viewModelScope)
