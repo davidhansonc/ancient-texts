@@ -1,0 +1,27 @@
+oracc-projects.json 000 0  https://oracc.museum.upenn.edu/projects.json
+oracc-rinap4.zip 000 0  https://oracc.museum.upenn.edu/json/rinap-rinap4.zip
+oracc-rinap4b.zip 000 0  https://oracc.museum.upenn.edu/rinap/rinap4/json.zip
+oracc-saao.zip 000 0  https://oracc.museum.upenn.edu/json/saao-saa01.zip
+oracc-text.html 000 0  https://oracc.museum.upenn.edu/rinap/rinap4/Q003230/html
+oracc-text2.html 000 0  https://oracc.museum.upenn.edu/saao/saa01/P224485/html
+oracc-org-projects.json 000 0  https://oracc.org/projects.json
+etcsl.html 200 23221 text/html https://etcsl.orinst.ox.ac.uk/section1/tr111.htm
+etcsl-c.html 200 36470 text/html https://etcsl.orinst.ox.ac.uk/section1/c111.htm
+sefaria-onk.json 200 5926 application/json; charset=utf-8 https://www.sefaria.org/api/v3/texts/Onkelos_Genesis.1?version=all
+sefaria-index.json 200 4032070 application/json; charset=utf-8 https://www.sefaria.org/api/index
+sefaria-onk-versions.json 200 7987 application/json; charset=utf-8 https://www.sefaria.org/api/texts/versions/Onkelos_Genesis
+sefaria-hf-tree.json 200 9790 application/json; charset=utf-8 https://huggingface.co/api/models/Sefaria/database_export/tree/main/json/Tanakh/Targum/Onkelos?recursive=1
+sefaria-hf-tanakh.json 200 799 application/json; charset=utf-8 https://huggingface.co/api/models/Sefaria/database_export/tree/main/json/Tanakh?recursive=0
+tla-datasets.json 200 4198 application/json; charset=utf-8 https://huggingface.co/api/datasets?author=thesaurus-linguae-aegyptiae
+tla-tree.json 200 491 application/json; charset=utf-8 https://huggingface.co/api/datasets/thesaurus-linguae-aegyptiae/tla-Earlier_Egyptian_original-v18-premium/tree/main
+ebible-translations.csv 200 740242 application/octet-stream https://ebible.org/Scriptures/translations.csv
+ebible-copyright.html 200 1185393 text/html; charset=utf-8 https://ebible.org/Scriptures/copyright.php?id=engBrenton
+ebible-brenton.zip 404 162 text/html https://ebible.org/Scriptures/engBrenton_usfm.zip
+ebible-vul.zip 200 3554568 application/zip https://ebible.org/Scriptures/latVUC_usfm.zip
+zenodo-tla.json 200 82625 application/json https://zenodo.org/api/records?q=%22Thesaurus%20Linguae%20Aegyptiae%22&size=20
+peshitta-tree.json 200 78559 application/json; charset=utf-8 https://api.github.com/repos/ETCBC/peshitta/git/trees/master?recursive=1
+coptic-tree.json 200 1644244 application/json; charset=utf-8 https://api.github.com/repos/CopticScriptorium/corpora/git/trees/master?recursive=1
+syriac-tree.json 404 110 application/json; charset=utf-8 https://api.github.com/repos/srophe/syriac-corpus/git/trees/master?recursive=1
+first1k-lxx.json 200 45386 application/json; charset=utf-8 https://api.github.com/repos/OpenGreekAndLatin/First1KGreek/contents/data/tlg0527
+cdli-tree.json 200 1460 application/json; charset=utf-8 https://api.github.com/repos/cdli-gh/data/git/trees/master
+cdli-atf 200 86897831 application/octet-stream https://media.githubusercontent.com/media/cdli-gh/data/master/cdliatf_unblocked.atf
