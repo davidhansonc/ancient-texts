@@ -1,0 +1,82 @@
+package app.anereader.ui
+
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import app.anereader.LibraryViewModel
+import app.anereader.data.Library
+import app.anereader.data.Work
+
+/** Home -> Group (-> Group ...) -> Work (chapters) -> Reader. Works with one book skip the chapter list. */
+@Composable
+fun AppNav(library: Library, vm: LibraryViewModel) {
+    val nav = rememberNavController()
+    val idArg = { name: String -> listOf(navArgument(name) { type = NavType.LongType }) }
+    val openWork = { work: Work ->
+        if (work.bookCount == 1) nav.navigate("reader/${work.firstBookId}") else nav.navigate("books/${work.id}")
+    }
+
+    NavHost(nav, startDestination = "home") {
+        composable("home") {
+            HomeScreen(
+                library = library,
+                prefs = vm.prefs,
+                onGroup = { nav.navigate("group/$it") },
+                onWork = openWork,
+                onContinue = { nav.navigate("reader/$it") },
+                onSaved = { nav.navigate("saved") },
+                onAbout = { nav.navigate("about") },
+                onSettings = { nav.navigate("settings") },
+            )
+        }
+        composable("group/{groupId}", idArg("groupId")) { entry ->
+            GroupScreen(
+                library = library,
+                groupId = entry.arguments!!.getLong("groupId"),
+                onBack = { nav.popBackStack() },
+                onGroup = { nav.navigate("group/$it") },
+                onWork = openWork,
+            )
+        }
+        composable("books/{workId}", idArg("workId")) { entry ->
+            BooksScreen(
+                library = library,
+                workId = entry.arguments!!.getLong("workId"),
+                onBack = { nav.popBackStack() },
+                onBook = { nav.navigate("reader/$it") },
+            )
+        }
+        composable("reader/{bookId}", idArg("bookId")) { entry ->
+            ReaderScreen(
+                library = library,
+                vm = vm,
+                bookId = entry.arguments!!.getLong("bookId"),
+                onBack = { nav.popBackStack() },
+                onOpenSettings = { nav.navigate("settings") },
+                onGoToBook = { id ->
+                    // Replace the current reader rather than stacking chapters.
+                    nav.navigate("reader/$id") {
+                        popUpTo("reader/{bookId}") { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable("saved") {
+            SavedScreen(
+                library = library,
+                store = vm.translations,
+                onBack = { nav.popBackStack() },
+                onOpen = { nav.navigate("reader/$it") },
+            )
+        }
+        composable("settings") {
+            SettingsScreen(ai = vm.ai, prefs = vm.prefs, onBack = { nav.popBackStack() })
+        }
+        composable("about") {
+            AboutScreen(library = library, vm = vm, onBack = { nav.popBackStack() })
+        }
+    }
+}
