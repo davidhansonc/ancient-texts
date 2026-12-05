@@ -36,12 +36,11 @@ RABBINIC = [
     ("Talmud/Bavli", ("Rabbinic Literature", "Babylonian Talmud"), None),
     ("Talmud/Yerushalmi", ("Rabbinic Literature", "Jerusalem Talmud"), None),
     ("Midrash/Halakhic Midrash", ("Rabbinic Literature", "Halakhic Midrash"), None),
-    ("Midrash/Aggadah/Midrash Rabbah", ("Rabbinic Literature", "Midrash Rabbah"),
-     re.compile(r"Bereshit Rabbah|Vayikra Rabbah|Eichah Rabbah|Esther Rabbah|Shir HaShirim Rabbah|Ruth Rabbah|Kohelet Rabbah")),
-    ("Midrash/Aggadah", ("Rabbinic Literature", "Aggadic Midrash"),
-     re.compile(r"Pesikta (D'Rav Kahanna|de-Rav Kahana)|Avot D'Rabbi Natan|Seder Olam Rabbah|Megillat Taanit")),
-    ("Second Temple", ("Second Temple Literature",),
-     re.compile(r"Damascus Document|Megillat Taanit|Megillat Antiochus|War Scroll|Community Rule|Ben Sira")),
+    ("Midrash/Halachic Midrash", ("Rabbinic Literature", "Halakhic Midrash"), None),
+    ("Midrash/Aggadah/Midrash Rabbah", ("Rabbinic Literature", "Midrash Rabbah"), None),
+    ("Midrash/Aggadah", ("Rabbinic Literature", "Aggadic Midrash"), None),
+    ("Midrash", ("Rabbinic Literature", "Other Midrash"), None),
+    ("Second Temple", ("Second Temple Literature",), None),
 ]
 COMMENTARY = re.compile(r"Commentary|Rishonim|Acharonim|on Mishnah|on Talmud|on Tosefta|Quoting|Guides", re.I)
 
@@ -183,6 +182,9 @@ def load_rabbinic(w: Writer, only_titles: set[str] | None = None):
     seen = set()
     for root, group, include in RABBINIC:
         texts = _texts(root)
+        if not texts:
+            page = fetch_json(HF_TREE + urllib.parse.quote("json/" + root.rsplit("/", 1)[0]), delay=0.3) or []
+            print(f"  {root}: nothing there; siblings: {[x.get('path') for x in page if isinstance(x, dict)][:30]}")
         stats = {"texts": len(texts), "no Hebrew file": 0, "no open Hebrew version": 0, "loaded": 0}
         for title, files in sorted(texts.items()):
             if title in seen or (include and not include.search(title)):
