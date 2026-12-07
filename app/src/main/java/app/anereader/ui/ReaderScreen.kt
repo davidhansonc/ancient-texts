@@ -197,24 +197,25 @@ private fun ReaderBody(
     val parallel = layers.parallel.mapNotNull { k -> versions.firstOrNull { it.key == k } }.filter { it != primary }
     val shown = listOfNotNull(primary) + parallel
 
-    val byVersion = rememberQuery(library, ctx.book.id, shown.map { it.id }) {
-        library.passages(ctx.book.id, shown.map { it.id })
+    // The version AI translations are made from, whatever is on screen: the original-language text
+    // (for cuneiform, the transliteration the signs were made from, never the generated signs),
+    // else the first ancient version, else whatever there is.
+    val sourceVersion = versions.firstOrNull { it.kind == "original" && it.key != "cun" && !it.isEnglish }
+        ?: versions.firstOrNull { !it.isEnglish && it.key != "cun" }
+        ?: primary
+    // Load the source too when it isn't shown, so translating never depends on the display.
+    val loadIds = (shown + listOfNotNull(sourceVersion)).map { it.id }.distinct()
+    val byVersion = rememberQuery(library, ctx.book.id, loadIds) {
+        library.passages(ctx.book.id, loadIds)
     }
     val mine by produceState<List<SavedTranslation>>(emptyList(), workKey, bookRef, store.revision) {
         value = store.forBook(workKey, bookRef)
     }
-    if (byVersion == null || primary == null) return Loading(padding)
+    if (byVersion == null || primary == null || sourceVersion == null) return Loading(padding)
 
-    val rows = remember(byVersion) { align(shown.map { it.id }, byVersion) }
+    val rows = remember(byVersion, shown) { align(shown.map { it.id }, byVersion) }
     val mineByRef = remember(mine) { mine.groupBy { it.ref }.mapValues { (_, l) -> l.associateBy { it.target } } }
 
-    // The version AI translations are made from: the main one, unless that is English.
-    // (For cuneiform, the transliteration the signs were made from.)
-    val sourceVersion = if (primary.isEnglish || primary.key == "cun") {
-        versions.firstOrNull { !it.isEnglish && it.key != "cun" } ?: primary
-    } else {
-        primary
-    }
     val chapterSource = remember(byVersion, sourceVersion) { byVersion[sourceVersion.id] }
 
     var passageTarget by remember { mutableStateOf<PassageTarget?>(null) }
