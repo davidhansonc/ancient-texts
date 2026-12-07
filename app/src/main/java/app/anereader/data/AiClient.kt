@@ -107,13 +107,41 @@ class AiClient(private val apiKey: String, private val model: String) {
         } catch (e: Exception) {
             throw AiException("Could not read the translation the model returned.")
         }
-        val out = LinkedHashMap<String, String>()
+        val got = ArrayList<Pair<String, String>>()   // (ref as the model wrote it, text)
         for (i in 0 until arr.length()) {
-            val o = arr.getJSONObject(i)
+            val o = arr.optJSONObject(i) ?: continue
             val text = o.optString("text").trim()
-            if (text.isNotEmpty()) out[o.optString("ref").trim()] = text
+            if (text.isNotEmpty()) got.add(o.optString("ref").trim() to text)
         }
-        if (result.truncated && out.isNotEmpty()) out.remove(out.keys.last())   // last one may be cut off
+        if (result.truncated && got.isNotEmpty()) got.removeAt(got.lastIndex)   // last one may be cut off
+        return matchRefs(req.passages.map { it.first }, got)
+    }
+
+    /**
+     * Key the model's translations by the refs we asked for. The model may write a ref as "[3]",
+     * "v. 3", "Genesis 1:3" or "obv. 3" for "o 3", so match loosely: exactly, then by the ref with
+     * brackets and spacing removed, then by its trailing number; if nothing matches but the counts
+     * agree, take them in order.
+     */
+    internal fun matchRefs(wanted: List<String>, got: List<Pair<String, String>>): Map<String, String> {
+        fun norm(r: String) = r.lowercase().replace(Regex("[\\[\\]()\\s.:,]"), "")
+        fun tail(r: String) = Regex("(\\d+[a-z]?)'?\\W*$").find(r.lowercase())?.groupValues?.get(1)
+        val out = LinkedHashMap<String, String>()
+        val left = got.toMutableList()
+        for (strategy in 0..2) {
+            for (ref in wanted) {
+                if (ref in out) continue
+                val i = left.indexOfFirst { (r, _) ->
+                    when (strategy) {
+                        0 -> r == ref
+                        1 -> norm(r) == norm(ref)
+                        else -> tail(r) != null && tail(r) == tail(ref) && wanted.count { tail(it) == tail(ref) } == 1
+                    }
+                }
+                if (i >= 0) out[ref] = left.removeAt(i).second
+            }
+        }
+        if (out.isEmpty() && got.size == wanted.size) wanted.zip(got).forEach { (ref, g) -> out[ref] = g.second }
         return out
     }
 

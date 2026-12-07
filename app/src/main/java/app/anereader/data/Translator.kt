@@ -59,11 +59,13 @@ class Translator(
                         ),
                     )
                     val now = System.currentTimeMillis()
-                    store.save(batch.mapNotNull { (ref, _) ->
+                    val items = batch.mapNotNull { (ref, _) ->
                         val text = result[ref] ?: return@mapNotNull null
                         SavedTranslation(job.workKey, job.bookRef, ref, job.target, text, job.source.key,
                             settings.model, now, job.workTitle, job.bookLabel)
-                    })
+                    }
+                    if (items.isEmpty()) throw AiException("The answer didn't match the passages, so nothing was saved. Try again.")
+                    store.save(items)
                     done += batch.size
                     states[job.key] = JobState(done, total)
                 }
