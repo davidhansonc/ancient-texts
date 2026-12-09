@@ -1,5 +1,6 @@
 package app.anereader
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,6 +22,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) takeLink(intent)
         enableEdgeToEdge()
         setContent {
             AneTheme {
@@ -37,5 +39,20 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        takeLink(intent)
+    }
+
+    /** anereader://open?w=bible.MAL&b=3&r=23 -> open Malachi 3 at verse 23 (see AppNav). */
+    private fun takeLink(intent: Intent?) {
+        if (intent == null) return
+        val u = intent.data ?: return
+        if (intent.action != Intent.ACTION_VIEW || u.scheme != "anereader" || u.host != "open") return
+        val w = u.getQueryParameter("w")?.takeIf { it.isNotBlank() } ?: return
+        vm.pendingLink = DeepLink(w, u.getQueryParameter("b")?.takeIf { it.isNotBlank() }, u.getQueryParameter("r")?.takeIf { it.isNotBlank() })
     }
 }

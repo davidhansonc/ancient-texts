@@ -1,6 +1,7 @@
 package app.anereader.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,6 +18,17 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
     val idArg = { name: String -> listOf(navArgument(name) { type = NavType.LongType }) }
     val openWork = { work: Work ->
         if (work.bookCount == 1) nav.navigate("reader/${work.firstBookId}") else nav.navigate("books/${work.id}")
+    }
+
+    // A link from another app (MainActivity.takeLink): the reader opens at that passage. The position is
+    // saved first, so the reader's usual "restore where you were" lands on it.
+    val link = vm.pendingLink
+    LaunchedEffect(link) {
+        if (link == null) return@LaunchedEffect
+        vm.pendingLink = null
+        val id = library.findBook(link.workKey, link.bookRef) ?: return@LaunchedEffect
+        link.ref?.let { vm.prefs.savePosition(link.workKey, link.bookRef, it) }
+        nav.navigate("reader/$id") { popUpTo("home") }
     }
 
     NavHost(nav, startDestination = "home") {

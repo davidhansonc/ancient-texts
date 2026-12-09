@@ -28,6 +28,8 @@ sealed interface LibraryState {
     data class Ready(val library: Library, val generation: Int) : LibraryState
 }
 
+data class DeepLink(val workKey: String, val bookRef: String?, val ref: String?)
+
 sealed interface UpdateState {
     data object Idle : UpdateState
     data object Checking : UpdateState
@@ -53,6 +55,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var update: UpdateState by mutableStateOf(UpdateState.Idle)
         private set
+
+    /** A link from another app waiting to be opened (anereader://open?w=<work key>&b=<book ref>&r=<passage ref>):
+     *  the reader opens that book at that passage once the library is ready. */
+    var pendingLink: DeepLink? by mutableStateOf(null)
 
     private var generation = 0
     private var job: Job? = null
