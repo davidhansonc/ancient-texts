@@ -108,6 +108,8 @@ fun HomeScreen(
     onSaved: () -> Unit,
     onAbout: () -> Unit,
     onSettings: () -> Unit,
+    onChat: () -> Unit = {},
+    onReference: () -> Unit = {},
 ) {
     val groups = rememberQuery(library) { library.groups(null) }
     val lastRead = remember { prefs.lastRead() }
@@ -119,6 +121,8 @@ fun HomeScreen(
     ScreenScaffold(
         title = "ANE Reader",
         actions = {
+            IconButton(onClick = onReference) { Icon(AppIcons.Book, contentDescription = "Reference") }
+            IconButton(onClick = onChat) { Icon(AppIcons.Chat, contentDescription = "AI chat") }
             IconButton(onClick = onSaved) { Icon(Icons.Filled.Star, contentDescription = "Saved translations") }
             IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, contentDescription = "Settings") }
             IconButton(onClick = onAbout) { Icon(Icons.Filled.Info, contentDescription = "About") }

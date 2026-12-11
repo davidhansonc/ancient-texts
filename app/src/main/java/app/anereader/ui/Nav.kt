@@ -42,6 +42,8 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 onSaved = { nav.navigate("saved") },
                 onAbout = { nav.navigate("about") },
                 onSettings = { nav.navigate("settings") },
+                onChat = { nav.navigate("chat") },
+                onReference = { nav.navigate("reference") },
             )
         }
         composable("group/{groupId}", idArg("groupId")) { entry ->
@@ -68,6 +70,8 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 bookId = entry.arguments!!.getLong("bookId"),
                 onBack = { nav.popBackStack() },
                 onOpenSettings = { nav.navigate("settings") },
+                onOpenChat = { nav.navigate("chat") },
+                onOpenReference = { nav.navigate("reference") },
                 onGoToBook = { id ->
                     // Replace the current reader rather than stacking chapters.
                     nav.navigate("reader/$id") {
@@ -82,6 +86,17 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 store = vm.translations,
                 onBack = { nav.popBackStack() },
                 onOpen = { nav.navigate("reader/$it") },
+            )
+        }
+        composable("chat") {
+            ChatScreen(vm = vm, onBack = { nav.popBackStack() }, onOpenSettings = { nav.navigate("settings") })
+        }
+        composable("reference") {
+            ReferenceScreen(
+                vm = vm,
+                onBack = { nav.popBackStack() },
+                onOpenSettings = { nav.navigate("settings") },
+                onOpenChat = { nav.navigate("chat") { popUpTo("reference") { inclusive = true } } },
             )
         }
         composable("settings") {

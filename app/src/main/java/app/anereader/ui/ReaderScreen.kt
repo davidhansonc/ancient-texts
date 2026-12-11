@@ -68,6 +68,8 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.anereader.LibraryViewModel
+import app.anereader.ReferenceRequest
+import app.anereader.data.ReadingSpot
 import app.anereader.data.AiClient
 import app.anereader.data.AlignedRow
 import app.anereader.data.BookContext
@@ -102,6 +104,8 @@ fun ReaderScreen(
     onBack: () -> Unit,
     onOpenSettings: () -> Unit,
     onGoToBook: (Long) -> Unit,
+    onOpenChat: () -> Unit = {},
+    onOpenReference: () -> Unit = {},
 ) {
     val prefs = vm.prefs
     val store = vm.translations
@@ -118,6 +122,12 @@ fun ReaderScreen(
         onBack = onBack,
         actions = {
             TextButton(onClick = { showLayers = true }, enabled = ctx != null) { Text("Versions") }
+            IconButton(onClick = {
+                vm.pendingReference = ReferenceRequest("", source = title,
+                    language = ctx?.versions?.firstOrNull { it.kind == "original" && it.key != "cun" }?.languageName ?: "")
+                onOpenReference()
+            }) { Icon(AppIcons.Book, contentDescription = "Reference") }
+            IconButton(onClick = onOpenChat) { Icon(AppIcons.Chat, contentDescription = "AI chat") }
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
             ReaderMenu(
                 expanded = menu,
@@ -130,7 +140,8 @@ fun ReaderScreen(
         },
     ) { padding ->
         if (ctx == null) return@ScreenScaffold Loading(padding)
-        ReaderBody(library, vm, ctx, title, fontSize, padding, showLayers, { showLayers = it }, onOpenSettings, onGoToBook)
+        ReaderBody(library, vm, ctx, title, fontSize, padding, showLayers, { showLayers = it }, onOpenSettings, onGoToBook,
+            onOpenChat, onOpenReference)
     }
 }
 
@@ -179,6 +190,8 @@ private fun ReaderBody(
     setShowLayers: (Boolean) -> Unit,
     onOpenSettings: () -> Unit,
     onGoToBook: (Long) -> Unit,
+    onOpenChat: () -> Unit,
+    onOpenReference: () -> Unit,
 ) {
     val prefs = vm.prefs
     val store = vm.translations
@@ -231,7 +244,12 @@ private fun ReaderBody(
     LaunchedEffect(listState, rows) {
         snapshotFlow { listState.firstVisibleItemIndex }
             .distinctUntilChanged()
-            .collect { i -> rows.getOrNull(i)?.let { prefs.savePosition(workKey, bookRef, it.ref) } }
+            .collect { i ->
+                rows.getOrNull(i)?.let {
+                    prefs.savePosition(workKey, bookRef, it.ref)
+                    vm.readingSpot = ReadingSpot(workKey, ctx.work.title, bookRef, ctx.book.label, it.ref)
+                }
+            }
     }
 
     fun aids(): List<Pair<String, Map<String, String>>> =
@@ -260,15 +278,27 @@ private fun ReaderBody(
 
     val view = LocalView.current
     val toolbar = remember(view, rows, primary) {
-        ReaderTextToolbar(view) { action, text ->
-            aiTarget = AiTarget(
-                action = action,
-                selection = text,
-                context = contextAround(rows, primary.id, text, listState.firstVisibleItemIndex),
-                source = title,
-                language = guessLanguage(text, shown),
-            )
-        }
+        ReaderTextToolbar(
+            view,
+            onAiAction = { action, text ->
+                aiTarget = AiTarget(
+                    action = action,
+                    selection = text,
+                    context = contextAround(rows, primary.id, text, listState.firstVisibleItemIndex),
+                    source = title,
+                    language = guessLanguage(text, shown),
+                )
+            },
+            onReference = { text ->
+                vm.pendingReference = ReferenceRequest(
+                    query = text,
+                    context = contextAround(rows, primary.id, text, listState.firstVisibleItemIndex),
+                    source = title,
+                    language = guessLanguage(text, shown),
+                )
+                onOpenReference()
+            },
+        )
     }
 
     Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
@@ -354,6 +384,7 @@ private fun ReaderBody(
             settings = vm.ai,
             onDismiss = { aiTarget = null },
             onOpenSettings = { aiTarget = null; onOpenSettings() },
+            onContinueInChat = { seed -> aiTarget = null; vm.startChat(seed); onOpenChat() },
         )
     }
 
