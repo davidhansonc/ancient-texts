@@ -4,7 +4,7 @@ name: Build library
 
 on:
   push:
-    paths: [pipeline/**.py, pipeline/fetch.sh, .github/workflows/build-library.yml]
+    paths: [pipeline/**.py, "!pipeline/build_lexicon.py", pipeline/fetch.sh, .github/workflows/build-library.yml]
   schedule:
     - cron: "41 9 3 * *"      # monthly: the 3rd at 09:41 UTC
   workflow_dispatch:
