@@ -68,7 +68,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     // ---- lexicons (lexicon.db, a separate download) ----
-    val lexiconInstaller = LibraryInstaller(app, { prefs.githubToken }, Lexicon.DB_NAME)
+    val lexiconInstaller = LibraryInstaller(app, Lexicon.DB_NAME) { prefs.githubToken }
     var lexicon: Lexicon? by mutableStateOf(null)
         private set
     var lexiconUpdate: UpdateState by mutableStateOf(UpdateState.Idle)

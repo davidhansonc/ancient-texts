@@ -34,8 +34,8 @@ data class LibraryManifest(
  */
 class LibraryInstaller(
     private val context: Context,
-    private val token: () -> String = { "" },
     private val dbName: String = DB_NAME,
+    private val token: () -> String = { "" },
 ) {
 
     val dbFile = File(context.filesDir, dbName)
