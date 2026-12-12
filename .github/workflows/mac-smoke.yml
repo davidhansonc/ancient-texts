@@ -2,7 +2,12 @@ name: Mac smoke test
 
 # Installs the newest Mac build from the "app" release with the library and lexicons, opens it,
 # follows two anereader:// links and takes screenshots. They go to the "ci-screens" pre-release.
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  # Also when this file changes (dispatch only works once the workflow is on the default branch).
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/mac-smoke.yml"]
 
 permissions:
   contents: write
