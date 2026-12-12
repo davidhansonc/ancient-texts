@@ -55,6 +55,7 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 onSettings = { nav.navigate("settings") },
                 onChat = { nav.navigate(vm.studyTab) },
                 onReference = { nav.navigate("reference") },
+                onGoTo = { vm.pendingLink = it.toLink() },
             )
         }
         composable("group/{groupId}", idArg("groupId")) { entry ->

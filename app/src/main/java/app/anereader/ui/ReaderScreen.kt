@@ -73,12 +73,14 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.anereader.DeepLink
 import app.anereader.LibraryViewModel
 import app.anereader.ReferenceRequest
 import app.anereader.data.ReadingSpot
 import app.anereader.data.AiClient
 import app.anereader.data.AlignedRow
 import app.anereader.data.BookContext
+import app.anereader.data.CrossRef
 import app.anereader.data.Library
 import app.anereader.data.Passage
 import app.anereader.data.ReadingPrefs
@@ -119,6 +121,7 @@ fun ReaderScreen(
     var fontSize by remember { mutableFloatStateOf(prefs.fontSize) }
     var menu by remember { mutableStateOf(false) }
     var showLayers by remember { mutableStateOf(false) }
+    var showGoTo by remember { mutableStateOf(false) }
 
     val title = ctx?.let { if (it.work.bookCount > 1) "${it.work.title} · ${it.book.label}" else it.work.title } ?: ""
 
@@ -143,7 +146,9 @@ fun ReaderScreen(
                 vm = vm,
                 ctx = ctx,
                 onVersions = { menu = false; showLayers = true },
+                onGoTo = { menu = false; showGoTo = true },
             )
+            if (showGoTo) GoToDialog(library, onOpen = { showGoTo = false; vm.pendingLink = it.toLink() }, onDismiss = { showGoTo = false })
         },
     ) { padding ->
         if (ctx == null) return@ScreenScaffold Loading(padding)
@@ -164,10 +169,12 @@ private fun ReaderMenu(
     vm: LibraryViewModel,
     ctx: BookContext?,
     onVersions: () -> Unit,
+    onGoTo: () -> Unit,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (ctx != null) {
             DropdownMenuItem(text = { Text("Versions…") }, onClick = onVersions)
+            DropdownMenuItem(text = { Text("Go to…") }, onClick = onGoTo)
             HorizontalDivider()
             Target.entries.forEach { t ->
                 DropdownMenuItem(
@@ -361,8 +368,14 @@ private fun ReaderBody(
     }
 
     passageTarget?.let { t ->
+        val xrefs = rememberQuery(library, ctx.book.id, t.row.ref) { library.crossRefs(ctx.book.id, t.row.ref) }
         PassageSheet(
             row = t.row,
+            crossRefs = xrefs.orEmpty(),
+            onOpenRef = { x ->
+                passageTarget = null
+                vm.pendingLink = DeepLink(x.workKey, x.bookRef, x.ref, inApp = true)
+            },
             versions = shown,
             mine = mineByRef[t.row.ref].orEmpty(),
             source = sourceVersion,
@@ -672,6 +685,8 @@ private fun VersionLabel(v: Version, modifier: Modifier = Modifier) {
 @Composable
 private fun PassageSheet(
     row: AlignedRow,
+    crossRefs: List<CrossRef>,
+    onOpenRef: (CrossRef) -> Unit,
     versions: List<Version>,
     mine: Map<Target, SavedTranslation>,
     source: Version,
@@ -720,6 +735,7 @@ private fun PassageSheet(
                     }
                 }
             }
+            if (crossRefs.isNotEmpty()) CrossRefList(crossRefs, onOpenRef)
             editing?.let { t ->
                 OutlinedTextField(
                     value = draft,
@@ -792,6 +808,31 @@ private fun PassageSheet(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+/** Cross-references of a passage: OpenBible.info (most-voted first), then Sefaria's links. */
+@Composable
+private fun CrossRefList(refs: List<CrossRef>, onOpen: (CrossRef) -> Unit) {
+    var all by remember(refs) { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        refs.groupBy { it.source }.forEach { (source, list) ->
+            Text(
+                if (source == "sefaria") "Linked passages (Sefaria)" else "Cross-references (OpenBible.info)",
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary,
+            )
+            val shown = if (all) list else list.take(12)
+            shown.forEach { x ->
+                Text(
+                    x.label, color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onOpen(x) }
+                        .padding(vertical = 6.dp),
+                )
+            }
+            if (!all && list.size > 12) TextButton(onClick = { all = true }) { Text("Show all ${list.size}") }
         }
     }
 }

@@ -35,7 +35,7 @@ class ChatTools(
             "Link the reader to passages in the app: write [label](open:WORK_KEY|BOOK_REF|REF) or, to show one version " +
                 "beside the main text, [label](open:WORK_KEY|BOOK_REF|REF|VERSION_KEY), with the keys exactly as the tools " +
                 "give them (BOOK_REF empty for a work with a single book). Tapping the link opens the reader there. Link every " +
-                "passage you point to; for a Bible verse use find_verse to see which versions have it. ",
+                "passage you point to; use go_to to turn any reference (Bible, rabbinic, cuneiform, ETCSL, Dead Sea Scrolls) into links, and for a Bible verse to see every version and manuscript that has it. ",
         )
         append(
             "When you translate, put plausible alternative renderings in square brackets after your preferred one. " +
@@ -47,6 +47,14 @@ class ChatTools(
     }
 
     fun definitions(): JSONArray = JSONArray()
+        .put(tool("go_to", "Resolve any reference the way the app's Go to box does, with no guessing: Bible verses " +
+            "(English, abbreviated, Greek or Hebrew book names; Hebrew numbering by default, add 'LXX', 'Vulg' or 'KJV' for " +
+            "those numberings), Mishnah/Tosefta/Talmud refs ('m. Ber 1:1', 'Berakhot 2a:3', 'y. Peah 1:1'), ORACC/CDLI " +
+            "P-, Q- and X-numbers ('P456183 o 5'), ETCSL numbers ('c.1.8.1.5 10'), Dead Sea Scroll sigla ('4Q174 f1_2i 3', " +
+            "'1QS 3:13') and any title followed by chapter, tablet or line. For a Bible verse it lists every version and " +
+            "manuscript in the app that has it, Dead Sea Scrolls included. Returns ready-made links. Prefer this to find_verse.",
+            props = JSONObject().put("reference", str("The reference, e.g. 'Gen 12:6', 'Ps 22:1 LXX', 'm. Avot 1:1', 'Q002575'")),
+            required = listOf("reference")))
         .put(tool("search_titles", "Search the titles of the works in the library (all collections). Matching ignores accents and case. " +
             "Returns up to 30 works with their work key, title and collection.",
             props = JSONObject().put("query", str("Words from the title, e.g. 'Gilgamesh', 'Isaiah', 'Berakhot', 'Inanna'")),
@@ -113,6 +121,15 @@ class ChatTools(
                 appendLine("Books (${bs.size}):")
                 bs.take(400).forEach { appendLine("  ${it.ref ?: "(single book)"}: ${it.label}") }
                 if (bs.size > 400) appendLine("  …")
+            }
+        }
+        "go_to" -> {
+            val q = x.optString("reference")
+            val lib = library() ?: return "Library not ready" to "The library is not open."
+            val hits = GoTo(lib).resolve(q, 60)
+            "Looked up “$q”" to if (hits.isEmpty()) "Nothing in the library matches $q. Try search_titles." else hits.joinToString("\n") { h ->
+                val link = listOfNotNull(h.workKey, h.bookRef.orEmpty(), h.ref.orEmpty(), h.version).joinToString("|")
+                "- [${h.label}](open:$link) — ${h.detail}"
             }
         }
         "read_passages" -> readPassages(x)
