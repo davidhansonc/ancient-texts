@@ -237,6 +237,15 @@ class Library private constructor(private val db: SQLiteDatabase) {
         ) { it.getInt(0) to it.getInt(1) }.firstOrNull()
     }
 
+    /** The reverse of [mapVerse]: a Hebrew-numbered verse in another numbering (e.g. "eng"); null when they agree. */
+    fun unmapVerse(scheme: String, book: String, ch: Int, v: Int): Pair<Int, Int>? {
+        if ("versemap" !in tables) return null
+        return query(
+            "SELECT ch, v FROM versemap WHERE scheme = ? AND book = ? AND to_ch = ? AND to_v = ? ORDER BY v = 0, ch, v LIMIT 1",
+            arrayOf(scheme, book, ch.toString(), v.toString()),
+        ) { it.getInt(0) to it.getInt(1) }.firstOrNull()
+    }
+
     val hasCrossRefs: Boolean get() = "xrefs" in tables
 
     /** Cross-references from passage [ref] of a book: OpenBible.info first (by votes), then Sefaria's links. */

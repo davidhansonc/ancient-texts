@@ -51,7 +51,12 @@ class MainActivity : ComponentActivity() {
     private fun takeLink(intent: Intent?) {
         if (intent == null) return
         val u = intent.data ?: return
-        if (intent.action != Intent.ACTION_VIEW || u.scheme != "anereader" || u.host != "open") return
+        if (intent.action != Intent.ACTION_VIEW || u.scheme != "anereader") return
+        if (u.host == "goto") {
+            u.getQueryParameter("q")?.takeIf { it.isNotBlank() }?.let { vm.pendingGoTo = it }
+            return
+        }
+        if (u.host != "open") return
         val w = u.getQueryParameter("w")?.takeIf { it.isNotBlank() } ?: return
         vm.pendingLink = DeepLink(w, u.getQueryParameter("b")?.takeIf { it.isNotBlank() }, u.getQueryParameter("r")?.takeIf { it.isNotBlank() })
     }

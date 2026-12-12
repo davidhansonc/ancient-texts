@@ -253,6 +253,7 @@ class GoTo(private val lib: Library) {
         /** Book name -> (USFM id, is a Greek name). */
         private val ALIASES: Map<String, Pair<String, Boolean>> by lazy {
             val m = HashMap<String, Pair<String, Boolean>>()
+            for ((id, _) in BOOKS) m[bookKey(id)] = id to false
             for ((id, names) in BOOKS) for (n in names.split('|')) {
                 val greek = n.any { it in 'Ͱ'..'Ͽ' || it in 'ἀ'..'῾' }
                 m.putIfAbsent(bookKey(n), id to greek)
@@ -269,6 +270,34 @@ class GoTo(private val lib: Library) {
             ALIASES[k]?.let { return it }
             if (k.length >= 3 && k.any { it.isLetter() }) FULL.firstOrNull { it.first.startsWith(k) }?.let { return it.second to false }
             return null
+        }
+
+        private val OSIS = mapOf(
+            "GEN" to "Gen", "EXO" to "Exod", "LEV" to "Lev", "NUM" to "Num", "DEU" to "Deut", "JOS" to "Josh", "JDG" to "Judg",
+            "RUT" to "Ruth", "1SA" to "1Sam", "2SA" to "2Sam", "1KI" to "1Kgs", "2KI" to "2Kgs", "1CH" to "1Chr", "2CH" to "2Chr",
+            "EZR" to "Ezra", "NEH" to "Neh", "EST" to "Esth", "JOB" to "Job", "PSA" to "Ps", "PRO" to "Prov", "ECC" to "Eccl",
+            "SNG" to "Song", "ISA" to "Isa", "JER" to "Jer", "LAM" to "Lam", "EZK" to "Ezek", "DAN" to "Dan", "HOS" to "Hos",
+            "JOL" to "Joel", "AMO" to "Amos", "OBA" to "Obad", "JON" to "Jonah", "MIC" to "Mic", "NAM" to "Nah", "HAB" to "Hab",
+            "ZEP" to "Zeph", "HAG" to "Hag", "ZEC" to "Zech", "MAL" to "Mal", "MAT" to "Matt", "MRK" to "Mark", "LUK" to "Luke",
+            "JHN" to "John", "ACT" to "Acts", "ROM" to "Rom", "1CO" to "1Cor", "2CO" to "2Cor", "GAL" to "Gal", "EPH" to "Eph",
+            "PHP" to "Phil", "COL" to "Col", "1TH" to "1Thess", "2TH" to "2Thess", "1TI" to "1Tim", "2TI" to "2Tim", "TIT" to "Titus",
+            "PHM" to "Phlm", "HEB" to "Heb", "JAS" to "Jas", "1PE" to "1Pet", "2PE" to "2Pet", "1JN" to "1John", "2JN" to "2John",
+            "3JN" to "3John", "JUD" to "Jude", "REV" to "Rev",
+        )
+
+        /**
+         * An Ancient Maps link for a Bible chapter or verse of [workKey] (bible.X or coptic.nt.X), in the English
+         * numbering the map uses; null for other works and books the map doesn't know.
+         */
+        fun mapLink(lib: Library, workKey: String, chapter: String?, verse: String?): String? {
+            val usfm = workKey.removePrefix("bible.").removePrefix("coptic.nt.").takeIf { it != workKey } ?: return null
+            val osis = OSIS[usfm] ?: return null
+            var ch = chapter?.toIntOrNull() ?: return null
+            var v = verse?.toIntOrNull()
+            if (workKey.startsWith("bible.")) {
+                lib.unmapVerse("eng", usfm, ch, v ?: 1)?.let { (c2, v2) -> ch = c2; if (v != null) v = if (v2 == 0) 1 else v2 }
+            }
+            return "ancientmaps://open?ref=$osis.$ch" + (v?.let { ".$it" } ?: "")
         }
 
         private val BOOKS = listOf(

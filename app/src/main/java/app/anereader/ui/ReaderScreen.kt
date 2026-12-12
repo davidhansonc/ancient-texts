@@ -81,6 +81,7 @@ import app.anereader.data.AiClient
 import app.anereader.data.AlignedRow
 import app.anereader.data.BookContext
 import app.anereader.data.CrossRef
+import app.anereader.data.GoTo
 import app.anereader.data.Library
 import app.anereader.data.Passage
 import app.anereader.data.ReadingPrefs
@@ -136,7 +137,7 @@ fun ReaderScreen(
                         language = ctx?.versions?.firstOrNull { it.kind == "original" && it.key != "cun" }?.languageName ?: "")
                     onOpenReference()
                 } else onOpenChat()
-            }) { Icon(AppIcons.Chat, contentDescription = "AI chat and Reference") }
+            }) { Icon(AppIcons.Chat, contentDescription = "Chat and Lexicon") }
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
             ReaderMenu(
                 expanded = menu,
@@ -147,6 +148,7 @@ fun ReaderScreen(
                 ctx = ctx,
                 onVersions = { menu = false; showLayers = true },
                 onGoTo = { menu = false; showGoTo = true },
+                library = library,
             )
             if (showGoTo) GoToDialog(library, onOpen = { showGoTo = false; vm.pendingLink = it.toLink() }, onDismiss = { showGoTo = false })
         },
@@ -170,11 +172,15 @@ private fun ReaderMenu(
     ctx: BookContext?,
     onVersions: () -> Unit,
     onGoTo: () -> Unit,
+    library: Library,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (ctx != null) {
             DropdownMenuItem(text = { Text("Versions…") }, onClick = onVersions)
             DropdownMenuItem(text = { Text("Go to…") }, onClick = onGoTo)
+            val context = LocalContext.current
+            val mapUrl = rememberQuery(ctx.work.key, ctx.book.ref) { GoTo.mapLink(library, ctx.work.key, ctx.book.ref, null) }
+            if (mapUrl != null) DropdownMenuItem(text = { Text("Places on the map") }, onClick = { onDismiss(); openExternal(context, mapUrl, "Ancient Maps") })
             HorizontalDivider()
             Target.entries.forEach { t ->
                 DropdownMenuItem(
@@ -372,6 +378,8 @@ private fun ReaderBody(
         PassageSheet(
             row = t.row,
             crossRefs = xrefs.orEmpty(),
+            mapUrl = rememberQuery(library, ctx.book.id, t.row.ref) { GoTo.mapLink(library, ctx.work.key, ctx.book.ref, t.row.ref) },
+            onOpenMap = { url -> openExternal(context, url, "Ancient Maps") },
             onOpenRef = { x ->
                 passageTarget = null
                 vm.pendingLink = DeepLink(x.workKey, x.bookRef, x.ref, inApp = true)
@@ -687,6 +695,8 @@ private fun PassageSheet(
     row: AlignedRow,
     crossRefs: List<CrossRef>,
     onOpenRef: (CrossRef) -> Unit,
+    mapUrl: String?,
+    onOpenMap: (String) -> Unit,
     versions: List<Version>,
     mine: Map<Target, SavedTranslation>,
     source: Version,
@@ -735,6 +745,7 @@ private fun PassageSheet(
                     }
                 }
             }
+            mapUrl?.let { u -> OutlinedButton(onClick = { onOpenMap(u) }) { Text("Places on the map") } }
             if (crossRefs.isNotEmpty()) CrossRefList(crossRefs, onOpenRef)
             editing?.let { t ->
                 OutlinedTextField(
@@ -809,6 +820,15 @@ private fun PassageSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+/** Opens a link in another app (Ancient Maps); says so when the app isn't installed. */
+fun openExternal(context: Context, url: String, appName: String) {
+    try {
+        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+    } catch (e: android.content.ActivityNotFoundException) {
+        android.widget.Toast.makeText(context, "$appName isn't installed.", android.widget.Toast.LENGTH_LONG).show()
     }
 }
 

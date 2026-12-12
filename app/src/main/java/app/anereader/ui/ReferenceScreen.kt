@@ -67,8 +67,8 @@ private fun filterFor(languageName: String): String? {
 }
 
 /**
- * Reference: the open lexicons (looked up by the word, its dictionary form or an English gloss),
- * the AI tools for the word or selection, and "Ask in chat".
+ * Lexicon: dictionary lookup only, in the open lexicons, by the word, its dictionary form or an English gloss.
+ * The AI lives in Chat; each entry has "Ask in chat".
  */
 @Composable
 fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> Unit, onOpenChat: () -> Unit) {
@@ -77,73 +77,32 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
     var query by rememberSaveable { mutableStateOf(req.query) }
     var submitted by rememberSaveable { mutableStateOf(req.query) }
     var filter by rememberSaveable { mutableStateOf(filterFor(req.language)) }
-    var tab by rememberSaveable { mutableIntStateOf(0) }
     var results by remember { mutableStateOf<List<LexEntry>?>(null) }
     var english by remember { mutableStateOf<List<LexEntry>>(emptyList()) }
-    var lemmas by remember { mutableStateOf<List<String>>(emptyList()) }
-    var aiBusy by remember { mutableStateOf(false) }
-    var aiError by remember { mutableStateOf<String?>(null) }
-    var aiTarget by remember { mutableStateOf<AiTarget?>(null) }
-    var autoAiDone by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
     val lexicon = vm.lexicon
     val langs = LANG_FILTERS.firstOrNull { it.first == filter }?.second.orEmpty()
     val languageName = filter ?: req.language.ifBlank { "the original language" }
 
     fun words(q: String) = (listOf(q) + q.split(Regex("[\\s,;:.·־׃]+"))).map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(9)
 
-    suspend fun askAiForLemmas() {
-        if (!vm.ai.hasKey || submitted.isBlank()) return
-        aiBusy = true
-        aiError = null
-        try {
-            val ls = AiClient(vm.ai.apiKey, vm.ai.model).lemmas(submitted, languageName, req.context)
-            lemmas = ls
-            val lx = vm.lexicon
-            if (lx != null && ls.isNotEmpty()) {
-                val more = withContext(Dispatchers.IO) { lx.lookup(ls, langs) }
-                results = (more + results.orEmpty()).distinctBy { it.id }
-            }
-        } catch (e: Exception) {
-            aiError = e.message ?: e.toString()
-        } finally {
-            aiBusy = false
-        }
+    fun askInChat(entries: List<LexEntry>) {
+        val word = submitted.ifBlank { query }
+        vm.startChat(ChatSeed("Lexicon", word, req.context, req.source, ChatTools.entriesText(entries, 6000), languageName))
+        onOpenChat()
     }
 
     LaunchedEffect(submitted, filter, lexicon) {
         val lx = lexicon ?: return@LaunchedEffect
         val q = submitted.trim()
         if (q.isEmpty()) { results = null; english = emptyList(); return@LaunchedEffect }
-        lemmas = emptyList()
-        val found = withContext(Dispatchers.IO) { lx.lookup(words(q), langs) }
-        results = found
+        results = withContext(Dispatchers.IO) { lx.lookup(words(q), langs) }
         english = if (q.all { it.code < 0x250 }) withContext(Dispatchers.IO) { lx.searchEnglish(q, langs, 40) } else emptyList()
-        // A selection from the text is often an inflected form: ask the AI for its dictionary form once.
-        if (!autoAiDone && req.query.isNotBlank() && q == req.query.trim() && vm.ai.hasKey && found.isEmpty()) {
-            autoAiDone = true
-            askAiForLemmas()
-        }
     }
 
     ScreenScaffold(
-        title = "Reference",
+        title = "Lexicon",
         subtitle = req.source.ifBlank { null },
         onBack = onBack,
-        actions = {
-            TextButton(
-                onClick = {
-                    val shown = results.orEmpty()
-                    val text = buildString {
-                        if (lemmas.isNotEmpty()) appendLine("Dictionary forms suggested: ${lemmas.joinToString(", ")}")
-                        append(ChatTools.entriesText(shown, 6000))
-                    }
-                    vm.startChat(ChatSeed("Reference lookup", submitted.ifBlank { query }, req.context, req.source, text, languageName))
-                    onOpenChat()
-                },
-                enabled = submitted.isNotBlank(),
-            ) { Text("Ask in chat") }
-        },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
             StudyTabs(1, onChat = onOpenChat, onReference = {})
@@ -169,20 +128,7 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
                     FilterChip(selected = filter == label, onClick = { filter = label }, label = { Text(label) })
                 }
             }
-            TabRow(selectedTabIndex = tab) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Lexicons") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("AI") })
-            }
-            if (tab == 1) {
-                AiTab(
-                    text = submitted.ifBlank { query },
-                    hasKey = vm.ai.hasKey,
-                    onOpenSettings = onOpenSettings,
-                    onAction = { a ->
-                        aiTarget = AiTarget(a, submitted.ifBlank { query }, req.context, req.source.ifBlank { "Reference lookup" }, languageName)
-                    },
-                )
-            } else if (lexicon == null) {
+            if (lexicon == null) {
                 LexiconDownload(vm)
             } else {
                 LazyColumn(
@@ -191,52 +137,34 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     item {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            if (lemmas.isNotEmpty()) Text("Dictionary forms (AI): ${lemmas.joinToString(", ")}", fontFamily = TextFont,
-                                style = MaterialTheme.typography.bodyMedium)
-                            if (aiBusy) {
-                                Text("Finding the dictionary form…", style = MaterialTheme.typography.bodySmall)
-                                LinearProgressIndicator(Modifier.fillMaxWidth())
-                            }
-                            aiError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-                            if (submitted.isNotBlank() && !aiBusy && vm.ai.hasKey) {
-                                OutlinedButton(onClick = { scope.launch { askAiForLemmas() } }) { Text("Find the dictionary form with AI") }
-                            }
-                            if (submitted.isBlank()) {
-                                Text("Look up a word in ${lexicon.lexicons.size} open lexicons. Select a word in a text and choose Reference, " +
-                                    "or type one here: in its own script (vowel points and accents optional), in transliteration " +
-                                    "for cuneiform languages, or an English word to find the words glossed that way.",
+                        if (submitted.isBlank()) {
+                            Text("Look up a word in ${lexicon.lexicons.size} open lexicons. Select a word in a text and choose Lexicon, " +
+                                "or type one here: in its own script (vowel points and accents optional), in transliteration " +
+                                "for cuneiform languages, or an English word to find the words glossed that way.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else if (results?.isEmpty() == true && english.isEmpty()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Nothing found${filter?.let { " in the $it lexicons" } ?: ""}. An inflected form may need its dictionary form.",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            } else if (results?.isEmpty() == true && english.isEmpty() && !aiBusy) {
-                                Text("Nothing found${filter?.let { " in the $it lexicons" } ?: ""}.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                OutlinedButton(onClick = { askInChat(emptyList()) }) { Text("Ask in chat about “$submitted”") }
                             }
                         }
                     }
-                    items(results.orEmpty(), key = { "e${it.id}" }) { EntryCard(it) }
+                    items(results.orEmpty(), key = { "e${it.id}" }) { EntryCard(it) { askInChat(listOf(it)) } }
                     if (english.isNotEmpty()) {
                         item { Text("Glossed “${submitted}”", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp)) }
-                        items(english.filter { e -> results.orEmpty().none { it.id == e.id } }, key = { "g${it.id}" }) { EntryCard(it) }
+                        items(english.filter { e -> results.orEmpty().none { it.id == e.id } }, key = { "g${it.id}" }) { EntryCard(it) { askInChat(listOf(it)) } }
                     }
                     item { LexiconList(vm) }
                 }
             }
         }
     }
-
-    aiTarget?.let { t ->
-        AiSheet(
-            target = t,
-            settings = vm.ai,
-            onDismiss = { aiTarget = null },
-            onOpenSettings = { aiTarget = null; onOpenSettings() },
-            onContinueInChat = { seed -> aiTarget = null; vm.startChat(seed); onOpenChat() },
-        )
-    }
 }
 
 
 @Composable
-private fun EntryCard(e: LexEntry) {
+private fun EntryCard(e: LexEntry, onAsk: () -> Unit) {
     var open by remember(e.id) { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth().clickable { open = !open }) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -250,25 +178,7 @@ private fun EntryCard(e: LexEntry) {
                 }
                 Text(e.lexicon.license, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        }
-    }
-}
-
-@Composable
-private fun AiTab(text: String, hasKey: Boolean, onOpenSettings: () -> Unit, onAction: (AiAction) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (text.isBlank()) {
-            Text("Type a word or phrase above, or select text in a reading and choose Reference.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            return
-        }
-        Text(text, fontFamily = TextFont, style = MaterialTheme.typography.titleMedium, maxLines = 3)
-        if (!hasKey) {
-            Text("The AI tools need your Anthropic API key.")
-            Button(onClick = onOpenSettings) { Text("Open Settings") }
-            return
-        }
-        AiAction.entries.forEach { a ->
-            OutlinedButton(onClick = { onAction(a) }, modifier = Modifier.fillMaxWidth()) { Text(a.label) }
+            TextButton(onClick = onAsk, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) { Text("Ask in chat") }
         }
     }
 }

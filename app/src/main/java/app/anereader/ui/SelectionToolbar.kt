@@ -79,7 +79,7 @@ class ReaderTextToolbar(
         private fun populate(menu: Menu) {
             if (onCopy != null) {
                 AiAction.entries.forEachIndexed { i, a -> menu.add(Menu.NONE, i, i, a.label) }
-                menu.add(Menu.NONE, ID_REFERENCE, 9, "Reference")
+                menu.add(Menu.NONE, ID_REFERENCE, 9, "Lexicon")
                 menu.add(Menu.NONE, ID_COPY, 10, android.R.string.copy)
             }
             if (onSelectAll != null) menu.add(Menu.NONE, ID_SELECT_ALL, 11, android.R.string.selectAll)

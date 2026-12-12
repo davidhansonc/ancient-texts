@@ -102,6 +102,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
      *  the reader opens that book at that passage once the library is ready. */
     var pendingLink: DeepLink? by mutableStateOf(null)
 
+    /** A reference from another app (anereader://goto?q=...), shown in the Go to box. */
+    var pendingGoTo: String? by mutableStateOf(null)
+
     private var generation = 0
     private var job: Job? = null
 

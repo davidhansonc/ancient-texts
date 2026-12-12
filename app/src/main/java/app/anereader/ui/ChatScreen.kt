@@ -82,7 +82,7 @@ fun ChatScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> U
     }
 
     ScreenScaffold(
-        title = chat?.title?.ifBlank { null } ?: "AI chat",
+        title = chat?.title?.ifBlank { null } ?: "Chat",
         subtitle = if (chat == null) "New chat" else null,
         onBack = onBack,
         actions = {
@@ -134,6 +134,20 @@ fun ChatScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> U
                         )
                         if (!vm.ai.hasKey) {
                             Button(onClick = onOpenSettings, modifier = Modifier.padding(top = 12.dp)) { Text("Add your API key in Settings") }
+                        }
+                    }
+                    val saved = store.chats.filter { it.id != chat?.id && it.turns.isNotEmpty() }
+                    if (saved.isNotEmpty()) {
+                        item { Text("Your chats", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp)) }
+                        items(saved, key = { "saved-${it.id}" }) { c ->
+                            Row(Modifier.fillMaxWidth().clickable { store.select(c.id) }, verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+                                    Text(c.title.ifBlank { "Chat" }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(c.time)),
+                                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                IconButton(onClick = { store.delete(c.id) }) { Icon(Icons.Filled.Delete, contentDescription = "Delete chat") }
+                            }
                         }
                     }
                 }

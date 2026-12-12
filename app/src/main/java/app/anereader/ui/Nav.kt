@@ -42,6 +42,12 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
         if (link.inApp) nav.navigate("reader/$id") else nav.navigate("reader/$id") { popUpTo("home") }
     }
 
+    vm.pendingGoTo?.let { q ->
+        androidx.compose.runtime.key(q) {
+            GoToDialog(library, initial = q, onOpen = { vm.pendingGoTo = null; vm.pendingLink = it.toLink() }, onDismiss = { vm.pendingGoTo = null })
+        }
+    }
+
     NavHost(nav, startDestination = "home") {
         composable("home") {
             HomeScreen(

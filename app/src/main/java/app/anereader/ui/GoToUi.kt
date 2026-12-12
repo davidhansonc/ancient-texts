@@ -65,8 +65,8 @@ private fun GoToRow(h: GoToHit, onClick: () -> Unit) {
 
 /** The reader's Go to box. */
 @Composable
-fun GoToDialog(library: Library, onOpen: (GoToHit) -> Unit, onDismiss: () -> Unit) {
-    var input by rememberSaveable { mutableStateOf("") }
+fun GoToDialog(library: Library, onOpen: (GoToHit) -> Unit, onDismiss: () -> Unit, initial: String = "") {
+    var input by rememberSaveable { mutableStateOf(initial) }
     val hits = rememberGoTo(library, input)
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
