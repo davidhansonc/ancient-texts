@@ -156,6 +156,10 @@ private fun UpdateControls(vm: LibraryViewModel, firstInstall: Boolean) {
 }
 
 private val SOURCES = listOf(
+    "Lexicons (Reference)" to "A separate download. BDB and Strong's (Open Scriptures, CC BY 4.0), Jastrow (Sefaria), " +
+        "Payne Smith and Jennings (open-library, CC0), Lewis & Short, LSJ and the Middle Liddell (Perseus, CC BY-SA), " +
+        "Abbott-Smith and Dodson (public domain), the Comprehensive Coptic Lexicon (CC BY-SA 4.0) and the ORACC " +
+        "glossaries (CC BY-SA 3.0). Reference lists each lexicon with its license.",
     "Bible versions" to "Westminster Leningrad Codex, Septuagint (Rahlfs), Clementine Vulgate, JPS 1917, " +
         "Brenton's Septuagint, Douay-Rheims and Etheridge's Targum Onkelos, from eBible.org (public domain).",
     "Peshitta" to "ETCBC Peshitta (github.com/ETCBC/peshitta), CC BY-NC 4.0.",

@@ -50,7 +50,6 @@ import app.anereader.data.ChatSeed
 import app.anereader.data.ChatTools
 import app.anereader.data.LANGUAGES
 import app.anereader.data.LexEntry
-import app.anereader.data.Lexicon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -120,9 +119,7 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
         results = found
         english = if (q.all { it.code < 0x250 }) withContext(Dispatchers.IO) { lx.searchEnglish(q, langs, 40) } else emptyList()
         // A selection from the text is often an inflected form: ask the AI for its dictionary form once.
-        if (!autoAiDone && req.query.isNotBlank() && q == req.query.trim() && vm.ai.hasKey &&
-            found.none { e -> words(q).any { Lexicon.fold(e.headword) == Lexicon.fold(it) } }
-        ) {
+        if (!autoAiDone && req.query.isNotBlank() && q == req.query.trim() && vm.ai.hasKey && found.isEmpty()) {
             autoAiDone = true
             askAiForLemmas()
         }
