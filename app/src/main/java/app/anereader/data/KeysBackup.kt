@@ -1,9 +1,7 @@
 package app.anereader.data
 
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.provider.OpenableColumns
+import app.anereader.platform.DocFile
+import app.anereader.platform.Platform
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,7 +11,7 @@ import org.json.JSONObject
 import java.time.Instant
 
 /**
- * A file on the phone (Documents, Downloads, ...) holding the Anthropic API key, model, Koine
+ * A file on the device (Documents, Downloads, ...) holding the Anthropic API key, model, Koine
  * divine name and GitHub token, as in the Greek and Spanish readers. The app's own storage is
  * erased on uninstall; this file is not. Save it once: the app keeps write access and rewrites it
  * whenever the keys change. After a reinstall, Restore reads it back.
@@ -22,24 +20,15 @@ import java.time.Instant
  * object), but only their API key and model: their GitHub token is for a different repository.
  * Their files are never written to. The file is plain JSON: the key and token are in clear text.
  */
-class KeysBackup(private val context: Context, private val ai: AiSettings, private val reading: ReadingPrefs) {
+class KeysBackup(private val ai: AiSettings, private val reading: ReadingPrefs) {
 
-    private val prefs = context.getSharedPreferences(AiSettings.PREFS, Context.MODE_PRIVATE)
+    private val prefs = Platform.prefs(AiSettings.PREFS)
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** The file being kept up to date, if any. */
-    val uri: Uri? get() = prefs.getString(URI, null)?.let(Uri::parse)
+    val file: DocFile? get() = prefs.getString(URI, null)?.let { runCatching { Platform.docFile(it) }.getOrNull() }
 
-    fun fileName(u: Uri? = uri): String? {
-        u ?: return null
-        return try {
-            context.contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-                if (c.moveToFirst()) c.getString(0) else null
-            } ?: u.lastPathSegment
-        } catch (e: Exception) {
-            u.lastPathSegment
-        }
-    }
+    fun fileName(f: DocFile? = file): String? = f?.name
 
     fun json(): String = JSONObject()
         .put("app", APP)
@@ -54,26 +43,25 @@ class KeysBackup(private val context: Context, private val ai: AiSettings, priva
         )
         .toString(1)
 
-    /** Write the keys to a file just chosen with the system's "create document" picker, and keep it. */
-    suspend fun saveTo(u: Uri): Result<String> = withContext(Dispatchers.IO) {
+    /** Write the keys to a file just chosen with the system's save dialog, and keep it. */
+    suspend fun saveTo(f: DocFile): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            write(u)
-            keep(u)
-            fileName(u) ?: "the file"
+            f.writeText(json())
+            keep(f)
+            f.name
         }
     }
 
     /** Rewrite the kept file, if there is one (call after the keys change). Runs in the background. */
     fun updateLater() {
-        val u = uri ?: return
-        io.launch { runCatching { write(u) } }
+        val f = file ?: return
+        io.launch { runCatching { f.writeText(json()) } }
     }
 
     /** Read a backup file (this app's or another reader app's) and apply what it holds. */
-    suspend fun restoreFrom(u: Uri): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun restoreFrom(f: DocFile): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            val text = context.contentResolver.openInputStream(u)?.use { it.readBytes().decodeToString() }
-                ?: error("Couldn't open the file.")
+            val text = f.readText()
             val o = try { JSONObject(text) } catch (e: Exception) { null }
             val s = o?.optJSONObject("settings") ?: error("That isn't a backup file from this app or another reader app.")
             val own = o.optString("app") == APP
@@ -83,9 +71,9 @@ class KeysBackup(private val context: Context, private val ai: AiSettings, priva
             if (own) {
                 s.optString("divineName").trim().takeIf { it.isNotEmpty() }?.let { ai.divineName = it }
                 s.optString("ghToken").trim().takeIf { it.isNotEmpty() }?.let { reading.githubToken = it; got += "GitHub token" }
-                keep(u)   // our own file: keep it up to date from now on
+                keep(f)   // our own file: keep it up to date from now on
             }
-            val name = fileName(u) ?: "the file"
+            val name = f.name
             when {
                 got.isEmpty() -> "$name has no API key or token in it."
                 own -> "Restored the ${got.joinToString(" and ")} from $name."
@@ -97,28 +85,13 @@ class KeysBackup(private val context: Context, private val ai: AiSettings, priva
 
     /** Stop updating the file (the file itself is left alone). */
     fun forget() {
-        uri?.let { u ->
-            runCatching {
-                context.contentResolver.releasePersistableUriPermission(
-                    u, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-                )
-            }
-        }
-        prefs.edit().remove(URI).apply()
+        file?.release()
+        prefs.remove(URI)
     }
 
-    private fun write(u: Uri) {
-        val out = context.contentResolver.openOutputStream(u, "wt") ?: error("Couldn't open the file for writing.")
-        out.use { it.write(json().toByteArray()) }
-    }
-
-    private fun keep(u: Uri) {
-        runCatching {
-            context.contentResolver.takePersistableUriPermission(
-                u, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-            )
-        }
-        prefs.edit().putString(URI, u.toString()).apply()
+    private fun keep(f: DocFile) {
+        f.keep()
+        prefs.putString(URI, f.stored)
     }
 
     companion object {

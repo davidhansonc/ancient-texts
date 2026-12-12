@@ -15,8 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextField
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import app.anereader.platform.rememberOpenFilePicker
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -55,8 +54,7 @@ fun SetupScreen(vm: LibraryViewModel, error: String?) {
         var token by remember { mutableStateOf(vm.prefs.githubToken) }
         var restoreMsg by remember { mutableStateOf<String?>(null) }
         val scope = rememberCoroutineScope()
-        val openFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
-            if (u == null) return@rememberLauncherForActivityResult
+        val openFile = rememberOpenFilePicker { u ->
             scope.launch {
                 restoreMsg = vm.keysBackup.restoreFrom(u).fold({ it }, { it.message ?: "Couldn't read the file." })
                 token = vm.prefs.githubToken
@@ -70,7 +68,7 @@ fun SetupScreen(vm: LibraryViewModel, error: String?) {
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
         )
-        TextButton(onClick = { openFile.launch(arrayOf("application/json", "text/plain", "*/*")) }) {
+        TextButton(onClick = { openFile() }) {
             Text("Restore keys from backup file…")
         }
         restoreMsg?.let { Text(it, textAlign = TextAlign.Center) }

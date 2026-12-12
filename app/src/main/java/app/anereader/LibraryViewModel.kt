@@ -1,10 +1,9 @@
 package app.anereader
 
-import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.anereader.data.AiSettings
 import app.anereader.data.ChatSeed
@@ -19,6 +18,9 @@ import app.anereader.data.LibraryManifest
 import app.anereader.data.ReadingPrefs
 import app.anereader.data.TranslationStore
 import app.anereader.data.Translator
+import app.anereader.platform.Platform
+import java.net.URI
+import java.net.URLDecoder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -61,13 +63,13 @@ sealed interface UpdateState {
 }
 
 /** Owns the open Library and the install/update flow; survives rotation. */
-class LibraryViewModel(app: Application) : AndroidViewModel(app) {
+class LibraryViewModel : ViewModel() {
 
-    val prefs = ReadingPrefs(app)
-    val installer = LibraryInstaller(app) { prefs.githubToken }
-    val ai = AiSettings(app)
-    val keysBackup = KeysBackup(app, ai, prefs)
-    val translations = TranslationStore(app)
+    val prefs = ReadingPrefs()
+    val installer = LibraryInstaller { prefs.githubToken }
+    val ai = AiSettings()
+    val keysBackup = KeysBackup(ai, prefs)
+    val translations = TranslationStore()
     /** Runs AI translations; lives here so a chapter keeps translating when you leave the reader. */
     val translator = Translator(translations, ai, viewModelScope)
 
@@ -75,7 +77,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     // ---- lexicons (lexicon.db, a separate download) ----
-    val lexiconInstaller = LibraryInstaller(app, Lexicon.DB_NAME) { prefs.githubToken }
+    val lexiconInstaller = LibraryInstaller(Lexicon.DB_NAME) { prefs.githubToken }
     var lexicon: Lexicon? by mutableStateOf(null)
         private set
     var lexiconUpdate: UpdateState by mutableStateOf(UpdateState.Idle)
@@ -83,7 +85,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     private var lexiconJob: Job? = null
 
     // ---- AI chat ----
-    val chats = ChatStore(app, viewModelScope, ai, ChatTools(
+    val chats = ChatStore(viewModelScope, ai, ChatTools(
         library = { (state as? LibraryState.Ready)?.library },
         lexicon = { lexicon },
     ))
@@ -120,7 +122,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private val lexiconManifestUrl: String
-        get() = BuildConfig.LIBRARY_MANIFEST_URL.substringBeforeLast('/') + "/lexicon-manifest.json"
+        get() = Platform.manifestUrl.substringBeforeLast('/') + "/lexicon-manifest.json"
 
     fun checkLexicon() {
         if (lexiconJob?.isActive == true) return
@@ -190,7 +192,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun checkForUpdate() {
-        val url = BuildConfig.LIBRARY_MANIFEST_URL
+        val url = Platform.manifestUrl
         if (url.isBlank() || "YOUR_GITHUB_USER" in url) {
             update = UpdateState.Failed("No download address is set (libraryManifestUrl in gradle.properties).")
             return
@@ -201,7 +203,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             update = try {
                 val m = installer.fetchManifest(url)
                 when {
-                    m.schemaVersion > BuildConfig.SUPPORTED_SCHEMA -> UpdateState.AppTooOld(m)
+                    m.schemaVersion > Platform.supportedSchema -> UpdateState.AppTooOld(m)
                     installer.isInstalled() && m.version <= prefs.installedVersion -> UpdateState.UpToDate
                     else -> UpdateState.Available(m)
                 }
@@ -246,6 +248,23 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     fun cancelDownload() {
         job?.cancel()
+    }
+
+    /**
+     * A link from another app: anereader://open?w=bible.MAL&b=3&r=23 opens Malachi 3 at verse 23 (see AppNav);
+     * anereader://goto?q=... shows the Go to box with that reference.
+     */
+    fun openLink(link: String) {
+        val u = runCatching { URI(link) }.getOrNull() ?: return
+        if (u.scheme != "anereader") return
+        val q = (u.rawQuery ?: "").split('&').mapNotNull { kv ->
+            val i = kv.indexOf('=')
+            if (i <= 0) null else kv.substring(0, i) to URLDecoder.decode(kv.substring(i + 1), "UTF-8")
+        }.toMap().filterValues { it.isNotBlank() }
+        when (u.host) {
+            "goto" -> q["q"]?.let { pendingGoTo = it }
+            "open" -> q["w"]?.let { w -> pendingLink = DeepLink(w, q["b"], q["r"]) }
+        }
     }
 
     override fun onCleared() {

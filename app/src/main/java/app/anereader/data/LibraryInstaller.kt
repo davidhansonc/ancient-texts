@@ -1,6 +1,6 @@
 package app.anereader.data
 
-import android.content.Context
+import app.anereader.platform.Platform
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -27,31 +27,25 @@ data class LibraryManifest(
 }
 
 /**
- * Puts ane.db in the app's files folder, either from a database bundled in
- * assets (handy during development) or by downloading the published release.
+ * Puts ane.db in the app's files folder, either from a database bundled with the app (handy during development) or by downloading the published release.
  * New databases are written beside the old one and renamed over it, so a
  * failed download never leaves a broken library.
  */
 class LibraryInstaller(
-    private val context: Context,
     private val dbName: String = DB_NAME,
     private val token: () -> String = { "" },
 ) {
 
-    val dbFile = File(context.filesDir, dbName)
-    private val partFile = File(context.filesDir, "$dbName.gz.part")
-    private val tmpFile = File(context.filesDir, "$dbName.tmp")
+    val dbFile = File(Platform.filesDir, dbName)
+    private val partFile = File(Platform.filesDir, "$dbName.gz.part")
+    private val tmpFile = File(Platform.filesDir, "$dbName.tmp")
 
     fun isInstalled(): Boolean = dbFile.exists()
 
-    fun hasBundledDb(): Boolean = try {
-        context.assets.open(dbName).close(); true
-    } catch (e: IOException) {
-        false
-    }
+    fun hasBundledDb(): Boolean = Platform.openBundled(dbName)?.also { it.close() } != null
 
     suspend fun installBundled() = withContext(Dispatchers.IO) {
-        context.assets.open(dbName).use { input ->
+        (Platform.openBundled(dbName) ?: throw IOException("No bundled $dbName")).use { input ->
             tmpFile.outputStream().use { input.copyTo(it, BUFFER) }
         }
         commit()
@@ -77,7 +71,7 @@ class LibraryInstaller(
      */
     suspend fun download(manifest: LibraryManifest, onProgress: (Float) -> Unit) =
         withContext(Dispatchers.IO) {
-            val free = context.filesDir.usableSpace
+            val free = Platform.filesDir.usableSpace
             if (free < manifest.size + manifest.dbSize + SPACE_MARGIN) {
                 throw IOException("Not enough storage: need about ${(manifest.size + manifest.dbSize) / 1_000_000} MB free")
             }

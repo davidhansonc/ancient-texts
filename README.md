@@ -1,9 +1,9 @@
 # ANE Reader
 
-An Android reader for ancient Near Eastern texts in their original languages, with their ancient
+An Android and Mac reader for ancient Near Eastern texts in their original languages, with their ancient
 translations and modern English translations where open ones exist, read side by side.
 Where there is no English, Claude (with your own Anthropic API key) translates a passage or a whole
-chapter into English or first-century Koine Greek, and the translations are saved on the phone.
+chapter into English or first-century Koine Greek, and the translations are saved on the device.
 
 ## What's in the library
 
@@ -31,7 +31,9 @@ CC BY-NC (non-commercial).
   The **Build library** workflow runs it monthly and publishes `ane.db.gz` and `manifest.json`
   to the `library` release. The app downloads the library from there on first launch.
 - `app/` is the Android app (Kotlin, Jetpack Compose). The **Android build** workflow builds a
-  debug APK as an artifact.
+  debug APK and publishes it to the `app` release (`ane-reader.apk`).
+- `desktop/` is the Mac app: the same screens on Compose for Desktop (see `desktop/README.md`).
+  The **Mac build** workflow publishes `ane-reader-mac.dmg` to the `app` release.
 
 While this repository is private, the app needs a GitHub token (Settings, or the first-launch
 screen) to download the library.

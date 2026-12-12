@@ -1,5 +1,6 @@
 package app.anereader.data
 
+import app.anereader.platform.Platform
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.Normalizer
@@ -11,7 +12,7 @@ class ChatTools(
 ) {
     fun system(spot: ReadingSpot?, divineName: String): String = buildString {
         append(
-            "You are a study companion inside ANE Reader, an Android app with texts of the ancient Near East in their " +
+            "You are a study companion inside ANE Reader, an ${Platform.appKind} app with texts of the ancient Near East in their " +
                 "original languages, the ancient translations and modern English: the Hebrew Bible, Septuagint, Vulgate, " +
                 "Peshitta, Targums, Dead Sea Scrolls, Mishnah, Talmuds, Midrash, Coptic texts, and Sumerian, Akkadian and " +
                 "other cuneiform texts from ORACC, ETCSL and CDLI (in transliteration, with generated cuneiform signs). " +
@@ -20,7 +21,7 @@ class ChatTools(
         )
         val lex = lexicon()?.lexicons
         if (lex.isNullOrEmpty()) {
-            append("The lexicons are not downloaded on this phone, so lookup_lexicon will not work; say so if it matters. ")
+            append("The lexicons are not downloaded on this ${Platform.device}, so lookup_lexicon will not work; say so if it matters. ")
         } else {
             append("Lexicons in the app: ${lex.joinToString("; ") { it.name }}. ")
         }
@@ -135,7 +136,7 @@ class ChatTools(
         "read_passages" -> readPassages(x)
         "find_verse" -> findVerse(x)
         "lookup_lexicon" -> {
-            val lx = lexicon() ?: return "Lexicons not downloaded" to "The lexicons are not downloaded on this phone (Reference screen → Download)."
+            val lx = lexicon() ?: return "Lexicons not downloaded" to "The lexicons are not downloaded on this ${Platform.device} (Reference screen → Download)."
             val words = x.optJSONArray("words")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
                 .ifEmpty { listOf(x.optString("word")) }.filter { it.isNotBlank() }.take(8)
             val lang = x.optString("language").trim()
@@ -143,7 +144,7 @@ class ChatTools(
             "Looked up ${words.joinToString(", ")}" to entriesText(found, 14_000)
         }
         "search_lexicon_english" -> {
-            val lx = lexicon() ?: return "Lexicons not downloaded" to "The lexicons are not downloaded on this phone."
+            val lx = lexicon() ?: return "Lexicons not downloaded" to "The lexicons are not downloaded on this ${Platform.device}."
             val q = x.optString("english")
             val lang = x.optString("language").trim()
             val found = lx.searchEnglish(q, if (lang.isEmpty()) emptySet() else langSet(lang), limit = 40)
