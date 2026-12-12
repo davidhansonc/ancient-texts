@@ -66,7 +66,8 @@ import java.util.Date
 
 /** The AI chat: several conversations, kept on the phone; the model can read the library and the lexicons. */
 @Composable
-fun ChatScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> Unit) {
+fun ChatScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> Unit, onOpenReference: () -> Unit = {}) {
+    vm.studyTab = "chat"
     val store = vm.chats
     val chat = store.current
     var showList by remember { mutableStateOf(false) }
@@ -116,6 +117,7 @@ fun ChatScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> U
                 .padding(padding)
                 .imePadding(),
         ) {
+            StudyTabs(0, onChat = {}, onReference = onOpenReference)
             LazyColumn(
                 state = listState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),

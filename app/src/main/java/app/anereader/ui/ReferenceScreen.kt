@@ -72,6 +72,7 @@ private fun filterFor(languageName: String): String? {
  */
 @Composable
 fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> Unit, onOpenChat: () -> Unit) {
+    vm.studyTab = "reference"
     val req = remember { vm.pendingReference.also { vm.pendingReference = null } ?: ReferenceRequest("") }
     var query by rememberSaveable { mutableStateOf(req.query) }
     var submitted by rememberSaveable { mutableStateOf(req.query) }
@@ -145,6 +146,7 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
+            StudyTabs(1, onChat = onOpenChat, onReference = {})
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = query,

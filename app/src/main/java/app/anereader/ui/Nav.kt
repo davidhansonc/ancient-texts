@@ -53,7 +53,7 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 onSaved = { nav.navigate("saved") },
                 onAbout = { nav.navigate("about") },
                 onSettings = { nav.navigate("settings") },
-                onChat = { nav.navigate("chat") },
+                onChat = { nav.navigate(vm.studyTab) },
                 onReference = { nav.navigate("reference") },
             )
         }
@@ -100,7 +100,12 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
             )
         }
         composable("chat") {
-            ChatScreen(vm = vm, onBack = { nav.popBackStack() }, onOpenSettings = { nav.navigate("settings") })
+            ChatScreen(
+                vm = vm,
+                onBack = { nav.popBackStack() },
+                onOpenSettings = { nav.navigate("settings") },
+                onOpenReference = { nav.navigate("reference") { popUpTo("chat") { inclusive = true } } },
+            )
         }
         composable("reference") {
             ReferenceScreen(

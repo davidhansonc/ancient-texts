@@ -89,6 +89,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     ))
     /** Where the reader is, for the chat (set by the reader screen). */
     var readingSpot: ReadingSpot? = null
+    /** Which of the two study tabs (chat, reference) the top-bar button opens. */
+    var studyTab: String = "chat"
     /** The word or selection the Reference screen opens with. */
     var pendingReference: ReferenceRequest? by mutableStateOf(null)
 

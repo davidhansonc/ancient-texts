@@ -58,6 +58,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.platform.LocalView
@@ -121,13 +127,13 @@ fun ReaderScreen(
         subtitle = ctx?.groupName,
         onBack = onBack,
         actions = {
-            TextButton(onClick = { showLayers = true }, enabled = ctx != null) { Text("Versions") }
             IconButton(onClick = {
-                vm.pendingReference = ReferenceRequest("", source = title,
-                    language = ctx?.versions?.firstOrNull { it.kind == "original" && it.key != "cun" }?.languageName ?: "")
-                onOpenReference()
-            }) { Icon(AppIcons.Book, contentDescription = "Reference") }
-            IconButton(onClick = onOpenChat) { Icon(AppIcons.Chat, contentDescription = "AI chat") }
+                if (vm.studyTab == "reference") {
+                    vm.pendingReference = ReferenceRequest("", source = title,
+                        language = ctx?.versions?.firstOrNull { it.kind == "original" && it.key != "cun" }?.languageName ?: "")
+                    onOpenReference()
+                } else onOpenChat()
+            }) { Icon(AppIcons.Chat, contentDescription = "AI chat and Reference") }
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
             ReaderMenu(
                 expanded = menu,
@@ -136,6 +142,7 @@ fun ReaderScreen(
                 onFontSize = { fontSize = it.coerceIn(12f, 40f); prefs.fontSize = fontSize },
                 vm = vm,
                 ctx = ctx,
+                onVersions = { menu = false; showLayers = true },
             )
         },
     ) { padding ->
@@ -156,9 +163,12 @@ private fun ReaderMenu(
     onFontSize: (Float) -> Unit,
     vm: LibraryViewModel,
     ctx: BookContext?,
+    onVersions: () -> Unit,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (ctx != null) {
+            DropdownMenuItem(text = { Text("Versions…") }, onClick = onVersions)
+            HorizontalDivider()
             Target.entries.forEach { t ->
                 DropdownMenuItem(
                     text = { Text("Translate ${if (ctx.work.bookCount > 1) "chapter" else "text"} into ${t.label}") },
@@ -369,6 +379,18 @@ private fun ReaderBody(
                 } ?: throw IllegalStateException("The model returned no translation.")
             },
             onDelete = { target -> scope.launch { store.delete(workKey, bookRef, target, t.row.ref) } },
+            onSaveEdit = { target, text ->
+                val old = mineByRef[t.row.ref]?.get(target)
+                val by = when {
+                    old == null -> "written by you"
+                    old.model == "written by you" || old.model.endsWith("edited by you") -> old.model
+                    else -> "${old.model}, edited by you"
+                }
+                scope.launch {
+                    store.save(listOf(SavedTranslation(workKey, bookRef, t.row.ref, target, text, old?.sourceVersion ?: sourceVersion.key,
+                        by, System.currentTimeMillis(), ctx.work.title, ctx.book.label)))
+                }
+            },
             onCopy = { text ->
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText("passage", text))
@@ -505,7 +527,7 @@ private fun RowBlock(
         Target.entries.forEach { t ->
             mine[t]?.let { m ->
                 Text(
-                    "My ${t.short}  ${m.text}",
+                    m.text,
                     fontFamily = TextFont,
                     fontSize = (fontSize * 0.82f).sp,
                     lineHeight = (fontSize * 0.82f * 1.45f).sp,
@@ -520,8 +542,15 @@ private fun RowBlock(
 
 @Composable
 private fun VersionText(p: Passage, v: Version, size: Float, tag: String?) {
+    val tagColor = MaterialTheme.colorScheme.secondary
     Text(
-        if (tag == null) p.text else "$tag  ${p.text}",
+        if (tag == null) AnnotatedString(p.text) else buildAnnotatedString {
+            append(p.text)
+            // Where the text comes from, after it, small, in its own direction.
+            withStyle(SpanStyle(fontSize = (size * 0.72f).sp, color = tagColor, fontFamily = FontFamily.Default)) {
+                append("\u2068  — $tag\u2069")
+            }
+        },
         fontFamily = fontFor(v.key),
         fontSize = size.sp,
         lineHeight = (size * 1.5f).sp,
@@ -650,6 +679,7 @@ private fun PassageSheet(
     hasKey: Boolean,
     onTranslate: suspend (Target, String) -> String,
     onDelete: (Target) -> Unit,
+    onSaveEdit: (Target, String) -> Unit,
     onCopy: (String) -> Unit,
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit,
@@ -657,6 +687,8 @@ private fun PassageSheet(
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf<Target?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var editing by remember { mutableStateOf<Target?>(null) }
+    var draft by remember { mutableStateOf("") }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier
@@ -680,11 +712,32 @@ private fun PassageSheet(
                         }
                     }
                     Target.entries.forEach { t ->
-                        mine[t]?.let { m ->
-                            Text("My ${t.label} (${m.model})", style = MaterialTheme.typography.labelSmall,
+                        mine[t]?.takeIf { editing != t }?.let { m ->
+                            Text("Your ${t.label} translation (${m.model})", style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.tertiary)
                             Text(m.text, fontFamily = TextFont)
                         }
+                    }
+                }
+            }
+            editing?.let { t ->
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = { draft = it },
+                    label = { Text("Your ${t.label} translation") },
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = TextFont),
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 3,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(enabled = draft.isNotBlank(), onClick = { onSaveEdit(t, draft.trim()); editing = null }) { Text("Save") }
+                    TextButton(onClick = { editing = null }) { Text("Cancel") }
+                }
+            }
+            if (editing == null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Target.entries.forEach { t ->
+                    TextButton(onClick = { draft = mine[t]?.text.orEmpty(); editing = t }) {
+                        Text(if (mine[t] != null) "Edit ${t.short}" else "Write ${t.short}")
                     }
                 }
             }
@@ -727,7 +780,7 @@ private fun PassageSheet(
                     onCopy(buildString {
                         append(row.ref)
                         versions.forEach { v -> row.cells[v.id]?.let { append("\n${versionTag(v)}: ${it.text}") } }
-                        mine.values.forEach { append("\nMy ${it.target.short}: ${it.text}") }
+                        mine.values.forEach { append("\n${it.target.short}: ${it.text}") }
                     })
                 }) { Text("Copy") }
                 Target.entries.forEach { t ->
