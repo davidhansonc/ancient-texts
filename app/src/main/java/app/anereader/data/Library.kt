@@ -170,6 +170,19 @@ class Library private constructor(private val db: SQLiteDatabase) {
             .groupBy { it.versionId }
     }
 
+    /** The versions that have passage [ref] in a book, with their text. */
+    fun versionsAt(bookId: Long, ref: String): List<Pair<Version, String>> {
+        val book = bookContext(bookId) ?: return emptyList()
+        val byId = book.versions.associateBy { it.id }
+        return query(
+            "SELECT version_id, text FROM passages WHERE book_id = ? AND ref = ?",
+            arrayOf(bookId.toString(), ref),
+        ) { (byId[it.getLong(0)]) to it.getString(1) }
+            .mapNotNull { (v, t) -> v?.let { it to t } }
+            .distinctBy { it.first.id }
+            .sortedBy { book.versions.indexOf(it.first) }
+    }
+
     /** Find a book by its stable identity (work key + book ref). */
     fun findBook(workKey: String, bookRef: String?): Long? {
         val sql = "SELECT b.id FROM books b JOIN works w ON w.id = b.work_id WHERE w.key = ? AND " +

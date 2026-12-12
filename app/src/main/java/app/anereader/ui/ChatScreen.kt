@@ -45,7 +45,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -53,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import app.anereader.DeepLink
 import app.anereader.LibraryViewModel
 import app.anereader.data.ChatTurn
 import java.text.DateFormat
@@ -129,7 +135,9 @@ fun ChatScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> U
                         }
                     }
                 }
-                items(turns) { t -> TurnView(t, onRetry = { store.retry(vm.readingSpot) }, last = t === turns.last()) }
+                items(turns) { t ->
+                    TurnView(t, onRetry = { store.retry(vm.readingSpot) }, last = t === turns.last(), onLink = { l -> vm.pendingLink = l })
+                }
                 if (status != null) {
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -162,7 +170,7 @@ fun ChatScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> U
 }
 
 @Composable
-private fun TurnView(t: ChatTurn, onRetry: () -> Unit, last: Boolean) {
+private fun TurnView(t: ChatTurn, onRetry: () -> Unit, last: Boolean, onLink: (DeepLink) -> Unit) {
     val seed = t.seed
     when {
         seed != null -> Surface(
@@ -183,7 +191,8 @@ private fun TurnView(t: ChatTurn, onRetry: () -> Unit, last: Boolean) {
         else -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (t.steps.isNotEmpty()) Steps(t.steps)
             if (t.text.isNotBlank()) SelectionContainer {
-                Text(richText(t.text), fontFamily = TextFont, style = MaterialTheme.typography.bodyLarge)
+                val linkColor = MaterialTheme.colorScheme.primary
+                Text(remember(t.text) { richText(t.text, linkColor, onLink) }, fontFamily = TextFont, style = MaterialTheme.typography.bodyLarge)
             }
             t.error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error)
@@ -213,16 +222,32 @@ private fun Steps(steps: List<String>) {
 }
 
 
-/** **bold** and *italic*, as the chat's answers use them. */
-fun richText(s: String): AnnotatedString = buildAnnotatedString {
-    val re = Regex("\\*\\*(.+?)\\*\\*|(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?![*\\w])")
+private val LINK = Regex("\\[([^\\]]+)\\]\\(open:([^|)]+)\\|([^|)]*)\\|([^|)]*)(?:\\|([^)]*))?\\)")
+private val EMPHASIS = Regex("\\*\\*(.+?)\\*\\*|(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?![*\\w])")
+
+/** **bold**, *italic* and passage links [label](open:work|book|ref|version), as the chat's answers use them. */
+fun richText(s: String, linkColor: Color = Color.Unspecified, onLink: (DeepLink) -> Unit = {}): AnnotatedString = buildAnnotatedString {
+    fun emphasis(t: String) {
+        var last = 0
+        for (m in EMPHASIS.findAll(t)) {
+            append(t, last, m.range.first)
+            val bold = m.groups[1]
+            if (bold != null) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(bold.value) }
+            else withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(m.groups[2]!!.value) }
+            last = m.range.last + 1
+        }
+        append(t, last, t.length)
+    }
     var last = 0
-    for (m in re.findAll(s)) {
-        append(s, last, m.range.first)
-        val bold = m.groups[1]
-        if (bold != null) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(bold.value) }
-        else withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(m.groups[2]!!.value) }
+    for (m in LINK.findAll(s)) {
+        emphasis(s.substring(last, m.range.first))
+        val (label, work, book, ref) = m.destructured
+        val version = m.groups[5]?.value?.takeIf { it.isNotBlank() }
+        val link = DeepLink(work.trim(), book.trim().ifEmpty { null }, ref.trim().ifEmpty { null }, version?.trim(), inApp = true)
+        withLink(LinkAnnotation.Clickable("open", TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline))) {
+            onLink(link)
+        }) { append(label) }
         last = m.range.last + 1
     }
-    append(s, last, s.length)
+    emphasis(s.substring(last))
 }

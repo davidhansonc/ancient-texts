@@ -451,7 +451,7 @@ private fun ReaderBody(
  * Default: the first (original-language) version, with the first English one beside it.
  * Cuneiform signs also show their transliteration, since the signs are generated from it.
  */
-private fun defaultLayers(versions: List<Version>): ReadingPrefs.Layers {
+internal fun defaultLayers(versions: List<Version>): ReadingPrefs.Layers {
     val primary = versions.firstOrNull()
     val translit = if (primary?.key == "cun") versions.firstOrNull { it != primary && it.kind == "original" } else null
     val english = versions.firstOrNull { it.isEnglish && it != primary }

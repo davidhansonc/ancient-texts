@@ -32,6 +32,12 @@ class ChatTools(
             append("). \"This passage\" or \"here\" means that, unless they say otherwise. ")
         }
         append(
+            "Link the reader to passages in the app: write [label](open:WORK_KEY|BOOK_REF|REF) or, to show one version " +
+                "beside the main text, [label](open:WORK_KEY|BOOK_REF|REF|VERSION_KEY), with the keys exactly as the tools " +
+                "give them (BOOK_REF empty for a work with a single book). Tapping the link opens the reader there. Link every " +
+                "passage you point to; for a Bible verse use find_verse to see which versions have it. ",
+        )
+        append(
             "When you translate, put plausible alternative renderings in square brackets after your preferred one. " +
                 "When you write Koine Greek, write first-century Koine (Septuagint and New Testament usage) and render the " +
                 "divine name YHWH as $divineName. " +
@@ -48,6 +54,14 @@ class ChatTools(
         .put(tool("get_work", "A work's versions (key, language, label) and its books or chapters (book ref and label).",
             props = JSONObject().put("work_key", str("The work key")),
             required = listOf("work_key")))
+        .put(tool("find_verse", "Find a Bible verse (Hebrew Bible or Deuterocanon) and every version in the app that " +
+            "has it: Masoretic text, Septuagint, Vulgate, Peshitta, Targums, Dead Sea Scroll manuscripts, English. " +
+            "Returns the work key, book ref, verse ref, each version's key, label and text, and ready-made links.",
+            props = JSONObject()
+                .put("book", str("English book name, e.g. 'Genesis', '1 Samuel', 'Psalms', 'Song of Songs', or a USFM id like 'GEN'"))
+                .put("chapter", JSONObject().put("type", "integer"))
+                .put("verse", JSONObject().put("type", "integer")),
+            required = listOf("book", "chapter", "verse")))
         .put(tool("read_passages", "Read passages of one book (chapter or tablet) of a work, in the versions asked for " +
             "(default: every version). Give from_ref/to_ref (passage refs as in the work, e.g. '3', 'o 5', '1:3') to read a " +
             "range. At most 120 passages and about 30,000 characters per call.",
@@ -102,6 +116,7 @@ class ChatTools(
             }
         }
         "read_passages" -> readPassages(x)
+        "find_verse" -> findVerse(x)
         "lookup_lexicon" -> {
             val lx = lexicon() ?: return "Lexicons not downloaded" to "The lexicons are not downloaded on this phone (Reference screen → Download)."
             val words = x.optJSONArray("words")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
@@ -120,6 +135,30 @@ class ChatTools(
             }
         }
         else -> "Unknown tool $name" to "Unknown tool."
+    }
+
+    private fun findVerse(x: JSONObject): Pair<String, String> {
+        val lib = library() ?: return "Library not ready" to "The library is not open."
+        val name = x.optString("book").trim()
+        val ch = x.optInt("chapter")
+        val vs = x.optInt("verse")
+        val work = lib.workByKey("bible.${name.uppercase()}")
+            ?: lib.searchWorks(fold(name), 50).filter { it.key.startsWith("bible.") }
+                .minByOrNull { if (fold(it.title) == fold(name)) 0 else it.title.length }
+            ?: return "No book $name" to "No Bible book called $name. Try the English name, e.g. 'Genesis'."
+        val label = "${work.title} $ch:$vs"
+        val bookId = lib.findBook(work.key, ch.toString())
+            ?: return "No chapter $label" to "${work.title} has no chapter $ch in the app."
+        val found = lib.versionsAt(bookId, vs.toString())
+        if (found.isEmpty()) return "Found no $label" to "No version in the app has $label (the versification may differ)."
+        return "Found $label in ${found.size} versions" to buildString {
+            appendLine("$label: work key ${work.key}, book ref $ch, ref $vs. Link: [$label](open:${work.key}|$ch|$vs)")
+            found.forEach { (v, t) ->
+                appendLine("- ${v.key} = ${v.label} [${v.kind}] link: (open:${work.key}|$ch|$vs|${v.key})")
+                appendLine("  ${t.take(600)}")
+            }
+            append("Dead Sea Scroll manuscripts appear as versions whose key starts with dss.; the whole scroll is work dss.<id> (book refs are fragments).")
+        }
     }
 
     private fun readPassages(x: JSONObject): Pair<String, String> {
@@ -142,7 +181,8 @@ class ChatTools(
         if (b < a) b = a
         if (b - a >= 120) b = a + 119
         val label = book.work.title + if (book.work.bookCount > 1) ", ${book.book.label}" else ""
-        val sb = StringBuilder("$label. Versions: ${vs.joinToString("; ") { "${it.key} = ${it.label}" }}\n")
+        val sb = StringBuilder("$label (work key ${book.work.key}, book ref ${book.book.ref ?: "(none)"}). " +
+            "Versions: ${vs.joinToString("; ") { "${it.key} = ${it.label}" }}\n")
         var last = a
         for (i in a..b.coerceAtMost(rows.size - 1)) {
             val r = rows[i]

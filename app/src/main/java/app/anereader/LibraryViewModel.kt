@@ -41,7 +41,14 @@ data class ReferenceRequest(
     val language: String = "",    // language name, e.g. "Hebrew"
 )
 
-data class DeepLink(val workKey: String, val bookRef: String?, val ref: String?)
+/** A passage to open: from another app (anereader://open?...) or from a link in the AI chat ([inApp]). */
+data class DeepLink(
+    val workKey: String,
+    val bookRef: String?,
+    val ref: String?,
+    val version: String? = null,   // a version key to show (added beside the main text if needed)
+    val inApp: Boolean = false,    // opened from inside the app: Back returns there
+)
 
 sealed interface UpdateState {
     data object Idle : UpdateState

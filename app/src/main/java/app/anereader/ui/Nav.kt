@@ -26,9 +26,20 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
     LaunchedEffect(link) {
         if (link == null) return@LaunchedEffect
         vm.pendingLink = null
-        val id = library.findBook(link.workKey, link.bookRef) ?: return@LaunchedEffect
+        val id = library.findBook(link.workKey, link.bookRef)
+            ?: library.workByKey(link.workKey)?.firstBookId
+            ?: return@LaunchedEffect
         link.ref?.let { vm.prefs.savePosition(link.workKey, link.bookRef, it) }
-        nav.navigate("reader/$id") { popUpTo("home") }
+        // Show the version the link names, beside the main text if it isn't already on screen.
+        link.version?.let { vk ->
+            val versions = library.bookContext(id)?.versions.orEmpty()
+            if (versions.any { it.key == vk }) {
+                val scope = versions.map { it.key }.sorted().joinToString(",")
+                val cur = vm.prefs.layers(scope) ?: defaultLayers(versions)
+                if (cur.primary != vk && vk !in cur.parallel) vm.prefs.saveLayers(scope, cur.copy(parallel = listOf(vk) + cur.parallel))
+            }
+        }
+        if (link.inApp) nav.navigate("reader/$id") else nav.navigate("reader/$id") { popUpTo("home") }
     }
 
     NavHost(nav, startDestination = "home") {
