@@ -1,7 +1,8 @@
 package app.anereader.data
 
-import android.database.Cursor
-import android.database.sqlite.SQLiteDatabase
+import app.anereader.platform.Platform
+import app.anereader.platform.SqlDb
+import app.anereader.platform.SqlRow
 import java.io.File
 
 data class Group(
@@ -104,7 +105,7 @@ val LANGUAGES = mapOf(
  * Row ids change on every rebuild, so anything saved across launches
  * (reading position, saved translations) is keyed by work key + refs instead.
  */
-class Library private constructor(private val db: SQLiteDatabase) {
+class Library private constructor(private val db: SqlDb) {
 
     fun close() = db.close()
 
@@ -272,17 +273,15 @@ class Library private constructor(private val db: SQLiteDatabase) {
         return query(sql, args) { it.getLong(0) }.firstOrNull()
     }
 
-    private fun <T> query(sql: String, args: Array<String>? = null, map: (Cursor) -> T): List<T> =
-        db.rawQuery(sql, args).use { c ->
-            buildList { while (c.moveToNext()) add(map(c)) }
-        }
+    private fun <T> query(sql: String, args: Array<String>? = null, map: (SqlRow) -> T): List<T> =
+        db.query(sql, args, map)
 
-    private fun readGroup(c: Cursor) = Group(
+    private fun readGroup(c: SqlRow) = Group(
         id = c.getLong(0), parentId = if (c.isNull(1)) null else c.getLong(1), name = c.getString(2),
         nameNative = c.getStringOrNull(3), info = c.getStringOrNull(4), workCount = c.getInt(5),
     )
 
-    private fun readWork(c: Cursor) = Work(
+    private fun readWork(c: SqlRow) = Work(
         id = c.getLong(0), groupId = c.getLong(1), key = c.getString(2), title = c.getString(3),
         titleNative = c.getStringOrNull(4), info = c.getStringOrNull(5), citation = c.getString(6),
         bookCount = c.getInt(7), firstBookId = c.getLong(8),
@@ -297,13 +296,6 @@ class Library private constructor(private val db: SQLiteDatabase) {
                    (SELECT b.id FROM books b WHERE b.work_id = w.id ORDER BY b.ord LIMIT 1)
             FROM works w"""
 
-        fun open(file: File): Library = Library(
-            SQLiteDatabase.openDatabase(
-                file.path, null,
-                SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
-            ),
-        )
+        fun open(file: File): Library = Library(Platform.openDb(file, readOnly = true))
     }
 }
-
-private fun Cursor.getStringOrNull(i: Int): String? = if (isNull(i)) null else getString(i)

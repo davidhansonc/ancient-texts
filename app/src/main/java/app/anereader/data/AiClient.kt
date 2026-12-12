@@ -1,6 +1,6 @@
 package app.anereader.data
 
-import android.content.Context
+import app.anereader.platform.Platform
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -48,21 +48,21 @@ data class TranslateRequest(
 )
 
 /** API key, model and translation options. Stored in app-private prefs that are excluded from backups. */
-class AiSettings(context: Context) {
-    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+class AiSettings {
+    private val prefs = Platform.prefs(PREFS)
 
     var apiKey: String
         get() = prefs.getString("api_key", "") ?: ""
-        set(v) = prefs.edit().putString("api_key", v.trim()).apply()
+        set(v) = prefs.putString("api_key", v.trim())
 
     var model: String
         get() = prefs.getString("model", DEFAULT_MODEL) ?: DEFAULT_MODEL
-        set(v) = prefs.edit().putString("model", v.trim()).apply()
+        set(v) = prefs.putString("model", v.trim())
 
     /** How Koine translations render the divine name YHWH. */
     var divineName: String
         get() = prefs.getString("divine_name", DEFAULT_DIVINE_NAME)?.takeIf { it.isNotBlank() } ?: DEFAULT_DIVINE_NAME
-        set(v) = prefs.edit().putString("divine_name", v.trim()).apply()
+        set(v) = prefs.putString("divine_name", v.trim())
 
     val hasKey: Boolean get() = apiKey.isNotBlank()
 

@@ -1,6 +1,6 @@
 package app.anereader.data
 
-import android.content.Context
+import app.anereader.platform.Platform
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,12 +42,11 @@ data class ReadingSpot(val workKey: String, val workTitle: String, val bookRef: 
  * conversation loop: the model can read the library's texts and look words up in the lexicons.
  */
 class ChatStore(
-    context: Context,
     private val scope: CoroutineScope,
     private val settings: AiSettings,
     private val tools: ChatTools,
 ) {
-    private val file = File(context.filesDir, "chats.json")
+    private val file = File(Platform.filesDir, "chats.json")
 
     var chats: List<Chat> by mutableStateOf(emptyList())
         private set
