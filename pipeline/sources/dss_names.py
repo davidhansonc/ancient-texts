@@ -309,7 +309,7 @@ def title(scroll: str, books: list[str]) -> str:
     if not name and books:
         name = ", ".join(books[:4]) + (" …" if len(books) > 4 else "")
     # DJD numbers (4Q174) are standard references; ids like "1Qisaa" or "Mur88" give way to the siglum.
-    parts = [scroll] if (re.match(r"^\d+Q\d", scroll) or not siglum) else []
+    parts = [scroll] if (re.match(r"^\d+Q\d", scroll) or not siglum or siglum == scroll) else []
     if siglum and siglum != scroll:
         parts.append(siglum)
     if name:
