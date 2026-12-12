@@ -174,6 +174,7 @@ class LexWriter:
             CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
         """)
         self.counts: dict[str, int] = {}
+        self.keys: dict[int, str] = {}
 
     def lexicon(self, key, name, languages, license, source, info=None) -> int:
         ord_ = self.con.execute("SELECT COUNT(*) FROM lexicons").fetchone()[0]
@@ -181,7 +182,7 @@ class LexWriter:
             "INSERT INTO lexicons (key, name, languages, license, source, info, ord) VALUES (?,?,?,?,?,?,?)",
             (key, name, languages, license, source, info, ord_))
         self.counts[key] = 0
-        self._key = key
+        self.keys[cur.lastrowid] = key
         return cur.lastrowid
 
     def entry(self, lex_id: int, headword: str, gloss: str | None, body: str, forms=()) -> int | None:
@@ -197,7 +198,7 @@ class LexWriter:
             keys.add(fold(f))
         keys.discard("")
         self.con.executemany("INSERT INTO forms (key, entry_id) VALUES (?,?)", [(k, eid) for k in keys])
-        self.counts[self._key] += 1
+        self.counts[self.keys[lex_id]] += 1
         return eid
 
     def finish(self, meta: dict):
@@ -500,6 +501,7 @@ def load_oracc(w: LexWriter, root: Path, sample: bool = True):
         return print("  missing ORACC glossaries")
     # (lexicon key, base lang, cf, gw, pos) -> merged entry
     merged: dict[tuple, dict] = {}
+    files: dict[str, list[str]] = defaultdict(list)
     shown = 0
     for z in zips:
         try:
@@ -522,6 +524,7 @@ def load_oracc(w: LexWriter, root: Path, sample: bool = True):
                     print("  sample", z.name, m, json.dumps(entries[0], ensure_ascii=False)[:1500])
                     shown += 1
                 base = mm.group(1)
+                files[base].append(f"{z.stem}:{len(entries)}")
                 lexkey = ORACC_LANGS[base][0]
                 project = z.stem.replace("-", "/")
                 for e in entries:
@@ -560,6 +563,8 @@ def load_oracc(w: LexWriter, root: Path, sample: bool = True):
                             n = _txt(nm.get("n")) or _txt(nm.get("norm"))
                             if n:
                                 d["norms"].add(n)
+    for lang, fl in sorted(files.items()):
+        print(f"  {lang}: {len(fl)} glossaries, {sum(int(x.rsplit(':', 1)[1]) for x in fl)} entries: {' '.join(fl[:40])}")
     lids = {}
     for key, name, langs, info in (
         ("oracc-sux", "ORACC Sumerian glossary (ePSD2 and project glossaries)", "sux",
