@@ -56,7 +56,7 @@ fun versionTag(v: Version): String = when {
     v.key == "douay" -> "D-R"
     v.key == "onkelos-en" -> "Etheridge"
     v.key.endsWith("-en") -> "Eng"
-    v.key.startsWith("dss.") -> v.key.removePrefix("dss.")
+    v.key.startsWith("dss.") -> v.label.substringAfter(" · ").substringBefore(" (Dead Sea").ifBlank { v.key.removePrefix("dss.") }
     v.isEnglish -> "Eng"
     else -> v.languageName
 }

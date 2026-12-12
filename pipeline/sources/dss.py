@@ -20,6 +20,8 @@ DSS_BOOKS = {
     "Hab": "HAB", "Zeph": "ZEP", "Hag": "HAG", "Zech": "ZEC", "Mal": "MAL", "Ps": "PSA", "Prov": "PRO",
     "Job": "JOB", "Song": "SNG", "Ruth": "RUT", "Lam": "LAM", "Qoh": "ECC", "Eccl": "ECC", "Esth": "EST",
     "Dan": "DAN", "Ezra": "EZR", "Neh": "NEH", "1Chr": "1CH", "2Chr": "2CH", "Sam": "1SA",
+    # spellings the ETCBC data uses
+    "Is": "ISA", "Ex": "EXO", "Dt": "DEU", "Ezr": "EZR", "Qoh.": "ECC", "Cant": "SNG",
 }
 
 
@@ -124,6 +126,6 @@ def load(w: Writer, corpora: Path):
                 bgid = w.group(bible.group_path(book_id), native=bible.SECTION_NATIVE)
                 native = next((x[2] for x in bible.TANAKH if x[0] == book_id), None)
                 bwork = w.work(bgid, bible.work_key(book_id), bible.NAMES[book_id], title_native=native)
-                bvid = w.version(bwork, f"dss.{name}", f"Hebrew · {name} (Dead Sea Scroll)", "hbo", ANCIENT,
+                bvid = w.version(bwork, f"dss.{name}", f"Hebrew · {dss_names.designation(name)} (Dead Sea Scroll)", "hbo", ANCIENT,
                                  license=LICENSE, source=SOURCE)
                 w.passage(bwork, bvid, c, f"Chapter {c}", v, tidy("".join(verses[(b, c, v)])), "dss-bible")
