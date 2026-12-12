@@ -56,12 +56,12 @@ def main():
             timings[name] = round(time.time() - t)
             print(f"   {name}: {timings[name]}s, {sum(w.counts.values())} passages so far", flush=True)
 
-    from sources import cdli, coptic, dss, etcsl, oracc, peshitta, sefaria, usfm
+    from sources import cdli, coptic, dss, dss_greek, etcsl, oracc, peshitta, sefaria, usfm
 
     step("bible", lambda: usfm.load(w, corpora, books))
     step("peshitta", lambda: peshitta.load(w, corpora, books))
     step("targums", lambda: sefaria.load_targums(w, books))
-    step("dss", lambda: dss.load(w, corpora))
+    step("dss", lambda: (dss.load(w, corpora), dss_greek.load(w)))
     step("rabbinic", lambda: sefaria.load_rabbinic(w, None))
     step("coptic", lambda: coptic.load(w, corpora, a.limit))
     seen = step("oracc", lambda: oracc.load(w, corpora, a.limit)) or set()
