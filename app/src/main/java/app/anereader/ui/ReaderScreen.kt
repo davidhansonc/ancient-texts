@@ -1,8 +1,5 @@
 package app.anereader.ui
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -64,9 +61,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalTextToolbar
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -80,6 +75,9 @@ import app.anereader.data.ReadingSpot
 import app.anereader.data.AiClient
 import app.anereader.data.AlignedRow
 import app.anereader.data.BookContext
+import app.anereader.data.AiAction
+import app.anereader.platform.ReaderSelectionMenu
+import app.anereader.platform.Platform
 import app.anereader.data.CrossRef
 import app.anereader.data.GoTo
 import app.anereader.data.Library
@@ -178,9 +176,8 @@ private fun ReaderMenu(
         if (ctx != null) {
             DropdownMenuItem(text = { Text("Versions…") }, onClick = onVersions)
             DropdownMenuItem(text = { Text("Go to…") }, onClick = onGoTo)
-            val context = LocalContext.current
             val mapUrl = rememberQuery(ctx.work.key, ctx.book.ref) { GoTo.mapLink(library, ctx.work.key, ctx.book.ref, null) }
-            if (mapUrl != null) DropdownMenuItem(text = { Text("Places on the map") }, onClick = { onDismiss(); openExternal(context, mapUrl, "Ancient Maps") })
+            if (mapUrl != null) DropdownMenuItem(text = { Text("Places on the map") }, onClick = { onDismiss(); Platform.openExternal(mapUrl, "Ancient Maps") })
             HorizontalDivider()
             Target.entries.forEach { t ->
                 DropdownMenuItem(
@@ -222,7 +219,7 @@ private fun ReaderBody(
     val bookRef = ctx.book.ref
     val versions = ctx.versions
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
 
     LaunchedEffect(ctx.book.id) { prefs.saveLastRead(workKey, bookRef, title) }
 
@@ -299,29 +296,23 @@ private fun ReaderBody(
         }
     }
 
-    val view = LocalView.current
-    val toolbar = remember(view, rows, primary) {
-        ReaderTextToolbar(
-            view,
-            onAiAction = { action, text ->
-                aiTarget = AiTarget(
-                    action = action,
-                    selection = text,
-                    context = contextAround(rows, primary.id, text, listState.firstVisibleItemIndex),
-                    source = title,
-                    language = guessLanguage(text, shown),
-                )
-            },
-            onReference = { text ->
-                vm.pendingReference = ReferenceRequest(
-                    query = text,
-                    context = contextAround(rows, primary.id, text, listState.firstVisibleItemIndex),
-                    source = title,
-                    language = guessLanguage(text, shown),
-                )
-                onOpenReference()
-            },
+    val onSelectionAi = { action: AiAction, text: String ->
+        aiTarget = AiTarget(
+            action = action,
+            selection = text,
+            context = contextAround(rows, primary.id, text, listState.firstVisibleItemIndex),
+            source = title,
+            language = guessLanguage(text, shown),
         )
+    }
+    val onSelectionReference = { text: String ->
+        vm.pendingReference = ReferenceRequest(
+            query = text,
+            context = contextAround(rows, primary.id, text, listState.firstVisibleItemIndex),
+            source = title,
+            language = guessLanguage(text, shown),
+        )
+        onOpenReference()
     }
 
     Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
@@ -338,7 +329,7 @@ private fun ReaderBody(
                 )
             }
         }
-        CompositionLocalProvider(LocalTextToolbar provides toolbar) {
+        ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference) {
             SelectionContainer(Modifier.weight(1f)) {
                 LazyColumn(
                     state = listState,
@@ -379,7 +370,7 @@ private fun ReaderBody(
             row = t.row,
             crossRefs = xrefs.orEmpty(),
             mapUrl = rememberQuery(library, ctx.book.id, t.row.ref) { GoTo.mapLink(library, ctx.work.key, ctx.book.ref, t.row.ref) },
-            onOpenMap = { url -> openExternal(context, url, "Ancient Maps") },
+            onOpenMap = { url -> Platform.openExternal(url, "Ancient Maps") },
             onOpenRef = { x ->
                 passageTarget = null
                 vm.pendingLink = DeepLink(x.workKey, x.bookRef, x.ref, inApp = true)
@@ -413,8 +404,7 @@ private fun ReaderBody(
                 }
             },
             onCopy = { text ->
-                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText("passage", text))
+                clipboard.setText(AnnotatedString(text))
             },
             onOpenSettings = { passageTarget = null; onOpenSettings() },
             onDismiss = { passageTarget = null },
@@ -815,20 +805,11 @@ private fun PassageSheet(
                 }
             }
             Text(
-                "AI translations can contain mistakes. Saved translations stay on this phone.",
+                "AI translations can contain mistakes. Saved translations stay on this ${Platform.device}.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-    }
-}
-
-/** Opens a link in another app (Ancient Maps); says so when the app isn't installed. */
-fun openExternal(context: Context, url: String, appName: String) {
-    try {
-        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
-    } catch (e: android.content.ActivityNotFoundException) {
-        android.widget.Toast.makeText(context, "$appName isn't installed.", android.widget.Toast.LENGTH_LONG).show()
     }
 }
 

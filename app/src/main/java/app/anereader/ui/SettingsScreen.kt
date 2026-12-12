@@ -36,8 +36,9 @@ import app.anereader.data.AiClient
 import app.anereader.data.AiSettings
 import app.anereader.data.KeysBackup
 import app.anereader.data.ReadingPrefs
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import app.anereader.platform.Platform
+import app.anereader.platform.rememberOpenFilePicker
+import app.anereader.platform.rememberSaveFilePicker
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -74,8 +75,7 @@ fun SettingsScreen(
     }
     LaunchedEffect(Unit) { backupName = withContext(Dispatchers.IO) { backup.fileName() } }
 
-    val saveFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { u ->
-        if (u == null) return@rememberLauncherForActivityResult
+    val saveFile = rememberSaveFilePicker(KeysBackup.SUGGESTED_NAME) { u ->
         save()
         scope.launch {
             backup.saveTo(u)
@@ -83,8 +83,7 @@ fun SettingsScreen(
                 .onFailure { backupStatus = (it.message ?: "Couldn't write the file.") to true }
         }
     }
-    val openFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
-        if (u == null) return@rememberLauncherForActivityResult
+    val openFile = rememberOpenFilePicker { u ->
         scope.launch {
             backup.restoreFrom(u)
                 .onSuccess { msg ->
@@ -111,7 +110,7 @@ fun SettingsScreen(
             Text("AI translation and help", style = MaterialTheme.typography.titleMedium)
             Text(
                 "Translate a passage or a whole chapter into English or Koine Greek, and select text to " +
-                    "translate, parse or define it. Translations are saved on this phone. " +
+                    "translate, parse or define it. Translations are saved on this ${Platform.device}. " +
                     "This uses your own Anthropic API key and is billed to your account. " +
                     "Create a key in the Claude Console at platform.claude.com.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -130,7 +129,9 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                "The key is stored only on this device, in the app's private storage, and is not included in Android's " +
+                if (Platform.isDesktop) "The key is stored only on this computer, in the app's settings folder. " +
+                    "To move it to another computer or keep a copy, use the backup file below."
+                else "The key is stored only on this device, in the app's private storage, and is not included in Android's " +
                     "backups. To keep it through an uninstall, use the backup file below.",
                 style = MaterialTheme.typography.bodySmall,
             )
@@ -217,7 +218,10 @@ fun SettingsScreen(
             HorizontalDivider()
             Text("Backup file", style = MaterialTheme.typography.titleMedium)
             Text(
-                "The API key and GitHub token are erased if the app is uninstalled. Save them to a file on the phone " +
+                if (Platform.isDesktop) "Save the API key and GitHub token to a file (e.g. in Documents) to copy them to " +
+                    "another computer or restore them later. Restore also reads the Greek and Spanish readers' backup " +
+                    "files (their API key), so a file copied from the phone works here too."
+                else "The API key and GitHub token are erased if the app is uninstalled. Save them to a file on the phone " +
                     "(e.g. Documents) and restore from it after reinstalling. Installing a new APK over the old one " +
                     "keeps them anyway. Restore also reads the Greek and Spanish readers' backup files (their API key).",
                 style = MaterialTheme.typography.bodyMedium,
@@ -227,10 +231,10 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = { backupStatus = null; saveFile.launch(KeysBackup.SUGGESTED_NAME) }) {
+                Button(onClick = { backupStatus = null; saveFile() }) {
                     Text("Save backup file…")
                 }
-                OutlinedButton(onClick = { backupStatus = null; openFile.launch(arrayOf("application/json", "text/plain", "*/*")) }) {
+                OutlinedButton(onClick = { backupStatus = null; openFile() }) {
                     Text("Restore…")
                 }
             }
@@ -244,7 +248,7 @@ fun SettingsScreen(
                 Text(msg, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
             }
             Text(
-                "The file holds the key and token in plain text: keep it on the phone, not in a shared or synced folder.",
+                "The file holds the key and token in plain text: keep it on the ${Platform.device}, not in a shared or synced folder.",
                 style = MaterialTheme.typography.bodySmall,
             )
         }

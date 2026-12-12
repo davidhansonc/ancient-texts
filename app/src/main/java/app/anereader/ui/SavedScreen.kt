@@ -1,7 +1,5 @@
 package app.anereader.ui
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -24,7 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import app.anereader.platform.rememberOpenFilePicker
+import app.anereader.platform.rememberSaveFilePicker
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.anereader.data.Library
@@ -41,31 +40,24 @@ import java.util.Date
 fun SavedScreen(library: Library, store: TranslationStore, onBack: () -> Unit, onOpen: (Long) -> Unit) {
     val books by produceState<List<SavedBook>?>(null, store.revision) { value = store.books() }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
     var message by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf<SavedBook?>(null) }
 
-    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    val exportFile = rememberSaveFilePicker("ane-reader-translations.json") { f ->
         scope.launch {
             message = try {
                 val json = store.exportJson()
-                withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri)!!.use { it.write(json.toByteArray(Charsets.UTF_8)) }
-                }
+                withContext(Dispatchers.IO) { f.writeText(json) }
                 "Exported."
             } catch (e: Exception) {
                 "Export failed: ${e.message}"
             }
         }
     }
-    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    val importFile = rememberOpenFilePicker { f ->
         scope.launch {
             message = try {
-                val json = withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) }
-                }
+                val json = withContext(Dispatchers.IO) { f.readText() }
                 "Imported ${store.importJson(json)} passages."
             } catch (e: Exception) {
                 "Import failed: ${e.message}"
@@ -77,8 +69,8 @@ fun SavedScreen(library: Library, store: TranslationStore, onBack: () -> Unit, o
         title = "Saved translations",
         onBack = onBack,
         actions = {
-            TextButton(onClick = { export.launch("ane-reader-translations.json") }) { Text("Export") }
-            TextButton(onClick = { import.launch(arrayOf("application/json", "text/plain", "*/*")) }) { Text("Import") }
+            TextButton(onClick = { exportFile() }) { Text("Export") }
+            TextButton(onClick = { importFile() }) { Text("Import") }
         },
     ) { padding ->
         val list = books ?: return@ScreenScaffold Loading(padding)

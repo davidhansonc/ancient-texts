@@ -1,42 +1,40 @@
 package app.anereader.data
 
-import android.content.Context
+import app.anereader.platform.Platform
 
 /** Reading position, last book read, chosen versions and display settings. Keyed by work key and refs. */
-class ReadingPrefs(context: Context) {
-    private val prefs = context.getSharedPreferences("reader", Context.MODE_PRIVATE)
+class ReadingPrefs {
+    private val prefs = Platform.prefs("reader")
 
     var fontSize: Float
         get() = prefs.getFloat("font_size", 20f)
-        set(v) = prefs.edit().putFloat("font_size", v.coerceIn(12f, 40f)).apply()
+        set(v) = prefs.putFloat("font_size", v.coerceIn(12f, 40f))
 
     var installedVersion: Long
         get() = prefs.getLong("installed_version", 0L)
-        set(v) = prefs.edit().putLong("installed_version", v).apply()
+        set(v) = prefs.putLong("installed_version", v)
 
     var lexiconVersion: Long
         get() = prefs.getLong("lexicon_version", 0L)
-        set(v) = prefs.edit().putLong("lexicon_version", v).apply()
+        set(v) = prefs.putLong("lexicon_version", v)
 
     /** GitHub token, only needed while the library's repository is private. */
     var githubToken: String
         get() = prefs.getString("github_token", "") ?: ""
-        set(v) = prefs.edit().putString("github_token", v.trim()).apply()
+        set(v) = prefs.putString("github_token", v.trim())
 
     data class LastRead(val workKey: String, val bookRef: String?, val label: String)
 
     fun savePosition(workKey: String, bookRef: String?, ref: String) {
-        prefs.edit().putString(posKey(workKey, bookRef), ref).apply()
+        prefs.putString(posKey(workKey, bookRef), ref)
     }
 
     fun position(workKey: String, bookRef: String?): String? = prefs.getString(posKey(workKey, bookRef), null)
 
     fun saveLastRead(workKey: String, bookRef: String?, label: String) {
-        prefs.edit()
-            .putString("last_work", workKey)
-            .putString("last_book", bookRef ?: "")
-            .putString("last_label", label)
-            .apply()
+        prefs.putString("last_work", workKey)
+        prefs.putString("last_book", bookRef ?: "")
+        prefs.putString("last_label", label)
     }
 
     fun lastRead(): LastRead? {
@@ -60,7 +58,7 @@ class ReadingPrefs(context: Context) {
     }
 
     fun saveLayers(scope: String, l: Layers) {
-        prefs.edit().putString("layers|$scope", "${l.primary}|${l.parallel.joinToString(",")}|${if (l.showMine) 1 else 0}").apply()
+        prefs.putString("layers|$scope", "${l.primary}|${l.parallel.joinToString(",")}|${if (l.showMine) 1 else 0}")
     }
 
     private fun posKey(workKey: String, bookRef: String?) = "pos|$workKey|${bookRef ?: ""}"

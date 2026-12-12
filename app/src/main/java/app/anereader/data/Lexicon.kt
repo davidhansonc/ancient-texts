@@ -1,6 +1,7 @@
 package app.anereader.data
 
-import android.database.sqlite.SQLiteDatabase
+import app.anereader.platform.Platform
+import app.anereader.platform.SqlDb
 import java.io.File
 import java.text.Normalizer
 
@@ -30,17 +31,15 @@ data class LexEntry(
 }
 
 /** Read-only access to lexicon.db. */
-class Lexicon private constructor(private val db: SQLiteDatabase) {
+class Lexicon private constructor(private val db: SqlDb) {
 
-    val lexicons: List<LexiconInfo> = db.rawQuery(
-        "SELECT id, key, name, languages, license, source, info, entries FROM lexicons ORDER BY ord", null,
-    ).use { c ->
-        buildList {
-            while (c.moveToNext()) add(LexiconInfo(
-                c.getLong(0), c.getString(1), c.getString(2), c.getString(3).split(' ').filter { it.isNotBlank() },
-                c.getString(4), c.getString(5), c.getString(6), c.getInt(7),
-            ))
-        }
+    val lexicons: List<LexiconInfo> = db.query(
+        "SELECT id, key, name, languages, license, source, info, entries FROM lexicons ORDER BY ord",
+    ) { c ->
+        LexiconInfo(
+            c.getLong(0), c.getString(1), c.getString(2), c.getString(3).split(' ').filter { it.isNotBlank() },
+            c.getString(4), c.getStringOrNull(5), c.getStringOrNull(6), c.getInt(7),
+        )
     }
     private val byId = lexicons.associateBy { it.id }
 
@@ -88,20 +87,15 @@ class Lexicon private constructor(private val db: SQLiteDatabase) {
             .sortedBy { e -> lexicons.indexOf(e.lexicon) }
     }
 
-    private fun query(sql: String, args: Array<String>): List<LexEntry> = db.rawQuery(sql, args).use { c ->
-        buildList {
-            while (c.moveToNext()) {
-                val lex = byId[c.getLong(1)] ?: continue
-                add(LexEntry(c.getLong(0), lex, c.getString(2), if (c.isNull(3)) null else c.getString(3), c.getString(4)))
-            }
-        }
-    }
+    private fun query(sql: String, args: Array<String>): List<LexEntry> = db.query(sql, args) { c ->
+        byId[c.getLong(1)]?.let { lex -> LexEntry(c.getLong(0), lex, c.getString(2), c.getStringOrNull(3), c.getString(4)) }
+    }.filterNotNull()
 
     companion object {
         const val DB_NAME = "lexicon.db"
 
         fun open(file: File): Lexicon =
-            Lexicon(SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS))
+            Lexicon(Platform.openDb(file, readOnly = true))
 
         private val FINALS = mapOf('ך' to 'כ', 'ם' to 'מ', 'ן' to 'נ', 'ף' to 'פ', 'ץ' to 'צ', 'ς' to 'σ')
         private const val SUBSCRIPTS = "₀₁₂₃₄₅₆₇₈₉"
