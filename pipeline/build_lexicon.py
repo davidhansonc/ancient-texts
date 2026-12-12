@@ -497,6 +497,8 @@ def _txt(v) -> str:
 def load_oracc(w: LexWriter, root: Path, sample: bool = True):
     zroot = root / "oracc" / "jsonzip"
     zips = sorted(zroot.glob("*.zip")) if zroot.exists() else []
+    if (root / "epsd2.zip").exists():
+        zips = [root / "epsd2.zip"] + [z for z in zips if not z.stem.startswith("epsd2")]
     if not zips:
         return print("  missing ORACC glossaries")
     # (lexicon key, base lang, cf, gw, pos) -> merged entry
@@ -524,9 +526,9 @@ def load_oracc(w: LexWriter, root: Path, sample: bool = True):
                     print("  sample", z.name, m, json.dumps(entries[0], ensure_ascii=False)[:1500])
                     shown += 1
                 base = mm.group(1)
-                files[base].append(f"{z.stem}:{len(entries)}")
+                files[base].append(f"{m.split('/gloss-')[0]}:{len(entries)}")
                 lexkey = ORACC_LANGS[base][0]
-                project = z.stem.replace("-", "/")
+                project = m.split("/gloss-")[0] if "/gloss-" in m else z.stem.replace("-", "/")
                 for e in entries:
                     if not isinstance(e, dict):
                         continue
@@ -567,8 +569,9 @@ def load_oracc(w: LexWriter, root: Path, sample: bool = True):
         print(f"  {lang}: {len(fl)} glossaries, {sum(int(x.rsplit(':', 1)[1]) for x in fl)} entries: {' '.join(fl[:40])}")
     lids = {}
     for key, name, langs, info in (
-        ("oracc-sux", "ORACC Sumerian glossary (ePSD2 and project glossaries)", "sux",
-         "Merged from the glossaries of the ORACC projects, ePSD2 first. Citation form [guide word] part of speech."),
+        ("oracc-sux", "ORACC Sumerian glossary" + (" (ePSD2 and project glossaries)" if any("epsd2" in x for x in files.get("sux", []))
+                                                   else " (project glossaries)"), "sux",
+         "Merged from the glossaries of the ORACC projects. Citation form [guide word] part of speech."),
         ("oracc-akk", "ORACC Akkadian glossary (project glossaries)", "akk",
          "Merged from the glossaries of the ORACC projects. Citation form [guide word] part of speech."),
         ("oracc-other", "ORACC glossaries: other languages of the cuneiform world", "elx hit xhu xur uga qeb peo arc grc",

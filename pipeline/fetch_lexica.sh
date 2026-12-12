@@ -48,5 +48,16 @@ if [ ! -d "$L/oracc" ] && [ -z "${SKIP_ORACC:-}" ]; then
     mv "$L/oracc.tmp" "$L/oracc"
   fi
 fi
+# ePSD2 (the Sumerian dictionary's glossary) is not in the Zenodo snapshot: try the ORACC servers.
+if [ ! -s "$L/epsd2.zip" ]; then
+  for u in https://oracc.ub.uni-muenchen.de/json/epsd2.zip https://oracc.museum.upenn.edu/json/epsd2.zip \
+           http://oracc.org/json/epsd2.zip; do
+    if curl -fsSL --max-time 900 --retry 2 -A "ane-reader-pipeline" -o "$L/epsd2.zip.part" "$u"; then
+      mv "$L/epsd2.zip.part" "$L/epsd2.zip"; echo "epsd2 from $u"; break
+    fi
+    echo "epsd2: $u failed"
+  done
+  rm -f "$L/epsd2.zip.part"
+fi
 du -sh "$L"/* 2>/dev/null || true
 echo "lexica ready"
