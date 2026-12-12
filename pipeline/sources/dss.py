@@ -77,14 +77,24 @@ def load(w: Writer, corpora: Path):
         group = ("Dead Sea Scrolls", "Biblical manuscripts" if biblical else "Non-biblical scrolls")
         gid = w.group(group)
         books: list[str] = []
+        chapters: dict[str, list[int]] = {}
         if biblical and has("book"):
             for wd in L.d(scroll, "word"):
                 b = DSS_BOOKS.get(F.book.v(wd) or "")
                 nm = bible.NAMES.get(b) if b else None
                 if nm and nm not in books:
                     books.append(nm)
+                if nm and has("chapter"):
+                    try:
+                        chapters.setdefault(nm, []).append(int(F.chapter.v(wd)))
+                    except (TypeError, ValueError):
+                        pass
+        ranges = []
+        for nm in books:
+            cs = chapters.get(nm) or []
+            ranges.append(nm if not cs else f"{nm} {min(cs)}" if min(cs) == max(cs) else f"{nm} {min(cs)}–{max(cs)}")
         work = w.work(gid, f"dss.{name}", dss_names.title(name, books), citation="fragment.line",
-                      info="Transcription by Martin G. Abegg Jr., via ETCBC/dss.")
+                      info=dss_names.info(name, ranges))
         vid = w.version(work, "dss", "Hebrew/Aramaic · Abegg transcription", "hbo", ORIGINAL,
                         license=LICENSE, source=SOURCE)
         for frag in L.d(scroll, "fragment"):

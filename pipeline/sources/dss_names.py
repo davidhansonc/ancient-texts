@@ -315,3 +315,53 @@ def title(scroll: str, books: list[str]) -> str:
     if name:
         parts.append(name)
     return " · ".join(parts)
+
+
+# Short descriptions of contents for the main scrolls (shown under the title in the list).
+CONTENTS: dict[str, str] = {
+    "CD": "History, admonitions and legal code of the sect (medieval copy from the Cairo Genizah).",
+    "1QS": "Admission, discipline and theology of the community, including the Two Spirits treatise.",
+    "1QSa": "Rules for the assembly of Israel at the end of days and its messianic meal.",
+    "1QSb": "Blessings for the members, the priests and the Prince of the congregation.",
+    "1QpHab": "Commentary on Habakkuk 1–2: the Teacher of Righteousness and the Wicked Priest.",
+    "1QM": "The final war of the Sons of Light against the Sons of Darkness.",
+    "1QHa": "Hymns of thanksgiving, some in the voice of a persecuted teacher.",
+    "1Q20": "Aramaic retelling of Genesis: Lamech, the birth of Noah, Abram and Sarai in Egypt.",
+    "3Q15": "List of about 64 places where treasure is hidden, engraved on copper.",
+    "4Q169": "Commentary on Nahum; names Demetrius and the “Seekers of Smooth Things”.",
+    "4Q171": "Commentary on Psalm 37, applied to the community and its enemies.",
+    "4Q174": "Eschatological midrash on 2 Samuel 7 and Psalms 1–2.",
+    "4Q175": "Messianic proof texts from Deuteronomy, Numbers and Joshua.",
+    "4Q246": "An Aramaic apocalypse naming one called “Son of God” and “Son of the Most High”.",
+    "4Q394": "A letter setting out disputed laws of purity, temple and calendar (“some works of the Torah”).",
+    "4Q400": "Angelic liturgy for the first 13 Sabbaths of the year.",
+    "4Q521": "The Messiah whom heaven and earth obey; the Lord heals and raises the dead.",
+    "11Q5": "Psalms in a different order, with Psalms 151–155, Sirach 51 and David's Compositions.",
+    "11Q10": "Aramaic translation of Job.",
+    "11Q13": "Melchizedek as the end-time redeemer who proclaims the Jubilee.",
+    "11Q19": "Torah on the ideal temple, its festivals, purity and the king.",
+    "1Qisaa": "The complete book of Isaiah, about 125 BCE.",
+}
+for _k in ("4Q395", "4Q396", "4Q397", "4Q398", "4Q399"):
+    CONTENTS[_k] = CONTENTS["4Q394"]
+for _k in ("4Q401", "4Q402", "4Q403", "4Q404", "4Q405", "4Q406", "4Q407", "11Q17"):
+    CONTENTS[_k] = CONTENTS["4Q400"]
+for _k in [f"4Q{n}" for n in range(255, 265)] + ["5Q11"]:
+    CONTENTS[_k] = CONTENTS["1QS"]
+for _k in [f"4Q{n}" for n in range(266, 274)] + ["5Q12", "6Q15"]:
+    CONTENTS[_k] = CONTENTS["CD"]
+for _k in [f"4Q{n}" for n in range(491, 497)]:
+    CONTENTS[_k] = CONTENTS["1QM"]
+for _k in ["1Q35"] + [f"4Q{n}" for n in range(427, 433)]:
+    CONTENTS[_k] = CONTENTS["1QHa"]
+CONTENTS["11Q20"] = CONTENTS["11Q19"]
+CONTENTS["4Q524"] = CONTENTS["11Q19"]
+
+
+def info(scroll: str, ranges: list[str]) -> str:
+    """The list subtitle: what the scroll contains."""
+    c = CONTENTS.get(scroll)
+    if not c and ranges:
+        c = "Contains " + ", ".join(ranges) + "."
+    base = "Transcription by Martin G. Abegg Jr. (ETCBC/dss)."
+    return f"{c} {base}" if c else base
