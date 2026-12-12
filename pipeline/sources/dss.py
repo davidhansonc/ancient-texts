@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 import bible
+from sources import dss_names
 from db import ANCIENT, ORIGINAL, Writer
 
 LICENSE = "CC BY-NC 4.0"
@@ -75,7 +76,14 @@ def load(w: Writer, corpora: Path):
         biblical = has("biblical") and any(F.biblical.v(wd) for wd in L.d(scroll, "word")[:50])
         group = ("Dead Sea Scrolls", "Biblical manuscripts" if biblical else "Non-biblical scrolls")
         gid = w.group(group)
-        work = w.work(gid, f"dss.{name}", name, citation="fragment.line",
+        books: list[str] = []
+        if biblical and has("book"):
+            for wd in L.d(scroll, "word"):
+                b = DSS_BOOKS.get(F.book.v(wd) or "")
+                nm = bible.NAMES.get(b) if b else None
+                if nm and nm not in books:
+                    books.append(nm)
+        work = w.work(gid, f"dss.{name}", dss_names.title(name, books), citation="fragment.line",
                       info="Transcription by Martin G. Abegg Jr., via ETCBC/dss.")
         vid = w.version(work, "dss", "Hebrew/Aramaic · Abegg transcription", "hbo", ORIGINAL,
                         license=LICENSE, source=SOURCE)
