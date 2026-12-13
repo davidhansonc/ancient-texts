@@ -46,28 +46,18 @@ fun SetupScreen(vm: LibraryViewModel, error: String?) {
         Text("ANE Reader", style = MaterialTheme.typography.headlineMedium, fontFamily = TextFont)
         Text(
             "The library of ancient Near Eastern texts needs to be downloaded once. " +
-                "Wi-Fi is recommended. If the download is refused, add a GitHub token in Settings.",
+                "Wi-Fi is recommended.",
             textAlign = TextAlign.Center,
         )
         if (error != null) Text(error, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
         UpdateControls(vm, firstInstall = true)
-        var token by remember { mutableStateOf(vm.prefs.githubToken) }
         var restoreMsg by remember { mutableStateOf<String?>(null) }
         val scope = rememberCoroutineScope()
         val openFile = rememberOpenFilePicker { u ->
             scope.launch {
                 restoreMsg = vm.keysBackup.restoreFrom(u).fold({ it }, { it.message ?: "Couldn't read the file." })
-                token = vm.prefs.githubToken
             }
         }
-        OutlinedTextField(
-            value = token,
-            onValueChange = { token = it.trim(); vm.prefs.githubToken = token },
-            label = { Text("GitHub token (only while the repository is private)") },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth(),
-        )
         TextButton(onClick = { openFile() }) {
             Text("Restore keys from backup file…")
         }

@@ -66,7 +66,7 @@ sealed interface UpdateState {
 class LibraryViewModel : ViewModel() {
 
     val prefs = ReadingPrefs()
-    val installer = LibraryInstaller { prefs.githubToken }
+    val installer = LibraryInstaller()
     val ai = AiSettings()
     val keysBackup = KeysBackup(ai, prefs)
     val translations = TranslationStore()
@@ -77,7 +77,7 @@ class LibraryViewModel : ViewModel() {
         private set
 
     // ---- lexicons (lexicon.db, a separate download) ----
-    val lexiconInstaller = LibraryInstaller(Lexicon.DB_NAME) { prefs.githubToken }
+    val lexiconInstaller = LibraryInstaller(Lexicon.DB_NAME)
     var lexicon: Lexicon? by mutableStateOf(null)
         private set
     var lexiconUpdate: UpdateState by mutableStateOf(UpdateState.Idle)

@@ -55,7 +55,6 @@ fun SettingsScreen(
     var showKey by remember { mutableStateOf(false) }
     var model by remember { mutableStateOf(ai.model) }
     var divineName by remember { mutableStateOf(ai.divineName) }
-    var token by remember { mutableStateOf(prefs.githubToken) }
     var status by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
@@ -63,15 +62,14 @@ fun SettingsScreen(
     var backupStatus by remember { mutableStateOf<Pair<String, Boolean>?>(null) }   // message, is error
 
     fun save() {
-        val changed = ai.apiKey != key || ai.model != model || ai.divineName != divineName || prefs.githubToken != token
+        val changed = ai.apiKey != key || ai.model != model || ai.divineName != divineName
         ai.apiKey = key
         ai.model = model
         ai.divineName = divineName
-        prefs.githubToken = token
         if (changed) backup.updateLater()   // keep the backup file in step
     }
     fun reload() {
-        key = ai.apiKey; model = ai.model; divineName = ai.divineName; token = prefs.githubToken
+        key = ai.apiKey; model = ai.model; divineName = ai.divineName
     }
     LaunchedEffect(Unit) { backupName = withContext(Dispatchers.IO) { backup.fileName() } }
 
@@ -195,33 +193,12 @@ fun SettingsScreen(
             )
 
             HorizontalDivider()
-            Text("Library download", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "While the app's GitHub repository is private, the library download needs a GitHub token with read " +
-                    "access to it (a fine-grained token with Contents: Read-only). Leave this empty once the repository is public.",
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            OutlinedTextField(
-                value = token,
-                onValueChange = { token = it.trim() },
-                label = { Text("GitHub token (optional)") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                "The token is only sent to github.com when downloading the library.",
-                style = MaterialTheme.typography.bodySmall,
-            )
-
-            HorizontalDivider()
             Text("Backup file", style = MaterialTheme.typography.titleMedium)
             Text(
-                if (Platform.isDesktop) "Save the API key and GitHub token to a file (e.g. in Documents) to copy them to " +
+                if (Platform.isDesktop) "Save the API key to a file (e.g. in Documents) to copy them to " +
                     "another computer or restore them later. Restore also reads the Greek and Spanish readers' backup " +
                     "files (their API key), so a file copied from the phone works here too."
-                else "The API key and GitHub token are erased if the app is uninstalled. Save them to a file on the phone " +
+                else "The API key is erased if the app is uninstalled. Save them to a file on the phone " +
                     "(e.g. Documents) and restore from it after reinstalling. Installing a new APK over the old one " +
                     "keeps them anyway. Restore also reads the Greek and Spanish readers' backup files (their API key).",
                 style = MaterialTheme.typography.bodyMedium,
@@ -248,7 +225,7 @@ fun SettingsScreen(
                 Text(msg, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
             }
             Text(
-                "The file holds the key and token in plain text: keep it on the ${Platform.device}, not in a shared or synced folder.",
+                "The file holds the key in plain text: keep it on the ${Platform.device}, not in a shared or synced folder.",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
