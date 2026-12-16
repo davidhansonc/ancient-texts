@@ -238,7 +238,7 @@ private fun Steps(steps: List<String>) {
 }
 
 
-private val LINK = Regex("\\[([^\\]]+)\\]\\(open:([^|)]+)\\|([^|)]*)\\|([^|)]*)(?:\\|([^)]*))?\\)")
+private val LINK = Regex("\\[([^\\]]+)\\]\\(\\s*open:([^|)\\s]+)(?:\\|([^|)]*))?(?:\\|([^|)]*))?(?:\\|([^)]*))?\\)")
 private val EMPHASIS = Regex("\\*\\*(.+?)\\*\\*|(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?![*\\w])")
 
 /** **bold**, *italic* and passage links [label](open:work|book|ref|version), as the chat's answers use them. */
