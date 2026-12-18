@@ -25,6 +25,9 @@ DSS_BOOKS = {
 }
 
 
+NUM_MARK = re.compile("[\u059c\u05c4\u05c5]")
+NUM_SIGN = re.compile("[איךק][\u059c\u05bd\u05c4\u05c5]+")
+
 def load(w: Writer, corpora: Path):
     from tf.fabric import Fabric
 
@@ -70,8 +73,30 @@ def load(w: Writer, corpora: Path):
         # neither is written in the scroll.
         return re.sub(r"\s+", " ", t.replace("׳", "").replace("╱", "")).strip()
 
+    # Scribal numeral signs are encoded as letters carrying a mark (א=1, י=10, ך=20, ק=100,
+    # with units before ק multiplying it). The word's lex holds the value: show it as a number,
+    # keeping any prefixed preposition (ב, ל) and the brackets of restored text.
+    has_lex = has("lex")
+
+    def word_text(wd) -> str:
+        t = T.text(wd, fmt=fmt) if fmt else T.text(wd)
+        if not (has_lex and NUM_MARK.search(t)):
+            return t
+        lex = (F.lex.v(wd) or "").strip()
+        if not lex.isdigit():
+            return t
+        m = NUM_SIGN.search(t)
+        if not m:
+            return t
+        return t[:m.start()] + lex + NUM_SIGN.sub("", t[m.end():])
+
     def line_text(ln):
-        return tidy(T.text(ln, fmt=fmt) if fmt else T.text(ln))
+        whole = T.text(ln, fmt=fmt) if fmt else T.text(ln)
+        if has_lex and NUM_MARK.search(whole):
+            # Only lines with numerals are rebuilt word by word: the line text also holds signs
+            # (#, ?) that belong to no word.
+            return tidy("".join(word_text(wd) for wd in L.d(ln, "word")))
+        return tidy(whole)
 
     for scroll in F.otype.s("scroll"):
         name = F.scroll.v(scroll)
@@ -118,7 +143,7 @@ def load(w: Writer, corpora: Path):
                 if key not in verses:
                     verses[key] = []
                     order.append(key)
-                verses[key].append(T.text(wd, fmt=fmt) if fmt else T.text(wd))
+                verses[key].append(word_text(wd))
             for (b, c, v) in order:
                 book_id = DSS_BOOKS.get(b)
                 if not book_id:
