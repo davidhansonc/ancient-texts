@@ -13,6 +13,10 @@ import app.anereader.data.Lexicon
 import app.anereader.data.ReadingSpot
 import app.anereader.data.KeysBackup
 import app.anereader.data.Library
+import app.anereader.data.LexiconDb
+import app.anereader.data.PackLibrary
+import app.anereader.data.Packs
+import kotlinx.coroutines.sync.withLock
 import app.anereader.data.LibraryInstaller
 import app.anereader.data.LibraryManifest
 import app.anereader.data.ReadingPrefs
@@ -43,7 +47,7 @@ data class ReferenceRequest(
     val language: String = "",    // language name, e.g. "Hebrew"
 )
 
-/** A passage to open: from another app (anereader://open?...) or from a link in the AI chat ([inApp]). */
+/** A passage to open: from another app (ancienttexts://open?...) or from a link in the AI chat ([inApp]). */
 data class DeepLink(
     val workKey: String,
     val bookRef: String?,
@@ -66,7 +70,6 @@ sealed interface UpdateState {
 class LibraryViewModel : ViewModel() {
 
     val prefs = ReadingPrefs()
-    val installer = LibraryInstaller()
     val ai = AiSettings()
     val keysBackup = KeysBackup(ai, prefs)
     val translations = TranslationStore()
@@ -77,13 +80,127 @@ class LibraryViewModel : ViewModel() {
     var state: LibraryState by mutableStateOf(LibraryState.Loading)
         private set
 
-    // ---- lexicons (lexicon.db, a separate download) ----
-    val lexiconInstaller = LibraryInstaller(Lexicon.DB_NAME)
+    /** The joined lexicon downloads; null until one is installed. */
     var lexicon: Lexicon? by mutableStateOf(null)
         private set
-    var lexiconUpdate: UpdateState by mutableStateOf(UpdateState.Idle)
-        private set
-    private var lexiconJob: Job? = null
+
+    /**
+     * One download: a pack (library database) or a lexicon database, each with its own manifest,
+     * installed version and update state. Packs and lexicons work the same way; only what is reopened
+     * after a swap differs.
+     */
+    inner class Slot(
+        val key: String,
+        val name: String,
+        dbName: String,
+        private val manifestUrl: String,
+        private val maxSchema: () -> Int,
+        private val isLexicon: Boolean,
+    ) {
+        val installer = LibraryInstaller(dbName)
+        var update: UpdateState by mutableStateOf(UpdateState.Idle)
+            private set
+        var installed: Boolean by mutableStateOf(installer.isInstalled())
+            private set
+        private var job: Job? = null
+        private val prefKey = (if (isLexicon) "lexicon|" else "pack|") + key
+
+        fun check() {
+            if (job?.isActive == true) return
+            update = UpdateState.Checking
+            job = viewModelScope.launch {
+                update = try {
+                    val m = installer.fetchManifest(manifestUrl)
+                    when {
+                        m.schemaVersion > maxSchema() -> UpdateState.AppTooOld(m)
+                        installer.isInstalled() && m.version <= prefs.installedVersion(prefKey) -> UpdateState.UpToDate
+                        else -> UpdateState.Available(m)
+                    }
+                } catch (e: Exception) {
+                    UpdateState.Failed(if (e is java.io.FileNotFoundException) "Not published yet." else e.message ?: e.toString())
+                }
+            }
+        }
+
+        fun download(manifest: LibraryManifest) {
+            if (job?.isActive == true) return
+            update = UpdateState.Downloading(0f)
+            job = viewModelScope.launch {
+                try {
+                    installer.download(manifest) { p -> update = UpdateState.Downloading(p) }
+                    // Past this point the swap must finish even if the user cancels.
+                    withContext(NonCancellable) {
+                        swap {
+                            withContext(Dispatchers.IO) { installer.commit() }
+                            prefs.setInstalledVersion(prefKey, manifest.version)
+                        }
+                        installed = true
+                        update = UpdateState.UpToDate
+                    }
+                } catch (e: CancellationException) {
+                    installer.cleanUp()
+                    update = UpdateState.Idle
+                    throw e
+                } catch (e: Exception) {
+                    installer.cleanUp()
+                    update = UpdateState.Failed(e.message ?: e.toString())
+                }
+            }
+        }
+
+        fun cancel() {
+            job?.cancel()
+        }
+
+        /** Delete the database (the saved translations and bookmarks stay). */
+        fun remove() {
+            if (job?.isActive == true) return
+            viewModelScope.launch {
+                swap {
+                    withContext(Dispatchers.IO) { installer.dbFile.delete() }
+                    prefs.setInstalledVersion(prefKey, 0L)
+                }
+                installed = false
+                update = UpdateState.Idle
+            }
+        }
+
+        /** Close what uses this database, run [block], reopen. */
+        private suspend fun swap(block: suspend () -> Unit) = swapLock.withLock {
+            if (isLexicon) {
+                lexicon?.close()
+                lexicon = null
+                block()
+                openLexicons()
+            } else {
+                (state as? LibraryState.Ready)?.library?.close()
+                state = LibraryState.Loading
+                block()
+                openLibrary()
+            }
+        }
+    }
+
+    private val swapLock = kotlinx.coroutines.sync.Mutex()
+
+    /** The library packs, in the order of [Packs.all]. */
+    val packs: List<Slot> = Packs.all.map {
+        Slot(it.key, it.name, it.dbName, it.manifestUrl, { Platform.supportedSchema }, isLexicon = false)
+    }
+
+    /** The lexicon downloads, in the order of [Packs.lexicons]. */
+    val lexicons: List<Slot> = Packs.lexicons.map {
+        Slot(it.key, it.name, it.dbName, it.manifestUrl, { LEXICON_SCHEMA }, isLexicon = true)
+    }
+
+    fun pack(key: String): Slot? = packs.firstOrNull { it.key == key }
+    fun lexiconSlot(key: String): Slot? = lexicons.firstOrNull { it.key == key }
+
+    /** The lexicon downloads that go with the installed packs (or all of them, before any pack is installed). */
+    fun lexiconsForInstalledPacks(): List<Slot> {
+        val keys = Packs.all.filter { pack(it.key)?.installed == true }.mapNotNull { it.lexicon }.toSet()
+        return if (keys.isEmpty()) lexicons else lexicons.filter { it.key in keys }
+    }
 
     // ---- AI chat ----
     private val chatTools = ChatTools(
@@ -101,166 +218,62 @@ class LibraryViewModel : ViewModel() {
     var pendingReference: ReferenceRequest? by mutableStateOf(null)
 
     fun startChat(seed: ChatSeed) = chats.startSeeded(seed)
-    var update: UpdateState by mutableStateOf(UpdateState.Idle)
-        private set
 
-    /** A link from another app waiting to be opened (anereader://open?w=<work key>&b=<book ref>&r=<passage ref>):
+    /** A link from another app waiting to be opened (ancienttexts://open?w=<work key>&b=<book ref>&r=<passage ref>):
      *  the reader opens that book at that passage once the library is ready. */
     var pendingLink: DeepLink? by mutableStateOf(null)
 
-    /** A reference from another app (anereader://goto?q=...), shown in the Go to box. */
+    /** A reference from another app (ancienttexts://goto?q=...), shown in the Go to box. */
     var pendingGoTo: String? by mutableStateOf(null)
 
     private var generation = 0
-    private var job: Job? = null
 
     init {
         viewModelScope.launch { load() }
-        viewModelScope.launch { openLexicon() }
+        viewModelScope.launch { swapLock.withLock { openLexicons() } }
     }
 
-    private suspend fun openLexicon() {
-        lexiconInstaller.cleanUp()
-        if (!lexiconInstaller.isInstalled()) return
-        lexicon = runCatching { withContext(Dispatchers.IO) { Lexicon.open(lexiconInstaller.dbFile) } }.getOrNull()
-    }
-
-    private val lexiconManifestUrl: String
-        get() = Platform.manifestUrl.substringBeforeLast('/') + "/lexicon-manifest.json"
-
-    fun checkLexicon() {
-        if (lexiconJob?.isActive == true) return
-        lexiconUpdate = UpdateState.Checking
-        lexiconJob = viewModelScope.launch {
-            lexiconUpdate = try {
-                val m = lexiconInstaller.fetchManifest(lexiconManifestUrl)
-                when {
-                    m.schemaVersion > LEXICON_SCHEMA -> UpdateState.AppTooOld(m)
-                    lexiconInstaller.isInstalled() && m.version <= prefs.lexiconVersion -> UpdateState.UpToDate
-                    else -> UpdateState.Available(m)
-                }
-            } catch (e: Exception) {
-                UpdateState.Failed(e.message ?: e.toString())
-            }
+    private suspend fun openLexicons() {
+        val dbs = Packs.lexicons.mapNotNull { lp ->
+            val slot = lexiconSlot(lp.key) ?: return@mapNotNull null
+            slot.installer.cleanUp()
+            if (!slot.installer.isInstalled()) return@mapNotNull null
+            runCatching { withContext(Dispatchers.IO) { LexiconDb.open(slot.installer.dbFile, lp.index) } }.getOrNull()
         }
-    }
-
-    fun downloadLexicon(manifest: LibraryManifest) {
-        if (lexiconJob?.isActive == true) return
-        lexiconUpdate = UpdateState.Downloading(0f)
-        lexiconJob = viewModelScope.launch {
-            try {
-                lexiconInstaller.download(manifest) { p -> lexiconUpdate = UpdateState.Downloading(p) }
-                withContext(NonCancellable) {
-                    lexicon?.close()
-                    lexicon = null
-                    withContext(Dispatchers.IO) { lexiconInstaller.commit() }
-                    prefs.lexiconVersion = manifest.version
-                    openLexicon()
-                    lexiconUpdate = UpdateState.UpToDate
-                }
-            } catch (e: CancellationException) {
-                lexiconInstaller.cleanUp()
-                lexiconUpdate = UpdateState.Idle
-                throw e
-            } catch (e: Exception) {
-                lexiconInstaller.cleanUp()
-                lexiconUpdate = UpdateState.Failed(e.message ?: e.toString())
-                if (lexicon == null) openLexicon()
-            }
-        }
-    }
-
-    fun cancelLexiconDownload() {
-        lexiconJob?.cancel()
+        lexicon = if (dbs.isEmpty()) null else Lexicon(dbs)
     }
 
     private suspend fun load() {
         try {
-            installer.cleanUp()
-            if (!installer.isInstalled() && installer.hasBundledDb()) installer.installBundled()
-            if (installer.isInstalled()) {
+            swapLock.withLock {
+                packs.forEach { it.installer.cleanUp() }
                 openLibrary()
-            } else {
-                state = LibraryState.Missing(null, null)
-                checkForUpdate()
             }
+            if (state is LibraryState.Missing) packs.forEach { it.check() }
         } catch (e: Exception) {
             state = LibraryState.Missing(null, e.message ?: e.toString())
         }
     }
 
+    /** Open every installed pack as one Library; Missing when there is none. */
     private suspend fun openLibrary() {
-        val lib = withContext(Dispatchers.IO) { Library.open(installer.dbFile) }
-        state = LibraryState.Ready(lib, ++generation)
-    }
-
-    fun checkForUpdate() {
-        val url = Platform.manifestUrl
-        if (url.isBlank() || "YOUR_GITHUB_USER" in url) {
-            update = UpdateState.Failed("No download address is set (libraryManifestUrl in gradle.properties).")
-            return
-        }
-        if (job?.isActive == true) return
-        update = UpdateState.Checking
-        job = viewModelScope.launch {
-            update = try {
-                val m = installer.fetchManifest(url)
-                when {
-                    m.schemaVersion > Platform.supportedSchema -> UpdateState.AppTooOld(m)
-                    installer.isInstalled() && m.version <= prefs.installedVersion -> UpdateState.UpToDate
-                    else -> UpdateState.Available(m)
-                }
-            } catch (e: Exception) {
-                UpdateState.Failed(e.message ?: e.toString())
+        val opened = withContext(Dispatchers.IO) {
+            Packs.all.mapNotNull { p ->
+                val slot = pack(p.key) ?: return@mapNotNull null
+                if (!slot.installer.isInstalled()) return@mapNotNull null
+                runCatching { p to PackLibrary.open(slot.installer.dbFile) }.getOrNull()
             }
         }
-    }
-
-    fun download(manifest: LibraryManifest) {
-        if (job?.isActive == true) return
-        update = UpdateState.Downloading(0f)
-        job = viewModelScope.launch {
-            try {
-                installer.download(manifest) { p ->
-                    // Called from IO thread; Compose snapshot state is thread-safe to write.
-                    update = UpdateState.Downloading(p)
-                }
-                // Past this point the swap must finish even if the user cancels.
-                withContext(NonCancellable) {
-                    (state as? LibraryState.Ready)?.library?.close()
-                    state = LibraryState.Loading
-                    withContext(Dispatchers.IO) { installer.commit() }
-                    prefs.installedVersion = manifest.version
-                    openLibrary()
-                    update = UpdateState.UpToDate
-                }
-            } catch (e: CancellationException) {
-                installer.cleanUp()
-                update = UpdateState.Idle
-                throw e
-            } catch (e: Exception) {
-                installer.cleanUp()
-                update = UpdateState.Failed(e.message ?: e.toString())
-                if (state is LibraryState.Loading || state is LibraryState.Missing) {
-                    if (installer.isInstalled()) openLibrary()
-                    else state = LibraryState.Missing(manifest, null)
-                }
-            }
-        }
-    }
-
-    fun cancelDownload() {
-        job?.cancel()
+        state = if (opened.isEmpty()) LibraryState.Missing(null, null) else LibraryState.Ready(Library.of(opened), ++generation)
     }
 
     /**
-     * A link from another app: anereader://open?w=bible.MAL&b=3&r=23 opens Malachi 3 at verse 23 (see AppNav);
-     * anereader://goto?q=... shows the Go to box with that reference.
+     * A link from another app: ancienttexts://open?w=bible.MAL&b=3&r=23 opens Malachi 3 at verse 23 (see AppNav);
+     * ancienttexts://goto?q=... shows the Go to box with that reference.
      */
     fun openLink(link: String) {
         val u = runCatching { URI(link) }.getOrNull() ?: return
-        if (u.scheme != "anereader") return
+        if (u.scheme !in LINK_SCHEMES) return
         val q = (u.rawQuery ?: "").split('&').mapNotNull { kv ->
             val i = kv.indexOf('=')
             if (i <= 0) null else kv.substring(0, i) to URLDecoder.decode(kv.substring(i + 1), "UTF-8")
@@ -278,5 +291,7 @@ class LibraryViewModel : ViewModel() {
 
     companion object {
         const val LEXICON_SCHEMA = 1
+        /** ancienttexts:// is this app's own; the single-library apps' links open here too. */
+        val LINK_SCHEMES = setOf("ancienttexts", "anereader", "religionreader")
     }
 }

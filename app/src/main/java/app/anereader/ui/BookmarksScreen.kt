@@ -49,7 +49,7 @@ fun BookmarksScreen(store: BookmarkStore, onBack: () -> Unit, onOpen: (Bookmark)
     var editing by remember { mutableStateOf<Bookmark?>(null) }
     var deleting by remember { mutableStateOf<Bookmark?>(null) }
 
-    val exportFile = rememberSaveFilePicker("world-religion-reader-bookmarks.json") { f ->
+    val exportFile = rememberSaveFilePicker("ancient-texts-bookmarks.json") { f ->
         scope.launch {
             message = try {
                 val json = store.exportJson()

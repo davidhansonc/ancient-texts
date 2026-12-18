@@ -2,6 +2,10 @@
 <!-- Android 11 and older: back up reading positions, never the API key or the library. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="ai.xml" />
+    <exclude domain="file" path="ane.db" />
+    <exclude domain="file" path="greek-pack.db" />
+    <exclude domain="file" path="latin-pack.db" />
     <exclude domain="file" path="wrr.db" />
     <exclude domain="file" path="lexicon.db" />
+    <exclude domain="file" path="lexicon-world.db" />
 </full-backup-content>

@@ -46,6 +46,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
+    vm: app.anereader.LibraryViewModel,
     ai: AiSettings,
     prefs: ReadingPrefs,
     backup: KeysBackup,
@@ -105,6 +106,19 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Text("Library packs", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Each pack is a separate download; install only the ones you read. They open together as one library.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            PackList(vm)
+            Text("Lexicons", style = MaterialTheme.typography.titleMedium)
+            LexiconPackList(vm, onlyNeeded = false)
+
+            HorizontalDivider()
+            ImportFromOldApps(vm)
+
+            HorizontalDivider()
             Text("AI translation and help", style = MaterialTheme.typography.titleMedium)
             Text(
                 "Translate a passage or a whole chapter into English or Koine Greek, and select text to " +
@@ -230,4 +244,30 @@ fun SettingsScreen(
             )
         }
     }
+}
+
+/**
+ * Bring over what was saved in the single-library apps (ANE Reader, World Religion Reader, Greek Reader):
+ * their exports of saved translations and bookmarks, the Greek Reader's bookmarks.json, and keys backup files.
+ * The file's contents say what it is.
+ */
+@Composable
+private fun ImportFromOldApps(vm: app.anereader.LibraryViewModel) {
+    var msg by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    val scope = rememberCoroutineScope()
+    val openFile = rememberOpenFilePicker { f ->
+        scope.launch {
+            msg = runCatching { app.anereader.data.OldAppImport.import(f, vm) }
+                .fold({ it to false }, { (it.message ?: "Couldn't read the file.") to true })
+        }
+    }
+    Text("From the older reader apps", style = MaterialTheme.typography.titleMedium)
+    Text(
+        "In ANE Reader or World Religion Reader, export from Saved translations and from Bookmarks (and Settings → " +
+            "Save backup file for the API key); from Greek Reader, use its bookmarks.json. Then open each file here. " +
+            "Saved translations and bookmarks are matched by work and passage, so they show again once their pack is installed.",
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    OutlinedButton(onClick = { msg = null; openFile() }) { Text("Import a file…") }
+    msg?.let { (m, bad) -> Text(m, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface) }
 }

@@ -1,0 +1,154 @@
+package app.anereader.data
+
+/**
+ * The libraries ("packs") the app can download, each on its own: a database in the shared schema
+ * (pipeline/db.py) published with a manifest.json on a GitHub release. Only installed packs are opened;
+ * the reader sees them as one library (see [Library]).
+ *
+ * The ANE and world-religion packs are the libraries those apps' repositories already publish. The Greek and
+ * Latin packs are built by .github/workflows/build-packs.yml (pipeline/packs/) on the ancient-texts repository's "pack-greek"
+ * and "pack-latin" releases.
+ *
+ * Never reorder or reuse [index]: ids handed to the screens carry it (see [Library]).
+ */
+data class Pack(
+    val key: String,
+    val index: Int,
+    val name: String,
+    val blurb: String,
+    val dbName: String,
+    val manifestUrl: String,
+    /** The lexicon download that goes with this pack (several packs may share one), or null. */
+    val lexicon: String?,
+    val sources: List<Pair<String, String>>,
+)
+
+/** A lexicon database (pipeline/build_lexicon.py) published beside a pack. */
+data class LexiconPack(
+    val key: String,
+    val index: Int,
+    val name: String,
+    val blurb: String,
+    val dbName: String,
+    val manifestUrl: String,
+)
+
+object Packs {
+    private const val GH = "https://github.com/davidhansonc"
+
+    val ane = Pack(
+        key = "ane", index = 1, name = "Ancient Near East",
+        blurb = "Hebrew Bible and its ancient versions (Septuagint, Vulgate, Peshitta, Targums), Dead Sea Scrolls, " +
+            "rabbinic literature, Coptic, Sumerian and Akkadian cuneiform, with English where it is open.",
+        dbName = "ane.db",
+        manifestUrl = "$GH/ane-reader/releases/download/library/manifest.json",
+        lexicon = "ane",
+        sources = ANE_SOURCES,
+    )
+    val greek = Pack(
+        key = "greek", index = 2, name = "Greek",
+        blurb = "Ancient Greek literature from Homer to the Church Fathers (Perseus and First1KGreek), " +
+            "with the open English translations they carry.",
+        dbName = "greek-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-greek/manifest.json",
+        lexicon = "ane",
+        sources = GREEK_SOURCES,
+    )
+    val latin = Pack(
+        key = "latin", index = 3, name = "Latin",
+        blurb = "Classical and late Latin literature (Perseus canonical-latinLit), with the open English " +
+            "translations it carries. The Vulgate is in the Ancient Near East pack, beside the Hebrew.",
+        dbName = "latin-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-latin/manifest.json",
+        lexicon = "ane",
+        sources = LATIN_SOURCES,
+    )
+    val world = Pack(
+        key = "world", index = 4, name = "World religions",
+        blurb = "Qur'an and hadith, the Pali Canon and Chinese Āgamas, the Vedas, Gita and epics, the Avesta, " +
+            "Sikh scriptures, the Chinese classics and the Latter-day Saint scriptures.",
+        dbName = "wrr.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/library/manifest.json",
+        lexicon = "world",
+        sources = WORLD_SOURCES,
+    )
+
+    val all = listOf(ane, greek, latin, world)
+
+    fun byKey(key: String): Pack? = all.firstOrNull { it.key == key }
+    fun byIndex(index: Int): Pack? = all.firstOrNull { it.index == index }
+
+    val lexicons = listOf(
+        LexiconPack(
+            key = "ane", index = 1, name = "Hebrew, Aramaic, Syriac, Greek, Latin, Coptic, cuneiform",
+            blurb = "BDB, Strong's, Jastrow, Payne Smith, LSJ, Middle Liddell, Lewis & Short, Abbott-Smith, Dodson, " +
+                "Crum's Coptic (via the Comprehensive Coptic Lexicon) and the ORACC glossaries.",
+            dbName = "lexicon.db",
+            manifestUrl = "$GH/ane-reader/releases/download/library/lexicon-manifest.json",
+        ),
+        LexiconPack(
+            key = "world", index = 2, name = "Arabic, Sanskrit, Pali, Chinese",
+            blurb = "Lane, Monier-Williams, Macdonell, Apte, the PTS and Digital Pali dictionaries, CC-CEDICT and Unihan.",
+            dbName = "lexicon-world.db",
+            manifestUrl = "$GH/ancient-texts/releases/download/library/lexicon-manifest.json",
+        ),
+    )
+
+    fun lexiconByKey(key: String): LexiconPack? = lexicons.firstOrNull { it.key == key }
+}
+
+private val ANE_SOURCES = listOf(
+    "Bible versions" to "Westminster Leningrad Codex, Septuagint (Rahlfs), Clementine Vulgate, JPS 1917, " +
+        "Brenton's Septuagint, Douay-Rheims and Etheridge's Targum Onkelos, from eBible.org (public domain).",
+    "Peshitta" to "ETCBC Peshitta (github.com/ETCBC/peshitta), CC BY-NC 4.0.",
+    "Dead Sea Scrolls" to "ETCBC DSS, based on Martin Abegg's transcriptions (github.com/ETCBC/dss), CC BY-NC 4.0.",
+    "Targums and rabbinic literature" to "Sefaria (sefaria.org) database export; each version keeps its own " +
+        "license (public domain, CC0, CC BY, CC BY-SA, CC BY-NC).",
+    "Coptic" to "Coptic SCRIPTORIUM (copticscriptorium.org, github.com/CopticScriptorium/corpora): Sahidic and " +
+        "Bohairic Bible, Shenoute, Nag Hammadi and other texts, with their English translations; CC BY 4.0 or " +
+        "CC BY-SA 4.0 (a few CC BY-NC-SA 4.0). English New Testament: World English Bible (public domain).",
+    "Cuneiform (ORACC)" to "Open Richly Annotated Cuneiform Corpus projects, from the ORACC Zenodo snapshot; " +
+        "CC BY-SA 3.0 unless a project states otherwise.",
+    "Sumerian literature (ETCSL)" to "The Electronic Text Corpus of Sumerian Literature, University of Oxford " +
+        "(etcsl.orinst.ox.ac.uk); for non-commercial use.",
+    "Cuneiform signs" to "Generated from the transliterations with the ORACC Sign List (github.com/oracc/osl, CC0), " +
+        "shown in Noto Sans Cuneiform (SIL Open Font License). Signs use standard modern shapes; broken text shows as ….",
+    "Cuneiform (CDLI)" to "Cuneiform Digital Library Initiative transliterations (github.com/cdli-gh/data), CC0.",
+    "Go to and cross-references" to "Verse-number maps between the Hebrew, English, Septuagint and Vulgate numberings: " +
+        "STEPBible TVTMS (STEPBible.org, CC BY 4.0). Cross-references between Bible verses: OpenBible.info (CC BY). " +
+        "Links between the Bible and the rabbinic texts: Sefaria, where its export provides them.",
+)
+
+private val GREEK_SOURCES = listOf(
+    "Greek texts" to "Perseus Digital Library canonical-greekLit (Tufts University) and First1KGreek (Open Greek and " +
+        "Latin), CC BY-SA 4.0, as built for the Greek Reader app (with its text corrections).",
+    "English translations" to "The English translations in the same two corpora (CC BY-SA 4.0), each anchored to the " +
+        "Greek passage where it starts.",
+)
+
+private val LATIN_SOURCES = listOf(
+    "Latin texts" to "Perseus Digital Library canonical-latinLit (Tufts University), CC BY-SA 4.0.",
+    "English translations" to "The English translations in canonical-latinLit (CC BY-SA 4.0), each anchored to the " +
+        "Latin passage where it starts.",
+)
+
+private val WORLD_SOURCES = listOf(
+    "Qur'an" to "Arabic text of the Tanzil Project (tanzil.net, CC BY 3.0, unmodified) with the public-domain English " +
+        "of Pickthall, Yusuf Ali (1934), Palmer, Rodwell and Sale, from github.com/fawazahmed0/quran-api.",
+    "Hadith" to "Arabic and English of Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah, the Muwatta and three " +
+        "forty-hadith collections, from github.com/fawazahmed0/hadith-api (sunnah.com texts).",
+    "Latter-day Saint scriptures" to "Book of Mormon, Doctrine and Covenants and Pearl of Great Price, from " +
+        "github.com/bcbooks/scriptures-json (public domain text, without the copyrighted introductions).",
+    "Buddhism" to "The Pali Canon (Mahāsaṅgīti edition) with the English of Bhikkhu Sujato and Bhikkhu Brahmali, and the " +
+        "Chinese Āgamas, from SuttaCentral's bilara-data (CC0).",
+    "Hinduism" to "Rigveda from VedaWeb (University of Cologne; Sanskrit CC BY 4.0, Griffith and Müller public domain). " +
+        "Bhagavad Gita, Valmiki Ramayana, Mahabharata (critical edition), Atharvaveda, Yajurveda, Samaveda (Griffith) and " +
+        "Ramcharitmanas from DharmicData (github.com/bhavykhatri/DharmicData, Open Database License).",
+    "Sikhism" to "Guru Granth Sahib, Dasam Granth, Sarbloh Granth, Bhai Gurdas and Bhai Nand Lal from the Shabad OS " +
+        "database (github.com/shabados/shabados, MIT), with the English translations it carries.",
+    "Chinese classics" to "Analects in Chinese and English from James Legge's Chinese Classics (Project Gutenberg, public " +
+        "domain); Mencius, the Great Learning, the Doctrine of the Mean and the Book of Odes from chinese-poetry (MIT); " +
+        "the Daodejing from openbilly/daodejing_json with Legge's English (Project Gutenberg).",
+    "Original scripts" to "Pali in Brahmi, Sinhala and Devanagari, and the Avesta in Avestan script, are generated in the app " +
+        "from the romanized texts (fonts: Noto Sans Brahmi and Noto Sans Avestan, SIL OFL). AI translation always works from the romanized text.",
+)

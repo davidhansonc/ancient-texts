@@ -43,7 +43,7 @@ fun SavedScreen(library: Library, store: TranslationStore, onBack: () -> Unit, o
     var message by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf<SavedBook?>(null) }
 
-    val exportFile = rememberSaveFilePicker("world-religion-reader-translations.json") { f ->
+    val exportFile = rememberSaveFilePicker("ancient-texts-translations.json") { f ->
         scope.launch {
             message = try {
                 val json = store.exportJson()

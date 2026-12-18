@@ -12,13 +12,13 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.anereader"
+        applicationId = "app.ancienttexts"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
         buildConfigField("String", "LIBRARY_MANIFEST_URL", "\"$manifestUrl\"")
-        // Highest wrr.db schema_version this build of the app can read.
+        // Highest pack schema_version (pipeline/db.py) this build of the app can read.
         buildConfigField("int", "SUPPORTED_SCHEMA", librarySchema)
     }
 

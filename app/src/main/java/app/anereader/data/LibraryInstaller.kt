@@ -18,8 +18,8 @@ data class LibraryManifest(
     val version: Long,
     val url: String,
     val sha256: String,
-    val size: Long,           // bytes of wrr.db.gz
-    val dbSize: Long,         // bytes of wrr.db once unpacked
+    val size: Long,           // bytes of the .db.gz
+    val dbSize: Long,         // bytes of the .db once unpacked
     val schemaVersion: Int,
     val corpusVersions: String,
 ) {
@@ -27,12 +27,12 @@ data class LibraryManifest(
 }
 
 /**
- * Puts wrr.db in the app's files folder, either from a database bundled with the app (handy during development) or by downloading the published release.
+ * Puts a pack or lexicon database in the app's files folder, either from a database bundled with the app (handy during development) or by downloading the published release.
  * New databases are written beside the old one and renamed over it, so a
  * failed download never leaves a broken library.
  */
 class LibraryInstaller(
-    private val dbName: String = DB_NAME,
+    private val dbName: String,
     private val token: () -> String = { "" },
 ) {
 
@@ -106,7 +106,7 @@ class LibraryInstaller(
             partFile.delete()
         }
 
-    /** Replace wrr.db with the freshly written temp file. The Library must be closed. */
+    /** Replace the database with the freshly written temp file. The Library must be closed. */
     fun commit() {
         if (!tmpFile.renameTo(dbFile)) {
             dbFile.delete()
@@ -169,7 +169,6 @@ class LibraryInstaller(
     }
 
     companion object {
-        const val DB_NAME = "wrr.db"
         private const val BUFFER = 64 * 1024
         private const val SPACE_MARGIN = 50_000_000L
         private val RELEASE_URL = Regex("https://github.com/([^/]+)/([^/]+)/releases/download/([^/]+)/([^/]+)")

@@ -68,27 +68,27 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg)
-            packageName = "World Religion Reader"
+            packageName = "Ancient Texts"
             packageVersion = appVersion
             description = "Ancient Near Eastern texts in their original languages"
-            vendor = "World Religion Reader"
+            vendor = "Ancient Texts"
             // The JDK modules the app uses, beyond java.base and java.desktop.
             modules("java.sql", "java.naming", "jdk.crypto.ec", "jdk.unsupported", "jdk.accessibility")
 
             macOS {
-                bundleID = "app.anereader.desktop"
+                bundleID = "app.ancienttexts.desktop"
                 appCategory = "public.app-category.education"
                 iconFile.set(project.file("icon/icon.icns"))
-                // anereader:// links (from Ancient Maps and other apps) open in this app.
+                // ancienttexts:// links (from Ancient Maps and other apps) open in this app.
                 infoPlist {
                     extraKeysRawXml = """
                         <key>CFBundleURLTypes</key>
                         <array>
                             <dict>
                                 <key>CFBundleURLName</key>
-                                <string>app.anereader</string>
+                                <string>app.ancienttexts</string>
                                 <key>CFBundleURLSchemes</key>
-                                <array><string>anereader</string></array>
+                                <array><string>ancienttexts</string></array>
                             </dict>
                         </array>
                     """.trimIndent()

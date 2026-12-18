@@ -10,7 +10,7 @@ data class LexiconInfo(
     val id: Long,
     val key: String,
     val name: String,
-    val languages: List<String>,   // language codes, as in wrr.db
+    val languages: List<String>,   // language codes, as in the pack databases
     val license: String,
     val source: String?,
     val info: String?,
@@ -30,18 +30,41 @@ data class LexEntry(
             .replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
 }
 
-/** Read-only access to lexicon.db. */
-class Lexicon private constructor(private val db: SqlDb) {
+/**
+ * The downloaded lexicon databases as one: entries from each, in the order of [Packs.lexicons].
+ */
+class Lexicon(private val dbs: List<LexiconDb>) {
+    val lexicons: List<LexiconInfo> = dbs.flatMap { it.lexicons }
+
+    fun lookup(words: List<String>, languages: Set<String> = emptySet(), limit: Int = 60): List<LexEntry> =
+        dbs.flatMap { it.lookup(words, languages, limit) }.take(limit)
+
+    fun searchEnglish(q: String, languages: Set<String> = emptySet(), limit: Int = 80): List<LexEntry> =
+        dbs.flatMap { it.searchEnglish(q, languages, limit) }.take(limit)
+
+    fun close() = dbs.forEach { it.close() }
+
+    companion object {
+        fun fold(s: String): String = LexiconDb.fold(s)
+    }
+}
+
+/**
+ * Read-only access to one lexicon database. Its lexicon and entry ids are offset by [index] << 32,
+ * so they stay distinct when several databases are open.
+ */
+class LexiconDb private constructor(private val db: SqlDb, index: Int) {
+    private val off = index.toLong() shl 32
 
     val lexicons: List<LexiconInfo> = db.query(
         "SELECT id, key, name, languages, license, source, info, entries FROM lexicons ORDER BY ord",
     ) { c ->
         LexiconInfo(
-            c.getLong(0), c.getString(1), c.getString(2), c.getString(3).split(' ').filter { it.isNotBlank() },
+            c.getLong(0) + off, c.getString(1), c.getString(2), c.getString(3).split(' ').filter { it.isNotBlank() },
             c.getString(4), c.getStringOrNull(5), c.getStringOrNull(6), c.getInt(7),
         )
     }
-    private val byId = lexicons.associateBy { it.id }
+    private val byId = lexicons.associateBy { it.id - off }
 
     fun close() = db.close()
 
@@ -53,7 +76,7 @@ class Lexicon private constructor(private val db: SqlDb) {
     fun lookup(words: List<String>, languages: Set<String> = emptySet(), limit: Int = 60): List<LexEntry> {
         val lex = lexicons.filter { languages.isEmpty() || it.languages.any { l -> l in languages } }
         if (lex.isEmpty()) return emptyList()
-        val lexIds = lex.joinToString(",") { it.id.toString() }
+        val lexIds = lex.joinToString(",") { (it.id - off).toString() }
         val out = LinkedHashMap<Long, LexEntry>()
         fun exact(key: String) {
             if (key.isEmpty()) return
@@ -91,20 +114,18 @@ class Lexicon private constructor(private val db: SqlDb) {
         val lex = lexicons.filter { languages.isEmpty() || it.languages.any { l -> l in languages } }
         if (lex.isEmpty()) return emptyList()
         val like = "%" + t.replace("%", "").replace("_", "") + "%"
-        return query("SELECT id, lexicon_id, headword, gloss, body FROM entries WHERE lexicon_id IN (${lex.joinToString(",") { it.id.toString() }}) " +
+        return query("SELECT id, lexicon_id, headword, gloss, body FROM entries WHERE lexicon_id IN (${lex.joinToString(",") { (it.id - off).toString() }}) " +
             "AND lower(gloss) LIKE ? ORDER BY length(gloss) LIMIT ?", arrayOf(like, limit.toString()))
             .sortedBy { e -> lexicons.indexOf(e.lexicon) }
     }
 
     private fun query(sql: String, args: Array<String>): List<LexEntry> = db.query(sql, args) { c ->
-        byId[c.getLong(1)]?.let { lex -> LexEntry(c.getLong(0), lex, c.getString(2), c.getStringOrNull(3), c.getString(4)) }
+        byId[c.getLong(1)]?.let { lex -> LexEntry(c.getLong(0) + off, lex, c.getString(2), c.getStringOrNull(3), c.getString(4)) }
     }.filterNotNull()
 
     companion object {
-        const val DB_NAME = "lexicon.db"
-
-        fun open(file: File): Lexicon =
-            Lexicon(Platform.openDb(file, readOnly = true))
+        fun open(file: File, index: Int): LexiconDb =
+            LexiconDb(Platform.openDb(file, readOnly = true), index)
 
         private val FINALS = mapOf('ך' to 'כ', 'ם' to 'מ', 'ן' to 'נ', 'ף' to 'פ', 'ץ' to 'צ', 'ς' to 'σ',
             'ٱ' to 'ا', 'ى' to 'ي', 'ی' to 'ي', 'ک' to 'ك')

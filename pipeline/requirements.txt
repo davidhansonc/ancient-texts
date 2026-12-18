@@ -1,3 +1,0 @@
-lxml>=5.2
-PyYAML>=6.0
-text-fabric>=12.5

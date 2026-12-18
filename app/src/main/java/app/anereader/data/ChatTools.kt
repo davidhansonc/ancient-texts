@@ -12,11 +12,16 @@ class ChatTools(
 ) {
     fun system(spot: ReadingSpot?, divineName: String): String = buildString {
         append(
-            "You are a study companion inside World Religion Reader, an ${Platform.appKind} app with the scriptures of the " +
-                "world's religions (besides Judaism and Christianity) in their original languages with open English translations: " +
-                "the Qur'an and the hadith collections, the Latter-day Saint scriptures, the Pali Canon and the Chinese Agamas, " +
-                "the Vedas, the Bhagavad Gita, the Ramayana and Mahabharata, the Guru Granth Sahib and other Sikh scripture, " +
-                "the Confucian classics and the Daodejing, the Avesta, and more. " +
+            "You are a study companion inside Ancient Texts, an ${Platform.appKind} app with ancient and sacred texts in their " +
+                "original languages, the ancient translations and open English translations, in packs the user installs " +
+                "(only installed packs can be read; get_work and search_titles show what is there). Ancient Near East: the " +
+                "Hebrew Bible, Septuagint, Vulgate, Peshitta, Targums, Dead Sea Scrolls, Mishnah, Talmuds, Midrash, Coptic texts, " +
+                "and Sumerian, Akkadian and other cuneiform texts from ORACC, ETCSL and CDLI (in transliteration, with generated " +
+                "cuneiform signs). Greek: Greek literature from Homer to the Church Fathers (Perseus, First1KGreek), work keys are " +
+                "CTS URNs like 'urn:cts:greekLit:tlg0012.tlg001.perseus-grc2'. Latin: classical and late Latin literature (Perseus). " +
+                "World religions: the Qur'an and hadith, the Latter-day Saint scriptures, the Pali Canon and the Chinese Agamas, " +
+                "the Vedas, the Bhagavad Gita, the Ramayana and Mahabharata, Sikh scripture, the Confucian classics and the " +
+                "Daodejing, the Avesta. " +
                 "Talk with the reader about these texts and their languages. Use the tools to look things up in the app's own " +
                 "texts and lexicons: do not rely on memory for what a passage or a lexicon entry says, read it. ",
         )
@@ -37,7 +42,7 @@ class ChatTools(
             "Link the reader to passages in the app: write [label](open:WORK_KEY|BOOK_REF|REF) or, to show one version " +
                 "beside the main text, [label](open:WORK_KEY|BOOK_REF|REF|VERSION_KEY), with the keys exactly as the tools " +
                 "give them (BOOK_REF empty for a work with a single book). Tapping the link opens the reader there. Link every " +
-                "passage you point to; use go_to to turn any reference (a title followed by chapter and verse, e.g. 'Quran 2:255', 'Gita 2:47', '1 Nephi 3:7') into links. ",
+                "passage you point to; use go_to to turn any reference (Bible, rabbinic, cuneiform, ETCSL, Dead Sea Scrolls, or a title followed by chapter and verse, e.g. 'Quran 2:255', 'Gita 2:47', '1 Nephi 3:7') into links, and for a Bible verse to see every version and manuscript that has it. ",
         )
         append(
             "When you translate, put plausible alternative renderings in square brackets after your preferred one. " +
@@ -55,7 +60,7 @@ class ChatTools(
             "P-, Q- and X-numbers ('P456183 o 5'), ETCSL numbers ('c.1.8.1.5 10'), Dead Sea Scroll sigla ('4Q174 f1_2i 3', " +
             "'1QS 3:13') and any title followed by chapter, tablet or line. For a Bible verse it lists every version and " +
             "manuscript in the app that has it, Dead Sea Scrolls included. Returns ready-made links. Prefer this to find_verse.",
-            props = JSONObject().put("reference", str("The reference, e.g. 'Quran 2:255', 'Gita 2:47', 'Analects 1:1', 'Bukhari 1 1'")),
+            props = JSONObject().put("reference", str("The reference, e.g. 'Gen 12:6', 'Ps 22:1 LXX', 'm. Avot 1:1', 'Q002575', 'Quran 2:255', 'Gita 2:47', 'Analects 1:1'")),
             required = listOf("reference")))
         .put(tool("search_text", "Full-text search of the English translations in the library (every collection). " +
             "Query syntax (SQLite FTS): words separated by spaces must all occur; OR between alternatives (uppercase); " +
@@ -63,7 +68,7 @@ class ChatTools(
             "-word to exclude. Case and accents are ignored; there is no stemming, so use prefixes and synonyms and try " +
             "several queries. Returns up to 40 matching passages with links and a snippet (matches in [brackets]). " +
             "Optionally limit to works whose key starts with work_prefix (see search_titles / get_work for keys, e.g. " +
-            "'quran', 'hadith.', 'pali.', 'gita', 'lds.', 'avesta.').",
+            "'bible.', 'sefaria.', 'quran', 'hadith.', 'pali.', 'gita', 'lds.', 'avesta.', 'urn:cts:greekLit:tlg0012', 'urn:cts:latinLit:phi0690').",
             props = JSONObject()
                 .put("query", str("The FTS query, e.g. 'forgiv* enem*' or '\"golden rule\" OR (do NEAR/6 others)'"))
                 .put("work_prefix", str("Optional: only works whose key starts with this")),
@@ -93,14 +98,16 @@ class ChatTools(
                 .put("to_ref", str("Last passage ref (optional)"))
                 .put("versions", JSONObject().put("type", "array").put("items", str("Version key")).put("description", "Version keys (optional)")),
             required = listOf("work_key")))
-        .put(tool("lookup_lexicon", "Look words up in the app's open lexicons (Lane's Arabic-English Lexicon; Monier-Williams, Macdonell and " +
-            "Apte for Sanskrit; NCPED, the Digital Pali Dictionary, the PTS dictionary and the Dictionary of Pali Proper Names; " +
-            "CC-CEDICT and Unihan for Chinese; Abbott-Smith and Dodson for Greek). Give dictionary forms (lemmas) in the " +
-            "word's own script (Arabic words or roots in Arabic letters; Sanskrit in IAST or Devanagari; Pali in roman). Matching ignores " +
+        .put(tool("lookup_lexicon", "Look words up in the app's open lexicons, those downloaded (BDB, Strong's, Jastrow, Payne Smith, Jennings, " +
+            "Lewis & Short, LSJ, Middle Liddell, Abbott-Smith, Dodson, the Coptic Dictionary Online, the ORACC glossaries; " +
+            "Lane's Arabic-English Lexicon; Monier-Williams, Macdonell and Apte; NCPED, the Digital Pali Dictionary, the PTS " +
+            "dictionary; CC-CEDICT and Unihan). Give dictionary forms (lemmas) in the word's own script (Arabic words or roots " +
+            "in Arabic letters; Sanskrit in IAST or Devanagari; Pali in roman; for cuneiform languages the transliterated " +
+            "citation form or an attested form, e.g. 'šarru', 'lugal'). Matching ignores " +
             "vowel points, accents and case. Returns the entries' full text.",
             props = JSONObject()
                 .put("words", JSONObject().put("type", "array").put("items", str("A word or lemma")))
-                .put("language", str("Optional language code to limit the lexicons: ar sa pi lzh grc")),
+                .put("language", str("Optional language code to limit the lexicons: hbo arc syc grc lat cop sux akk elx hit uga ar sa pi lzh")),
             required = listOf("words")))
         .put(tool("search_lexicon_english", "Find lexicon entries whose short English gloss contains a word or phrase, " +
             "e.g. to find the Akkadian or Hebrew words for 'king'.",
@@ -248,6 +255,9 @@ class ChatTools(
         /** Language codes a lookup in [code] should search (Classical and modern Chinese share lexicons). */
         fun langSet(code: String): Set<String> = when (code) {
             "lzh", "zh" -> setOf("lzh", "zh")
+            "hbo", "he", "arc" -> setOf("hbo", "arc")
+            "nlc", "akk" -> setOf("akk")
+            "syc", "syr" -> setOf("syc")
             "pra" -> setOf("pi", "sa")
             else -> setOf(code)
         }

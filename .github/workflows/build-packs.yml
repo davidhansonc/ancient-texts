@@ -1,0 +1,112 @@
+# Builds the Greek and Latin packs and publishes each (<name>-pack.db.gz + manifest.json) to its own release,
+# "pack-greek" and "pack-latin", where the app looks (app/.../data/Packs.kt).
+#
+# Greek: greek.db and english.db as Greek Reader publishes them (davidhansonc/greek-reader, "library" release,
+#        with its text corrections), converted to the shared schema.
+# Latin: Perseus canonical-latinLit, built with Greek Reader's own TEI pipeline (switched to Latin editions), plus
+#        its English translations, converted the same way.
+# The ANE and world-religion packs are published by their own repositories.
+name: Build packs
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: [pipeline/packs/**, .github/workflows/build-packs.yml]
+  schedule:
+    - cron: "17 11 5 * *"     # monthly, after Greek Reader's own monthly build (the 1st)
+  workflow_dispatch:
+    inputs:
+      packs:
+        description: Packs to build (space-separated)
+        type: string
+        default: "greek latin"
+
+permissions:
+  contents: write
+
+concurrency: build-packs
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: [greek, latin]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: pack-${{ matrix.pack }}
+      GR: https://github.com/davidhansonc/greek-reader/releases/download/library
+    steps:
+      - name: Wanted?
+        id: want
+        run: |
+          want="${{ inputs.packs || 'greek latin' }}"
+          case " $want " in *" ${{ matrix.pack }} "*) echo "go=true" >> "$GITHUB_OUTPUT";; *) echo "go=false" >> "$GITHUB_OUTPUT";; esac
+
+      - uses: actions/checkout@v4
+        if: steps.want.outputs.go == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.want.outputs.go == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Free disk space
+        if: steps.want.outputs.go == 'true'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+
+      - name: Greek - download Greek Reader's databases
+        if: steps.want.outputs.go == 'true' && matrix.pack == 'greek'
+        run: |
+          mkdir -p src dist
+          curl -fsSL "$GR/greek.db.gz" | gunzip > src/greek.db
+          curl -fsSL "$GR/english.db.gz" | gunzip > src/english.db
+          ls -la src
+
+      - name: Latin - build latin.db and its English with Greek Reader's pipeline
+        if: steps.want.outputs.go == 'true' && matrix.pack == 'latin'
+        run: |
+          mkdir -p src dist work/corpora
+          git clone --depth 1 https://github.com/davidhansonc/greek-reader work/greek-reader
+          cp -r work/greek-reader/pipeline work/pipeline
+          pip install -r work/pipeline/requirements.txt
+          git clone --depth 1 https://github.com/PerseusDL/canonical-latinLit work/corpora/canonical-latinLit
+          echo "canonical-latinLit $(git -C work/corpora/canonical-latinLit rev-parse --short HEAD) $(git -C work/corpora/canonical-latinLit log -1 --format=%cs)" > work/corpora/VERSIONS
+          python3 pipeline/packs/latinize.py work/pipeline
+          rm -f work/pipeline/bekker_estimates.tsv
+          python3 work/pipeline/build_db.py --out src/latin.db --report dist/build_report.json
+          python3 work/pipeline/build_translations.py src/latin.db --out src/english.db --report dist/translations_report.json
+
+      - name: Convert to the shared schema
+        if: steps.want.outputs.go == 'true'
+        run: |
+          lang=$([ "${{ matrix.pack }}" = greek ] && echo grc || echo lat)
+          src=$([ "${{ matrix.pack }}" = greek ] && echo src/greek.db || echo src/latin.db)
+          python3 pipeline/packs/convert_cts.py "$src" src/english.db --lang "$lang" \
+            --out dist/${{ matrix.pack }}-pack.db --report dist/pack_report.json
+          rm -f src/*.db
+          cat dist/pack_report.json
+
+      - name: Compress and write the manifest
+        if: steps.want.outputs.go == 'true'
+        run: |
+          cd dist
+          gzip -k -9 ${{ matrix.pack }}-pack.db
+          python3 ../pipeline/packs/make_manifest.py ${{ matrix.pack }}-pack.db ${{ matrix.pack }}-pack.db.gz \
+            --url "https://github.com/${{ github.repository }}/releases/download/$TAG/${{ matrix.pack }}-pack.db.gz" \
+            --out manifest.json
+
+      - name: Publish
+        if: steps.want.outputs.go == 'true'
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "${{ matrix.pack }} pack" --latest=false --target "${{ github.sha }}" \
+              --notes "The ${{ matrix.pack }} library pack for the app (built by .github/workflows/build-packs.yml)."
+          fi
+          cd dist
+          # The database first, the manifest last: the app never sees a manifest for a file not yet uploaded.
+          gh release upload "$TAG" ${{ matrix.pack }}-pack.db.gz --clobber
+          for f in build_report.json translations_report.json pack_report.json; do [ -f "$f" ] && gh release upload "$TAG" "$f" --clobber; done
+          gh release upload "$TAG" manifest.json --clobber

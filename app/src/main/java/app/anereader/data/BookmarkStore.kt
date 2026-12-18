@@ -97,7 +97,7 @@ class BookmarkStore {
                 .put("work_title", b.workTitle).put("book_label", b.bookLabel).put("snippet", b.snippet)
                 .put("note", b.note).put("created_at", b.createdAt))
         }
-        JSONObject().put("format", "world-religion-reader-bookmarks").put("version", 1).put("bookmarks", arr).toString(1)
+        JSONObject().put("format", "ancient-texts-bookmarks").put("version", 1).put("bookmarks", arr).toString(1)
     }
 
     /** Merge an export (existing bookmarks keep their notes unless the import has one). Returns how many were added. */

@@ -26,7 +26,7 @@ class MainActivity : ComponentActivity() {
         takeLink(intent)
     }
 
-    /** anereader://open?w=bible.MAL&b=3&r=23 -> open Malachi 3 at verse 23 (see AppNav). */
+    /** ancienttexts://open?w=bible.MAL&b=3&r=23 -> open Malachi 3 at verse 23 (see AppNav). */
     private fun takeLink(intent: Intent?) {
         if (intent?.action != Intent.ACTION_VIEW) return
         intent.data?.let { vm.openLink(it.toString()) }

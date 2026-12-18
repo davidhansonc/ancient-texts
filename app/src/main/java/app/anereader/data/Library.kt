@@ -106,20 +106,26 @@ data class BookContext(
 )
 
 val LANGUAGES = mapOf(
+    "hbo" to "Hebrew", "arc" to "Aramaic", "syc" to "Syriac", "grc" to "Greek", "lat" to "Latin",
+    "cop" to "Coptic", "egy" to "Egyptian", "sux" to "Sumerian", "akk" to "Akkadian", "elx" to "Elamite",
+    "xhu" to "Hurrian", "xur" to "Urartian", "uga" to "Ugaritic", "hit" to "Hittite", "peo" to "Old Persian",
+    "qeb" to "Eblaite", "nlc" to "Akkadian", "qcu" to "Cuneiform",
     "ar" to "Arabic", "fa" to "Persian", "ur" to "Urdu", "ae" to "Avestan", "pal" to "Middle Persian",
     "sa" to "Sanskrit", "pi" to "Pali", "lzh" to "Classical Chinese", "zh" to "Chinese", "pa" to "Punjabi",
     "awa" to "Awadhi", "bo" to "Tibetan", "ja" to "Japanese", "pra" to "Prakrit", "en" to "English",
-    "de" to "German", "grc" to "Greek", "lat" to "Latin", "he" to "Hebrew",
+    "de" to "German", "fr" to "French", "it" to "Italian", "es" to "Spanish", "he" to "Hebrew",
 )
 
 /**
- * Read-only access to wrr.db (built by pipeline/build_db.py).
+ * Read-only access to one pack database (see Packs.kt).
  * Row ids change on every rebuild, so anything saved across launches
  * (reading position, saved translations) is keyed by work key + refs instead.
  */
-class Library private constructor(private val db: SqlDb) {
+class PackLibrary private constructor(private val db: SqlDb) {
 
     fun close() = db.close()
+
+    fun workTotal(): Int = query("SELECT COUNT(*) FROM works") { it.getInt(0) }.firstOrNull() ?: 0
 
     fun meta(key: String): String? =
         query("SELECT value FROM meta WHERE key = ?", arrayOf(key)) { it.getString(0) }.firstOrNull()
@@ -382,6 +388,6 @@ class Library private constructor(private val db: SqlDb) {
                    (SELECT b.id FROM books b WHERE b.work_id = w.id ORDER BY b.ord LIMIT 1)
             FROM works w"""
 
-        fun open(file: File): Library = Library(Platform.openDb(file, readOnly = true))
+        fun open(file: File): PackLibrary = PackLibrary(Platform.openDb(file, readOnly = true))
     }
 }

@@ -206,10 +206,14 @@ class AiClient(private val apiKey: String, private val model: String) {
             appendLine()
             append(
                 "Give the dictionary headword (lemma) of each content word, in the form standard lexicons list it, in the " +
-                    "word's own script: for Arabic the vocalized dictionary form as in Lane (verbs as the 3ms perfect) and also the bare " +
+                    "word's own script: for Hebrew and Aramaic the vocalized form as in BDB or Jastrow (verbs as the 3ms perfect " +
+                    "of the root), for Syriac the form in Payne Smith, for Greek the lexical form as in LSJ, for Latin the " +
+                    "first principal part as in Lewis & Short, for Coptic the Sahidic form as in Crum, for Sumerian and Akkadian " +
+                    "the ORACC citation form in transliteration (e.g. šarru, alāku, lugal; for cuneiform signs, first read them), " +
+                    "for Arabic the vocalized dictionary form as in Lane (verbs as the 3ms perfect) and also the bare " +
                     "root in Arabic letters (e.g. كَتَبَ and كتب), for Sanskrit the stem as in Monier-Williams in IAST and in Devanagari, " +
                     "for Pali the stem as in the PTS dictionary in roman script with diacritics, for classical Chinese the word or " +
-                    "character as written (traditional), for Greek the lexical form as in LSJ. " +
+                    "character as written (traditional). " +
                     "When a form has two plausible lemmas, give both. At most 8 lemmas, in the order of the words.",
             )
         }
@@ -292,7 +296,8 @@ class AiClient(private val apiKey: String, private val model: String) {
                 "If the selection has more than 15 words, parse only the first 15 and say so."
         AiAction.Define ->
             "For each distinct content word in the selection, give the lemma, a concise dictionary definition in the " +
-                "manner of the standard lexicon for $lang (for example Lane for Arabic, Monier-Williams for Sanskrit, the PTS " +
+                "manner of the standard lexicon for $lang (for example HALOT or BDB for Hebrew, CAD for Akkadian, Payne Smith " +
+                "for Syriac, LSJ for Greek, Lewis & Short for Latin, Lane for Arabic, Monier-Williams for Sanskrit, the PTS " +
                 "dictionary for Pali), and say which sense applies here. One short paragraph per lemma."
         AiAction.Explain ->
             "Explain the selected $lang words in their context for a careful reader of the original text: what they say, " +
@@ -355,11 +360,15 @@ class AiClient(private val apiKey: String, private val model: String) {
                 "alternatives, not mere synonyms; most sentences need none."
 
         fun system(language: String) = """
-            You are an expert philologist and translator of the scriptures of the world's religions in their original
-            languages: Classical and Quranic Arabic, Vedic and Classical Sanskrit, Pali, Classical Chinese, Avestan and
-            Middle Persian, Gurmukhi (Old Punjabi, Braj, Sant Bhasha), Awadhi, Prakrit, Tibetan and Japanese, and the
-            English of the older translations. You also write excellent first-century Koine Greek. The current text is
-            in $language.
+            You are an expert philologist and translator of ancient and sacred texts in their original languages:
+            Biblical Hebrew and Aramaic, Syriac, rabbinic Hebrew, Sumerian, Akkadian, Elamite, Hittite, Ugaritic, Egyptian
+            and Coptic; ancient Greek of every period from Homer to the Church Fathers, and Latin from Plautus to the
+            late empire; Classical and Quranic Arabic, Vedic and Classical Sanskrit, Pali, Classical Chinese, Avestan and
+            Middle Persian, Gurmukhi (Old Punjabi, Braj, Sant Bhasha), Awadhi, Prakrit, Tibetan and Japanese; and the
+            English of the older translations. You also write excellent first-century Koine Greek.
+            Cuneiform texts are given in standard Assyriological transliteration: {d} and other braces mark determinatives,
+            [...] marks broken text, # damaged signs, ? uncertain readings, and line refs like "obv. ii 3" give the
+            surface, column and line. The current text is in $language.
             Answer accurately and concisely. Use plain text only: no Markdown, asterisks, bullets or headings.
             If the text looks cut off, corrupt, or is not in the language expected, say so briefly and do what you can.
         """.trimIndent().replace("\n", " ")

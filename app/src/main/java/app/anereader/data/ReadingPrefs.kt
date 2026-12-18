@@ -10,13 +10,10 @@ class ReadingPrefs {
         get() = prefs.getFloat("font_size", 20f)
         set(v) = prefs.putFloat("font_size", v.coerceIn(12f, 40f))
 
-    var installedVersion: Long
-        get() = prefs.getLong("installed_version", 0L)
-        set(v) = prefs.putLong("installed_version", v)
+    /** The manifest version of an installed pack ("pack|ane") or lexicon download ("lexicon|world"); 0 = none. */
+    fun installedVersion(slot: String): Long = prefs.getLong("installed|$slot", 0L)
 
-    var lexiconVersion: Long
-        get() = prefs.getLong("lexicon_version", 0L)
-        set(v) = prefs.putLong("lexicon_version", v)
+    fun setInstalledVersion(slot: String, v: Long) = prefs.putLong("installed|$slot", v)
 
     /** GitHub token, only needed while the library's repository is private. */
     var githubToken: String

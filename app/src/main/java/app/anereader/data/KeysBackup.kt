@@ -95,8 +95,8 @@ class KeysBackup(private val ai: AiSettings, private val reading: ReadingPrefs) 
     }
 
     companion object {
-        const val APP = "world-religion-reader"
-        const val SUGGESTED_NAME = "world-religion-reader-keys.json"
+        const val APP = "ancient-texts"
+        const val SUGGESTED_NAME = "ancient-texts-keys.json"
         private const val URI = "backup_uri"
     }
 }

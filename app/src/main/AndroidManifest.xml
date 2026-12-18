@@ -11,7 +11,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ReligionReader">
+        android:theme="@style/Theme.AncientTexts">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -21,13 +21,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Links from other apps: anereader://open?w=bible.MAL&b=3&r=23 (work key, book ref, passage ref) -->
+            <!-- Links from other apps: ancienttexts://open?w=bible.MAL&b=3&r=23 (work key, book ref, passage ref) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="anereader" android:host="open" />
-                <data android:scheme="anereader" android:host="goto" />
+                <data android:scheme="ancienttexts" android:host="open" />
+                <data android:scheme="ancienttexts" android:host="goto" />
             </intent-filter>
         </activity>
     </application>

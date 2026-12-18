@@ -29,20 +29,19 @@ jobs:
       - name: Build the app
         run: |
           chmod +x gradlew
-          ./gradlew :desktop:createDistributable -PdesktopOnly=true \
-            -PlibraryManifestUrl="https://github.com/${{ github.repository }}/releases/download/library/manifest.json"
+          ./gradlew :desktop:createDistributable -PdesktopOnly=true
 
       # Ad-hoc signature: without one, macOS calls a downloaded Apple Silicon app "damaged".
       # With it, the first launch needs Control-click > Open (or Privacy & Security > Open Anyway).
       - name: Sign (ad hoc) and make the disk image
         run: |
-          APP="desktop/build/compose/binaries/main/app/ANE Reader.app"
+          APP="desktop/build/compose/binaries/main/app/Ancient Texts.app"
           codesign --force --deep --sign - "$APP"
           codesign --verify --deep --strict "$APP"
           mkdir dmg
           cp -R "$APP" dmg/
           ln -s /Applications dmg/Applications
-          hdiutil create -volname "ANE Reader" -srcfolder dmg -ov -format UDZO ane-reader-mac.dmg
+          hdiutil create -volname "Ancient Texts" -srcfolder dmg -ov -format UDZO ancient-texts-mac.dmg
 
       # The newest build is kept on the "app" release, beside the Android APK.
       - name: Publish to the "app" release
@@ -50,6 +49,6 @@ jobs:
         run: |
           if ! gh release view app >/dev/null 2>&1; then
             gh release create app --title "App (latest build)" --latest=false --target "${{ github.sha }}" \
-              --notes "The newest builds: ane-reader.apk (Android) and ane-reader-mac.dmg (Mac, Apple Silicon)."
+              --notes "The newest builds: ancient-texts.apk (Android) and ancient-texts-mac.dmg (Mac, Apple Silicon)."
           fi
-          gh release upload app ane-reader-mac.dmg --clobber
+          gh release upload app ancient-texts-mac.dmg --clobber

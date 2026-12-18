@@ -1,39 +1,46 @@
-# ANE Reader
+# Ancient Texts
 
-An Android and Mac reader for ancient Near Eastern texts in their original languages, with their ancient
-translations and modern English translations where open ones exist, read side by side.
-Where there is no English, Claude (with your own Anthropic API key) translates a passage or a whole
-chapter into English or first-century Koine Greek, and the translations are saved on the device.
+One reader app (Android, and Mac via Compose for Desktop) for ancient and sacred texts in their original
+languages, the ancient translations and open English translations, with AI translation into English or
+first-century Koine Greek (your own Anthropic API key), saved translations, bookmarks, AI chat and search,
+Go to, and open lexicons.
 
-## What's in the library
+It joins three earlier apps: ANE Reader (`davidhansonc/ane-reader`, whose code this repository continues),
+World Religion Reader (`davidhansonc/world-religion-reader`) and Greek Reader (`davidhansonc/greek-reader`).
 
-- Hebrew Bible: Westminster Leningrad Codex, with the Septuagint, Vulgate, Peshitta, Targums
-  (Onkelos, Jonathan, Jerusalem, Neofiti and others from Sefaria), Dead Sea Scrolls readings,
-  and JPS 1917, Brenton, Douay-Rheims and Etheridge in English. Deuterocanonical books with LXX,
-  Vulgate, Peshitta, Brenton and Douay-Rheims.
-- Dead Sea Scrolls (non-biblical and biblical), line by line.
-- Rabbinic literature from Sefaria: Mishnah, Tosefta, both Talmuds, halakhic midrash, Midrash Rabbah
-  and more, with English where an open translation exists.
-- Coptic (in Coptic script) from Coptic SCRIPTORIUM: the Sahidic and Bohairic Old Testament as
-  versions of the Bible books, the Bohairic New Testament, Shenoute and Besa, the Gospel of Thomas,
-  Pistis Sophia, lives of saints and martyrs, homilies and papyri, with English where it exists.
-- Cuneiform: ORACC projects (Akkadian, Sumerian and more, with English), the ETCSL corpus of
-  Sumerian literature (with translations), and CDLI transliterations. Each text is also shown in
-  cuneiform signs, generated from the transliteration with the ORACC Sign List (CC0) and displayed
-  with the bundled Noto Sans Cuneiform font.
+## Library packs
 
-Each version shows its source and license in the reader's Versions panel. Some sources are
-CC BY-NC (non-commercial).
+The texts come in packs, each downloaded on its own from Settings (`app/.../data/Packs.kt`):
 
-## How it is built
+| pack | database | published by |
+|---|---|---|
+| Ancient Near East | `ane.db` | `ane-reader`, release `library` |
+| Greek | `greek-pack.db` | this repo, release `pack-greek` (from Greek Reader's `greek.db` + `english.db`) |
+| Latin | `latin-pack.db` | this repo, release `pack-latin` (Perseus canonical-latinLit) |
+| World religions | `wrr.db` | `world-religion-reader`, release `library` |
 
-- `pipeline/` downloads the sources (`fetch.sh`) and builds one SQLite file (`build_db.py`).
-  The **Build library** workflow runs it monthly and publishes `ane.db.gz` and `manifest.json`
-  to the `library` release. The app downloads the library from there on first launch.
-- `app/` is the Android app (Kotlin, Jetpack Compose). The **Android build** workflow builds a
-  debug APK and publishes it to the `app` release (`ane-reader.apk`).
-- `desktop/` is the Mac app: the same screens on Compose for Desktop (see `desktop/README.md`).
-  The **Mac build** workflow publishes `ane-reader-mac.dmg` to the `app` release.
+Lexicons are separate downloads too: the ANE lexicon database (Hebrew, Aramaic, Syriac, Greek, Latin, Coptic,
+cuneiform) and the world-religion one (Arabic, Sanskrit, Pali, Chinese), from those repositories' `library` releases.
 
-While this repository is private, the app needs a GitHub token (Settings, or the first-launch
-screen) to download the library.
+All packs share one schema (groups / works / versions / books / passages / meta, see `pipeline/packs/convert_cts.py`).
+The app opens every installed pack and joins them in `data/CombinedLibrary.kt` (`Library`): ids carry the pack's
+index in bits 40+, lookups by work key ask every pack. Saved translations, bookmarks and reading positions are
+keyed by work key + refs, so they survive pack updates and match across apps.
+
+`.github/workflows/build-packs.yml` builds the Greek and Latin packs (push to `pipeline/packs/**`, monthly, or by hand).
+The ANE and world-religion pipelines stay in their own repositories.
+
+## Moving over from the older apps
+
+Settings → "From the older reader apps" → Import a file: the older apps' exports of saved translations and
+bookmarks, Greek Reader's `bookmarks.json`, and keys backup files.
+
+## Builds
+
+* `android.yml`: debug APK on every push, published as `ancient-texts.apk` on the `app` release.
+* `mac.yml`: Mac app (`ancient-texts-mac.dmg`, Apple Silicon, ad-hoc signed) on the `app` release.
+
+Shared code is in `app/src/main/java` (no `android.*` imports); Android-only code in `app/src/androidMain/java`;
+desktop in `desktop/src/main/kotlin`. The Kotlin package is still `app.anereader`, so changes from `ane-reader`
+merge cleanly; the application id is `app.ancienttexts` and links are `ancienttexts://open?w=&b=&r=`
+(`anereader://` and `religionreader://` links open here too).

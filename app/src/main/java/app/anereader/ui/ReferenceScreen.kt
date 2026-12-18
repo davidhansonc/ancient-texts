@@ -56,8 +56,10 @@ import kotlinx.coroutines.withContext
 
 /** Language filters: label -> codes. */
 private val LANG_FILTERS = listOf(
+    "Hebrew" to setOf("hbo", "arc"), "Aramaic" to setOf("arc"), "Syriac" to setOf("syc"), "Greek" to setOf("grc"),
+    "Latin" to setOf("lat"), "Coptic" to setOf("cop"), "Sumerian" to setOf("sux"), "Akkadian" to setOf("akk"),
+    "Other cuneiform" to setOf("elx", "hit", "xhu", "xur", "uga", "qeb", "peo"),
     "Arabic" to setOf("ar"), "Sanskrit" to setOf("sa"), "Pali" to setOf("pi"), "Chinese" to setOf("lzh", "zh"),
-    "Greek" to setOf("grc"),
 )
 
 private fun filterFor(languageName: String): String? {
@@ -165,7 +167,7 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
                     item {
                         if (submitted.isBlank()) {
                             Text("Look up a word in ${lexicon.lexicons.size} open lexicons. Select a word in a text and choose Lexicon, " +
-                                "or type one here: in its own script (vowels and accents optional), in transliteration, " +
+                                "or type one here: in its own script (vowels, points and accents optional), in transliteration, " +
                                 "or an English word to find the words glossed that way.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         } else if (aiBusy) {
@@ -216,25 +218,11 @@ private fun EntryCard(e: LexEntry, onAsk: () -> Unit) {
 
 @Composable
 private fun LexiconDownload(vm: LibraryViewModel) {
-    LaunchedEffect(Unit) { if (vm.lexiconUpdate is UpdateState.Idle) vm.checkLexicon() }
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("The lexicons are a separate download.", style = MaterialTheme.typography.titleMedium)
-        Text("Open lexicons for the languages of the library, where they exist. If none is published yet, " +
+        Text("Open lexicons for the languages of your packs, where they exist. Meanwhile, " +
             "use Explain on a selected word, or ask in Chat.")
-        when (val u = vm.lexiconUpdate) {
-            UpdateState.Idle, UpdateState.Checking -> LinearProgressIndicator(Modifier.fillMaxWidth())
-            is UpdateState.Available -> Button(onClick = { vm.downloadLexicon(u.manifest) }) { Text("Download (${u.manifest.sizeMb} MB)") }
-            is UpdateState.Downloading -> {
-                LinearProgressIndicator(progress = { u.progress }, modifier = Modifier.fillMaxWidth())
-                TextButton(onClick = { vm.cancelLexiconDownload() }) { Text("Cancel") }
-            }
-            is UpdateState.AppTooOld -> Text("These lexicons need a newer version of the app.")
-            is UpdateState.Failed -> {
-                Text(u.message, color = MaterialTheme.colorScheme.error)
-                OutlinedButton(onClick = { vm.checkLexicon() }) { Text("Try again") }
-            }
-            UpdateState.UpToDate -> Text("Opening…")
-        }
+        LexiconPackList(vm, onlyNeeded = true)
     }
 }
 
@@ -256,13 +244,6 @@ private fun LexiconList(vm: LibraryViewModel) {
                 l.source?.let { Text("Source: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
-        when (val u = vm.lexiconUpdate) {
-            is UpdateState.Available -> Button(onClick = { vm.downloadLexicon(u.manifest) }) { Text("Update the lexicons (${u.manifest.sizeMb} MB)") }
-            is UpdateState.Downloading -> LinearProgressIndicator(progress = { u.progress }, modifier = Modifier.fillMaxWidth())
-            UpdateState.Checking -> LinearProgressIndicator(Modifier.fillMaxWidth())
-            UpdateState.UpToDate -> Text("The lexicons are up to date.", style = MaterialTheme.typography.bodySmall)
-            is UpdateState.Failed -> Text(u.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            else -> OutlinedButton(onClick = { vm.checkLexicon() }) { Text("Check for updated lexicons") }
-        }
+        LexiconPackList(vm, onlyNeeded = false)
     }
 }
