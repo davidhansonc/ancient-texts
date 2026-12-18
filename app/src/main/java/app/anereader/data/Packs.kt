@@ -68,7 +68,7 @@ object Packs {
         blurb = "Qur'an and hadith, the Pali Canon and Chinese Āgamas, the Vedas, Gita and epics, the Avesta, " +
             "Sikh scriptures, the Chinese classics and the Latter-day Saint scriptures.",
         dbName = "wrr.db",
-        manifestUrl = "$GH/ancient-texts/releases/download/library/manifest.json",
+        manifestUrl = "$GH/world-religion-reader/releases/download/library/manifest.json",
         lexicon = "world",
         sources = WORLD_SOURCES,
     )
@@ -90,7 +90,7 @@ object Packs {
             key = "world", index = 2, name = "Arabic, Sanskrit, Pali, Chinese",
             blurb = "Lane, Monier-Williams, Macdonell, Apte, the PTS and Digital Pali dictionaries, CC-CEDICT and Unihan.",
             dbName = "lexicon-world.db",
-            manifestUrl = "$GH/ancient-texts/releases/download/library/lexicon-manifest.json",
+            manifestUrl = "$GH/world-religion-reader/releases/download/library/lexicon-manifest.json",
         ),
     )
 
