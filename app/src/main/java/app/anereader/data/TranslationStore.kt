@@ -125,7 +125,7 @@ class TranslationStore {
                 .put("model", t.model).put("created_at", t.createdAt).put("work_title", t.workTitle)
                 .put("book_label", t.bookLabel))
         }
-        JSONObject().put("format", "ane-reader-translations").put("version", 1).put("translations", arr).toString(1)
+        JSONObject().put("format", "world-religion-reader-translations").put("version", 1).put("translations", arr).toString(1)
     }
 
     /** Merge an export; newer entries win. Returns how many were added or replaced. */

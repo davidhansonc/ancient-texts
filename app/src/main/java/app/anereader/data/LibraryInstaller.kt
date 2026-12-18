@@ -18,8 +18,8 @@ data class LibraryManifest(
     val version: Long,
     val url: String,
     val sha256: String,
-    val size: Long,           // bytes of ane.db.gz
-    val dbSize: Long,         // bytes of ane.db once unpacked
+    val size: Long,           // bytes of wrr.db.gz
+    val dbSize: Long,         // bytes of wrr.db once unpacked
     val schemaVersion: Int,
     val corpusVersions: String,
 ) {
@@ -27,7 +27,7 @@ data class LibraryManifest(
 }
 
 /**
- * Puts ane.db in the app's files folder, either from a database bundled with the app (handy during development) or by downloading the published release.
+ * Puts wrr.db in the app's files folder, either from a database bundled with the app (handy during development) or by downloading the published release.
  * New databases are written beside the old one and renamed over it, so a
  * failed download never leaves a broken library.
  */
@@ -106,7 +106,7 @@ class LibraryInstaller(
             partFile.delete()
         }
 
-    /** Replace ane.db with the freshly written temp file. The Library must be closed. */
+    /** Replace wrr.db with the freshly written temp file. The Library must be closed. */
     fun commit() {
         if (!tmpFile.renameTo(dbFile)) {
             dbFile.delete()
@@ -169,7 +169,7 @@ class LibraryInstaller(
     }
 
     companion object {
-        const val DB_NAME = "ane.db"
+        const val DB_NAME = "wrr.db"
         private const val BUFFER = 64 * 1024
         private const val SPACE_MARGIN = 50_000_000L
         private val RELEASE_URL = Regex("https://github.com/([^/]+)/([^/]+)/releases/download/([^/]+)/([^/]+)")

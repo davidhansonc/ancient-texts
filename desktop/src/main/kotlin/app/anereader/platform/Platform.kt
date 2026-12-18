@@ -25,14 +25,14 @@ object Platform {
 
     /**
      * Where the library, lexicons, chats, translations and settings are kept:
-     * ~/Library/Application Support/ANE Reader on a Mac.
+     * ~/Library/Application Support/World Religion Reader on a Mac.
      */
     val filesDir: File by lazy {
         val home = System.getProperty("user.home")
         val dir = when {
-            isMac -> File(home, "Library/Application Support/ANE Reader")
-            System.getenv("APPDATA") != null -> File(System.getenv("APPDATA"), "ANE Reader")
-            else -> File(System.getenv("XDG_DATA_HOME") ?: "$home/.local/share", "ane-reader")
+            isMac -> File(home, "Library/Application Support/World Religion Reader")
+            System.getenv("APPDATA") != null -> File(System.getenv("APPDATA"), "World Religion Reader")
+            else -> File(System.getenv("XDG_DATA_HOME") ?: "$home/.local/share", "world-religion-reader")
         }
         dir.mkdirs()
         dir
@@ -62,7 +62,7 @@ object Platform {
             if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) error("unsupported")
             Desktop.getDesktop().browse(URI(url))
         }.isSuccess
-        if (!ok) JOptionPane.showMessageDialog(null, "$appName isn't installed on this $device.", "ANE Reader", JOptionPane.INFORMATION_MESSAGE)
+        if (!ok) JOptionPane.showMessageDialog(null, "$appName isn't installed on this $device.", "World Religion Reader", JOptionPane.INFORMATION_MESSAGE)
     }
 }
 

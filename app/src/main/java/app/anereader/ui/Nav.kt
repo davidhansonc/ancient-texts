@@ -57,6 +57,8 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 onWork = openWork,
                 onContinue = { nav.navigate("reader/$it") },
                 onSaved = { nav.navigate("saved") },
+                onBookmarks = { nav.navigate("bookmarks") },
+                onSearch = { nav.navigate("search") },
                 onAbout = { nav.navigate("about") },
                 onSettings = { nav.navigate("settings") },
                 onChat = { nav.navigate(vm.studyTab) },
@@ -90,6 +92,7 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 onOpenSettings = { nav.navigate("settings") },
                 onOpenChat = { nav.navigate("chat") },
                 onOpenReference = { nav.navigate("reference") },
+                onOpenSearch = { nav.navigate("search") },
                 onGoToBook = { id ->
                     // Replace the current reader rather than stacking chapters.
                     nav.navigate("reader/$id") {
@@ -106,12 +109,20 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 onOpen = { nav.navigate("reader/$it") },
             )
         }
+        composable("bookmarks") {
+            BookmarksScreen(
+                store = vm.bookmarks,
+                onBack = { nav.popBackStack() },
+                onOpen = { b -> vm.pendingLink = app.anereader.DeepLink(b.workKey, b.bookRef, b.ref, inApp = true) },
+            )
+        }
         composable("chat") {
             ChatScreen(
                 vm = vm,
                 onBack = { nav.popBackStack() },
                 onOpenSettings = { nav.navigate("settings") },
                 onOpenReference = { nav.navigate("reference") { popUpTo("chat") { inclusive = true } } },
+                onOpenSearch = { nav.navigate("search") { popUpTo("chat") { inclusive = true } } },
             )
         }
         composable("reference") {
@@ -120,6 +131,17 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 onBack = { nav.popBackStack() },
                 onOpenSettings = { nav.navigate("settings") },
                 onOpenChat = { nav.navigate("chat") { popUpTo("reference") { inclusive = true } } },
+                onOpenSearch = { nav.navigate("search") { popUpTo("reference") { inclusive = true } } },
+            )
+        }
+        composable("search") {
+            SearchScreen(
+                vm = vm,
+                onBack = { nav.popBackStack() },
+                onOpenSettings = { nav.navigate("settings") },
+                onOpenChat = { nav.navigate("chat") { popUpTo("search") { inclusive = true } } },
+                onOpenReference = { nav.navigate("reference") { popUpTo("search") { inclusive = true } } },
+                onOpen = { link -> vm.pendingLink = link },
             )
         }
         composable("settings") {

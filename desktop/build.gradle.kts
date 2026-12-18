@@ -68,10 +68,10 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg)
-            packageName = "ANE Reader"
+            packageName = "World Religion Reader"
             packageVersion = appVersion
             description = "Ancient Near Eastern texts in their original languages"
-            vendor = "ANE Reader"
+            vendor = "World Religion Reader"
             // The JDK modules the app uses, beyond java.base and java.desktop.
             modules("java.sql", "java.naming", "jdk.crypto.ec", "jdk.unsupported", "jdk.accessibility")
 

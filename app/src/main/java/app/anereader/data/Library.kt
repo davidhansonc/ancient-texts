@@ -58,6 +58,19 @@ data class Passage(
 )
 
 /** A link from one passage to another (see Library.crossRefs). */
+/** A passage found by [Library.searchText]; [snippet] marks the matched words with [brackets]. */
+data class TextHit(
+    val passageId: Long,
+    val workKey: String,
+    val workTitle: String,
+    val bookRef: String?,
+    val bookLabel: String,
+    val ref: String,
+    val versionKey: String,
+    val versionLabel: String,
+    val snippet: String,
+)
+
 data class CrossRef(
     val workKey: String,
     val workTitle: String,
@@ -93,15 +106,14 @@ data class BookContext(
 )
 
 val LANGUAGES = mapOf(
-    "hbo" to "Hebrew", "arc" to "Aramaic", "syc" to "Syriac", "grc" to "Greek", "lat" to "Latin",
-    "cop" to "Coptic", "egy" to "Egyptian", "sux" to "Sumerian", "akk" to "Akkadian", "elx" to "Elamite",
-    "xhu" to "Hurrian", "xur" to "Urartian", "uga" to "Ugaritic", "hit" to "Hittite", "peo" to "Old Persian",
-    "qeb" to "Eblaite", "nlc" to "Akkadian", "qcu" to "Cuneiform", "en" to "English", "de" to "German",
-    "fr" to "French", "it" to "Italian", "es" to "Spanish",
+    "ar" to "Arabic", "fa" to "Persian", "ur" to "Urdu", "ae" to "Avestan", "pal" to "Middle Persian",
+    "sa" to "Sanskrit", "pi" to "Pali", "lzh" to "Classical Chinese", "zh" to "Chinese", "pa" to "Punjabi",
+    "awa" to "Awadhi", "bo" to "Tibetan", "ja" to "Japanese", "pra" to "Prakrit", "en" to "English",
+    "de" to "German", "grc" to "Greek", "lat" to "Latin", "he" to "Hebrew",
 )
 
 /**
- * Read-only access to ane.db (built by pipeline/build_db.py).
+ * Read-only access to wrr.db (built by pipeline/build_db.py).
  * Row ids change on every rebuild, so anything saved across launches
  * (reading position, saved translations) is keyed by work key + refs instead.
  */
@@ -156,12 +168,32 @@ class Library private constructor(private val db: SqlDb) {
         arrayOf(workId.toString()),
     ) { Book(it.getLong(0), it.getLong(1), it.getStringOrNull(2), it.getString(3), it.getInt(4)) }
 
-    fun versions(workId: Long): List<Version> = query(
+    fun versions(workId: Long): List<Version> = withGenerated(storedVersions(workId))
+
+    private fun storedVersions(workId: Long): List<Version> = query(
         "SELECT id, key, label, language, kind, rtl, license, source FROM versions WHERE work_id = ? ORDER BY ord",
         arrayOf(workId.toString()),
     ) {
         Version(it.getLong(0), it.getString(1), it.getString(2), it.getString(3), it.getString(4),
             it.getInt(5) != 0, it.getStringOrNull(6), it.getStringOrNull(7))
+    }
+
+    // ---- generated script versions (data/Scripts.kt): id = -(source id * 8 + n) ----
+
+    private val generated = HashMap<Long, Pair<Long, Scripts.Generated>>()
+
+    private fun withGenerated(vs: List<Version>): List<Version> {
+        val out = ArrayList<Version>()
+        for (v in vs) {
+            out.add(v)
+            Scripts.forSource(v).filter { g -> vs.none { it.key == g.key } }.forEachIndexed { n, g ->
+                val id = -(v.id * 8 + n + 1)
+                synchronized(generated) { generated[id] = v.id to g }
+                out.add(Version(id, g.key, g.label, g.language, v.kind, g.rtl, v.license, v.source))
+            }
+        }
+        // The Avestan script is the original: it comes first (the reader's default); Pali scripts follow the roman.
+        return out.sortedBy { if (it.key == "avs") 0 else 1 }
     }
 
     fun bookContext(bookId: Long): BookContext? {
@@ -188,6 +220,20 @@ class Library private constructor(private val db: SqlDb) {
     /** Passages of one book in the given versions, each version in its own order. */
     fun passages(bookId: Long, versionIds: Collection<Long>): Map<Long, List<Passage>> {
         if (versionIds.isEmpty()) return emptyMap()
+        val gens = versionIds.filter { it < 0 }.mapNotNull { id -> synchronized(generated) { generated[id] }?.let { id to it } }
+        val stored = (versionIds.filter { it >= 0 } + gens.map { it.second.first }).distinct()
+        val base = storedPassages(bookId, stored)
+        if (gens.isEmpty()) return base
+        val out = HashMap(base.filterKeys { it in versionIds })
+        for ((id, src) in gens) {
+            val n = -id - src.first * 8
+            out[id] = base[src.first].orEmpty().map { p -> Passage(-(p.id * 8 + n), id, p.ref, src.second.convert(p.text)) }
+        }
+        return out
+    }
+
+    private fun storedPassages(bookId: Long, versionIds: Collection<Long>): Map<Long, List<Passage>> {
+        if (versionIds.isEmpty()) return emptyMap()
         val ids = versionIds.joinToString(",")
         return query(
             "SELECT id, version_id, ref, text FROM passages WHERE book_id = ? AND version_id IN ($ids) ORDER BY version_id, ord",
@@ -206,6 +252,12 @@ class Library private constructor(private val db: SqlDb) {
         ) { (byId[it.getLong(0)]) to it.getString(1) }
             .mapNotNull { (v, t) -> v?.let { it to t } }
             .distinctBy { it.first.id }
+            .let { found ->
+                found + book.versions.filter { it.id < 0 }.mapNotNull { g ->
+                    val (src, gen) = synchronized(generated) { generated[g.id] } ?: return@mapNotNull null
+                    found.firstOrNull { it.first.id == src }?.let { g to gen.convert(it.second) }
+                }
+            }
             .sortedBy { book.versions.indexOf(it.first) }
     }
 
@@ -263,6 +315,40 @@ class Library private constructor(private val db: SqlDb) {
             CrossRef(it.getString(0), it.getString(1), it.getStringOrNull(2), it.getString(3), it.getStringOrNull(4),
                 it.getStringOrNull(5), it.getInt(6), it.getString(7), it.getInt(8))
         }
+    }
+
+    /** Whether this library has the full-text index (libraries built before it was added don't). */
+    val hasTextIndex: Boolean by lazy {
+        query("SELECT 1 FROM sqlite_master WHERE name = 'passage_fts'") { 1 }.isNotEmpty()
+    }
+
+    /**
+     * Word search in the English versions. [q] uses SQLite FTS syntax: words (all must occur), OR, "a phrase",
+     * prefix*, NEAR/5, -exclude. [workPrefix] limits it to works whose key starts with it (e.g. "quran", "pali.").
+     * Without the index (an older library) it falls back to a plain substring search for the longest word.
+     */
+    fun searchText(q: String, workPrefix: String? = null, limit: Int = 50): List<TextHit> {
+        val select = "SELECT p.id, w.key, w.title, b.ref, b.label, p.ref, v.key, v.label, %s " +
+            "FROM %s JOIN books b ON b.id = p.book_id JOIN works w ON w.id = b.work_id " +
+            "JOIN versions v ON v.id = p.version_id WHERE %s" +
+            (if (workPrefix.isNullOrBlank()) "" else " AND w.key LIKE ?") + " LIMIT $limit"
+        val prefixArg = workPrefix?.takeIf { it.isNotBlank() }?.let { it.replace("%", "") + "%" }
+        fun read(c: SqlRow) = TextHit(c.getLong(0), c.getString(1), c.getString(2), c.getStringOrNull(3), c.getString(4),
+            c.getString(5), c.getString(6), c.getString(7), c.getString(8))
+        if (hasTextIndex) {
+            return query(
+                select.format("snippet(passage_fts, '[', ']', '…', -1, 40)",
+                    "passage_fts f JOIN passages p ON p.id = f.docid", "passage_fts MATCH ?"),
+                listOfNotNull(q, prefixArg).toTypedArray(), ::read,
+            )
+        }
+        val word = q.split(Regex("[^\\p{L}\\p{N}']+")).filter { it.uppercase() != "OR" && it.uppercase() != "NEAR" }
+            .maxByOrNull { it.length } ?: return emptyList()
+        return query(
+            select.format("substr(p.text, 1, 300)", "passages p",
+                "p.text LIKE ? AND p.version_id IN (SELECT id FROM versions WHERE kind IN ('english', 'modern') OR language = 'en')"),
+            listOfNotNull("%$word%", prefixArg).toTypedArray(), ::read,
+        )
     }
 
     /** Find a book by its stable identity (work key + book ref). */
