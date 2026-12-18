@@ -3,6 +3,14 @@ package app.anereader.ui
 import app.anereader.data.Bookmark
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.key
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -124,6 +132,8 @@ fun ReaderScreen(
     var menu by remember { mutableStateOf(false) }
     var showLayers by remember { mutableStateOf(false) }
     var showGoTo by remember { mutableStateOf(false) }
+    var paragraphs by remember { mutableStateOf(prefs.paragraphs) }
+    var split by remember { mutableStateOf(prefs.split) }
 
     val title = ctx?.let { if (it.work.bookCount > 1) "${it.work.title} · ${it.book.label}" else it.work.title } ?: ""
 
@@ -150,13 +160,17 @@ fun ReaderScreen(
                 onVersions = { menu = false; showLayers = true },
                 onGoTo = { menu = false; showGoTo = true },
                 library = library,
+                paragraphs = paragraphs,
+                onParagraphs = { menu = false; paragraphs = it; prefs.paragraphs = it },
+                split = split,
+                onSplit = { menu = false; split = it; prefs.split = it },
             )
             if (showGoTo) GoToDialog(library, onOpen = { showGoTo = false; vm.pendingLink = it.toLink() }, onDismiss = { showGoTo = false })
         },
     ) { padding ->
         if (ctx == null) return@ScreenScaffold Loading(padding)
         ReaderBody(library, vm, ctx, title, fontSize, padding, showLayers, { showLayers = it }, onOpenSettings, onGoToBook,
-            onOpenChat, onOpenReference)
+            onOpenChat, onOpenReference, paragraphs, split)
     }
 }
 
@@ -174,10 +188,22 @@ private fun ReaderMenu(
     onVersions: () -> Unit,
     onGoTo: () -> Unit,
     library: Library,
+    paragraphs: Boolean,
+    onParagraphs: (Boolean) -> Unit,
+    split: Boolean,
+    onSplit: (Boolean) -> Unit,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (ctx != null) {
             DropdownMenuItem(text = { Text("Versions…") }, onClick = onVersions)
+            DropdownMenuItem(
+                text = { Text(if (paragraphs) "Verse layout" else "Paragraph layout") },
+                onClick = { onParagraphs(!paragraphs) },
+            )
+            DropdownMenuItem(
+                text = { Text(if (split) "Single view" else "Split screen") },
+                onClick = { onSplit(!split) },
+            )
             DropdownMenuItem(text = { Text("Go to…") }, onClick = onGoTo)
             DropdownMenuItem(text = { Text("Bookmark this place") }, onClick = { onDismiss(); chapterRequests.value = "bookmark" to "" })
             val mapUrl = rememberQuery(ctx.work.key, ctx.book.ref) { GoTo.mapLink(library, ctx.work.key, ctx.book.ref, null) }
@@ -216,6 +242,8 @@ private fun ReaderBody(
     onGoToBook: (Long) -> Unit,
     onOpenChat: () -> Unit,
     onOpenReference: () -> Unit,
+    paragraphs: Boolean,
+    split: Boolean,
 ) {
     val prefs = vm.prefs
     val store = vm.translations
@@ -276,16 +304,22 @@ private fun ReaderBody(
     var ask by remember { mutableStateOf<ChapterAsk?>(null) }
     var deleteAsk by remember { mutableStateOf<Target?>(null) }
 
-    // Restore the saved position by passage ref (row ids change between library versions).
-    val startIndex = remember(rows) {
-        prefs.position(workKey, bookRef)?.let { ref -> rows.indexOfFirst { it.ref == ref }.takeIf { it >= 0 } } ?: 0
+    // What one list item shows: a passage (verse layout) or a paragraph of passages (paragraph layout).
+    val units = remember(rows, paragraphs, primary.id) {
+        if (paragraphs) paragraphsOf(rows, primary.id) else rows.mapIndexed { i, r -> ReadUnit(listOf(r), i) }
     }
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = startIndex)
-    LaunchedEffect(listState, rows) {
+    // Restore the saved position by passage ref (row ids change between library versions).
+    val startIndex = remember(units) {
+        prefs.position(workKey, bookRef)?.let { ref -> units.indexOfFirst { u -> u.rows.any { it.ref == ref } }.takeIf { it >= 0 } } ?: 0
+    }
+    val listState = key(units) { rememberLazyListState(initialFirstVisibleItemIndex = startIndex) }
+    val lowerState = key(units) { rememberLazyListState(initialFirstVisibleItemIndex = startIndex) }
+    fun visibleRowIndex(): Int = units.getOrNull(listState.firstVisibleItemIndex)?.start ?: 0
+    LaunchedEffect(listState, units) {
         snapshotFlow { listState.firstVisibleItemIndex }
             .distinctUntilChanged()
             .collect { i ->
-                rows.getOrNull(i)?.let {
+                units.getOrNull(i)?.rows?.firstOrNull()?.let {
                     prefs.savePosition(workKey, bookRef, it.ref)
                     vm.readingSpot = ReadingSpot(workKey, ctx.work.title, bookRef, ctx.book.label, it.ref)
                 }
@@ -307,7 +341,7 @@ private fun ReaderBody(
         val (action, code) = request ?: return@LaunchedEffect
         chapterRequests.value = null
         if (action == "bookmark") {
-            rows.getOrNull(listState.firstVisibleItemIndex)?.let { toggleBookmark(it, add = true) }
+            rows.getOrNull(visibleRowIndex())?.let { toggleBookmark(it, add = true) }
             return@LaunchedEffect
         }
         val target = Target.of(code) ?: return@LaunchedEffect
@@ -324,7 +358,7 @@ private fun ReaderBody(
         aiTarget = AiTarget(
             action = action,
             selection = text,
-            context = contextAround(rows, primary.id, text, listState.firstVisibleItemIndex),
+            context = contextAround(rows, primary.id, text, visibleRowIndex()),
             source = title,
             language = guessLanguage(text, shown),
         )
@@ -332,7 +366,7 @@ private fun ReaderBody(
     val onSelectionReference = { text: String ->
         vm.pendingReference = ReferenceRequest(
             query = text,
-            context = contextAround(rows, primary.id, text, listState.firstVisibleItemIndex),
+            context = contextAround(rows, primary.id, text, visibleRowIndex()),
             source = title,
             language = guessLanguage(text, shown),
         )
@@ -354,32 +388,70 @@ private fun ReaderBody(
             }
         }
         ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference) {
-            SelectionContainer(Modifier.weight(1f)) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = 16.dp, end = 16.dp, top = 8.dp,
-                        bottom = padding.calculateBottomPadding() + 24.dp,
-                    ),
-                ) {
-                    itemsIndexed(rows, key = { i, r -> "$i:${r.ref}" }) { _, row ->
-                        RowBlock(
-                            row = row,
-                            primary = primary,
-                            parallel = parallel,
-                            mine = if (layers.showMine) mineByRef[row.ref].orEmpty() else emptyMap(),
-                            fontSize = fontSize,
-                            bookmarked = row.ref in marked,
-                            onRef = { passageTarget = PassageTarget(row) },
-                        )
+            val mineFor: (AlignedRow) -> Map<Target, SavedTranslation> =
+                { r -> if (layers.showMine) mineByRef[r.ref].orEmpty() else emptyMap() }
+            val noMine: (AlignedRow) -> Map<Target, SavedTranslation> = { emptyMap() }
+            val listPadding = { bottom: Boolean ->
+                PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp,
+                    bottom = (if (bottom) padding.calculateBottomPadding() else 0.dp) + 24.dp)
+            }
+            @Composable
+            fun Pane(state: androidx.compose.foundation.lazy.LazyListState, upper: Boolean, bottom: Boolean, modifier: Modifier) {
+                SelectionContainer(modifier) {
+                    LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = listPadding(bottom)) {
+                        itemsIndexed(units, key = { i, u -> "$i:${u.rows.first().ref}" }) { _, u ->
+                            // Single view: everything in one list. Split: the main text above; the rest below.
+                            val main = if (!split || upper) primary else null
+                            val others = if (!split) parallel else if (upper) emptyList() else parallel
+                            val withMine = !split || !upper
+                            if (paragraphs) {
+                                ParaBlock(u, main, others, if (withMine) mineFor else noMine, fontSize, marked,
+                                    onRef = { r -> passageTarget = PassageTarget(r) })
+                            } else {
+                                val row = u.rows.first()
+                                RowBlock(
+                                    row = row,
+                                    primary = main,
+                                    parallel = others,
+                                    mine = if (withMine) mineFor(row) else emptyMap(),
+                                    fontSize = fontSize,
+                                    bookmarked = row.ref in marked,
+                                    onRef = { passageTarget = PassageTarget(row) },
+                                )
+                            }
+                        }
+                        item {
+                            if (!split || !upper) BookFooter(ctx.prevBookId, ctx.nextBookId, onGoToBook)
+                            else Spacer(Modifier.heightIn(min = 120.dp))
+                        }
                     }
-                    item { BookFooter(ctx.prevBookId, ctx.nextBookId, onGoToBook) }
+                }
+            }
+            if (!split) {
+                Pane(listState, upper = true, bottom = true, modifier = Modifier.weight(1f))
+            } else {
+                SyncScroll(listState, lowerState)
+                var ratio by remember { mutableFloatStateOf(prefs.splitRatio) }
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) {
+                    val total = constraints.maxHeight.toFloat().coerceAtLeast(1f)
+                    Column(Modifier.fillMaxSize()) {
+                        Pane(listState, upper = true, bottom = false, modifier = Modifier.weight(ratio))
+                        SplitHandle(onDrag = { dy -> ratio = (ratio + dy / total).coerceIn(0.2f, 0.8f) },
+                            onDragEnd = { prefs.splitRatio = ratio })
+                        if (parallel.isEmpty() && !layers.showMine) {
+                            Column(Modifier.weight(1f - ratio).fillMaxWidth().padding(16.dp)) {
+                                Text("Choose the versions to show here in Versions… (⋮ menu).",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                TextButton(onClick = { setShowLayers(true) }) { Text("Versions…") }
+                            }
+                        } else {
+                            Pane(lowerState, upper = false, bottom = true, modifier = Modifier.weight(1f - ratio))
+                        }
+                    }
                 }
             }
         }
     }
-
     if (showLayers) {
         LayersSheet(
             versions = versions,
@@ -543,18 +615,18 @@ private fun contextAround(rows: List<AlignedRow>, versionId: Long, selection: St
     }.take(5000)
 }
 
-/** One passage: ref, main text, then each parallel version and your translations underneath. */
+/** One passage: ref, main text, then each parallel version and your translations underneath. [primary] is null in the lower pane of the split screen. */
 @Composable
 private fun RowBlock(
     row: AlignedRow,
-    primary: Version,
+    primary: Version?,
     parallel: List<Version>,
     mine: Map<Target, SavedTranslation>,
     fontSize: Float,
     bookmarked: Boolean,
     onRef: () -> Unit,
 ) {
-    val main = row.cells[primary.id]
+    val main = primary?.let { row.cells[it.id] }
     Column(Modifier.fillMaxWidth().padding(bottom = (fontSize * 0.7f).dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable(onClick = onRef)) {
             Text(
@@ -566,8 +638,12 @@ private fun RowBlock(
             if (bookmarked) Icon(AppIcons.Bookmark, contentDescription = "Bookmarked",
                 tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 4.dp).size(14.dp))
         }
-        if (main != null) VersionText(main, primary, fontSize, tag = null)
-        parallel.forEach { v -> row.cells[v.id]?.let { VersionText(it, v, fontSize * 0.82f, tag = versionTag(v)) } }
+        if (main != null && primary != null) VersionText(main, primary, fontSize, tag = null)
+        // In the lower pane the versions are the reading text: full size, tagged only when there are several.
+        val size = if (primary == null) fontSize else fontSize * 0.82f
+        parallel.forEach { v ->
+            row.cells[v.id]?.let { VersionText(it, v, size, tag = if (primary == null && parallel.size == 1) null else versionTag(v)) }
+        }
         Target.entries.forEach { t ->
             mine[t]?.let { m ->
                 Text(
@@ -580,6 +656,154 @@ private fun RowBlock(
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
+        }
+    }
+}
+
+/** One list item: a passage, or (paragraph layout) several passages run together. [start] = index of its first row. */
+internal class ReadUnit(val rows: List<AlignedRow>, val start: Int)
+
+private val SENTENCE_END = Regex("""[.;·;?!׃।॥。？！۔:\u0589\u0703\u0704]['"’”»)\]]*\s*$""")
+
+/**
+ * Passages grouped into paragraphs for the paragraph layout. The libraries rarely mark paragraphs, so: a new
+ * paragraph where the citation's upper level changes (1.9 -> 2.1), else after about 600 characters at the end of a
+ * sentence (by the main version's text), and at the latest after about 1,400.
+ */
+internal fun paragraphsOf(rows: List<AlignedRow>, mainId: Long): List<ReadUnit> {
+    val out = ArrayList<ReadUnit>()
+    var cur = ArrayList<AlignedRow>()
+    var start = 0
+    var len = 0
+    var lastText = ""
+    fun upper(ref: String) = ref.split('.', ':', ',').dropLast(1).joinToString(".")
+    rows.forEachIndexed { i, r ->
+        val text = (r.cells[mainId] ?: r.cells.values.firstOrNull())?.text.orEmpty()
+        if (cur.isNotEmpty()) {
+            val newSection = upper(r.ref) != upper(cur.last().ref)
+            val longEnough = len >= 600 && SENTENCE_END.containsMatchIn(lastText)
+            if (newSection || longEnough || len >= 1400) {
+                out.add(ReadUnit(cur, start))
+                cur = ArrayList(); start = i; len = 0
+            }
+        }
+        cur.add(r)
+        len += text.length
+        lastText = text
+    }
+    if (cur.isNotEmpty()) out.add(ReadUnit(cur, start))
+    return out
+}
+
+/** A paragraph: each shown version's passages run together, with small verse numbers you can tap. */
+@Composable
+private fun ParaBlock(
+    unit: ReadUnit,
+    primary: Version?,
+    parallel: List<Version>,
+    mine: (AlignedRow) -> Map<Target, SavedTranslation>,
+    fontSize: Float,
+    marked: Set<String>,
+    onRef: (AlignedRow) -> Unit,
+) {
+    val numColor = MaterialTheme.colorScheme.primary
+    val tagColor = MaterialTheme.colorScheme.secondary
+    @Composable
+    fun Flow(v: Version?, size: Float, tag: String?, italic: Boolean, textOf: (AlignedRow) -> String?) {
+        val parts = unit.rows.mapNotNull { r -> textOf(r)?.let { r to it } }
+        if (parts.isEmpty()) return
+        val text = buildAnnotatedString {
+            parts.forEachIndexed { k, (r, t) ->
+                if (k > 0) append(" ")
+                val num = r.ref.substringAfterLast('.').substringAfterLast(':')
+                withLink(LinkAnnotation.Clickable("ref:${r.ref}") { onRef(r) }) {
+                    withStyle(SpanStyle(fontSize = (size * 0.6f).sp, color = numColor, baselineShift = BaselineShift.Superscript,
+                        fontFamily = FontFamily.Default,
+                        fontWeight = if (r.ref in marked) FontWeight.Bold else FontWeight.Normal)) {
+                        append(if (r.ref in marked) "•$num" else num)
+                    }
+                }
+                append("\u2009")
+                append(t)
+            }
+            if (tag != null) withStyle(SpanStyle(fontSize = (size * 0.72f).sp, color = tagColor, fontFamily = FontFamily.Default)) {
+                append("\u2068  — $tag\u2069")
+            }
+        }
+        Text(
+            text,
+            fontFamily = v?.let { fontFor(it.key) } ?: TextFont,
+            fontSize = size.sp,
+            lineHeight = (size * 1.5f).sp,
+            fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
+            color = when {
+                italic -> MaterialTheme.colorScheme.tertiary
+                v == primary -> MaterialTheme.colorScheme.onSurface
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            style = TextStyle(textDirection = if (v?.rtl == true) TextDirection.Rtl else TextDirection.Content),
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        )
+    }
+    Column(Modifier.fillMaxWidth().padding(bottom = (fontSize * 0.9f).dp)) {
+        if (primary != null) Flow(primary, fontSize, null, false) { r -> r.cells[primary.id]?.text }
+        val size = if (primary == null) fontSize else fontSize * 0.82f
+        parallel.forEach { v ->
+            Flow(v, size, if (primary == null && parallel.size == 1) null else versionTag(v), false) { r -> r.cells[v.id]?.text }
+        }
+        Target.entries.forEach { t -> Flow(null, fontSize * 0.82f, null, true) { r -> mine(r)[t]?.text } }
+    }
+}
+
+/**
+ * Keeps two lists on the same passage, as in Global Bible Tools: whichever one you last dragged leads, and the
+ * other is scrolled to the same item at the same fraction of its height.
+ */
+@Composable
+private fun SyncScroll(a: androidx.compose.foundation.lazy.LazyListState, b: androidx.compose.foundation.lazy.LazyListState) {
+    val leader = remember(a, b) { mutableStateOf(a) }
+    LaunchedEffect(a, b) {
+        launch { a.interactionSource.interactions.collect { if (it is androidx.compose.foundation.interaction.DragInteraction.Start) leader.value = a } }
+        launch { b.interactionSource.interactions.collect { if (it is androidx.compose.foundation.interaction.DragInteraction.Start) leader.value = b } }
+        launch { follow(a, b) { leader.value === a } }
+        launch { follow(b, a) { leader.value === b } }
+    }
+}
+
+private suspend fun follow(
+    from: androidx.compose.foundation.lazy.LazyListState,
+    to: androidx.compose.foundation.lazy.LazyListState,
+    leads: () -> Boolean,
+) {
+    snapshotFlow { from.firstVisibleItemIndex to from.firstVisibleItemScrollOffset }.collect { (i, off) ->
+        if (!leads()) return@collect
+        val h = from.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: return@collect
+        val frac = if (h > 0) off.toFloat() / h else 0f
+        val th = to.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size
+        if (th == null) {
+            to.scrollToItem(i)
+            val th2 = to.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: return@collect
+            to.scrollToItem(i, (frac * th2).toInt())
+        } else {
+            to.scrollToItem(i, (frac * th).toInt())
+        }
+    }
+}
+
+/** The bar between the two panes; drag it to give either more room. */
+@Composable
+private fun SplitHandle(onDrag: (Float) -> Unit, onDragEnd: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier
+        .fillMaxWidth()
+        .height(14.dp)
+        .draggable(
+            orientation = androidx.compose.foundation.gestures.Orientation.Vertical,
+            state = androidx.compose.foundation.gestures.rememberDraggableState { onDrag(it) },
+            onDragStopped = { onDragEnd() },
+        )) {
+        androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+            androidx.compose.foundation.layout.Box(Modifier.width(36.dp).height(4.dp)
+                .background(MaterialTheme.colorScheme.outline, androidx.compose.foundation.shape.RoundedCornerShape(2.dp)))
         }
     }
 }

@@ -20,6 +20,21 @@ class ReadingPrefs {
         get() = prefs.getString("github_token", "") ?: ""
         set(v) = prefs.putString("github_token", v.trim())
 
+    /** Reader layout: passages run together as paragraphs (false = one passage per line, as verses). */
+    var paragraphs: Boolean
+        get() = prefs.getLong("paragraphs", 0L) == 1L
+        set(v) = prefs.putLong("paragraphs", if (v) 1L else 0L)
+
+    /** Reader split screen: the main text above, the other versions and your translations below, scrolling together. */
+    var split: Boolean
+        get() = prefs.getLong("split", 0L) == 1L
+        set(v) = prefs.putLong("split", if (v) 1L else 0L)
+
+    /** The upper pane's share of the height in split screen. */
+    var splitRatio: Float
+        get() = prefs.getFloat("split_ratio", 0.5f)
+        set(v) = prefs.putFloat("split_ratio", v.coerceIn(0.2f, 0.8f))
+
     data class LastRead(val workKey: String, val bookRef: String?, val label: String)
 
     fun savePosition(workKey: String, bookRef: String?, ref: String) {
