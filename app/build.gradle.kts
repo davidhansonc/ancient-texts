@@ -18,7 +18,7 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         buildConfigField("String", "LIBRARY_MANIFEST_URL", "\"$manifestUrl\"")
-        // Highest ane.db schema_version this build of the app can read.
+        // Highest wrr.db schema_version this build of the app can read.
         buildConfigField("int", "SUPPORTED_SCHEMA", librarySchema)
     }
 

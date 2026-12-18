@@ -12,7 +12,7 @@ import javax.swing.SwingUtilities
 
 /** The macOS app: one window with the same screens as the Android app. */
 fun main() {
-    System.setProperty("apple.awt.application.name", "ANE Reader")
+    System.setProperty("apple.awt.application.name", "World Religion Reader")
     val vm = LibraryViewModel()
 
     // anereader://open?w=...&b=...&r=... and anereader://goto?q=... links from other apps.
@@ -24,7 +24,7 @@ fun main() {
     application {
         Window(
             onCloseRequest = ::exitApplication,
-            title = "ANE Reader",
+            title = "World Religion Reader",
             icon = painterResource("icon.png"),
             state = rememberWindowState(size = DpSize(1000.dp, 860.dp)),
         ) {
