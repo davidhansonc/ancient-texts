@@ -94,6 +94,12 @@ class Library private constructor(private val packs: List<Pair<Pack, PackLibrary
         packs.flatMap { (p, l) -> l.searchWorks(folded, limit).map { it.of(p) } }
             .sortedWith(compareBy({ it.title.length }, { it.title })).take(limit)
 
+    /** Title search within a group's subtree (a pack's own top group = the whole pack): matching subgroups and works. */
+    fun searchIn(groupId: Long, folded: String, limit: Int = 300): Pair<List<Group>, List<Work>> = on(groupId) { p, l, r ->
+        val (gs, ws) = l.searchIn(r.takeIf { it != 0L }, folded, limit)
+        gs.map { it.of(p) } to ws.map { it.of(p) }
+    } ?: (emptyList<Group>() to emptyList())
+
     fun books(workId: Long): List<Book> = on(workId) { p, l, r -> l.books(r).map { it.of(p) } }.orEmpty()
 
     fun versions(workId: Long): List<Version> = on(workId) { p, l, r -> l.versions(r).map { it.of(p) } }.orEmpty()

@@ -189,25 +189,41 @@ fun GroupScreen(
     var filter by rememberSaveable { mutableStateOf("") }
     val path = rememberQuery(library, groupId) { library.groupPath(groupId).dropLast(1).joinToString(" › ") { it.name } }
 
+    val folded = foldForSearch(filter.trim())
+    // Two letters or more: search the whole category (subcategories, e.g. authors, and every title under it).
+    val found = rememberQuery(library, groupId, folded) { if (folded.length >= 2) library.searchIn(groupId, folded) else null }
+
     ScreenScaffold(title = group?.name ?: "", subtitle = path?.takeIf { it.isNotEmpty() }, onBack = onBack) { padding ->
         if (children == null || works == null) return@ScreenScaffold Loading(padding)
-        val folded = foldForSearch(filter.trim())
-        val shownWorks = if (folded.isEmpty()) works else works.filter {
-            folded in foldForSearch(it.title) || (it.titleNative != null && folded in foldForSearch(it.titleNative))
-        }
+        // The search box sits above the list so typing never rebuilds it (which would drop focus).
         Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
-            if (works.size > 30) SearchField(filter, { filter = it }, "Filter ${formatCount(works.size)} titles")
+            SearchField(filter, { filter = it }, "Search in ${group?.name ?: "this category"}")
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = padding.calculateBottomPadding())) {
-                group?.info?.let { info ->
-                    item { Text(info, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp)) }
-                }
-                if (filter.isEmpty()) {
-                    items(children, key = { "g${it.id}" }) { g ->
+                if (folded.length >= 2) {
+                    val (gs, ws) = found ?: return@LazyColumn
+                    if (gs.isEmpty() && ws.isEmpty()) item { Text("Nothing matches.", Modifier.padding(16.dp)) }
+                    items(gs, key = { "g${it.id}" }) { g ->
                         GroupItem(g) { onGroup(g.id) }
                         HorizontalDivider()
                     }
+                    if (gs.isNotEmpty() && ws.isNotEmpty()) item(key = "titles-head") {
+                        Text("Titles", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+                    }
+                    items(ws, key = { "w${it.id}" }) { w -> WorkItem(w) { onWork(w) } }
+                    return@LazyColumn
                 }
-                items(shownWorks, key = { "w${it.id}" }) { w -> WorkItem(w) { onWork(w) } }
+                group?.info?.let { info ->
+                    item { Text(info, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp)) }
+                }
+                items(children, key = { "g${it.id}" }) { g ->
+                    GroupItem(g) { onGroup(g.id) }
+                    HorizontalDivider()
+                }
+                val shown = if (folded.isEmpty()) works else works.filter {
+                    folded in foldForSearch(it.title) || (it.titleNative != null && folded in foldForSearch(it.titleNative))
+                }
+                items(shown, key = { "w${it.id}" }) { w -> WorkItem(w) { onWork(w) } }
             }
         }
     }

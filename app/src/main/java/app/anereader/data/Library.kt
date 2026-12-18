@@ -169,6 +169,31 @@ class PackLibrary private constructor(private val db: SqlDb) {
         ::readWork,
     )
 
+    /**
+     * Title search within one group's subtree ([groupId] null = the whole pack): the subgroups whose name
+     * (or native name) contains [folded], and the works whose title or search text does.
+     */
+    fun searchIn(groupId: Long?, folded: String, limit: Int = 300): Pair<List<Group>, List<Work>> {
+        val sub = "WITH RECURSIVE sub(id) AS (SELECT CAST(? AS INTEGER) UNION ALL SELECT g.id FROM groups g JOIN sub ON g.parent_id = sub.id) "
+        val groups = (if (groupId == null) query("$GROUP_SELECT ORDER BY sort_key", null, ::readGroup)
+            else query("$sub$GROUP_SELECT WHERE id IN (SELECT id FROM sub) AND id != ? ORDER BY sort_key",
+                arrayOf(groupId.toString(), groupId.toString()), ::readGroup))
+            .filter { g -> folded in foldName(g.name) || (g.nameNative != null && folded in foldName(g.nameNative)) }
+            .take(100)
+        val like = "%${folded.replace("%", "").replace("_", "")}%"
+        val works = if (groupId == null) query(
+            "$WORK_SELECT WHERE w.search LIKE ? ORDER BY length(w.title), w.title LIMIT $limit", arrayOf(like), ::readWork)
+        else query(
+            "$sub$WORK_SELECT WHERE w.group_id IN (SELECT id FROM sub) AND w.search LIKE ? ORDER BY length(w.title), w.title LIMIT $limit",
+            arrayOf(groupId.toString(), like), ::readWork)
+        return groups to works
+    }
+
+    private fun foldName(s: String): String {
+        val n = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
+        return n.filter { Character.getType(it) != Character.NON_SPACING_MARK.toInt() }.lowercase().replace('ς', 'σ')
+    }
+
     fun books(workId: Long): List<Book> = query(
         "SELECT id, work_id, ref, label, ord FROM books WHERE work_id = ? ORDER BY ord",
         arrayOf(workId.toString()),
