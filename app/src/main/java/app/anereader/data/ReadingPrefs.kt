@@ -25,6 +25,11 @@ class ReadingPrefs {
         get() = prefs.getLong("paragraphs", 0L) == 1L
         set(v) = prefs.putLong("paragraphs", if (v) 1L else 0L)
 
+    /** Paragraph layout: show the small verse (passage) numbers in the text. */
+    var verseNumbers: Boolean
+        get() = prefs.getLong("verse_numbers", 1L) == 1L
+        set(v) = prefs.putLong("verse_numbers", if (v) 1L else 0L)
+
     /** Reader split screen: the main text above, the other versions and your translations below, scrolling together. */
     var split: Boolean
         get() = prefs.getLong("split", 0L) == 1L

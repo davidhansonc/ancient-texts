@@ -134,6 +134,7 @@ fun ReaderScreen(
     var showGoTo by remember { mutableStateOf(false) }
     var paragraphs by remember { mutableStateOf(prefs.paragraphs) }
     var split by remember { mutableStateOf(prefs.split) }
+    var numbers by remember { mutableStateOf(prefs.verseNumbers) }
 
     val title = ctx?.let { if (it.work.bookCount > 1) "${it.work.title} · ${it.book.label}" else it.work.title } ?: ""
 
@@ -164,13 +165,15 @@ fun ReaderScreen(
                 onParagraphs = { menu = false; paragraphs = it; prefs.paragraphs = it },
                 split = split,
                 onSplit = { menu = false; split = it; prefs.split = it },
+                numbers = numbers,
+                onNumbers = { menu = false; numbers = it; prefs.verseNumbers = it },
             )
             if (showGoTo) GoToDialog(library, onOpen = { showGoTo = false; vm.pendingLink = it.toLink() }, onDismiss = { showGoTo = false })
         },
     ) { padding ->
         if (ctx == null) return@ScreenScaffold Loading(padding)
         ReaderBody(library, vm, ctx, title, fontSize, padding, showLayers, { showLayers = it }, onOpenSettings, onGoToBook,
-            onOpenChat, onOpenReference, paragraphs, split)
+            onOpenChat, onOpenReference, paragraphs, split, numbers)
     }
 }
 
@@ -192,6 +195,8 @@ private fun ReaderMenu(
     onParagraphs: (Boolean) -> Unit,
     split: Boolean,
     onSplit: (Boolean) -> Unit,
+    numbers: Boolean,
+    onNumbers: (Boolean) -> Unit,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (ctx != null) {
@@ -199,6 +204,10 @@ private fun ReaderMenu(
             DropdownMenuItem(
                 text = { Text(if (paragraphs) "Verse layout" else "Paragraph layout") },
                 onClick = { onParagraphs(!paragraphs) },
+            )
+            if (paragraphs) DropdownMenuItem(
+                text = { Text(if (numbers) "Hide verse numbers" else "Show verse numbers") },
+                onClick = { onNumbers(!numbers) },
             )
             DropdownMenuItem(
                 text = { Text(if (split) "Single view" else "Split screen") },
@@ -244,6 +253,7 @@ private fun ReaderBody(
     onOpenReference: () -> Unit,
     paragraphs: Boolean,
     split: Boolean,
+    numbers: Boolean,
 ) {
     val prefs = vm.prefs
     val store = vm.translations
@@ -259,7 +269,9 @@ private fun ReaderBody(
     val layerScope = remember(versions) { versions.map { it.key }.sorted().joinToString(",") }
     var layers by remember(layerScope) { mutableStateOf(prefs.layers(layerScope) ?: defaultLayers(versions)) }
     val primary = versions.firstOrNull { it.key == layers.primary } ?: versions.firstOrNull()
-    val parallel = layers.parallel.mapNotNull { k -> versions.firstOrNull { it.key == k } }.filter { it != primary }
+    // Two texts at most: the main one and one more (a version, or your saved translations).
+    val parallel = layers.parallel.mapNotNull { k -> versions.firstOrNull { it.key == k } }.filter { it != primary }.take(1)
+    val showMine = layers.showMine && parallel.isEmpty()
     val shown = listOfNotNull(primary) + parallel
 
     // The version AI translations are made from, whatever is on screen: the original-language text
@@ -389,7 +401,7 @@ private fun ReaderBody(
         }
         ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference) {
             val mineFor: (AlignedRow) -> Map<Target, SavedTranslation> =
-                { r -> if (layers.showMine) mineByRef[r.ref].orEmpty() else emptyMap() }
+                { r -> if (showMine) mineByRef[r.ref].orEmpty() else emptyMap() }
             val noMine: (AlignedRow) -> Map<Target, SavedTranslation> = { emptyMap() }
             val listPadding = { bottom: Boolean ->
                 PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp,
@@ -405,7 +417,7 @@ private fun ReaderBody(
                             val others = if (!split) parallel else if (upper) emptyList() else parallel
                             val withMine = !split || !upper
                             if (paragraphs) {
-                                ParaBlock(u, main, others, if (withMine) mineFor else noMine, fontSize, marked,
+                                ParaBlock(u, main, others, if (withMine) mineFor else noMine, fontSize, marked, numbers,
                                     onRef = { r -> passageTarget = PassageTarget(r) })
                             } else {
                                 val row = u.rows.first()
@@ -438,7 +450,7 @@ private fun ReaderBody(
                         Pane(listState, upper = true, bottom = false, modifier = Modifier.weight(ratio))
                         SplitHandle(onDrag = { dy -> ratio = (ratio + dy / total).coerceIn(0.2f, 0.8f) },
                             onDragEnd = { prefs.splitRatio = ratio })
-                        if (parallel.isEmpty() && !layers.showMine) {
+                        if (parallel.isEmpty() && !showMine) {
                             Column(Modifier.weight(1f - ratio).fillMaxWidth().padding(16.dp)) {
                                 Text("Choose the versions to show here in Versions… (⋮ menu).",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -588,7 +600,8 @@ internal fun defaultLayers(versions: List<Version>): ReadingPrefs.Layers {
     val translit = if (primary != null && primary.key in app.anereader.data.Scripts.GENERATED_KEYS)
         versions.firstOrNull { it != primary && it.kind == "original" && it.key !in app.anereader.data.Scripts.GENERATED_KEYS } else null
     val english = versions.firstOrNull { it.isEnglish && it != primary }
-    return ReadingPrefs.Layers(primary?.key ?: "", listOfNotNull(translit?.key, english?.key), showMine = true)
+    val second = english ?: translit
+    return ReadingPrefs.Layers(primary?.key ?: "", listOfNotNull(second?.key), showMine = second == null)
 }
 
 /** Which shown version a selection most likely came from, by script. */
@@ -704,6 +717,7 @@ private fun ParaBlock(
     mine: (AlignedRow) -> Map<Target, SavedTranslation>,
     fontSize: Float,
     marked: Set<String>,
+    numbers: Boolean,
     onRef: (AlignedRow) -> Unit,
 ) {
     val numColor = MaterialTheme.colorScheme.primary
@@ -715,6 +729,10 @@ private fun ParaBlock(
         val text = buildAnnotatedString {
             parts.forEachIndexed { k, (r, t) ->
                 if (k > 0) append(" ")
+                if (!numbers) {
+                    append(t)
+                    return@forEachIndexed
+                }
                 val num = r.ref.substringAfterLast('.').substringAfterLast(':')
                 withLink(LinkAnnotation.Clickable("ref:${r.ref}") { onRef(r) }) {
                     withStyle(SpanStyle(fontSize = (size * 0.6f).sp, color = numColor, baselineShift = BaselineShift.Superscript,
@@ -888,38 +906,35 @@ private fun LayersSheet(
                 }
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Text("Show beside it", style = MaterialTheme.typography.titleMedium)
-            versions.filter { it.key != layers.primary }.forEach { v ->
-                val on = v.key in layers.parallel
+            Text("Second text", style = MaterialTheme.typography.titleMedium)
+            Text("Shown under each passage, or in the lower pane in split screen.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val secondKey = layers.parallel.firstOrNull { k -> k != layers.primary && versions.any { it.key == k } }
+            @Composable
+            fun Choice(selected: Boolean, onPick: () -> Unit, content: @Composable () -> Unit) {
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .toggleable(
-                            value = on,
-                            role = Role.Checkbox,
-                            onValueChange = {
-                                val keys = if (it) layers.parallel + v.key else layers.parallel - v.key
-                                // Keep the library's order.
-                                onChange(layers.copy(parallel = versions.map { x -> x.key }.filter { k -> k in keys }))
-                            },
-                        )
+                        .selectable(selected = selected, role = Role.RadioButton, onClick = onPick)
                         .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Checkbox(checked = on, onCheckedChange = null)
-                    VersionLabel(v, Modifier.padding(start = 12.dp))
+                    RadioButton(selected = selected, onClick = null)
+                    Column(Modifier.padding(start = 12.dp)) { content() }
                 }
             }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .toggleable(layers.showMine, role = Role.Switch) { onChange(layers.copy(showMine = it)) }
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("My saved translations", Modifier.weight(1f))
-                Switch(checked = layers.showMine, onCheckedChange = null)
+            Choice(secondKey == null && !layers.showMine, { onChange(layers.copy(parallel = emptyList(), showMine = false)) }) {
+                Text("None")
+            }
+            Choice(secondKey == null && layers.showMine, { onChange(layers.copy(parallel = emptyList(), showMine = true)) }) {
+                Text("My saved translations")
+                Text("Your AI or edited translations of this text", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            versions.filter { it.key != layers.primary }.forEach { v ->
+                Choice(secondKey == v.key, { onChange(layers.copy(parallel = listOf(v.key), showMine = false)) }) {
+                    VersionLabel(v)
+                }
             }
         }
     }
