@@ -10,6 +10,11 @@ class ReadingPrefs {
         get() = prefs.getFloat("font_size", 20f)
         set(v) = prefs.putFloat("font_size", v.coerceIn(12f, 40f))
 
+    /** Size of the second text (the other version or your translation), set apart from the main text's. */
+    var secondFontSize: Float
+        get() = prefs.getFloat("second_font_size", 16f)
+        set(v) = prefs.putFloat("second_font_size", v.coerceIn(10f, 40f))
+
     /** The manifest version of an installed pack ("pack|ane") or lexicon download ("lexicon|world"); 0 = none. */
     fun installedVersion(slot: String): Long = prefs.getLong("installed|$slot", 0L)
 

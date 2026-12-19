@@ -33,6 +33,13 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Create
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -130,6 +137,8 @@ fun ReaderScreen(
     val store = vm.translations
     val ctx = rememberQuery(library, bookId) { library.bookContext(bookId) }
     var fontSize by remember { mutableFloatStateOf(prefs.fontSize) }
+    var secondSize by remember { mutableFloatStateOf(prefs.secondFontSize) }
+    var showSizes by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var showLayers by remember { mutableStateOf(false) }
     var showGoTo by remember { mutableStateOf(false) }
@@ -155,8 +164,7 @@ fun ReaderScreen(
             ReaderMenu(
                 expanded = menu,
                 onDismiss = { menu = false },
-                fontSize = fontSize,
-                onFontSize = { fontSize = it.coerceIn(12f, 40f); prefs.fontSize = fontSize },
+                onTextSize = { menu = false; showSizes = true },
                 vm = vm,
                 ctx = ctx,
                 onVersions = { menu = false; showLayers = true },
@@ -169,11 +177,18 @@ fun ReaderScreen(
                 numbers = numbers,
                 onNumbers = { menu = false; numbers = it; prefs.verseNumbers = it },
             )
+            if (showSizes) TextSizeDialog(
+                main = fontSize,
+                second = secondSize,
+                onMain = { fontSize = it; prefs.fontSize = it },
+                onSecond = { secondSize = it; prefs.secondFontSize = it },
+                onDismiss = { showSizes = false },
+            )
             if (showGoTo) GoToDialog(library, onOpen = { showGoTo = false; vm.pendingLink = it.toLink() }, onDismiss = { showGoTo = false })
         },
     ) { padding ->
         if (ctx == null) return@ScreenScaffold Loading(padding)
-        ReaderBody(library, vm, ctx, title, fontSize, padding, showLayers, { showLayers = it }, onOpenSettings, onGoToBook,
+        ReaderBody(library, vm, ctx, title, fontSize, secondSize, padding, showLayers, { showLayers = it }, onOpenSettings, onGoToBook,
             onOpenChat, onOpenReference, paragraphs, split, numbers)
     }
 }
@@ -185,8 +200,7 @@ private val chapterRequests = mutableStateOf<Pair<String, String>?>(null)   // a
 private fun ReaderMenu(
     expanded: Boolean,
     onDismiss: () -> Unit,
-    fontSize: Float,
-    onFontSize: (Float) -> Unit,
+    onTextSize: () -> Unit,
     vm: LibraryViewModel,
     ctx: BookContext?,
     onVersions: () -> Unit,
@@ -199,42 +213,59 @@ private fun ReaderMenu(
     numbers: Boolean,
     onNumbers: (Boolean) -> Unit,
 ) {
+    var pick by remember { mutableStateOf<String?>(null) }   // "translate" | "delete": which language?
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        @Composable
+        fun Header(t: String) = Text(t, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp))
+        @Composable
+        fun Toggle(label: String, on: Boolean, onClick: () -> Unit) = DropdownMenuItem(
+            text = { Text(label) },
+            onClick = onClick,
+            trailingIcon = { if (on) Icon(Icons.Filled.Check, contentDescription = "On") },
+        )
+        Header("View")
+        if (ctx != null) DropdownMenuItem(text = { Text("Versions…") }, onClick = onVersions,
+            leadingIcon = { Icon(Icons.Filled.List, contentDescription = null) })
+        DropdownMenuItem(text = { Text("Text size…") }, onClick = onTextSize,
+            leadingIcon = { Icon(Icons.Filled.Create, contentDescription = null) })
+        Toggle("Split screen", split) { onSplit(!split) }
+        Toggle("Paragraphs", paragraphs) { onParagraphs(!paragraphs) }
+        if (paragraphs) Toggle("Verse numbers", numbers) { onNumbers(!numbers) }
         if (ctx != null) {
-            DropdownMenuItem(text = { Text("Versions…") }, onClick = onVersions)
-            DropdownMenuItem(
-                text = { Text(if (paragraphs) "Verse layout" else "Paragraph layout") },
-                onClick = { onParagraphs(!paragraphs) },
-            )
-            if (paragraphs) DropdownMenuItem(
-                text = { Text(if (numbers) "Hide verse numbers" else "Show verse numbers") },
-                onClick = { onNumbers(!numbers) },
-            )
-            DropdownMenuItem(
-                text = { Text(if (split) "Single view" else "Split screen") },
-                onClick = { onSplit(!split) },
-            )
-            DropdownMenuItem(text = { Text("Go to…") }, onClick = onGoTo)
-            DropdownMenuItem(text = { Text("Bookmark this place") }, onClick = { onDismiss(); chapterRequests.value = "bookmark" to "" })
+            HorizontalDivider()
+            Header("Go")
+            DropdownMenuItem(text = { Text("Go to…") }, onClick = onGoTo,
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) })
+            DropdownMenuItem(text = { Text("Bookmark this place") }, onClick = { onDismiss(); chapterRequests.value = "bookmark" to "" },
+                leadingIcon = { Icon(AppIcons.Bookmark, contentDescription = null) })
             val mapUrl = rememberQuery(ctx.work.key, ctx.book.ref) { GoTo.mapLink(library, ctx.work.key, ctx.book.ref, null) }
-            if (mapUrl != null) DropdownMenuItem(text = { Text("Places on the map") }, onClick = { onDismiss(); Platform.openExternal(mapUrl, "Ancient Maps") })
+            if (mapUrl != null) DropdownMenuItem(text = { Text("Places on the map") },
+                onClick = { onDismiss(); Platform.openExternal(mapUrl, "Ancient Maps") },
+                leadingIcon = { Icon(Icons.Filled.Place, contentDescription = null) })
             HorizontalDivider()
-            Target.entries.forEach { t ->
-                DropdownMenuItem(
-                    text = { Text("Translate ${if (ctx.work.bookCount > 1) "chapter" else "text"} into ${t.label}") },
-                    onClick = { onDismiss(); chapterRequests.value = "translate" to t.code },
-                )
-            }
-            Target.entries.forEach { t ->
-                DropdownMenuItem(
-                    text = { Text("Delete my ${t.label} translation here") },
-                    onClick = { onDismiss(); chapterRequests.value = "delete" to t.code },
-                )
-            }
-            HorizontalDivider()
+            Header("My translation")
+            val what = if (ctx.work.bookCount > 1) "chapter" else "text"
+            DropdownMenuItem(text = { Text("Translate this $what…") }, onClick = { onDismiss(); pick = "translate" },
+                leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) })
+            DropdownMenuItem(text = { Text("Delete my translation here…") }, onClick = { onDismiss(); pick = "delete" },
+                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) })
         }
-        DropdownMenuItem(text = { Text("Larger text") }, onClick = { onFontSize(fontSize + 2f) })
-        DropdownMenuItem(text = { Text("Smaller text") }, onClick = { onFontSize(fontSize - 2f) })
+    }
+    pick?.let { action ->
+        AlertDialog(
+            onDismissRequest = { pick = null },
+            title = { Text(if (action == "translate") "Translate into" else "Delete my translation in") },
+            text = {
+                Column {
+                    Target.entries.forEach { t ->
+                        TextButton(onClick = { pick = null; chapterRequests.value = action to t.code }) { Text(t.label) }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { pick = null }) { Text("Cancel") } },
+        )
     }
 }
 
@@ -245,6 +276,7 @@ private fun ReaderBody(
     ctx: BookContext,
     title: String,
     fontSize: Float,
+    secondSize: Float,
     padding: PaddingValues,
     showLayers: Boolean,
     setShowLayers: (Boolean) -> Unit,
@@ -420,7 +452,7 @@ private fun ReaderBody(
                             val others = if (!split) parallel else if (upper) emptyList() else parallel
                             val withMine = !split || !upper
                             if (paragraphs) {
-                                ParaBlock(u, main, others, if (withMine) mineFor else noMine, fontSize, marked, numbers,
+                                ParaBlock(u, main, others, if (withMine) mineFor else noMine, fontSize, secondSize, marked, numbers,
                                     onRef = { r -> passageTarget = PassageTarget(r) })
                             } else {
                                 val row = u.rows.first()
@@ -430,6 +462,7 @@ private fun ReaderBody(
                                     parallel = others,
                                     mine = if (withMine) mineFor(row) else emptyMap(),
                                     fontSize = fontSize,
+                                    secondSize = secondSize,
                                     bookmarked = row.ref in marked,
                                     onRef = { passageTarget = PassageTarget(row) },
                                 )
@@ -654,6 +687,7 @@ private fun RowBlock(
     parallel: List<Version>,
     mine: Map<Target, SavedTranslation>,
     fontSize: Float,
+    secondSize: Float,
     bookmarked: Boolean,
     onRef: () -> Unit,
 ) {
@@ -671,7 +705,7 @@ private fun RowBlock(
         }
         if (main != null && primary != null) VersionText(main, primary, fontSize, tag = null)
         // In the lower pane the versions are the reading text: full size, tagged only when there are several.
-        val size = if (primary == null) fontSize else fontSize * 0.82f
+        val size = secondSize
         parallel.forEach { v ->
             row.cells[v.id]?.let { VersionText(it, v, size, tag = if (primary == null && parallel.size == 1) null else versionTag(v)) }
         }
@@ -680,8 +714,8 @@ private fun RowBlock(
                 Text(
                     m.text,
                     fontFamily = TextFont,
-                    fontSize = (fontSize * 0.82f).sp,
-                    lineHeight = (fontSize * 0.82f * 1.45f).sp,
+                    fontSize = secondSize.sp,
+                    lineHeight = (secondSize * 1.45f).sp,
                     fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.padding(top = 4.dp),
@@ -734,6 +768,7 @@ private fun ParaBlock(
     parallel: List<Version>,
     mine: (AlignedRow) -> Map<Target, SavedTranslation>,
     fontSize: Float,
+    secondSize: Float,
     marked: Set<String>,
     numbers: Boolean,
     onRef: (AlignedRow) -> Unit,
@@ -783,11 +818,11 @@ private fun ParaBlock(
     }
     Column(Modifier.fillMaxWidth().padding(bottom = (fontSize * 0.9f).dp)) {
         if (primary != null) Flow(primary, fontSize, null, false) { r -> r.cells[primary.id]?.text }
-        val size = if (primary == null) fontSize else fontSize * 0.82f
+        val size = secondSize
         parallel.forEach { v ->
             Flow(v, size, if (primary == null && parallel.size == 1) null else versionTag(v), false) { r -> r.cells[v.id]?.text }
         }
-        Target.entries.forEach { t -> Flow(null, fontSize * 0.82f, null, true) { r -> mine(r)[t]?.text } }
+        Target.entries.forEach { t -> Flow(null, secondSize, null, true) { r -> mine(r)[t]?.text } }
     }
 }
 
@@ -844,6 +879,27 @@ private fun SplitHandle(vertical: Boolean, onDrag: (Float) -> Unit, onDragEnd: (
                     .background(MaterialTheme.colorScheme.outline, androidx.compose.foundation.shape.RoundedCornerShape(2.dp)))
         }
     }
+}
+
+/** Two sliders: the main text's size and the second text's (another version or your translation). */
+@Composable
+private fun TextSizeDialog(main: Float, second: Float, onMain: (Float) -> Unit, onSecond: (Float) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Text size") },
+        text = {
+            Column {
+                Text("Main text", style = MaterialTheme.typography.labelLarge)
+                Text("Arma virumque cano", fontFamily = TextFont, fontSize = main.sp, lineHeight = (main * 1.3f).sp)
+                androidx.compose.material3.Slider(value = main, onValueChange = { onMain(Math.round(it).toFloat()) }, valueRange = 12f..40f)
+                Text("Second text (other version or your translation)", style = MaterialTheme.typography.labelLarge)
+                Text("Arms and the man I sing", fontFamily = TextFont, fontSize = second.sp, lineHeight = (second * 1.3f).sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                androidx.compose.material3.Slider(value = second, onValueChange = { onSecond(Math.round(it).toFloat()) }, valueRange = 10f..40f)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+    )
 }
 
 @Composable

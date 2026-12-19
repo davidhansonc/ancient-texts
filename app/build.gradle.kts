@@ -22,7 +22,24 @@ android {
         buildConfigField("int", "SUPPORTED_SCHEMA", librarySchema)
     }
 
+    // One fixed signing key for every build, so a new APK installs over the old one (keeping packs and saved data).
+    // CI writes signing.jks from the SIGNING_KEYSTORE_B64 secret; without it, the usual per-machine debug key is used.
+    val fixedKey = rootProject.file("signing.jks")
+    signingConfigs {
+        create("fixed") {
+            if (fixedKey.exists()) {
+                storeFile = fixedKey
+                storePassword = System.getenv("SIGNING_PASSWORD")
+                keyAlias = "ancienttexts"
+                keyPassword = System.getenv("SIGNING_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (fixedKey.exists()) signingConfig = signingConfigs.getByName("fixed")
+        }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

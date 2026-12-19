@@ -25,7 +25,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Signing key (fixed, so updates install over the old app)
+        env:
+          KS: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > signing.jks; echo "Signing with the fixed key"; else echo "::warning::No SIGNING_KEYSTORE_B64 secret: debug key"; fi
+
       - name: Build debug APK
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
