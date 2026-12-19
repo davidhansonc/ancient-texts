@@ -1,0 +1,78 @@
+# Builds parsing.db (pipeline/parsing/build_parsing.py): word form -> dictionary form + parsing for Greek, Latin,
+# Hebrew and Biblical Aramaic, so the app's Lexicon tab and Parse panel work without AI. Published with its
+# manifest.json to the "parsing" release, where the app looks (data/Packs.kt, Packs.lexicons "parsing").
+name: Build parsing
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: [pipeline/parsing/**, .github/workflows/build-parsing.yml]
+  schedule:
+    - cron: "17 13 6 * *"     # monthly, after the Greek and Latin packs (the 5th)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: build-parsing
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: parsing
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+
+      - name: Sources
+        run: |
+          pip install lxml
+          mkdir -p src dist
+          git clone --depth 1 https://github.com/davidhansonc/greek-reader src/greek-reader
+          git clone --depth 1 https://github.com/openscriptures/morphhb src/morphhb
+          git clone --depth 1 https://github.com/openscriptures/HebrewLexicon src/HebrewLexicon
+          curl -fsSL https://github.com/davidhansonc/greek-reader/releases/download/library/greek.db.gz | gunzip > src/greek.db
+          curl -fsSL https://github.com/${{ github.repository }}/releases/download/pack-latin/latin-pack.db.gz | gunzip > src/latin.db
+          ls -la src
+
+      - name: Build Morpheus
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q flex libfl-dev
+          git clone https://github.com/perseids-tools/morpheus src/morpheus
+          git -C src/morpheus checkout ab6898ffed335fc6169fa02c9940657a9b5a78e0
+          cd src/morpheus/src && make clean && CFLAGS='-std=gnu89 -fcommon' make && make install
+
+      - name: Build parsing.db
+        run: |
+          v="morphhb $(git -C src/morphhb rev-parse --short HEAD); HebrewLexicon $(git -C src/HebrewLexicon rev-parse --short HEAD); morpheus ab6898f"
+          python3 pipeline/parsing/build_parsing.py --out dist/parsing.db --greek src/greek.db --latin src/latin.db \
+            --morpheus src/morpheus --greek-reader src/greek-reader/pipeline --morphhb src/morphhb \
+            --hebrew-lexicon src/HebrewLexicon --versions "$v" --jobs 4
+          ls -la dist
+
+      - name: Compress and write the manifest
+        run: |
+          cd dist
+          gzip -k -9 parsing.db
+          python3 ../pipeline/packs/make_manifest.py parsing.db parsing.db.gz \
+            --url "https://github.com/${{ github.repository }}/releases/download/$TAG/parsing.db.gz" --out manifest.json
+
+      - name: Publish
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "Parsing" --latest=false --target "${{ github.sha }}" \
+              --notes "Word forms, dictionary forms and parsing for the app (built by .github/workflows/build-parsing.yml)."
+          fi
+          cd dist
+          gh release upload "$TAG" parsing.db.gz --clobber
+          gh release upload "$TAG" manifest.json --clobber
