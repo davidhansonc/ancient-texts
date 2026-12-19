@@ -6,14 +6,19 @@ import app.anereader.platform.Platform
 class ReadingPrefs {
     private val prefs = Platform.prefs("reader")
 
-    var fontSize: Float
-        get() = prefs.getFloat("font_size", 20f)
-        set(v) = prefs.putFloat("font_size", v.coerceIn(12f, 40f))
+    /**
+     * Text sizes are kept per writing system ([Scripts.scriptOf]: GREEK, LATIN, HEBREW, CUNEIFORM…), so making
+     * Greek bigger leaves Latin alone. A script not yet sized starts at the old single size.
+     */
+    fun fontSize(script: String): Float = prefs.getFloat("font_size|$script", prefs.getFloat("font_size", 20f))
 
-    /** Size of the second text (the other version or your translation), set apart from the main text's. */
-    var secondFontSize: Float
-        get() = prefs.getFloat("second_font_size", 16f)
-        set(v) = prefs.putFloat("second_font_size", v.coerceIn(10f, 40f))
+    fun setFontSize(script: String, v: Float) = prefs.putFloat("font_size|$script", v.coerceIn(12f, 40f))
+
+    /** Size of the second text (the other version or your translation), set apart from the main text's; per script too. */
+    fun secondFontSize(script: String): Float =
+        prefs.getFloat("second_font_size|$script", prefs.getFloat("second_font_size", 16f))
+
+    fun setSecondFontSize(script: String, v: Float) = prefs.putFloat("second_font_size|$script", v.coerceIn(10f, 40f))
 
     /** The manifest version of an installed pack ("pack|ane") or lexicon download ("lexicon|world"); 0 = none. */
     fun installedVersion(slot: String): Long = prefs.getLong("installed|$slot", 0L)

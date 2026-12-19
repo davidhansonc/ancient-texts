@@ -22,6 +22,33 @@ object Scripts {
         else -> emptyList()
     }
 
+    /**
+     * The writing system a text is in (a [Character.UnicodeScript] name, e.g. GREEK, LATIN, HEBREW, CUNEIFORM):
+     * the most common script among its first letters. Text sizes are saved per script.
+     */
+    fun scriptOf(text: String): String {
+        val counts = HashMap<Character.UnicodeScript, Int>()
+        var seen = 0
+        var i = 0
+        while (i < text.length && seen < 400) {
+            val cp = text.codePointAt(i)
+            i += Character.charCount(cp)
+            if (!Character.isLetter(cp)) continue
+            val s = Character.UnicodeScript.of(cp)
+            if (s == Character.UnicodeScript.COMMON || s == Character.UnicodeScript.INHERITED) continue
+            counts[s] = (counts[s] ?: 0) + 1
+            seen++
+        }
+        return counts.maxByOrNull { it.value }?.key?.name ?: "LATIN"
+    }
+
+    /** A script name from [scriptOf] for people: "GREEK" -> "Greek", "HAN" -> "Chinese". */
+    fun scriptLabel(script: String): String = when (script) {
+        "HAN" -> "Chinese"
+        "LATIN" -> "Latin alphabet"
+        else -> script.lowercase().split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
+    }
+
     /** Keys of generated versions (never used as the source of an AI translation). */
     val GENERATED_KEYS = setOf("cun", "pi.brah", "pi.sinh", "pi.deva", "avs")
 
