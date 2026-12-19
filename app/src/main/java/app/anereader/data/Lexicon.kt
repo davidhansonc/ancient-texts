@@ -42,6 +42,28 @@ class Lexicon(private val dbs: List<LexiconDb>) {
     fun searchEnglish(q: String, languages: Set<String> = emptySet(), limit: Int = 80): List<LexEntry> =
         dbs.flatMap { it.searchEnglish(q, languages, limit) }.take(limit)
 
+    /** True when the parsing download is installed. */
+    val canParse: Boolean get() = dbs.any { it.hasParse }
+
+    /** Dictionary forms and parsing of each word of [text] that the parsing tables know (no AI). */
+    fun parse(text: String): List<WordParse> {
+        val db = dbs.firstOrNull { it.hasParse } ?: return emptyList()
+        return Parsing.words(text).mapNotNull { db.parse(it) }
+    }
+
+    /** [entries] with those whose headword is one of [lemmas] (or names its Strong's number) first in each lexicon. */
+    fun rank(entries: List<LexEntry>, lemmas: List<Analysis>): List<LexEntry> {
+        if (lemmas.isEmpty()) return entries
+        val refs = lemmas.mapNotNull { it.ref }.toSet()
+        fun score(e: LexEntry): Int = when {
+            lemmas.any { Parsing.sameWord(e.headword, it.lemma) } -> 0
+            refs.any { r -> e.body.contains("$r ") || e.body.contains("$r<") } -> 0
+            else -> 1
+        }
+        return entries.withIndex().sortedWith(compareBy({ lexicons.indexOf(it.value.lexicon) }, { score(it.value) }, { it.index }))
+            .map { it.value }
+    }
+
     fun close() = dbs.forEach { it.close() }
 
     companion object {
@@ -65,6 +87,31 @@ class LexiconDb private constructor(private val db: SqlDb, index: Int) {
         )
     }
     private val byId = lexicons.associateBy { it.id - off }
+
+    /** This file has the parsing tables (parsing.db). */
+    val hasParse: Boolean = db.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'parse_forms'") { true }.isNotEmpty()
+    private val parseCodes: Map<Int, String> by lazy { db.query("SELECT id, code FROM parse_codes") { it.getInt(0) to it.getString(1) }.toMap() }
+    private val parseDials: Map<Int, String> by lazy { db.query("SELECT id, dial FROM parse_dial") { it.getInt(0) to it.getString(1) }.toMap() }
+
+    fun parse(word: String): WordParse? {
+        if (!hasParse) return null
+        for ((lang, key) in Parsing.keys(word)) {
+            val row = db.query("SELECT n, a FROM parse_forms WHERE lang = ? AND form = ?", arrayOf(lang, key)) {
+                it.getInt(0) to it.getString(1)
+            }.firstOrNull() ?: continue
+            val parts = row.second.split(',').mapNotNull { p -> p.split('.').takeIf { it.size == 3 }?.map { it.toInt() } }
+            val ids = parts.map { it[0] }.distinct()
+            val lemmas = db.query("SELECT id, lemma, ref FROM parse_lemmas WHERE id IN (${ids.joinToString(",")})") {
+                it.getInt(0) to (it.getString(1) to it.getStringOrNull(2))
+            }.toMap()
+            val hits = parts.mapNotNull { (l, c, d) ->
+                val lem = lemmas[l] ?: return@mapNotNull null
+                Analysis(lem.first, lem.second, parseCodes[c] ?: "", parseDials[d] ?: "", lang)
+            }
+            if (hits.isNotEmpty()) return WordParse(word, row.first, hits)
+        }
+        return null
+    }
 
     fun close() = db.close()
 

@@ -57,6 +57,8 @@ import app.anereader.data.ChatSeed
 import app.anereader.data.ChatTools
 import app.anereader.data.LANGUAGES
 import app.anereader.data.LexEntry
+import app.anereader.data.Parsing
+import app.anereader.data.WordParse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,6 +91,7 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
     var english by remember { mutableStateOf<List<LexEntry>>(emptyList()) }
     var aiLemmas by remember { mutableStateOf<List<String>?>(null) }
     var aiBusy by remember { mutableStateOf(false) }
+    var parses by remember { mutableStateOf<List<WordParse>>(emptyList()) }
     val lexicon = vm.lexicon
     val langs = LANG_FILTERS.firstOrNull { it.first == filter }?.second.orEmpty()
     val languageName = filter ?: req.language.ifBlank { "the original language" }
@@ -115,11 +118,15 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
         val q = submitted.trim()
         if (q.isEmpty()) { results = null; english = emptyList(); return@LaunchedEffect }
         aiLemmas = null
-        results = withContext(Dispatchers.IO) { lx.lookup(words(q), langs) }
+        // Dictionary forms from the parsing tables first (no AI): look those up, exact entries first.
+        parses = withContext(Dispatchers.IO) { lx.parse(q) }
+        val hits = parses.flatMap { it.hits }
+        val lemmaWords = hits.map { it.lemma }.distinct().take(12)
+        results = withContext(Dispatchers.IO) { lx.rank(lx.lookup((lemmaWords + words(q)).distinct(), langs), hits) }
         english = if (q.all { it.code < 0x250 }) withContext(Dispatchers.IO) { lx.searchEnglish(q, langs, 40) } else emptyList()
         // Nothing for an inflected form: ask the AI for its dictionary forms (lemma, root) and look those up.
         val nonEnglish = q.any { it.code >= 0x250 } || filter != null
-        if (results.isNullOrEmpty() && english.isEmpty() && nonEnglish && vm.ai.hasKey) {
+        if (results.isNullOrEmpty() && parses.isEmpty() && english.isEmpty() && nonEnglish && vm.ai.hasKey) {
             aiBusy = true
             try {
                 val lemmas = vm.ai.client().lemmas(q, languageName, req.context)
@@ -190,6 +197,10 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
                             }
                         }
                     }
+                    if (submitted.isNotBlank() && parses.isNotEmpty()) item(key = "parsing") { ParsingCard(parses) }
+                    if (submitted.isNotBlank() && !lexicon.canParse && Parsing.words(submitted).isNotEmpty()) item(key = "get-parsing") {
+                        ParsingOffer(vm)
+                    }
                     entryGroups(results.orEmpty(), "e") { askInChat(listOf(it)) }
                     val glossed = english.filter { e -> results.orEmpty().none { it.id == e.id } }
                     if (glossed.isNotEmpty()) {
@@ -203,6 +214,48 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
     }
 }
 
+
+/** The dictionary forms and parsings of the looked-up words, from the parsing download (no AI). */
+@Composable
+private fun ParsingCard(parses: List<WordParse>) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Parsing", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        OutlinedCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                parses.forEach { wp ->
+                    var all by remember(wp.word) { mutableStateOf(false) }
+                    val shown = if (all) wp.hits else wp.hits.take(4)
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (parses.size > 1) Text(wp.word, fontFamily = TextFont, fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleMedium)
+                        shown.forEach { a ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(a.lemma, fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
+                                Text(listOfNotNull(a.description, a.dial.ifBlank { null }, a.ref).joinToString(" · "),
+                                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.weight(1f).padding(top = 2.dp))
+                            }
+                        }
+                        if (wp.hits.size > shown.size) TextButton(onClick = { all = true },
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) { Text("${wp.hits.size - shown.size} more") }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Offer the parsing download when a Greek, Latin or Hebrew word was looked up without it. */
+@Composable
+private fun ParsingOffer(vm: LibraryViewModel) {
+    val slot = vm.lexiconSlot("parsing") ?: return
+    if (slot.installed) return
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Get the dictionary form and parsing without AI", style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary)
+        LexiconPackList(vm, onlyNeeded = false, only = "parsing")
+    }
+}
 
 /** Entries under one heading per lexicon, as compact rows in one card; a row opens to the full entry. */
 private fun LazyListScope.entryGroups(entries: List<LexEntry>, keyPrefix: String, onAsk: (LexEntry) -> Unit) {

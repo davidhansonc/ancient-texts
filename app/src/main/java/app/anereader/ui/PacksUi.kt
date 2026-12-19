@@ -44,13 +44,13 @@ fun PackList(vm: LibraryViewModel) {
 
 /** The lexicon downloads; [onlyNeeded] lists just those that go with the installed packs. */
 @Composable
-fun LexiconPackList(vm: LibraryViewModel, onlyNeeded: Boolean) {
-    val slots = if (onlyNeeded) vm.lexiconsForInstalledPacks() else vm.lexicons
+fun LexiconPackList(vm: LibraryViewModel, onlyNeeded: Boolean, only: String? = null) {
+    val slots = (if (onlyNeeded) vm.lexiconsForInstalledPacks() else vm.lexicons).filter { only == null || it.key == only }
     LaunchedEffect(slots.size) { slots.forEach { if (it.update is UpdateState.Idle) it.check() } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         slots.forEach { slot ->
             val lp = Packs.lexiconByKey(slot.key) ?: return@forEach
-            SlotCard(slot, "Lexicons: ${lp.name}", lp.blurb)
+            SlotCard(slot, if (lp.key == "parsing") lp.name else "Lexicons: ${lp.name}", lp.blurb)
         }
     }
 }

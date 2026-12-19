@@ -198,7 +198,8 @@ class LibraryViewModel : ViewModel() {
 
     /** The lexicon downloads that go with the installed packs (or all of them, before any pack is installed). */
     fun lexiconsForInstalledPacks(): List<Slot> {
-        val keys = Packs.all.filter { pack(it.key)?.installed == true }.mapNotNull { it.lexicon }.toSet()
+        var keys = Packs.all.filter { pack(it.key)?.installed == true }.mapNotNull { it.lexicon }.toSet()
+        if ("ane" in keys) keys = keys + "parsing"      // the ANE, Greek and Latin packs: parsing goes with them
         return if (keys.isEmpty()) lexicons else lexicons.filter { it.key in keys }
     }
 

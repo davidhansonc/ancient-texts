@@ -92,6 +92,13 @@ object Packs {
             dbName = "lexicon-world.db",
             manifestUrl = "$GH/world-religion-reader/releases/download/library/lexicon-manifest.json",
         ),
+        LexiconPack(
+            key = "parsing", index = 3, name = "Word forms and parsing (Greek, Latin, Hebrew, Aramaic)",
+            blurb = "The dictionary form and parsing of a word without AI: Morpheus (Perseus) for Greek and Latin, " +
+                "MorphGNT and CATSS for Koine, the Open Scriptures Hebrew Bible for Hebrew and Biblical Aramaic.",
+            dbName = "parsing.db",
+            manifestUrl = "$GH/ancient-texts/releases/download/parsing/manifest.json",
+        ),
     )
 
     fun lexiconByKey(key: String): LexiconPack? = lexicons.firstOrNull { it.key == key }

@@ -1,6 +1,7 @@
 package app.anereader.ui
 
 import app.anereader.data.Bookmark
+import app.anereader.data.Parsing
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
@@ -400,13 +401,27 @@ private fun ReaderBody(
     }
 
     val onSelectionAi = { action: AiAction, text: String ->
-        aiTarget = AiTarget(
-            action = action,
-            selection = text,
-            context = contextAround(rows, primary.id, text, visibleRowIndex()),
-            source = title,
-            language = guessLanguage(text, shown),
-        )
+        // Parse: the parsing download answers without AI when it knows every word (up to three) of the selection.
+        val words = Parsing.words(text, max = 4)
+        val known = action == AiAction.Parse && words.size in 1..3 &&
+            vm.lexicon?.parse(text)?.size == words.size
+        if (known) {
+            vm.pendingReference = ReferenceRequest(
+                query = text,
+                context = contextAround(rows, primary.id, text, visibleRowIndex()),
+                source = title,
+                language = guessLanguage(text, shown),
+            )
+            onOpenReference()
+        } else {
+            aiTarget = AiTarget(
+                action = action,
+                selection = text,
+                context = contextAround(rows, primary.id, text, visibleRowIndex()),
+                source = title,
+                language = guessLanguage(text, shown),
+            )
+        }
     }
     val onSelectionReference = { text: String ->
         vm.pendingReference = ReferenceRequest(
