@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.runtime.key
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.withLink
@@ -445,19 +446,34 @@ private fun ReaderBody(
                 SyncScroll(listState, lowerState)
                 var ratio by remember { mutableFloatStateOf(prefs.splitRatio) }
                 androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) {
-                    val total = constraints.maxHeight.toFloat().coerceAtLeast(1f)
-                    Column(Modifier.fillMaxSize()) {
-                        Pane(listState, upper = true, bottom = false, modifier = Modifier.weight(ratio))
-                        SplitHandle(onDrag = { dy -> ratio = (ratio + dy / total).coerceIn(0.2f, 0.8f) },
-                            onDragEnd = { prefs.splitRatio = ratio })
+                    // A wide window (the Mac, a tablet in landscape) puts the two texts side by side;
+                    // a narrow one stacks them, as on the phone.
+                    val wide = maxWidth >= 720.dp && maxWidth > maxHeight * 0.9f
+                    val total = (if (wide) constraints.maxWidth else constraints.maxHeight).toFloat().coerceAtLeast(1f)
+                    @Composable
+                    fun Lower(m: Modifier) {
                         if (parallel.isEmpty() && !showMine) {
-                            Column(Modifier.weight(1f - ratio).fillMaxWidth().padding(16.dp)) {
-                                Text("Choose the versions to show here in Versions… (⋮ menu).",
+                            Column(m.padding(16.dp)) {
+                                Text("Choose the second text in Versions… (⋮ menu).",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 TextButton(onClick = { setShowLayers(true) }) { Text("Versions…") }
                             }
                         } else {
-                            Pane(lowerState, upper = false, bottom = true, modifier = Modifier.weight(1f - ratio))
+                            Pane(lowerState, upper = false, bottom = true, modifier = m)
+                        }
+                    }
+                    val drag = { d: Float -> ratio = (ratio + d / total).coerceIn(0.2f, 0.8f) }
+                    if (wide) {
+                        androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
+                            Pane(listState, upper = true, bottom = true, modifier = Modifier.weight(ratio).fillMaxSize())
+                            SplitHandle(vertical = true, onDrag = drag, onDragEnd = { prefs.splitRatio = ratio })
+                            Lower(Modifier.weight(1f - ratio).fillMaxSize())
+                        }
+                    } else {
+                        Column(Modifier.fillMaxSize()) {
+                            Pane(listState, upper = true, bottom = false, modifier = Modifier.weight(ratio).fillMaxWidth())
+                            SplitHandle(vertical = false, onDrag = drag, onDragEnd = { prefs.splitRatio = ratio })
+                            Lower(Modifier.weight(1f - ratio).fillMaxWidth())
                         }
                     }
                 }
@@ -808,20 +824,21 @@ private suspend fun follow(
     }
 }
 
-/** The bar between the two panes; drag it to give either more room. */
+/** The bar between the two panes (a column between them when [vertical]); drag it to give either more room. */
 @Composable
-private fun SplitHandle(onDrag: (Float) -> Unit, onDragEnd: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier
-        .fillMaxWidth()
-        .height(14.dp)
+private fun SplitHandle(vertical: Boolean, onDrag: (Float) -> Unit, onDragEnd: () -> Unit) {
+    val size = if (vertical) Modifier.fillMaxHeight().width(14.dp) else Modifier.fillMaxWidth().height(14.dp)
+    Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = size
         .draggable(
-            orientation = androidx.compose.foundation.gestures.Orientation.Vertical,
+            orientation = if (vertical) androidx.compose.foundation.gestures.Orientation.Horizontal
+                else androidx.compose.foundation.gestures.Orientation.Vertical,
             state = androidx.compose.foundation.gestures.rememberDraggableState { onDrag(it) },
             onDragStopped = { onDragEnd() },
         )) {
         androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
-            androidx.compose.foundation.layout.Box(Modifier.width(36.dp).height(4.dp)
-                .background(MaterialTheme.colorScheme.outline, androidx.compose.foundation.shape.RoundedCornerShape(2.dp)))
+            androidx.compose.foundation.layout.Box(
+                (if (vertical) Modifier.width(4.dp).height(36.dp) else Modifier.width(36.dp).height(4.dp))
+                    .background(MaterialTheme.colorScheme.outline, androidx.compose.foundation.shape.RoundedCornerShape(2.dp)))
         }
     }
 }
