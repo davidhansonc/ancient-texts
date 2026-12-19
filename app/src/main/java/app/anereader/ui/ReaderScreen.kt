@@ -66,6 +66,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -103,6 +104,7 @@ import app.anereader.data.Library
 import app.anereader.data.Passage
 import app.anereader.data.ReadingPrefs
 import app.anereader.data.SavedTranslation
+import app.anereader.data.Scripts
 import app.anereader.data.Target
 import app.anereader.data.TranslateRequest
 import app.anereader.data.TranslationJob
@@ -137,8 +139,13 @@ fun ReaderScreen(
     val prefs = vm.prefs
     val store = vm.translations
     val ctx = rememberQuery(library, bookId) { library.bookContext(bookId) }
-    var fontSize by remember { mutableFloatStateOf(prefs.fontSize) }
-    var secondSize by remember { mutableFloatStateOf(prefs.secondFontSize) }
+    // Sizes are saved per script: the main text's script and the second text's (see ReadingPrefs.fontSize).
+    var mainScript by remember { mutableStateOf("LATIN") }
+    var secondScript by remember { mutableStateOf("LATIN") }
+    val mainSizes = remember { mutableStateMapOf<String, Float>() }
+    val secondSizes = remember { mutableStateMapOf<String, Float>() }
+    val fontSize = mainSizes[mainScript] ?: prefs.fontSize(mainScript)
+    val secondSize = secondSizes[secondScript] ?: prefs.secondFontSize(secondScript)
     var showSizes by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var showLayers by remember { mutableStateOf(false) }
@@ -181,15 +188,17 @@ fun ReaderScreen(
             if (showSizes) TextSizeDialog(
                 main = fontSize,
                 second = secondSize,
-                onMain = { fontSize = it; prefs.fontSize = it },
-                onSecond = { secondSize = it; prefs.secondFontSize = it },
+                mainScript = mainScript,
+                secondScript = secondScript,
+                onMain = { mainSizes[mainScript] = it; prefs.setFontSize(mainScript, it) },
+                onSecond = { secondSizes[secondScript] = it; prefs.setSecondFontSize(secondScript, it) },
                 onDismiss = { showSizes = false },
             )
             if (showGoTo) GoToDialog(library, onOpen = { showGoTo = false; vm.pendingLink = it.toLink() }, onDismiss = { showGoTo = false })
         },
     ) { padding ->
         if (ctx == null) return@ScreenScaffold Loading(padding)
-        ReaderBody(library, vm, ctx, title, fontSize, secondSize, padding, showLayers, { showLayers = it }, onOpenSettings, onGoToBook,
+        ReaderBody(library, vm, ctx, title, fontSize, secondSize, { m, s -> mainScript = m; secondScript = s }, padding, showLayers, { showLayers = it }, onOpenSettings, onGoToBook,
             onOpenChat, onOpenReference, paragraphs, split, numbers)
     }
 }
@@ -278,6 +287,7 @@ private fun ReaderBody(
     title: String,
     fontSize: Float,
     secondSize: Float,
+    onScripts: (main: String, second: String) -> Unit,
     padding: PaddingValues,
     showLayers: Boolean,
     setShowLayers: (Boolean) -> Unit,
@@ -328,6 +338,17 @@ private fun ReaderBody(
     val mineByRef = remember(mine) { mine.groupBy { it.ref }.mapValues { (_, l) -> l.associateBy { it.target } } }
 
     val chapterSource = remember(byVersion, sourceVersion) { byVersion[sourceVersion.id] }
+
+    // The scripts of the main and second texts, from the text itself, for the sizes saved per script.
+    // The second text is the other version, or else your translations (English or Koine).
+    val mainScript = remember(byVersion, primary) {
+        Scripts.scriptOf(byVersion[primary.id].orEmpty().take(5).joinToString(" ") { it.text })
+    }
+    val secondScript = remember(byVersion, parallel, mine) {
+        parallel.firstOrNull()?.let { v -> Scripts.scriptOf(byVersion[v.id].orEmpty().take(5).joinToString(" ") { it.text }) }
+            ?: Scripts.scriptOf(mine.take(5).joinToString(" ") { it.text })
+    }
+    LaunchedEffect(mainScript, secondScript) { onScripts(mainScript, secondScript) }
 
     val bookmarks = vm.bookmarks
     val marked by produceState<Set<String>>(emptySet(), workKey, bookRef, bookmarks.revision) {
@@ -898,16 +919,16 @@ private fun SplitHandle(vertical: Boolean, onDrag: (Float) -> Unit, onDragEnd: (
 
 /** Two sliders: the main text's size and the second text's (another version or your translation). */
 @Composable
-private fun TextSizeDialog(main: Float, second: Float, onMain: (Float) -> Unit, onSecond: (Float) -> Unit, onDismiss: () -> Unit) {
+private fun TextSizeDialog(main: Float, second: Float, mainScript: String, secondScript: String, onMain: (Float) -> Unit, onSecond: (Float) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Text size") },
         text = {
             Column {
-                Text("Main text", style = MaterialTheme.typography.labelLarge)
+                Text("Main text · ${Scripts.scriptLabel(mainScript)}", style = MaterialTheme.typography.labelLarge)
                 Text("Arma virumque cano", fontFamily = TextFont, fontSize = main.sp, lineHeight = (main * 1.3f).sp)
                 androidx.compose.material3.Slider(value = main, onValueChange = { onMain(Math.round(it).toFloat()) }, valueRange = 12f..40f)
-                Text("Second text (other version or your translation)", style = MaterialTheme.typography.labelLarge)
+                Text("Second text · ${Scripts.scriptLabel(secondScript)} (other version or your translation)", style = MaterialTheme.typography.labelLarge)
                 Text("Arms and the man I sing", fontFamily = TextFont, fontSize = second.sp, lineHeight = (second * 1.3f).sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 androidx.compose.material3.Slider(value = second, onValueChange = { onSecond(Math.round(it).toFloat()) }, valueRange = 10f..40f)
