@@ -85,8 +85,8 @@ fun ReaderSelectionMenu(
                 ContextMenuDataProvider({
                     val text = textManager.selectedText.text.replace(Regex("\\s+"), " ").trim()
                     if (text.isEmpty()) emptyList()
-                    else AiAction.entries.map { a -> ContextMenuItem(a.label) { ai(a, text) } } +
-                        ContextMenuItem("Lexicon") { ref(text) }
+                    else listOf(ContextMenuItem("Lexicon") { ref(text) }) +
+                        AiAction.entries.map { a -> ContextMenuItem(a.label) { ai(a, text) } }
                 }) {
                     default.Area(textManager, state, content)
                 }

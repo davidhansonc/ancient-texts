@@ -1,6 +1,13 @@
 package app.anereader.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -183,10 +190,11 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
                             }
                         }
                     }
-                    items(results.orEmpty(), key = { "e${it.id}" }) { EntryCard(it) { askInChat(listOf(it)) } }
-                    if (english.isNotEmpty()) {
-                        item { Text("Glossed “${submitted}”", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp)) }
-                        items(english.filter { e -> results.orEmpty().none { it.id == e.id } }, key = { "g${it.id}" }) { EntryCard(it) { askInChat(listOf(it)) } }
+                    entryGroups(results.orEmpty(), "e") { askInChat(listOf(it)) }
+                    val glossed = english.filter { e -> results.orEmpty().none { it.id == e.id } }
+                    if (glossed.isNotEmpty()) {
+                        item { Text("Glossed “${submitted}”", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
+                        entryGroups(glossed, "g") { askInChat(listOf(it)) }
                     }
                     item { LexiconList(vm) }
                 }
@@ -196,22 +204,49 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
 }
 
 
+/** Entries under one heading per lexicon, as compact rows in one card; a row opens to the full entry. */
+private fun LazyListScope.entryGroups(entries: List<LexEntry>, keyPrefix: String, onAsk: (LexEntry) -> Unit) {
+    entries.groupBy { it.lexicon.id }.values.forEach { group ->
+        val lex = group.first().lexicon
+        item(key = "$keyPrefix-lex-${lex.id}") {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(lex.name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 4.dp))
+                OutlinedCard(Modifier.fillMaxWidth()) {
+                    group.forEachIndexed { i, e ->
+                        if (i > 0) HorizontalDivider()
+                        EntryRow(e) { onAsk(e) }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
-private fun EntryCard(e: LexEntry, onAsk: () -> Unit) {
+private fun EntryRow(e: LexEntry, onAsk: () -> Unit) {
     var open by remember(e.id) { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth().clickable { open = !open }) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(e.lexicon.name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+    // A few entries have no gloss: show the start of the entry instead.
+    val gloss = e.gloss?.takeIf { it.isNotBlank() } ?: e.plainBody.replace(Regex("\\s+"), " ").trim()
+        .removePrefix(e.headword).trim().take(160)
+    Row(
+        Modifier.fillMaxWidth().clickable { open = !open }.padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 2.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(Modifier.weight(1f).padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(e.headword, fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
             if (!open) {
-                e.gloss?.let { Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 2) }
+                if (gloss.isNotEmpty()) Text(gloss, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 SelectionContainer {
                     Text(AnnotatedString.fromHtml(e.body), fontFamily = TextFont, style = MaterialTheme.typography.bodyMedium)
                 }
                 Text(e.lexicon.license, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            TextButton(onClick = onAsk, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) { Text("Ask in chat") }
+        }
+        IconButton(onClick = onAsk) {
+            Icon(AppIcons.Chat, contentDescription = "Ask in chat", tint = MaterialTheme.colorScheme.primary)
         }
     }
 }
