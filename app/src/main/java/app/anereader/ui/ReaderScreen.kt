@@ -410,7 +410,9 @@ private fun ReaderBody(
             }
             @Composable
             fun Pane(state: androidx.compose.foundation.lazy.LazyListState, upper: Boolean, bottom: Boolean, modifier: Modifier) {
-                SelectionContainer(modifier) {
+                // The size (weight) goes on a plain Box: on the Mac, SelectionContainer wraps its content in a
+                // context-menu area of its own, so a weight given to it never reaches the Row or Column.
+                androidx.compose.foundation.layout.Box(modifier) { SelectionContainer(Modifier.fillMaxSize()) {
                     LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = listPadding(bottom)) {
                         itemsIndexed(units, key = { i, u -> "$i:${u.rows.first().ref}" }) { _, u ->
                             // Single view: everything in one list. Split: the main text above; the rest below.
@@ -438,7 +440,7 @@ private fun ReaderBody(
                             else Spacer(Modifier.heightIn(min = 120.dp))
                         }
                     }
-                }
+                } }
             }
             if (!split) {
                 Pane(listState, upper = true, bottom = true, modifier = Modifier.weight(1f))
