@@ -1,0 +1,55 @@
+name: Mac smoke test
+
+# Installs the newest Mac build from the "app" release with the Latin pack, opens the Aeneid in split screen
+# (and in single view), and takes screenshots. They go to the "ci-screens" pre-release.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Mac build"]
+    types: [completed]
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/mac-smoke.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  smoke:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - name: Install the app and the Latin pack
+        run: |
+          gh release download app -R "$R" -p ancient-texts-mac.dmg
+          gh release download pack-latin -R "$R" -p latin-pack.db.gz -p manifest.json
+          hdiutil attach ancient-texts-mac.dmg -mountpoint /Volumes/at -nobrowse
+          cp -R "/Volumes/at/Ancient Texts.app" /Applications/
+          D="$HOME/Library/Application Support/Ancient Texts"
+          mkdir -p "$D"
+          gunzip -c latin-pack.db.gz > "$D/latin-pack.db"
+          V=$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])")
+          printf 'installed|pack|latin=%s\nsplit=1\nparagraphs=0\n' "$V" > "$D/settings-reader.properties"
+
+      - name: Run it and take screenshots
+        run: |
+          mkdir shots
+          "/Applications/Ancient Texts.app/Contents/MacOS/Ancient Texts" > shots/app-log.txt 2>&1 &
+          sleep 30
+          screencapture -x shots/1-home.png
+          open "ancienttexts://open?w=urn:cts:latinLit:phi0690.phi003.perseus-lat2&b=1&r=1"
+          sleep 10
+          screencapture -x shots/2-split.png
+          cp "$HOME/Library/Application Support/Ancient Texts/settings-reader.properties" shots/settings-reader.txt
+          pkill -f "Ancient Texts" || true
+
+      - name: Publish the screenshots
+        if: always()
+        run: |
+          if ! gh release view ci-screens -R "$R" >/dev/null 2>&1; then
+            gh release create ci-screens -R "$R" --prerelease --title "CI screenshots" --notes "Screenshots from the Mac smoke test." --target "${{ github.sha }}"
+          fi
+          gh release upload ci-screens -R "$R" shots/* --clobber
