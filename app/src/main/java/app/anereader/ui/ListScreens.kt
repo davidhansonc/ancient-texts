@@ -20,10 +20,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -126,12 +129,24 @@ fun HomeScreen(
     ScreenScaffold(
         title = "Ancient Texts",
         actions = {
-            IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, contentDescription = "AI search") }
+            // Two everyday buttons; the rest lives in the ⋮ menu so the title has room.
             IconButton(onClick = onChat) { Icon(AppIcons.Chat, contentDescription = "Chat, Search and Lexicon") }
             IconButton(onClick = onBookmarks) { Icon(AppIcons.Bookmark, contentDescription = "Bookmarks") }
-            IconButton(onClick = onSaved) { Icon(Icons.Filled.Star, contentDescription = "Saved translations") }
-            IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, contentDescription = "Settings") }
-            IconButton(onClick = onAbout) { Icon(Icons.Filled.Info, contentDescription = "About") }
+            Box {
+                var menu by remember { mutableStateOf(false) }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text("AI search") }, leadingIcon = { Icon(Icons.Filled.Search, null) },
+                        onClick = { menu = false; onSearch() })
+                    DropdownMenuItem(text = { Text("Saved translations") }, leadingIcon = { Icon(Icons.Filled.Star, null) },
+                        onClick = { menu = false; onSaved() })
+                    HorizontalDivider()
+                    DropdownMenuItem(text = { Text("Settings") }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
+                        onClick = { menu = false; onSettings() })
+                    DropdownMenuItem(text = { Text("About") }, leadingIcon = { Icon(Icons.Filled.Info, null) },
+                        onClick = { menu = false; onAbout() })
+                }
+            }
         },
     ) { padding ->
         if (groups == null) return@ScreenScaffold Loading(padding)
