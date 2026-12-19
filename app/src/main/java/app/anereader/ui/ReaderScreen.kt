@@ -790,37 +790,38 @@ private fun ParaBlock(
 }
 
 /**
- * Keeps two lists on the same passage, as in Global Bible Tools: whichever one you last dragged leads, and the
- * other is scrolled to the same item at the same fraction of its height.
+ * Keeps two lists on the same passage, as in Global Bible Tools: whichever one moves by itself (a drag, a fling,
+ * a mouse wheel or trackpad, the keyboard) leads, and the other is scrolled to the same item at the same fraction
+ * of its height. Moves this code makes are recognized by their position and not followed back.
  */
 @Composable
 private fun SyncScroll(a: androidx.compose.foundation.lazy.LazyListState, b: androidx.compose.foundation.lazy.LazyListState) {
-    val leader = remember(a, b) { mutableStateOf(a) }
     LaunchedEffect(a, b) {
-        launch { a.interactionSource.interactions.collect { if (it is androidx.compose.foundation.interaction.DragInteraction.Start) leader.value = a } }
-        launch { b.interactionSource.interactions.collect { if (it is androidx.compose.foundation.interaction.DragInteraction.Start) leader.value = b } }
-        launch { follow(a, b) { leader.value === a } }
-        launch { follow(b, a) { leader.value === b } }
+        val expected = HashMap<androidx.compose.foundation.lazy.LazyListState, Pair<Int, Int>>()
+        launch { follow(a, b, expected) }
+        launch { follow(b, a, expected) }
     }
 }
 
 private suspend fun follow(
     from: androidx.compose.foundation.lazy.LazyListState,
     to: androidx.compose.foundation.lazy.LazyListState,
-    leads: () -> Boolean,
+    expected: HashMap<androidx.compose.foundation.lazy.LazyListState, Pair<Int, Int>>,
 ) {
-    snapshotFlow { from.firstVisibleItemIndex to from.firstVisibleItemScrollOffset }.collect { (i, off) ->
-        if (!leads()) return@collect
+    snapshotFlow { from.firstVisibleItemIndex to from.firstVisibleItemScrollOffset }.collect { pos ->
+        // Our own move of this list: don't send it back.
+        if (expected[from] == pos) return@collect
+        expected.remove(from)
+        val (i, off) = pos
         val h = from.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: return@collect
         val frac = if (h > 0) off.toFloat() / h else 0f
-        val th = to.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size
+        var th = to.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size
         if (th == null) {
             to.scrollToItem(i)
-            val th2 = to.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: return@collect
-            to.scrollToItem(i, (frac * th2).toInt())
-        } else {
-            to.scrollToItem(i, (frac * th).toInt())
+            th = to.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: 0
         }
+        to.scrollToItem(i, (frac * th).toInt())
+        expected[to] = to.firstVisibleItemIndex to to.firstVisibleItemScrollOffset
     }
 }
 
