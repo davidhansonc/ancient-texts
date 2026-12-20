@@ -5,9 +5,9 @@ package app.anereader.data
  * (pipeline/db.py) published with a manifest.json on a GitHub release. Only installed packs are opened;
  * the reader sees them as one library (see [Library]).
  *
- * The ANE and world-religion packs are the libraries those apps' repositories already publish. The Greek and
- * Latin packs are built by .github/workflows/build-packs.yml (pipeline/packs/) on the ancient-texts repository's "pack-greek"
- * and "pack-latin" releases.
+ * All are published on this repository's releases: "pack-ane" and "pack-world" (with their lexicons) by
+ * build-ane-*.yml / build-world-*.yml (pipeline/ane, pipeline/world: the pipelines of the former ane-reader and
+ * world-religion-reader repositories), "pack-greek" and "pack-latin" by build-packs.yml (pipeline/packs/).
  *
  * Never reorder or reuse [index]: ids handed to the screens carry it (see [Library]).
  */
@@ -41,7 +41,7 @@ object Packs {
         blurb = "Hebrew Bible and its ancient versions (Septuagint, Vulgate, Peshitta, Targums), Dead Sea Scrolls, " +
             "rabbinic literature, Coptic, Sumerian and Akkadian cuneiform, with English where it is open.",
         dbName = "ane.db",
-        manifestUrl = "$GH/ane-reader/releases/download/library/manifest.json",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-ane/manifest.json",
         lexicon = "ane",
         sources = ANE_SOURCES,
     )
@@ -68,7 +68,7 @@ object Packs {
         blurb = "Qur'an and hadith, the Pali Canon and Chinese Āgamas, the Vedas, Gita and epics, the Avesta, " +
             "Sikh scriptures, the Chinese classics and the Latter-day Saint scriptures.",
         dbName = "wrr.db",
-        manifestUrl = "$GH/world-religion-reader/releases/download/library/manifest.json",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-world/manifest.json",
         lexicon = "world",
         sources = WORLD_SOURCES,
     )
@@ -84,13 +84,13 @@ object Packs {
             blurb = "BDB, Strong's, Jastrow, Payne Smith, LSJ, Middle Liddell, Lewis & Short, Abbott-Smith, Dodson, " +
                 "Crum's Coptic (via the Comprehensive Coptic Lexicon) and the ORACC glossaries.",
             dbName = "lexicon.db",
-            manifestUrl = "$GH/ane-reader/releases/download/library/lexicon-manifest.json",
+            manifestUrl = "$GH/ancient-texts/releases/download/pack-ane/lexicon-manifest.json",
         ),
         LexiconPack(
             key = "world", index = 2, name = "Arabic, Sanskrit, Pali, Chinese",
             blurb = "Lane, Monier-Williams, Macdonell, Apte, the PTS and Digital Pali dictionaries, CC-CEDICT and Unihan.",
             dbName = "lexicon-world.db",
-            manifestUrl = "$GH/world-religion-reader/releases/download/library/lexicon-manifest.json",
+            manifestUrl = "$GH/ancient-texts/releases/download/pack-world/lexicon-manifest.json",
         ),
         LexiconPack(
             key = "parsing", index = 3, name = "Word forms and parsing (Greek, Latin, Hebrew, Aramaic)",

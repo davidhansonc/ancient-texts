@@ -1,0 +1,104 @@
+# Builds ane.db from all the sources and publishes it (ane.db.gz + manifest.json)
+# to the "pack-ane" release, where the app looks for it.
+name: Build ANE library
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: [pipeline/ane/**, "!pipeline/ane/build_lexicon.py", "!pipeline/ane/fetch_lexica.sh", .github/workflows/build-ane-library.yml]
+  schedule:
+    - cron: "41 9 3 * *"      # monthly: the 3rd at 09:41 UTC
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Build only these sources (space-separated; empty = all)
+        type: string
+        default: ""
+      publish:
+        description: Publish to the "pack-ane" release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency: build-ane-library
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: pack-ane
+    defaults:
+      run:
+        working-directory: build
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stage the ane pipeline (it runs from a folder of its own, as in its old repository)
+        working-directory: .
+        run: mkdir -p build && cp -r pipeline/ane build/pipeline
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r pipeline/requirements.txt
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+
+      # Pages fetched from Sefaria and ETCSL are cached between runs (refreshed monthly).
+      - name: Restore download cache
+        uses: actions/cache@v4
+        with:
+          path: build/corpora/cache
+          key: ane-pages-${{ github.run_id }}
+          restore-keys: ane-pages-
+
+      - name: Fetch corpora
+        run: bash pipeline/fetch.sh
+
+      - name: Previous report
+        run: |
+          mkdir -p prev
+          gh release download "$TAG" --pattern build_report.json --dir prev || true
+
+      - name: Build database
+        run: |
+          mkdir -p dist
+          only="${{ inputs.only }}"
+          python pipeline/build_db.py --out dist/ane.db ${only:+--only $only}
+
+      - name: Upload report
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          retention-days: 1
+          name: build-report
+          path: build/pipeline/build_report.json
+
+      - name: Compare with the previous build
+        if: inputs.only == '' || inputs.only == null
+        run: python pipeline/check_report.py prev/build_report.json pipeline/build_report.json
+
+      - name: Compress and write manifest
+        run: |
+          gzip -6 -k dist/ane.db
+          python pipeline/make_manifest.py dist/ane.db dist/ane.db.gz \
+            --url "https://github.com/${{ github.repository }}/releases/download/$TAG/ane.db.gz" \
+            --out dist/manifest.json
+
+      - name: Publish to the "pack-ane" release
+        if: github.event_name != 'workflow_dispatch' || inputs.publish
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "ANE library" --latest=false --target "${{ github.sha }}" \
+              --notes "Text database used by the app. Updated automatically by the Build library workflow." || true
+          fi
+          gh release upload "$TAG" dist/ane.db.gz pipeline/build_report.json --clobber
+          # Manifest last, so the app never sees it pointing at a file still uploading.
+          gh release upload "$TAG" dist/manifest.json --clobber
