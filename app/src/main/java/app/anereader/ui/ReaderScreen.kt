@@ -62,6 +62,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -117,7 +120,34 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The tapped passage, for the passage sheet (translate, copy, delete). */
-private data class PassageTarget(val row: AlignedRow)
+private data class PassageTarget(val row: AlignedRow, val section: Section)
+
+/** One chapter (book) of the continuous reading list, with what the reader needs of it. */
+private class Section(
+    val ctx: BookContext,
+    val byVersion: Map<Long, List<Passage>>,
+    val rows: List<AlignedRow>,
+    val mine: List<SavedTranslation>,
+    val marked: Set<String>,
+) {
+    val mineByRef: Map<String, Map<Target, SavedTranslation>> = mine.groupBy { it.ref }.mapValues { (_, l) -> l.associateBy { it.target } }
+}
+
+/** A list item: a chapter heading ([unit] null) or a passage / paragraph of [section]. */
+private class ReaderItem(val section: Section, val unit: ReadUnit?) {
+    val key: String = section.ctx.book.id.toString() + ":" + (unit?.start?.toString() ?: "h")
+}
+
+/** The chapter's name where one chapter runs into the next. */
+@Composable
+private fun ChapterHeading(label: String, first: Boolean) {
+    Text(
+        label,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth().padding(top = if (first) 4.dp else 28.dp, bottom = 10.dp),
+    )
+}
 
 /** A chapter translation waiting for confirmation. */
 private data class ChapterAsk(val target: Target, val missing: Int, val total: Int)
@@ -136,7 +166,11 @@ fun ReaderScreen(
 ) {
     val prefs = vm.prefs
     val store = vm.translations
-    val ctx = rememberQuery(library, bookId) { library.bookContext(bookId) }
+    val openCtx = rememberQuery(library, bookId) { library.bookContext(bookId) }
+    // The chapter on screen: reading runs on from chapter to chapter, and the title and menu follow it.
+    var currentId by remember(bookId) { mutableStateOf(bookId) }
+    val currentCtx = rememberQuery(library, currentId) { library.bookContext(currentId) }
+    val ctx = currentCtx?.takeIf { it.book.id == currentId } ?: openCtx
     var fontSize by remember { mutableFloatStateOf(prefs.fontSize) }
     var secondSize by remember { mutableFloatStateOf(prefs.secondFontSize) }
     var showSizes by remember { mutableStateOf(false) }
@@ -188,9 +222,9 @@ fun ReaderScreen(
             if (showGoTo) GoToDialog(library, onOpen = { showGoTo = false; vm.pendingLink = it.toLink() }, onDismiss = { showGoTo = false })
         },
     ) { padding ->
-        if (ctx == null) return@ScreenScaffold Loading(padding)
-        ReaderBody(library, vm, ctx, title, fontSize, secondSize, padding, showLayers, { showLayers = it }, onOpenSettings, onGoToBook,
-            onOpenChat, onOpenReference, paragraphs, split, numbers)
+        if (openCtx == null) return@ScreenScaffold Loading(padding)
+        ReaderBody(library, vm, openCtx, fontSize, secondSize, padding, showLayers, { showLayers = it }, onOpenSettings,
+            onOpenChat, onOpenReference, paragraphs, split, numbers, onCurrent = { currentId = it })
     }
 }
 
@@ -274,30 +308,27 @@ private fun ReaderMenu(
 private fun ReaderBody(
     library: Library,
     vm: LibraryViewModel,
-    ctx: BookContext,
-    title: String,
+    openCtx: BookContext,
     fontSize: Float,
     secondSize: Float,
     padding: PaddingValues,
     showLayers: Boolean,
     setShowLayers: (Boolean) -> Unit,
     onOpenSettings: () -> Unit,
-    onGoToBook: (Long) -> Unit,
     onOpenChat: () -> Unit,
     onOpenReference: () -> Unit,
     paragraphs: Boolean,
     split: Boolean,
     numbers: Boolean,
+    onCurrent: (Long) -> Unit,
 ) {
     val prefs = vm.prefs
     val store = vm.translations
-    val workKey = ctx.work.key
-    val bookRef = ctx.book.ref
-    val versions = ctx.versions
+    val bookmarks = vm.bookmarks
+    val workKey = openCtx.work.key
+    val versions = openCtx.versions
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
-
-    LaunchedEffect(ctx.book.id) { prefs.saveLastRead(workKey, bookRef, title) }
 
     // Which versions to show, remembered for every work that has the same set of versions.
     val layerScope = remember(versions) { versions.map { it.key }.sorted().joinToString(",") }
@@ -316,31 +347,105 @@ private fun ReaderBody(
         ?: primary
     // Load the source too when it isn't shown, so translating never depends on the display.
     val loadIds = (shown + listOfNotNull(sourceVersion)).map { it.id }.distinct()
-    val byVersion = rememberQuery(library, ctx.book.id, loadIds) {
-        library.passages(ctx.book.id, loadIds)
-    }
-    val mine by produceState<List<SavedTranslation>>(emptyList(), workKey, bookRef, store.revision) {
-        value = store.forBook(workKey, bookRef)
-    }
-    if (byVersion == null || primary == null || sourceVersion == null) return Loading(padding)
+    val shownIds = shown.map { it.id }
 
-    val rows = remember(byVersion, shown) { align(shown.map { it.id }, byVersion) }
-    val mineByRef = remember(mine) { mine.groupBy { it.ref }.mapValues { (_, l) -> l.associateBy { it.target } } }
-
-    val chapterSource = remember(byVersion, sourceVersion) { byVersion[sourceVersion.id] }
-
-    val bookmarks = vm.bookmarks
-    val marked by produceState<Set<String>>(emptySet(), workKey, bookRef, bookmarks.revision) {
-        value = bookmarks.refs(workKey, bookRef)
+    // Continuous reading: the chapters (books) loaded around the one opened, in order. The neighbours are
+    // added as the reader nears either end of the list, so scrolling runs on from chapter to chapter.
+    val books = remember(openCtx.book.id) { mutableStateListOf(openCtx.book.id) }
+    val sections by produceState<List<Section>?>(null, books.toList(), loadIds, shownIds, store.revision, bookmarks.revision) {
+        value = books.toList().mapNotNull { id ->
+            val c = (if (id == openCtx.book.id) openCtx else withContext(Dispatchers.IO) { library.bookContext(id) })
+                ?: return@mapNotNull null
+            val bv = withContext(Dispatchers.IO) { library.passages(id, loadIds) }
+            Section(c, bv, align(shownIds, bv), store.forBook(workKey, c.book.ref), bookmarks.refs(workKey, c.book.ref))
+        }
     }
-    fun toggleBookmark(row: AlignedRow, add: Boolean = row.ref !in marked) {
+    val secs = sections
+    if (secs == null || secs.isEmpty() || primary == null || sourceVersion == null) return Loading(padding)
+
+    // What the list shows: a heading per chapter, then its passages (verse layout) or paragraphs.
+    val items = remember(secs, paragraphs, primary.id) {
+        val out = ArrayList<ReaderItem>()
+        secs.forEach { s ->
+            if (s.ctx.work.bookCount > 1) out.add(ReaderItem(s, null))
+            val units = if (paragraphs) paragraphsOf(s.rows, primary.id) else s.rows.mapIndexed { i, r -> ReadUnit(listOf(r), i) }
+            units.forEach { out.add(ReaderItem(s, it)) }
+        }
+        out
+    }
+
+    val listState = rememberLazyListState()
+    val lowerState = rememberLazyListState()
+    // Where the reader is (chapter, passage ref): restored after a change of layout, saved as the reading position.
+    var anchor by remember(openCtx.book.id) { mutableStateOf(openCtx.book.id to prefs.position(workKey, openCtx.book.ref)) }
+    val layoutKey = "$paragraphs|$shownIds"
+    var placedFor by remember(openCtx.book.id) { mutableStateOf<String?>(null) }
+    LaunchedEffect(items, layoutKey) {
+        if (placedFor == layoutKey) return@LaunchedEffect
+        val (book, ref) = anchor
+        val i = items.indexOfFirst { it.section.ctx.book.id == book && it.unit?.rows?.any { r -> r.ref == ref } == true }
+            .takeIf { it >= 0 } ?: items.indexOfFirst { it.section.ctx.book.id == book }.coerceAtLeast(0)
+        listState.scrollToItem(i)
+        lowerState.scrollToItem(i)
+        placedFor = layoutKey
+    }
+    val placed = placedFor == layoutKey
+
+    val itemsNow by androidx.compose.runtime.rememberUpdatedState(items)
+    fun visibleItem(): ReaderItem? {
+        val i = listState.firstVisibleItemIndex
+        return itemsNow.getOrNull(i)?.takeIf { it.unit != null } ?: itemsNow.getOrNull(i + 1)
+    }
+    val currentBook by remember { derivedStateOf { itemsNow.getOrNull(listState.firstVisibleItemIndex)?.section?.ctx?.book?.id } }
+    val cur = secs.firstOrNull { it.ctx.book.id == currentBook } ?: secs.firstOrNull { it.ctx.book.id == openCtx.book.id } ?: secs.first()
+    val ctx = cur.ctx
+    val bookRef = ctx.book.ref
+    val title = if (ctx.work.bookCount > 1) "${ctx.work.title} · ${ctx.book.label}" else ctx.work.title
+    LaunchedEffect(ctx.book.id) {
+        onCurrent(ctx.book.id)
+        prefs.saveLastRead(workKey, bookRef, title)
+    }
+    LaunchedEffect(listState, placed) {
+        if (!placed) return@LaunchedEffect
+        snapshotFlow { listState.firstVisibleItemIndex }
+            .distinctUntilChanged()
+            .collect {
+                val it2 = visibleItem() ?: return@collect
+                val r = it2.unit?.rows?.firstOrNull() ?: return@collect
+                val c = it2.section.ctx
+                anchor = c.book.id to r.ref
+                prefs.savePosition(workKey, c.book.ref, r.ref)
+                vm.readingSpot = ReadingSpot(workKey, c.work.title, c.book.ref, c.book.label, r.ref)
+            }
+    }
+    // Load the previous / next chapter when the reader nears the top / end of what is loaded.
+    val nearTop by remember { derivedStateOf { listState.firstVisibleItemIndex < 4 } }
+    val nearEnd by remember {
+        derivedStateOf {
+            val l = listState.layoutInfo
+            (l.visibleItemsInfo.lastOrNull()?.index ?: 0) >= l.totalItemsCount - 5
+        }
+    }
+    LaunchedEffect(nearTop, secs, placed) {
+        if (placed && nearTop) secs.first().ctx.prevBookId?.let { if (it !in books) books.add(0, it) }
+    }
+    LaunchedEffect(nearEnd, secs, placed) {
+        if (placed && nearEnd) secs.last().ctx.nextBookId?.let { if (it !in books) books.add(it) }
+    }
+
+    val rows = cur.rows
+    val mineByRef = cur.mineByRef
+    val chapterSource = cur.byVersion[sourceVersion.id]
+    fun visibleRowIndex(): Int = visibleItem()?.takeIf { it.section === cur }?.unit?.start ?: 0
+
+    fun toggleBookmark(s: Section, row: AlignedRow, add: Boolean = row.ref !in s.marked) {
         scope.launch {
             if (add) {
                 val snippet = (row.cells[primary.id] ?: row.cells.values.firstOrNull())?.text.orEmpty()
-                bookmarks.add(Bookmark(workKey, bookRef, row.ref, ctx.work.title, ctx.book.label, snippet, "",
+                bookmarks.add(Bookmark(workKey, s.ctx.book.ref, row.ref, s.ctx.work.title, s.ctx.book.label, snippet, "",
                     System.currentTimeMillis()))
             } else {
-                bookmarks.remove(workKey, bookRef, row.ref)
+                bookmarks.remove(workKey, s.ctx.book.ref, row.ref)
             }
         }
     }
@@ -350,44 +455,22 @@ private fun ReaderBody(
     var ask by remember { mutableStateOf<ChapterAsk?>(null) }
     var deleteAsk by remember { mutableStateOf<Target?>(null) }
 
-    // What one list item shows: a passage (verse layout) or a paragraph of passages (paragraph layout).
-    val units = remember(rows, paragraphs, primary.id) {
-        if (paragraphs) paragraphsOf(rows, primary.id) else rows.mapIndexed { i, r -> ReadUnit(listOf(r), i) }
-    }
-    // Restore the saved position by passage ref (row ids change between library versions).
-    val startIndex = remember(units) {
-        prefs.position(workKey, bookRef)?.let { ref -> units.indexOfFirst { u -> u.rows.any { it.ref == ref } }.takeIf { it >= 0 } } ?: 0
-    }
-    val listState = key(units) { rememberLazyListState(initialFirstVisibleItemIndex = startIndex) }
-    val lowerState = key(units) { rememberLazyListState(initialFirstVisibleItemIndex = startIndex) }
-    fun visibleRowIndex(): Int = units.getOrNull(listState.firstVisibleItemIndex)?.start ?: 0
-    LaunchedEffect(listState, units) {
-        snapshotFlow { listState.firstVisibleItemIndex }
-            .distinctUntilChanged()
-            .collect { i ->
-                units.getOrNull(i)?.rows?.firstOrNull()?.let {
-                    prefs.savePosition(workKey, bookRef, it.ref)
-                    vm.readingSpot = ReadingSpot(workKey, ctx.work.title, bookRef, ctx.book.label, it.ref)
-                }
-            }
-    }
-
-    fun aids(): List<Pair<String, Map<String, String>>> =
+    fun aids(s: Section): List<Pair<String, Map<String, String>>> =
         shown.filter { it != sourceVersion && (it.isEnglish || it.kind == "ancient") }
-            .mapNotNull { v -> byVersion[v.id]?.let { ps -> v.label to ps.associate { it.ref to it.text } } }
+            .mapNotNull { v -> s.byVersion[v.id]?.let { ps -> v.label to ps.associate { it.ref to it.text } } }
 
-    fun job(target: Target, passages: List<Pair<String, String>>) = TranslationJob(
-        workKey = workKey, workTitle = ctx.work.title, bookRef = bookRef, bookLabel = ctx.book.label,
-        source = sourceVersion, passages = passages, aids = aids(), target = target,
+    fun job(s: Section, target: Target, passages: List<Pair<String, String>>) = TranslationJob(
+        workKey = workKey, workTitle = s.ctx.work.title, bookRef = s.ctx.book.ref, bookLabel = s.ctx.book.label,
+        source = sourceVersion, passages = passages, aids = aids(s), target = target,
     )
 
-    // Requests from the overflow menu.
+    // Requests from the overflow menu: about the chapter on screen.
     val request by chapterRequests
     LaunchedEffect(request) {
         val (action, code) = request ?: return@LaunchedEffect
         chapterRequests.value = null
         if (action == "bookmark") {
-            rows.getOrNull(visibleRowIndex())?.let { toggleBookmark(it, add = true) }
+            visibleItem()?.let { v -> v.unit?.rows?.firstOrNull()?.let { toggleBookmark(v.section, it, add = true) } }
             return@LaunchedEffect
         }
         val target = Target.of(code) ?: return@LaunchedEffect
@@ -400,18 +483,19 @@ private fun ReaderBody(
         }
     }
 
+    fun refRequest(text: String) = ReferenceRequest(
+        query = text,
+        context = contextAround(rows, primary.id, text, visibleRowIndex()),
+        source = title,
+        language = guessLanguage(text, shown),
+    )
     val onSelectionAi = { action: AiAction, text: String ->
         // Parse: the parsing download answers without AI when it knows every word (up to three) of the selection.
         val words = Parsing.words(text, max = 4)
         val known = action == AiAction.Parse && words.size in 1..3 &&
             vm.lexicon?.parse(text)?.size == words.size
         if (known) {
-            vm.pendingReference = ReferenceRequest(
-                query = text,
-                context = contextAround(rows, primary.id, text, visibleRowIndex()),
-                source = title,
-                language = guessLanguage(text, shown),
-            )
+            vm.pendingReference = refRequest(text)
             onOpenReference()
         } else {
             aiTarget = AiTarget(
@@ -424,12 +508,7 @@ private fun ReaderBody(
         }
     }
     val onSelectionReference = { text: String ->
-        vm.pendingReference = ReferenceRequest(
-            query = text,
-            context = contextAround(rows, primary.id, text, visibleRowIndex()),
-            source = title,
-            language = guessLanguage(text, shown),
-        )
+        vm.pendingReference = refRequest(text)
         onOpenReference()
     }
 
@@ -448,9 +527,6 @@ private fun ReaderBody(
             }
         }
         ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference) {
-            val mineFor: (AlignedRow) -> Map<Target, SavedTranslation> =
-                { r -> if (showMine) mineByRef[r.ref].orEmpty() else emptyMap() }
-            val noMine: (AlignedRow) -> Map<Target, SavedTranslation> = { emptyMap() }
             val listPadding = { bottom: Boolean ->
                 PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp,
                     bottom = (if (bottom) padding.calculateBottomPadding() else 0.dp) + 24.dp)
@@ -461,14 +537,23 @@ private fun ReaderBody(
                 // context-menu area of its own, so a weight given to it never reaches the Row or Column.
                 androidx.compose.foundation.layout.Box(modifier) { SelectionContainer(Modifier.fillMaxSize()) {
                     LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = listPadding(bottom)) {
-                        itemsIndexed(units, key = { i, u -> "$i:${u.rows.first().ref}" }) { _, u ->
+                        items(items, key = { it.key }) { item ->
+                            val s = item.section
+                            val u = item.unit
+                            if (u == null) {
+                                ChapterHeading(s.ctx.book.label, first = s === secs.first())
+                                return@items
+                            }
+                            val mineFor: (AlignedRow) -> Map<Target, SavedTranslation> =
+                                { r -> if (showMine) s.mineByRef[r.ref].orEmpty() else emptyMap() }
+                            val noMine: (AlignedRow) -> Map<Target, SavedTranslation> = { emptyMap() }
                             // Single view: everything in one list. Split: the main text above; the rest below.
                             val main = if (!split || upper) primary else null
                             val others = if (!split) parallel else if (upper) emptyList() else parallel
                             val withMine = !split || !upper
                             if (paragraphs) {
-                                ParaBlock(u, main, others, if (withMine) mineFor else noMine, fontSize, secondSize, marked, numbers,
-                                    onRef = { r -> passageTarget = PassageTarget(r) })
+                                ParaBlock(u, main, others, if (withMine) mineFor else noMine, fontSize, secondSize,
+                                    s.marked, numbers, onRef = { r -> passageTarget = PassageTarget(r, s) })
                             } else {
                                 val row = u.rows.first()
                                 RowBlock(
@@ -478,15 +563,12 @@ private fun ReaderBody(
                                     mine = if (withMine) mineFor(row) else emptyMap(),
                                     fontSize = fontSize,
                                     secondSize = secondSize,
-                                    bookmarked = row.ref in marked,
-                                    onRef = { passageTarget = PassageTarget(row) },
+                                    bookmarked = row.ref in s.marked,
+                                    onRef = { passageTarget = PassageTarget(row, s) },
                                 )
                             }
                         }
-                        item {
-                            if (!split || !upper) BookFooter(ctx.prevBookId, ctx.nextBookId, onGoToBook)
-                            else Spacer(Modifier.heightIn(min = 120.dp))
-                        }
+                        item(key = "end") { Spacer(Modifier.heightIn(min = 120.dp)) }
                     }
                 } }
             }
@@ -540,6 +622,11 @@ private fun ReaderBody(
     }
 
     passageTarget?.let { t ->
+        val s = t.section
+        val ctx = s.ctx
+        val bookRef = ctx.book.ref
+        val mineByRef = s.mineByRef
+        val chapterSource = s.byVersion[sourceVersion.id]
         val xrefs = rememberQuery(library, ctx.book.id, t.row.ref) { library.crossRefs(ctx.book.id, t.row.ref) }
         PassageSheet(
             row = t.row,
@@ -556,7 +643,7 @@ private fun ReaderBody(
             sourceText = t.row.cells[sourceVersion.id]?.text ?: chapterSource?.firstOrNull { it.ref == t.row.ref }?.text,
             hasKey = vm.ai.hasKey,
             onTranslate = { target, text ->
-                val j = job(target, listOf(t.row.ref to text))
+                val j = job(s, target, listOf(t.row.ref to text))
                 AiClient(vm.ai.apiKey, vm.ai.model).translate(
                     TranslateRequest("${j.workTitle}, ${j.bookLabel}", j.source.languageName, j.source.label,
                         j.passages, j.aids, target, vm.ai.divineName),
@@ -581,8 +668,8 @@ private fun ReaderBody(
             onCopy = { text ->
                 clipboard.setText(AnnotatedString(text))
             },
-            bookmarked = t.row.ref in marked,
-            onToggleBookmark = { toggleBookmark(t.row) },
+            bookmarked = t.row.ref in s.marked,
+            onToggleBookmark = { toggleBookmark(s, t.row) },
             onOpenSettings = { passageTarget = null; onOpenSettings() },
             onDismiss = { passageTarget = null },
         )
@@ -618,13 +705,13 @@ private fun ReaderBody(
                 } else if (a.missing > 0) {
                     TextButton(onClick = {
                         ask = null
-                        vm.translator.start(job(a.target,
+                        vm.translator.start(job(cur, a.target,
                             src.filter { mineByRef[it.ref]?.get(a.target) == null }.map { it.ref to it.text }))
                     }) { Text(if (a.missing < a.total) "Translate ${a.missing} missing" else "Translate") }
                 } else {
                     TextButton(onClick = {
                         ask = null
-                        vm.translator.start(job(a.target, src.map { it.ref to it.text }))
+                        vm.translator.start(job(cur, a.target, src.map { it.ref to it.text }))
                     }) { Text("Translate again") }
                 }
             },
@@ -632,7 +719,7 @@ private fun ReaderBody(
                 if (vm.ai.hasKey && a.missing in 1 until a.total) {
                     TextButton(onClick = {
                         ask = null
-                        vm.translator.start(job(a.target, src.map { it.ref to it.text }))
+                        vm.translator.start(job(cur, a.target, src.map { it.ref to it.text }))
                     }) { Text("Redo all") }
                 }
                 TextButton(onClick = { ask = null }) { Text("Cancel") }
@@ -641,7 +728,7 @@ private fun ReaderBody(
     }
 
     deleteAsk?.let { t ->
-        val n = mine.count { it.target == t }
+        val n = cur.mine.count { it.target == t }
         AlertDialog(
             onDismissRequest = { deleteAsk = null },
             title = { Text("Delete your ${t.label} translation?") },
