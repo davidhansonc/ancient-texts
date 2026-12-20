@@ -46,6 +46,13 @@ class Lexicon(private val dbs: List<LexiconDb>) {
     fun searchEnglish(q: String, languages: Set<String> = emptySet(), limit: Int = 80): List<LexEntry> =
         dbs.flatMap { it.searchEnglish(q, languages, limit) }.take(limit)
 
+    /**
+     * Paragraph ends (verse refs) in one chapter of [work], from the parsing download (the Hebrew Bible's
+     * Masoretic paragraphs, for every version of a Bible book), or null where it has none for this work.
+     */
+    fun paraEnds(work: String, book: String?): Set<String>? =
+        dbs.firstOrNull { it.hasParse }?.paraEnds(work, book ?: "")
+
     /** True when the parsing download is installed. */
     val canParse: Boolean get() = dbs.any { it.hasParse }
 
@@ -122,6 +129,16 @@ class LexiconDb private constructor(private val db: SqlDb, index: Int) {
     val hasParse: Boolean = db.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'parse_forms'") { true }.isNotEmpty()
     private val parseCodes: Map<Int, String> by lazy { db.query("SELECT id, code FROM parse_codes") { it.getInt(0) to it.getString(1) }.toMap() }
     private val parseDials: Map<Int, String> by lazy { db.query("SELECT id, dial FROM parse_dial") { it.getInt(0) to it.getString(1) }.toMap() }
+
+    private val hasParaBreaks: Boolean =
+        db.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'para_breaks'") { true }.isNotEmpty()
+
+    fun paraEnds(work: String, book: String): Set<String>? {
+        if (!hasParaBreaks) return null
+        val any = db.query("SELECT 1 FROM para_breaks WHERE work = ? LIMIT 1", arrayOf(work)) { true }.isNotEmpty()
+        if (!any) return null
+        return db.query("SELECT ref FROM para_breaks WHERE work = ? AND book = ?", arrayOf(work, book)) { it.getString(0) }.toSet()
+    }
 
     fun parse(word: String): WordParse? {
         if (!hasParse) return null

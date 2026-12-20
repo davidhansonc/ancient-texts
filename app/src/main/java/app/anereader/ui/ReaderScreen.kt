@@ -236,12 +236,16 @@ private class Section(
     val rows: List<AlignedRow>,
     val mine: List<SavedTranslation>,
     val marked: Set<String>,
+    /** Verse refs after which a paragraph ends (Hebrew Bible marks), or null: no data for this work. */
+    val paraEnds: Set<String>?,
 ) {
     val mineByRef: Map<String, Map<Target, SavedTranslation>> = mine.groupBy { it.ref }.mapValues { (_, l) -> l.associateBy { it.target } }
 }
 
 /** A list item: a chapter heading ([unit] null) or a passage / paragraph of [section]. */
-private class ReaderItem(val section: Section, val unit: ReadUnit?) {
+private class ReaderItem(val section: Section, val unit: ReadUnit?, private val owners: Map<AlignedRow, Section>? = null) {
+    /** The chapter a row of this item belongs to (a paragraph may run across chapters). */
+    fun sectionOf(r: AlignedRow): Section = owners?.get(r) ?: section
     val key: String = section.ctx.book.id.toString() + ":" + (unit?.start?.toString() ?: "h")
 }
 
@@ -520,12 +524,13 @@ private fun ReaderBody(
     // Continuous reading: the chapters (books) loaded around the one opened, in order. The neighbours are
     // added as the reader nears either end of the list, so scrolling runs on from chapter to chapter.
     val books = remember(openCtx.book.id) { mutableStateListOf(openCtx.book.id) }
-    val sections by produceState<List<Section>?>(null, books.toList(), loadIds, shownIds, store.revision, bookmarks.revision) {
+    val sections by produceState<List<Section>?>(null, books.toList(), loadIds, shownIds, store.revision, bookmarks.revision, vm.lexicon) {
         value = books.toList().mapNotNull { id ->
             val c = (if (id == openCtx.book.id) openCtx else withContext(Dispatchers.IO) { library.bookContext(id) })
                 ?: return@mapNotNull null
             val bv = withContext(Dispatchers.IO) { library.passages(id, loadIds) }
-            Section(c, bv, align(shownIds, bv), store.forBook(workKey, c.book.ref), bookmarks.refs(workKey, c.book.ref))
+            val ends = withContext(Dispatchers.IO) { runCatching { vm.lexicon?.paraEnds(workKey, c.book.ref) }.getOrNull() }
+            Section(c, bv, align(shownIds, bv), store.forBook(workKey, c.book.ref), bookmarks.refs(workKey, c.book.ref), ends)
         }
     }
     val secs = sections
@@ -534,9 +539,25 @@ private fun ReaderBody(
     // What the list shows: a heading per chapter, then its passages (verse layout) or paragraphs.
     val items = remember(secs, paragraphs, primary.id, breaks) {
         val out = ArrayList<ReaderItem>()
+        if (paragraphs && !breaks) {
+            // No chapter headings: the paragraphs run on across chapters, and a chapter starts a new paragraph only
+            // where the thought breaks (a paragraph mark, or else the end of a sentence).
+            val owner = java.util.IdentityHashMap<AlignedRow, Section>()
+            secs.forEach { s -> s.rows.forEach { owner[it] = s } }
+            val all = secs.flatMap { it.rows }
+            paragraphsOf(all, primary.id,
+                ends = { r -> owner[r]?.paraEnds?.let { r.ref in it } },
+                boundary = { a, b -> owner[a] !== owner[b] },
+            ).forEach { u ->
+                val s = owner[u.rows.first()]!!
+                out.add(ReaderItem(s, ReadUnit(u.rows, s.rows.indexOfFirst { it === u.rows.first() }), owner))
+            }
+            return@remember out
+        }
         secs.forEach { s ->
             if (breaks && s.ctx.work.bookCount > 1) out.add(ReaderItem(s, null))
-            val units = if (paragraphs) paragraphsOf(s.rows, primary.id) else s.rows.mapIndexed { i, r -> ReadUnit(listOf(r), i) }
+            val units = if (paragraphs) paragraphsOf(s.rows, primary.id, ends = s.paraEnds?.let { e -> { r: AlignedRow -> r.ref in e } })
+                else s.rows.mapIndexed { i, r -> ReadUnit(listOf(r), i) }
             units.forEach { out.add(ReaderItem(s, it)) }
         }
         out
@@ -734,7 +755,7 @@ private fun ReaderBody(
                                 return@items
                             }
                             val mineFor: (AlignedRow) -> Map<Target, SavedTranslation> =
-                                { r -> if (showMine) s.mineByRef[r.ref].orEmpty() else emptyMap() }
+                                { r -> if (showMine) item.sectionOf(r).mineByRef[r.ref].orEmpty() else emptyMap() }
                             val noMine: (AlignedRow) -> Map<Target, SavedTranslation> = { emptyMap() }
                             // Single view: everything in one list. Split: the main text above; the rest below.
                             val main = if (!split || upper) primary else null
@@ -742,7 +763,8 @@ private fun ReaderBody(
                             val withMine = !split || !upper
                             if (paragraphs) {
                                 ParaBlock(u, main, others, if (withMine) mineFor else noMine, fontSize, secondSize,
-                                    s.marked, numbers, onRef = { r -> passageTarget = PassageTarget(r, s) })
+                                    { r -> r.ref in item.sectionOf(r).marked }, numbers,
+                                    onRef = { r -> passageTarget = PassageTarget(r, item.sectionOf(r)) })
                             } else {
                                 val row = u.rows.first()
                                 RowBlock(
@@ -1039,11 +1061,18 @@ internal class ReadUnit(val rows: List<AlignedRow>, val start: Int)
 private val SENTENCE_END = Regex("""[.;·;?!׃।॥。？！۔:\u0589\u0703\u0704]['"’”»)\]]*\s*$""")
 
 /**
- * Passages grouped into paragraphs for the paragraph layout. The libraries rarely mark paragraphs, so: a new
+ * Passages grouped into paragraphs for the paragraph layout. Where the text's paragraphs are known ([ends]: the
+ * Hebrew Bible's marks) a paragraph ends there, and only very long ones are cut at a sentence end. Otherwise: a new
  * paragraph where the citation's upper level changes (1.9 -> 2.1), else after about 600 characters at the end of a
- * sentence (by the main version's text), and at the latest after about 1,400.
+ * sentence (by the main version's text), and at the latest after about 1,400. Where [boundary] says two rows are in
+ * different chapters, a new paragraph starts only at a paragraph mark (or, without marks, a sentence end).
  */
-internal fun paragraphsOf(rows: List<AlignedRow>, mainId: Long): List<ReadUnit> {
+internal fun paragraphsOf(
+    rows: List<AlignedRow>,
+    mainId: Long,
+    ends: ((AlignedRow) -> Boolean?)? = null,
+    boundary: ((AlignedRow, AlignedRow) -> Boolean)? = null,
+): List<ReadUnit> {
     val out = ArrayList<ReadUnit>()
     var cur = ArrayList<AlignedRow>()
     var start = 0
@@ -1053,9 +1082,15 @@ internal fun paragraphsOf(rows: List<AlignedRow>, mainId: Long): List<ReadUnit> 
     rows.forEachIndexed { i, r ->
         val text = (r.cells[mainId] ?: r.cells.values.firstOrNull())?.text.orEmpty()
         if (cur.isNotEmpty()) {
-            val newSection = upper(r.ref) != upper(cur.last().ref)
-            val longEnough = len >= 600 && SENTENCE_END.containsMatchIn(lastText)
-            if (newSection || longEnough || len >= 1400) {
+            val prev = cur.last()
+            val sentence = SENTENCE_END.containsMatchIn(lastText)
+            val mark = ends?.invoke(prev)
+            val brk = when {
+                boundary?.invoke(prev, r) == true -> mark ?: sentence
+                mark != null -> mark || (len >= 2400 && sentence) || len >= 3600
+                else -> upper(r.ref) != upper(prev.ref) || (len >= 600 && sentence) || len >= 1400
+            }
+            if (brk) {
                 out.add(ReadUnit(cur, start))
                 cur = ArrayList(); start = i; len = 0
             }
@@ -1077,7 +1112,7 @@ private fun ParaBlock(
     mine: (AlignedRow) -> Map<Target, SavedTranslation>,
     fontSize: Float,
     secondSize: Float,
-    marked: Set<String>,
+    isMarked: (AlignedRow) -> Boolean,
     numbers: Boolean,
     onRef: (AlignedRow) -> Unit,
 ) {
@@ -1098,8 +1133,8 @@ private fun ParaBlock(
                 withLink(LinkAnnotation.Clickable("ref:${r.ref}") { onRef(r) }) {
                     withStyle(SpanStyle(fontSize = (size * 0.6f).sp, color = numColor, baselineShift = BaselineShift.Superscript,
                         fontFamily = FontFamily.Default,
-                        fontWeight = if (r.ref in marked) FontWeight.Bold else FontWeight.Normal)) {
-                        append(if (r.ref in marked) "•$num" else num)
+                        fontWeight = if (isMarked(r)) FontWeight.Bold else FontWeight.Normal)) {
+                        append(if (isMarked(r)) "•$num" else num)
                     }
                 }
                 append("\u2009")

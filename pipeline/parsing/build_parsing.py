@@ -22,6 +22,7 @@ Tables:
                                     R gerund); heb: the OSHB morph code (e.g. HC/Td/Ncbsa)
   parse_dial (id, dial)             dialect note (Greek), 0 = none
   parse_forms (lang, form, n, a)    a = "lemma.code.dial,...", most likely first
+  para_breaks (work, book, ref, kind)  Hebrew Bible paragraph marks: a paragraph ends after this verse (p / s)
   meta (key, value)
 """
 from __future__ import annotations
@@ -53,6 +54,8 @@ class Out:
             CREATE TABLE parse_dial (id INTEGER PRIMARY KEY, dial TEXT NOT NULL);
             CREATE TABLE parse_forms (lang TEXT NOT NULL, form TEXT NOT NULL, n INTEGER NOT NULL, a TEXT NOT NULL,
                 PRIMARY KEY (lang, form)) WITHOUT ROWID;
+            CREATE TABLE para_breaks (work TEXT NOT NULL, book TEXT NOT NULL, ref TEXT NOT NULL, kind TEXT NOT NULL,
+                PRIMARY KEY (work, book, ref)) WITHOUT ROWID;
             CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
         """)
         self.lemmas: dict[tuple[str, str | None], int] = {}
@@ -264,6 +267,30 @@ def add_hebrew(out: Out, morphhb: Path, hebrew_lexicon: Path):
         out.forms(lang, rows)
 
 
+OSIS_USFM = dict(zip(
+    "Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer "
+    "Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal".split(),
+    "GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER "
+    "LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL".split()))
+
+
+def add_paragraphs(out: Out, morphhb: Path):
+    """The Masoretic paragraph marks (petuchah פ, setumah ס) after a verse: the Hebrew Bible's paragraphs, for the
+    reader's paragraph layout of every version of a Bible book (work bible.<USFM id>, book = chapter, ref = verse)."""
+    rows = []
+    for f in sorted((morphhb / "wlc").glob("*.xml")):
+        for v in etree.parse(str(f)).iter(OSIS + "verse"):
+            kinds = [s.get("type") for s in v.iter(OSIS + "seg") if s.get("type") in ("x-pe", "x-samekh")]
+            if not kinds: continue
+            book, ch, vs = (v.get("osisID") or "..").split(".")[:3]
+            usfm = OSIS_USFM.get(book)
+            if usfm:
+                rows.append((f"bible.{usfm}", ch, vs, "p" if kinds[-1] == "x-pe" else "s"))
+    out.db.executemany("INSERT OR REPLACE INTO para_breaks VALUES (?,?,?,?)", rows)
+    out.counts["para_breaks"] = len(rows)
+    print(f"  Hebrew Bible paragraphs: {len(rows)} marks", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
@@ -279,7 +306,9 @@ def main():
     out = Out(a.out)
     if a.greek: add_greek(out, a.greek)
     if a.latin: add_latin(out, a.latin, a.morpheus, a.greek_reader, a.jobs)
-    if a.morphhb: add_hebrew(out, a.morphhb, a.hebrew_lexicon)
+    if a.morphhb:
+        add_hebrew(out, a.morphhb, a.hebrew_lexicon)
+        add_paragraphs(out, a.morphhb)
     out.finish({"corpus_versions": a.versions})
     print({k: v for k, v in out.counts.items()}, f"{len(out.lemmas)} lemmas, {len(out.codes)} codes")
 
