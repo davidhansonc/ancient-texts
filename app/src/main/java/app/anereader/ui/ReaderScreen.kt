@@ -308,6 +308,7 @@ private fun ReaderPage(
     var paragraphs by remember { mutableStateOf(prefs.paragraphs) }
     var split by remember { mutableStateOf(prefs.split) }
     var numbers by remember { mutableStateOf(prefs.verseNumbers) }
+    var breaks by remember { mutableStateOf(prefs.chapterBreaks) }
 
     val title = ctx?.let { if (it.work.bookCount > 1) "${it.work.title} · ${it.book.label}" else it.work.title } ?: ""
 
@@ -339,6 +340,8 @@ private fun ReaderPage(
                 onSplit = { menu = false; split = it; prefs.split = it },
                 numbers = numbers,
                 onNumbers = { menu = false; numbers = it; prefs.verseNumbers = it },
+                breaks = breaks,
+                onBreaks = { menu = false; breaks = it; prefs.chapterBreaks = it },
             )
             if (showSizes) TextSizeDialog(
                 main = fontSize,
@@ -354,7 +357,7 @@ private fun ReaderPage(
     ) { padding ->
         if (openCtx == null) return@ScreenScaffold Loading(padding)
         ReaderBody(library, vm, openCtx, fontSize, secondSize, { m, sc -> mainScript = m; secondScript = sc }, padding, showLayers,
-            { showLayers = it }, onOpenSettings, onOpenChat, onOpenReference, paragraphs, split, numbers, onCurrent = { currentId = it })
+            { showLayers = it }, onOpenSettings, onOpenChat, onOpenReference, paragraphs, split, numbers, breaks, onCurrent = { currentId = it })
     }
 }
 
@@ -377,6 +380,8 @@ private fun ReaderMenu(
     onSplit: (Boolean) -> Unit,
     numbers: Boolean,
     onNumbers: (Boolean) -> Unit,
+    breaks: Boolean,
+    onBreaks: (Boolean) -> Unit,
 ) {
     var pick by remember { mutableStateOf<String?>(null) }   // "translate" | "delete": which language?
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
@@ -397,6 +402,7 @@ private fun ReaderMenu(
         Toggle("Split screen", split) { onSplit(!split) }
         Toggle("Paragraphs", paragraphs) { onParagraphs(!paragraphs) }
         if (paragraphs) Toggle("Verse numbers", numbers) { onNumbers(!numbers) }
+        if ((ctx?.work?.bookCount ?: 0) > 1) Toggle("Chapter headings", breaks) { onBreaks(!breaks) }
         if (ctx != null) {
             HorizontalDivider()
             Header("Go")
@@ -451,6 +457,7 @@ private fun ReaderBody(
     paragraphs: Boolean,
     split: Boolean,
     numbers: Boolean,
+    breaks: Boolean,
     onCurrent: (Long) -> Unit,
 ) {
     val prefs = vm.prefs
@@ -495,10 +502,10 @@ private fun ReaderBody(
     if (secs == null || secs.isEmpty() || primary == null || sourceVersion == null) return Loading(padding)
 
     // What the list shows: a heading per chapter, then its passages (verse layout) or paragraphs.
-    val items = remember(secs, paragraphs, primary.id) {
+    val items = remember(secs, paragraphs, primary.id, breaks) {
         val out = ArrayList<ReaderItem>()
         secs.forEach { s ->
-            if (s.ctx.work.bookCount > 1) out.add(ReaderItem(s, null))
+            if (breaks && s.ctx.work.bookCount > 1) out.add(ReaderItem(s, null))
             val units = if (paragraphs) paragraphsOf(s.rows, primary.id) else s.rows.mapIndexed { i, r -> ReadUnit(listOf(r), i) }
             units.forEach { out.add(ReaderItem(s, it)) }
         }

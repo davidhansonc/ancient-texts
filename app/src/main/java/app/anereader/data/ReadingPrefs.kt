@@ -40,6 +40,11 @@ class ReadingPrefs {
         get() = prefs.getLong("verse_numbers", 1L) == 1L
         set(v) = prefs.putLong("verse_numbers", if (v) 1L else 0L)
 
+    /** Continuous reading: a heading where one chapter runs into the next (off: the text runs straight on). */
+    var chapterBreaks: Boolean
+        get() = prefs.getLong("chapter_breaks", 1L) == 1L
+        set(v) = prefs.putLong("chapter_breaks", if (v) 1L else 0L)
+
     /** Reader split screen: the main text above, the other versions and your translations below, scrolling together. */
     var split: Boolean
         get() = prefs.getLong("split", 0L) == 1L
