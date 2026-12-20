@@ -77,13 +77,20 @@ class Lexicon(private val dbs: List<LexiconDb>) {
         val hits = p?.hits.orEmpty()
         val lemmas = hits.map { it.lemma }.distinct().take(4)
         val entries = rank(lookup((lemmas + word).distinct(), limit = 30), hits)
+        // A short meaning: the lexicon's gloss, else the start of the entry.
+        fun meaning(e: LexEntry): String = e.gloss?.takeIf { it.isNotBlank() }
+            ?: e.plainBody.replace(Regex("\\s+"), " ").trim().removePrefix(e.headword).trim(' ', ',', '.', ';').take(160)
+        fun pick(cands: List<LexEntry>): LexEntry? = cands.firstOrNull { !it.gloss.isNullOrBlank() } ?: cands.firstOrNull()
         val lines = if (lemmas.isNotEmpty()) lemmas.map { l ->
             val a = hits.filter { it.lemma == l }
-            val e = entries.firstOrNull { Parsing.sameWord(it.headword, l) && !it.gloss.isNullOrBlank() }
-                ?: entries.firstOrNull { x -> a.any { it.ref != null && (x.body.contains("${it.ref} ") || x.body.contains("${it.ref}<")) } && !x.gloss.isNullOrBlank() }
-            GlossLine(l, a.map { it.description }.distinct().take(3), e?.gloss)
-        } else entries.filter { !it.gloss.isNullOrBlank() }.distinctBy { it.headword to it.gloss }.take(3)
-            .map { GlossLine(it.headword, emptyList(), it.gloss) }
+            val refs = a.mapNotNull { it.ref }
+            val e = pick(entries.filter { Parsing.sameWord(it.headword, l) })
+                ?: pick(entries.filter { x -> refs.any { r -> x.body.contains("$r ") || x.body.contains("$r<") } })
+                ?: pick(entries.filter { fold(it.headword.substringBefore(',').substringBefore(' ')) == fold(l) })
+                ?: entries.firstOrNull().takeIf { lemmas.size == 1 }
+            GlossLine(l, a.map { it.description }.distinct().take(3), e?.let(::meaning)?.takeIf { it.isNotBlank() })
+        } else entries.distinctBy { it.headword to it.gloss }.take(3)
+            .map { GlossLine(it.headword, emptyList(), meaning(it).takeIf { m -> m.isNotBlank() }) }
         return WordGloss(word, lines)
     }
 

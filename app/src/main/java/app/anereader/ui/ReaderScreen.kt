@@ -62,6 +62,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.filled.Close
 import app.anereader.data.WordGloss
@@ -131,7 +133,7 @@ import kotlinx.coroutines.withContext
 private data class PassageTarget(val row: AlignedRow, val section: Section)
 
 /** Set by the reader: what a tap on a word of an original-language text does (the quick gloss). */
-private val LocalWordTap = androidx.compose.runtime.compositionLocalOf<((String) -> Unit)?> { null }
+private val LocalWordTap = androidx.compose.runtime.compositionLocalOf<((String, androidx.compose.ui.geometry.Rect) -> Unit)?> { null }
 
 private val WORD_PUNCT = "᾽᾿ʼ’'"
 
@@ -152,20 +154,49 @@ internal fun wordAt(text: String, offset: Int): String? {
 @Composable
 private fun Modifier.wordTap(text: AnnotatedString, layout: () -> androidx.compose.ui.text.TextLayoutResult?): Modifier {
     val onWord = LocalWordTap.current ?: return this
-    return this.pointerInput(text) {
+    var coords by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
+    return this.onGloballyPositioned { coords = it }.pointerInput(text) {
         detectTapGestures(onLongPress = {}) { pos ->
             val l = layout() ?: return@detectTapGestures
             val off = l.getOffsetForPosition(pos)
             if (text.getLinkAnnotations(off, off + 1).isNotEmpty()) return@detectTapGestures
-            wordAt(text.text, off)?.let(onWord)
+            val word = wordAt(text.text, off) ?: return@detectTapGestures
+            // Where the word is on screen (its line, at the tap), for the gloss to open beside it.
+            val line = l.getLineForOffset(off.coerceAtMost(text.length - 1).coerceAtLeast(0))
+            val c = coords
+            val rect = if (c != null && c.isAttached) androidx.compose.ui.geometry.Rect(
+                c.localToWindow(androidx.compose.ui.geometry.Offset(pos.x - 1, l.getLineTop(line))),
+                c.localToWindow(androidx.compose.ui.geometry.Offset(pos.x + 1, l.getLineBottom(line))),
+            ) else androidx.compose.ui.geometry.Rect.Zero
+            onWord(word, rect)
         }
     }
 }
 
-/** The quick gloss under the text: dictionary form, parsing and short meaning of the tapped word. */
+/** Places the gloss under the tapped word (above it near the bottom of the window), inside the window. */
+private class NextToWord(val word: androidx.compose.ui.geometry.Rect, val gapPx: Int) : androidx.compose.ui.window.PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: androidx.compose.ui.unit.IntRect,
+        windowSize: androidx.compose.ui.unit.IntSize,
+        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        popupContentSize: androidx.compose.ui.unit.IntSize,
+    ): androidx.compose.ui.unit.IntOffset {
+        val w = popupContentSize.width
+        val h = popupContentSize.height
+        val x = (word.center.x - w / 2f).toInt().coerceIn(gapPx, (windowSize.width - w - gapPx).coerceAtLeast(gapPx))
+        val below = word.bottom.toInt() + gapPx
+        val y = if (below + h <= windowSize.height - gapPx) below else (word.top.toInt() - gapPx - h).coerceAtLeast(gapPx)
+        return androidx.compose.ui.unit.IntOffset(x, y)
+    }
+}
+
+/** The quick gloss beside the tapped word: dictionary form, short meaning and parsing. */
 @Composable
 private fun GlossCard(word: String, gloss: WordGloss?, hasLexicon: Boolean, onMore: () -> Unit, onClose: () -> Unit) {
-    androidx.compose.material3.Surface(tonalElevation = 3.dp, shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
+    androidx.compose.material3.Surface(tonalElevation = 3.dp, shadowElevation = 8.dp,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.widthIn(min = 220.dp, max = 340.dp)) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(word, fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
@@ -179,15 +210,14 @@ private fun GlossCard(word: String, gloss: WordGloss?, hasLexicon: Boolean, onMo
                 gloss == null -> LinearProgressIndicator(Modifier.fillMaxWidth().padding(end = 12.dp, top = 4.dp))
                 gloss.lines.isEmpty() -> Text("Not found as written. Lexicon looks further (and can ask the AI).",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else -> Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState()),
+                else -> Column(Modifier.heightIn(max = 260.dp).padding(end = 12.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     gloss.lines.forEach { g ->
                         Column {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(g.lemma, fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
-                                g.meaning?.let { Text(it, style = MaterialTheme.typography.bodyLarge, maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = 12.dp)) }
-                            }
+                            Text(g.lemma, fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
+                            Text(g.meaning ?: "(no short meaning; open Lexicon)", style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 3, overflow = TextOverflow.Ellipsis,
+                                color = if (g.meaning == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
                             g.parsings.forEach {
                                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -603,10 +633,10 @@ private fun ReaderBody(
     var passageTarget by remember { mutableStateOf<PassageTarget?>(null) }
     var aiTarget by remember { mutableStateOf<AiTarget?>(null) }
     // A word tapped or clicked in the text: its quick gloss, from the lexicons and the parsing download (no AI).
-    var tapped by remember { mutableStateOf<String?>(null) }
+    var tapped by remember { mutableStateOf<Pair<String, androidx.compose.ui.geometry.Rect>?>(null) }
     val gloss by produceState<WordGloss?>(null, tapped, vm.lexicon) {
         value = null
-        val w = tapped ?: return@produceState
+        val w = tapped?.first ?: return@produceState
         val lx = vm.lexicon ?: return@produceState
         value = withContext(Dispatchers.IO) { lx.gloss(w) }
     }
@@ -684,7 +714,7 @@ private fun ReaderBody(
                 )
             }
         }
-        CompositionLocalProvider(LocalWordTap provides { w: String -> tapped = w }) {
+        CompositionLocalProvider(LocalWordTap provides { w: String, r: androidx.compose.ui.geometry.Rect -> tapped = w to r }) {
         ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference) {
             val listPadding = { bottom: Boolean ->
                 PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp,
@@ -771,14 +801,21 @@ private fun ReaderBody(
             }
         }
         }
-        tapped?.let { w ->
-            GlossCard(
-                word = w,
-                gloss = gloss,
-                hasLexicon = vm.lexicon != null,
-                onMore = { vm.pendingReference = refRequest(w); tapped = null; onOpenReference() },
-                onClose = { tapped = null },
-            )
+        tapped?.let { (w, rect) ->
+            val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 6.dp.roundToPx() }
+            androidx.compose.ui.window.Popup(
+                popupPositionProvider = remember(rect) { NextToWord(rect, gap) },
+                onDismissRequest = { tapped = null },
+                properties = androidx.compose.ui.window.PopupProperties(focusable = false, dismissOnClickOutside = true),
+            ) {
+                GlossCard(
+                    word = w,
+                    gloss = gloss,
+                    hasLexicon = vm.lexicon != null,
+                    onMore = { vm.pendingReference = refRequest(w); tapped = null; onOpenReference() },
+                    onClose = { tapped = null },
+                )
+            }
         }
     }
     if (showLayers) {
