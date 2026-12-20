@@ -764,7 +764,6 @@ private fun ReaderBody(
             }
         }
         }
-        }
         tapped?.let { w ->
             GlossCard(
                 word = w,
