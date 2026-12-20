@@ -37,10 +37,12 @@ jobs:
         run: |
           pip install lxml
           mkdir -p src dist
-          git clone --depth 1 https://github.com/davidhansonc/greek-reader src/greek-reader
           git clone --depth 1 https://github.com/openscriptures/morphhb src/morphhb
           git clone --depth 1 https://github.com/openscriptures/HebrewLexicon src/HebrewLexicon
-          curl -fsSL https://github.com/davidhansonc/greek-reader/releases/download/library/greek.db.gz | gunzip > src/greek.db
+          # Greek: the Greek pack's parse tables (build-packs.yml), else the Greek rows of the last parsing.db
+          R=https://github.com/${{ github.repository }}/releases/download
+          curl -fsSL $R/pack-greek/greek-parse.db.gz | gunzip > src/greek.db \
+            || curl -fsSL $R/parsing/parsing.db.gz | gunzip > src/greek.db
           curl -fsSL https://github.com/${{ github.repository }}/releases/download/pack-latin/latin-pack.db.gz | gunzip > src/latin.db
           ls -la src
 
@@ -56,7 +58,7 @@ jobs:
         run: |
           v="morphhb $(git -C src/morphhb rev-parse --short HEAD); HebrewLexicon $(git -C src/HebrewLexicon rev-parse --short HEAD); morpheus ab6898f"
           python3 pipeline/parsing/build_parsing.py --out dist/parsing.db --greek src/greek.db --latin src/latin.db \
-            --morpheus src/morpheus --greek-reader src/greek-reader/pipeline --morphhb src/morphhb \
+            --morpheus src/morpheus --greek-reader pipeline/greek --morphhb src/morphhb \
             --hebrew-lexicon src/HebrewLexicon --versions "$v" --jobs 4
           ls -la dist
 

@@ -95,17 +95,23 @@ class Out:
 # ---------------------------------------------------------------- Greek
 
 def add_greek(out: Out, greek_db: Path):
+    """From Greek Reader's parse tables: greek.db, greek-parse.db (the Greek pack's), or a previous parsing.db."""
     src = sqlite3.connect(greek_db)
     have = {r[0] for r in src.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     if "parse_forms" not in have:
         print("  greek.db has no parse tables", flush=True)
         return
+    cols = [r[1] for r in src.execute("PRAGMA table_info(parse_forms)")]
+    if "lang" in cols:                                   # a previous parsing.db: keep its Greek rows
+        src.execute("CREATE TEMP VIEW pf AS SELECT form, n, a FROM parse_forms WHERE lang = 'grc'")
+    else:
+        src.execute("CREATE TEMP VIEW pf AS SELECT form, n, a FROM parse_forms")
     lem = {i: (l, n) for i, l, n in src.execute("SELECT id, lemma, n FROM parse_lemmas")}
     codes = dict(src.execute("SELECT id, code FROM parse_codes"))
     dials = dict(src.execute("SELECT id, dial FROM parse_dial"))
     lemma_map, code_map, dial_map = {}, {}, {}
     rows = {}
-    for form, n, a in src.execute("SELECT form, n, a FROM parse_forms"):
+    for form, n, a in src.execute("SELECT form, n, a FROM pf"):
         lst = []
         for part in a.split(","):
             l, c, d = (int(x) for x in part.split("."))
