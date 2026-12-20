@@ -132,6 +132,23 @@ import kotlinx.coroutines.withContext
 /** The tapped passage, for the passage sheet (translate, copy, delete). */
 private data class PassageTarget(val row: AlignedRow, val section: Section)
 
+/** Which Hebrew marks the reader shows (⋮ menu): cantillation and vowel points can each be hidden. */
+internal data class HebrewMarks(val accents: Boolean, val vowels: Boolean) {
+    fun apply(t: String): String {
+        if (accents && vowels) return t
+        if (t.none { it in '\u0591'..'\u05C7' }) return t
+        return t.filter { c ->
+            when (c) {
+                in '\u0591'..'\u05AF', '\u05BD', '\u05C0', '\u05C4', '\u05C5' -> accents      // accents, meteg, paseq, dots
+                in '\u05B0'..'\u05BC', '\u05BF', '\u05C1', '\u05C2', '\u05C7' -> vowels       // vowels, dagesh, rafe, shin/sin dots
+                else -> true
+            }
+        }
+    }
+}
+
+internal val LocalHebrewMarks = androidx.compose.runtime.compositionLocalOf { HebrewMarks(accents = true, vowels = true) }
+
 /** Set by the reader: what a tap on a word of an original-language text does (the quick gloss). */
 private val LocalWordTap = androidx.compose.runtime.compositionLocalOf<((String, androidx.compose.ui.geometry.Rect) -> Unit)?> { null }
 
@@ -343,6 +360,8 @@ private fun ReaderPage(
     var split by remember { mutableStateOf(prefs.split) }
     var numbers by remember { mutableStateOf(prefs.verseNumbers) }
     var breaks by remember { mutableStateOf(prefs.chapterBreaks) }
+    var accents by remember { mutableStateOf(prefs.hebrewAccents) }
+    var vowels by remember { mutableStateOf(prefs.hebrewVowels) }
 
     val title = ctx?.let { if (it.work.bookCount > 1) "${it.work.title} · ${it.book.label}" else it.work.title } ?: ""
 
@@ -376,6 +395,11 @@ private fun ReaderPage(
                 onNumbers = { menu = false; numbers = it; prefs.verseNumbers = it },
                 breaks = breaks,
                 onBreaks = { menu = false; breaks = it; prefs.chapterBreaks = it },
+                hebrew = ctx?.versions?.any { it.language == "hbo" || it.language == "arc" } == true,
+                accents = accents,
+                onAccents = { menu = false; accents = it; prefs.hebrewAccents = it },
+                vowels = vowels,
+                onVowels = { menu = false; vowels = it; prefs.hebrewVowels = it },
             )
             if (showSizes) TextSizeDialog(
                 main = fontSize,
@@ -390,8 +414,10 @@ private fun ReaderPage(
         },
     ) { padding ->
         if (openCtx == null) return@ScreenScaffold Loading(padding)
+        CompositionLocalProvider(LocalHebrewMarks provides HebrewMarks(accents, vowels)) {
         ReaderBody(library, vm, openCtx, fontSize, secondSize, { m, sc -> mainScript = m; secondScript = sc }, padding, showLayers,
             { showLayers = it }, onOpenSettings, onOpenChat, onOpenReference, paragraphs, split, numbers, breaks, onCurrent = { currentId = it })
+        }
     }
 }
 
@@ -416,6 +442,11 @@ private fun ReaderMenu(
     onNumbers: (Boolean) -> Unit,
     breaks: Boolean,
     onBreaks: (Boolean) -> Unit,
+    hebrew: Boolean,
+    accents: Boolean,
+    onAccents: (Boolean) -> Unit,
+    vowels: Boolean,
+    onVowels: (Boolean) -> Unit,
 ) {
     var pick by remember { mutableStateOf<String?>(null) }   // "translate" | "delete": which language?
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
@@ -437,6 +468,10 @@ private fun ReaderMenu(
         Toggle("Paragraphs", paragraphs) { onParagraphs(!paragraphs) }
         if (paragraphs) Toggle("Verse numbers", numbers) { onNumbers(!numbers) }
         if ((ctx?.work?.bookCount ?: 0) > 1) Toggle("Chapter headings", breaks) { onBreaks(!breaks) }
+        if (hebrew) {
+            Toggle("Hebrew vowels", vowels) { onVowels(!vowels) }
+            Toggle("Hebrew cantillation", accents) { onAccents(!accents) }
+        }
         if (ctx != null) {
             HorizontalDivider()
             Header("Go")
@@ -1163,7 +1198,8 @@ private fun ParaBlock(
     val tagColor = MaterialTheme.colorScheme.secondary
     @Composable
     fun Flow(v: Version?, size: Float, tag: String?, italic: Boolean, textOf: (AlignedRow) -> String?) {
-        val parts = unit.rows.mapNotNull { r -> textOf(r)?.let { r to it } }
+        val marks = LocalHebrewMarks.current
+        val parts = unit.rows.mapNotNull { r -> textOf(r)?.let { r to marks.apply(it) } }
         if (parts.isEmpty()) return
         val text = buildAnnotatedString {
             parts.forEachIndexed { k, (r, t) ->
@@ -1293,8 +1329,9 @@ private fun TextSizeDialog(main: Float, second: Float, mainScript: String, secon
 @Composable
 private fun VersionText(p: Passage, v: Version, size: Float, tag: String?) {
     val tagColor = MaterialTheme.colorScheme.secondary
-    val text = if (tag == null) AnnotatedString(p.text) else buildAnnotatedString {
-        append(p.text)
+    val shown = LocalHebrewMarks.current.apply(p.text)
+    val text = if (tag == null) AnnotatedString(shown) else buildAnnotatedString {
+        append(shown)
         // Where the text comes from, after it, small, in its own direction.
         withStyle(SpanStyle(fontSize = (size * 0.72f).sp, color = tagColor, fontFamily = FontFamily.Default)) {
             append("\u2068  — $tag\u2069")

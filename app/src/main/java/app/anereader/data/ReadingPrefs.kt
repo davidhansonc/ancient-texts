@@ -40,6 +40,16 @@ class ReadingPrefs {
         get() = prefs.getLong("verse_numbers", 1L) == 1L
         set(v) = prefs.putLong("verse_numbers", if (v) 1L else 0L)
 
+    /** Hebrew (and Aramaic) text: show the cantillation marks (accents, meteg). */
+    var hebrewAccents: Boolean
+        get() = prefs.getLong("hebrew_accents", 1L) == 1L
+        set(v) = prefs.putLong("hebrew_accents", if (v) 1L else 0L)
+
+    /** Hebrew (and Aramaic) text: show the vowel points (with dagesh and the shin/sin dots). */
+    var hebrewVowels: Boolean
+        get() = prefs.getLong("hebrew_vowels", 1L) == 1L
+        set(v) = prefs.putLong("hebrew_vowels", if (v) 1L else 0L)
+
     /** Continuous reading: a heading where one chapter runs into the next (off: the text runs straight on). */
     var chapterBreaks: Boolean
         get() = prefs.getLong("chapter_breaks", 1L) == 1L
