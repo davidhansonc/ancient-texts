@@ -286,10 +286,23 @@ class GoTo(private val lib: Library) {
         )
 
         /**
-         * An Ancient Maps link for a Bible chapter or verse of [workKey] (bible.X or coptic.nt.X), in the English
-         * numbering the map uses; null for other works and books the map doesn't know.
+         * An Ancient Maps link for [workKey] at a book ([chapter], the book's ref) and passage ([verse]). Bible chapters
+         * and verses (bible.X or coptic.nt.X) go by reference, in the English numbering the map uses
+         * (ancientmaps://open?ref=Acts.17.22); every other text by its work key, book and passage
+         * (ancientmaps://open?w=<key>&b=<book>&r=<passage>&t=<title>): the map has the places each passage names, and
+         * where tablets and scrolls were found (Ancient Maps' pipeline/texts.py reads the same packs).
          */
         fun mapLink(lib: Library, workKey: String, chapter: String?, verse: String?): String? {
+            bibleMapLink(lib, workKey, chapter, verse)?.let { return it }
+            fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
+            val title = lib.workByKey(workKey)?.title
+            return "ancientmaps://open?w=" + enc(workKey) +
+                (chapter?.takeIf { it.isNotEmpty() }?.let { "&b=" + enc(it) } ?: "") +
+                (verse?.takeIf { it.isNotEmpty() }?.let { "&r=" + enc(it) } ?: "") +
+                (title?.let { "&t=" + enc(it) } ?: "")
+        }
+
+        private fun bibleMapLink(lib: Library, workKey: String, chapter: String?, verse: String?): String? {
             val usfm = workKey.removePrefix("bible.").removePrefix("coptic.nt.").takeIf { it != workKey } ?: return null
             val osis = OSIS[usfm] ?: return null
             var ch = chapter?.toIntOrNull() ?: return null
