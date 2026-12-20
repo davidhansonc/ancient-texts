@@ -62,6 +62,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material.icons.filled.Close
+import app.anereader.data.WordGloss
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -124,6 +130,75 @@ import kotlinx.coroutines.withContext
 /** The tapped passage, for the passage sheet (translate, copy, delete). */
 private data class PassageTarget(val row: AlignedRow, val section: Section)
 
+/** Set by the reader: what a tap on a word of an original-language text does (the quick gloss). */
+private val LocalWordTap = androidx.compose.runtime.compositionLocalOf<((String) -> Unit)?> { null }
+
+private val WORD_PUNCT = "᾽᾿ʼ’'"
+
+/** The word of [text] around [offset] (letters and their marks), or null. */
+internal fun wordAt(text: String, offset: Int): String? {
+    fun inWord(c: Char) = Character.isLetter(c) || Character.getType(c) == Character.NON_SPACING_MARK.toInt() ||
+        Character.getType(c) == Character.COMBINING_SPACING_MARK.toInt() || c in WORD_PUNCT
+    var a = offset.coerceIn(0, text.length)
+    if (a < text.length && !inWord(text[a]) && a > 0 && inWord(text[a - 1])) a--
+    if (a >= text.length || !inWord(text[a])) return null
+    var b = a
+    while (a > 0 && inWord(text[a - 1])) a--
+    while (b < text.length && inWord(text[b])) b++
+    return text.substring(a, b).trim(*WORD_PUNCT.toCharArray()).takeIf { w -> w.any { Character.isLetter(it) } }
+}
+
+/** A tap (click) on a word of this text shows its quick gloss; links (verse numbers) and long presses are left alone. */
+@Composable
+private fun Modifier.wordTap(text: AnnotatedString, layout: () -> androidx.compose.ui.text.TextLayoutResult?): Modifier {
+    val onWord = LocalWordTap.current ?: return this
+    return this.pointerInput(text) {
+        detectTapGestures(onLongPress = {}) { pos ->
+            val l = layout() ?: return@detectTapGestures
+            val off = l.getOffsetForPosition(pos)
+            if (text.getLinkAnnotations(off, off + 1).isNotEmpty()) return@detectTapGestures
+            wordAt(text.text, off)?.let(onWord)
+        }
+    }
+}
+
+/** The quick gloss under the text: dictionary form, parsing and short meaning of the tapped word. */
+@Composable
+private fun GlossCard(word: String, gloss: WordGloss?, hasLexicon: Boolean, onMore: () -> Unit, onClose: () -> Unit) {
+    androidx.compose.material3.Surface(tonalElevation = 3.dp, shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(word, fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f))
+                TextButton(onClick = onMore) { Text("Lexicon") }
+                IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Close") }
+            }
+            when {
+                !hasLexicon -> Text("Download the lexicons (Lexicon tab) for quick glosses.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                gloss == null -> LinearProgressIndicator(Modifier.fillMaxWidth().padding(end = 12.dp, top = 4.dp))
+                gloss.lines.isEmpty() -> Text("Not found as written. Lexicon looks further (and can ask the AI).",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else -> Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    gloss.lines.forEach { g ->
+                        Column {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(g.lemma, fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
+                                g.meaning?.let { Text(it, style = MaterialTheme.typography.bodyLarge, maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = 12.dp)) }
+                            }
+                            g.parsings.forEach {
+                                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** One chapter (book) of the continuous reading list, with what the reader needs of it. */
 private class Section(
     val ctx: BookContext,
@@ -165,6 +240,52 @@ fun ReaderScreen(
     onOpenChat: () -> Unit = {},
     onOpenReference: () -> Unit = {},
     onOpenSearch: () -> Unit = {},
+) = androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    // A wide window (the Mac, a tablet in landscape): Chat, Search and Lexicon open in a drawer beside the text.
+    val wide = maxWidth >= 900.dp
+    var drawer by remember { mutableStateOf<String?>(null) }      // "chat", "search", "reference"
+    var drawerGen by remember { mutableIntStateOf(0) }
+    fun study(tab: String, page: () -> Unit) {
+        if (wide) { drawer = tab; drawerGen++ } else page()
+    }
+    val openChat = { study("chat", onOpenChat) }
+    val openSearch = { study("search", onOpenSearch) }
+    val openReference = { study("reference", onOpenReference) }
+    androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
+        androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxHeight()) {
+            ReaderPage(library, vm, bookId, onBack, onOpenSettings, openChat, openReference, openSearch)
+        }
+        val tab = drawer
+        if (wide && tab != null) {
+            androidx.compose.material3.VerticalDivider()
+            androidx.compose.foundation.layout.Box(Modifier.width(420.dp).fillMaxHeight()) {
+                key(tab, drawerGen) {
+                    val close = { drawer = null }
+                    when (tab) {
+                        "chat" -> ChatScreen(vm, onBack = close, onOpenSettings = onOpenSettings,
+                            onOpenReference = { drawer = "reference" }, onOpenSearch = { drawer = "search" })
+                        "search" -> SearchScreen(vm = vm, onBack = close, onOpenSettings = onOpenSettings,
+                            onOpenChat = { drawer = "chat" }, onOpenReference = { drawer = "reference" },
+                            onOpen = { link -> vm.pendingLink = link })
+                        else -> ReferenceScreen(vm, onBack = close, onOpenSettings = onOpenSettings,
+                            onOpenChat = { drawer = "chat" }, onOpenSearch = { drawer = "search" })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReaderPage(
+    library: Library,
+    vm: LibraryViewModel,
+    bookId: Long,
+    onBack: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenChat: () -> Unit,
+    onOpenReference: () -> Unit,
+    onOpenSearch: () -> Unit,
 ) {
     val prefs = vm.prefs
     val store = vm.translations
@@ -474,6 +595,14 @@ private fun ReaderBody(
 
     var passageTarget by remember { mutableStateOf<PassageTarget?>(null) }
     var aiTarget by remember { mutableStateOf<AiTarget?>(null) }
+    // A word tapped or clicked in the text: its quick gloss, from the lexicons and the parsing download (no AI).
+    var tapped by remember { mutableStateOf<String?>(null) }
+    val gloss by produceState<WordGloss?>(null, tapped, vm.lexicon) {
+        value = null
+        val w = tapped ?: return@produceState
+        val lx = vm.lexicon ?: return@produceState
+        value = withContext(Dispatchers.IO) { lx.gloss(w) }
+    }
     var ask by remember { mutableStateOf<ChapterAsk?>(null) }
     var deleteAsk by remember { mutableStateOf<Target?>(null) }
 
@@ -548,6 +677,7 @@ private fun ReaderBody(
                 )
             }
         }
+        CompositionLocalProvider(LocalWordTap provides { w: String -> tapped = w }) {
         ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference) {
             val listPadding = { bottom: Boolean ->
                 PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp,
@@ -632,6 +762,17 @@ private fun ReaderBody(
                     }
                 }
             }
+        }
+        }
+        }
+        tapped?.let { w ->
+            GlossCard(
+                word = w,
+                gloss = gloss,
+                hasLexicon = vm.lexicon != null,
+                onMore = { vm.pendingReference = refRequest(w); tapped = null; onOpenReference() },
+                onClose = { tapped = null },
+            )
         }
     }
     if (showLayers) {
@@ -925,8 +1066,10 @@ private fun ParaBlock(
                 append("\u2068  — $tag\u2069")
             }
         }
+        var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
         Text(
             text,
+            onTextLayout = { layout = it },
             fontFamily = v?.let { fontFor(it.key) } ?: TextFont,
             fontSize = size.sp,
             lineHeight = (size * 1.5f).sp,
@@ -937,7 +1080,7 @@ private fun ParaBlock(
                 else -> MaterialTheme.colorScheme.onSurfaceVariant
             },
             style = TextStyle(textDirection = if (v?.rtl == true) TextDirection.Rtl else TextDirection.Content),
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).let { m -> if (v != null && !v.isEnglish) m.wordTap(text) { layout } else m },
         )
     }
     Column(Modifier.fillMaxWidth().padding(bottom = (fontSize * 0.9f).dp)) {
@@ -1029,20 +1172,23 @@ private fun TextSizeDialog(main: Float, second: Float, mainScript: String, secon
 @Composable
 private fun VersionText(p: Passage, v: Version, size: Float, tag: String?) {
     val tagColor = MaterialTheme.colorScheme.secondary
+    val text = if (tag == null) AnnotatedString(p.text) else buildAnnotatedString {
+        append(p.text)
+        // Where the text comes from, after it, small, in its own direction.
+        withStyle(SpanStyle(fontSize = (size * 0.72f).sp, color = tagColor, fontFamily = FontFamily.Default)) {
+            append("\u2068  — $tag\u2069")
+        }
+    }
+    var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
     Text(
-        if (tag == null) AnnotatedString(p.text) else buildAnnotatedString {
-            append(p.text)
-            // Where the text comes from, after it, small, in its own direction.
-            withStyle(SpanStyle(fontSize = (size * 0.72f).sp, color = tagColor, fontFamily = FontFamily.Default)) {
-                append("\u2068  — $tag\u2069")
-            }
-        },
+        text,
+        onTextLayout = { layout = it },
         fontFamily = fontFor(v.key),
         fontSize = size.sp,
         lineHeight = (size * 1.5f).sp,
         color = if (tag == null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         style = TextStyle(textDirection = if (v.rtl) TextDirection.Rtl else TextDirection.Content),
-        modifier = Modifier.fillMaxWidth().padding(top = if (tag == null) 0.dp else 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = if (tag == null) 0.dp else 4.dp).let { m -> if (!v.isEnglish) m.wordTap(text) { layout } else m },
     )
 }
 

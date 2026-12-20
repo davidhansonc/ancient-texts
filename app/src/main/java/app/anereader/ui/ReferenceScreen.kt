@@ -34,6 +34,7 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -84,6 +85,24 @@ private fun filterFor(languageName: String): String? {
 fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> Unit, onOpenChat: () -> Unit, onOpenSearch: () -> Unit = {}) {
     vm.studyTab = "reference"
     val req = remember { vm.pendingReference.also { vm.pendingReference = null } ?: ReferenceRequest("") }
+    ScreenScaffold(
+        title = "Lexicon",
+        subtitle = req.source.ifBlank { null },
+        onBack = onBack,
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
+            StudyTabs(2, onChat = onOpenChat, onSearch = onOpenSearch, onReference = {})
+            LexiconContent(vm, req, onOpenChat)
+        }
+    }
+}
+
+/**
+ * The lexicon lookup itself (search box, language chips, parsing and entries): the Lexicon tab's page, and the
+ * drawer beside the text in a wide reader window (the Mac).
+ */
+@Composable
+fun LexiconContent(vm: LibraryViewModel, req: ReferenceRequest, onOpenChat: () -> Unit) = key(req) {
     var query by rememberSaveable { mutableStateOf(req.query) }
     var submitted by rememberSaveable { mutableStateOf(req.query) }
     var filter by rememberSaveable { mutableStateOf(filterFor(req.language)) }
@@ -141,74 +160,67 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
         }
     }
 
-    ScreenScaffold(
-        title = "Lexicon",
-        subtitle = req.source.ifBlank { null },
-        onBack = onBack,
-    ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
-            StudyTabs(2, onChat = onOpenChat, onSearch = onOpenSearch, onReference = {})
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = TextFont),
-                    placeholder = { Text("A word, its dictionary form, or English") },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { submitted = query.trim() }),
-                )
-                Button(onClick = { submitted = query.trim() }, modifier = Modifier.padding(top = 4.dp)) { Text("Look up") }
+    Column(Modifier.fillMaxSize().imePadding()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = TextFont),
+                placeholder = { Text("A word, its dictionary form, or English") },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { submitted = query.trim() }),
+            )
+            Button(onClick = { submitted = query.trim() }, modifier = Modifier.padding(top = 4.dp)) { Text("Look up") }
+        }
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text("All") })
+            LANG_FILTERS.forEach { (label, _) ->
+                FilterChip(selected = filter == label, onClick = { filter = label }, label = { Text(label) })
             }
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+        }
+        if (lexicon == null) {
+            LexiconDownload(vm)
+        } else {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text("All") })
-                LANG_FILTERS.forEach { (label, _) ->
-                    FilterChip(selected = filter == label, onClick = { filter = label }, label = { Text(label) })
-                }
-            }
-            if (lexicon == null) {
-                LexiconDownload(vm)
-            } else {
-                LazyColumn(
-                    Modifier.fillMaxSize(),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    item {
-                        if (submitted.isBlank()) {
-                            Text("Look up a word in ${lexicon.lexicons.size} open lexicons. Select a word in a text and choose Lexicon, " +
-                                "or type one here: in its own script (vowels, points and accents optional), in transliteration, " +
-                                "or an English word to find the words glossed that way.",
+                item {
+                    if (submitted.isBlank()) {
+                        Text("Look up a word in ${lexicon.lexicons.size} open lexicons. Select a word in a text and choose Lexicon, " +
+                            "or type one here: in its own script (vowels, points and accents optional), in transliteration, " +
+                            "or an English word to find the words glossed that way.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else if (aiBusy) {
+                        Text("Not found as written; asking the AI for its dictionary form…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else if (!aiLemmas.isNullOrEmpty() && !results.isNullOrEmpty()) {
+                        Text("Dictionary form (AI): ${aiLemmas!!.joinToString(", ")}", style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else if (results?.isEmpty() == true && english.isEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("Nothing found${filter?.let { " in the $it lexicons" } ?: ""}. An inflected form may need its dictionary form.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        } else if (aiBusy) {
-                            Text("Not found as written; asking the AI for its dictionary form…", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        } else if (!aiLemmas.isNullOrEmpty() && !results.isNullOrEmpty()) {
-                            Text("Dictionary form (AI): ${aiLemmas!!.joinToString(", ")}", style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        } else if (results?.isEmpty() == true && english.isEmpty()) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("Nothing found${filter?.let { " in the $it lexicons" } ?: ""}. An inflected form may need its dictionary form.",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                OutlinedButton(onClick = { askInChat(emptyList()) }) { Text("Ask in chat about “$submitted”") }
-                            }
+                            OutlinedButton(onClick = { askInChat(emptyList()) }) { Text("Ask in chat about “$submitted”") }
                         }
                     }
-                    if (submitted.isNotBlank() && parses.isNotEmpty()) item(key = "parsing") { ParsingCard(parses) }
-                    if (submitted.isNotBlank() && !lexicon.canParse && Parsing.words(submitted).isNotEmpty()) item(key = "get-parsing") {
-                        ParsingOffer(vm)
-                    }
-                    entryGroups(results.orEmpty(), "e") { askInChat(listOf(it)) }
-                    val glossed = english.filter { e -> results.orEmpty().none { it.id == e.id } }
-                    if (glossed.isNotEmpty()) {
-                        item { Text("Glossed “${submitted}”", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
-                        entryGroups(glossed, "g") { askInChat(listOf(it)) }
-                    }
-                    item { LexiconList(vm) }
                 }
+                if (submitted.isNotBlank() && parses.isNotEmpty()) item(key = "parsing") { ParsingCard(parses) }
+                if (submitted.isNotBlank() && !lexicon.canParse && Parsing.words(submitted).isNotEmpty()) item(key = "get-parsing") {
+                    ParsingOffer(vm)
+                }
+                entryGroups(results.orEmpty(), "e") { askInChat(listOf(it)) }
+                val glossed = english.filter { e -> results.orEmpty().none { it.id == e.id } }
+                if (glossed.isNotEmpty()) {
+                    item { Text("Glossed “${submitted}”", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
+                    entryGroups(glossed, "g") { askInChat(listOf(it)) }
+                }
+                item { LexiconList(vm) }
             }
         }
     }

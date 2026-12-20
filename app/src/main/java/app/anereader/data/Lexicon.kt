@@ -30,6 +30,10 @@ data class LexEntry(
             .replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
 }
 
+/** A dictionary form, its parsings of the tapped word, and a short meaning. */
+data class GlossLine(val lemma: String, val parsings: List<String>, val meaning: String?)
+data class WordGloss(val word: String, val lines: List<GlossLine>)
+
 /**
  * The downloaded lexicon databases as one: entries from each, in the order of [Packs.lexicons].
  */
@@ -62,6 +66,25 @@ class Lexicon(private val dbs: List<LexiconDb>) {
         }
         return entries.withIndex().sortedWith(compareBy({ lexicons.indexOf(it.value.lexicon) }, { score(it.value) }, { it.index }))
             .map { it.value }
+    }
+
+    /**
+     * A quick gloss for one tapped word (no AI): its dictionary forms and parsing where the parsing download knows
+     * it, and for each dictionary form the short meaning from the first lexicon that has one.
+     */
+    fun gloss(word: String): WordGloss {
+        val p = dbs.firstOrNull { it.hasParse }?.parse(word)
+        val hits = p?.hits.orEmpty()
+        val lemmas = hits.map { it.lemma }.distinct().take(4)
+        val entries = rank(lookup((lemmas + word).distinct(), limit = 30), hits)
+        val lines = if (lemmas.isNotEmpty()) lemmas.map { l ->
+            val a = hits.filter { it.lemma == l }
+            val e = entries.firstOrNull { Parsing.sameWord(it.headword, l) && !it.gloss.isNullOrBlank() }
+                ?: entries.firstOrNull { x -> a.any { it.ref != null && (x.body.contains("${it.ref} ") || x.body.contains("${it.ref}<")) } && !x.gloss.isNullOrBlank() }
+            GlossLine(l, a.map { it.description }.distinct().take(3), e?.gloss)
+        } else entries.filter { !it.gloss.isNullOrBlank() }.distinctBy { it.headword to it.gloss }.take(3)
+            .map { GlossLine(it.headword, emptyList(), it.gloss) }
+        return WordGloss(word, lines)
     }
 
     fun close() = dbs.forEach { it.close() }
