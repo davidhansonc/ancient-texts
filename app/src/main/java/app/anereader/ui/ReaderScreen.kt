@@ -569,23 +569,48 @@ private fun ReaderBody(
     var anchor by remember(openCtx.book.id) { mutableStateOf(openCtx.book.id to prefs.position(workKey, openCtx.book.ref)) }
     val layoutKey = "$paragraphs|$shownIds"
     var placedFor by remember(openCtx.book.id) { mutableStateOf<String?>(null) }
+    val itemsNow by androidx.compose.runtime.rememberUpdatedState(items)
+    // Scroll so that passage [ref] of chapter [book] is at the top, also inside a paragraph that runs across chapters.
+    suspend fun scrollToAnchor(book: Long, ref: String?) {
+        val list = itemsNow
+        var i = list.indexOfFirst { it.unit?.rows?.any { r -> r.ref == ref && it.sectionOf(r).ctx.book.id == book } == true }
+        if (i < 0) i = list.indexOfFirst { it.section.ctx.book.id == book || it.unit?.rows?.any { r -> it.sectionOf(r).ctx.book.id == book } == true }
+        i = i.coerceAtLeast(0)
+        listState.scrollToItem(i)
+        lowerState.scrollToItem(i)
+        val rows = list.getOrNull(i)?.unit?.rows ?: return
+        val k = rows.indexOfFirst { r -> r.ref == ref && list[i].sectionOf(r).ctx.book.id == book }
+            .takeIf { it > 0 } ?: rows.indexOfFirst { r -> list[i].sectionOf(r).ctx.book.id == book }
+        if (k <= 0) return
+        androidx.compose.runtime.withFrameNanos { }
+        val size = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: return
+        listState.scrollToItem(i, (size.toLong() * k / rows.size).toInt())
+    }
     LaunchedEffect(items, layoutKey) {
         if (placedFor == layoutKey) return@LaunchedEffect
         val (book, ref) = anchor
-        val i = items.indexOfFirst { it.section.ctx.book.id == book && it.unit?.rows?.any { r -> r.ref == ref } == true }
-            .takeIf { it >= 0 } ?: items.indexOfFirst { it.section.ctx.book.id == book }.coerceAtLeast(0)
-        listState.scrollToItem(i)
-        lowerState.scrollToItem(i)
+        scrollToAnchor(book, ref)
         placedFor = layoutKey
     }
     val placed = placedFor == layoutKey
 
-    val itemsNow by androidx.compose.runtime.rememberUpdatedState(items)
     fun visibleItem(): ReaderItem? {
         val i = listState.firstVisibleItemIndex
         return itemsNow.getOrNull(i)?.takeIf { it.unit != null } ?: itemsNow.getOrNull(i + 1)
     }
-    val currentBook by remember { derivedStateOf { itemsNow.getOrNull(listState.firstVisibleItemIndex)?.section?.ctx?.book?.id } }
+    // The passage at the top of the screen: inside a long paragraph (which may run across chapters), estimated
+    // from how far the paragraph has scrolled.
+    fun rowAtTop(): Pair<Section, AlignedRow>? {
+        val i = listState.firstVisibleItemIndex
+        val item = itemsNow.getOrNull(i)?.takeIf { it.unit != null } ?: return itemsNow.getOrNull(i + 1)?.let { n ->
+            n.unit?.rows?.firstOrNull()?.let { n.sectionOf(it) to it } }
+        val rows = item.unit!!.rows
+        val size = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: 0
+        val k = if (rows.size > 1 && size > 0) (rows.size.toLong() * listState.firstVisibleItemScrollOffset / size).toInt()
+            .coerceIn(0, rows.size - 1) else 0
+        return item.sectionOf(rows[k]) to rows[k]
+    }
+    val currentBook by remember { derivedStateOf { rowAtTop()?.first?.ctx?.book?.id } }
     val cur = secs.firstOrNull { it.ctx.book.id == currentBook } ?: secs.firstOrNull { it.ctx.book.id == openCtx.book.id } ?: secs.first()
     val ctx = cur.ctx
     val bookRef = ctx.book.ref
@@ -596,16 +621,24 @@ private fun ReaderBody(
     }
     LaunchedEffect(listState, placed) {
         if (!placed) return@LaunchedEffect
-        snapshotFlow { listState.firstVisibleItemIndex }
-            .distinctUntilChanged()
-            .collect {
-                val it2 = visibleItem() ?: return@collect
-                val r = it2.unit?.rows?.firstOrNull() ?: return@collect
-                val c = it2.section.ctx
+        snapshotFlow { rowAtTop() }
+            .distinctUntilChanged { a, b -> a?.second === b?.second }
+            .collect { top ->
+                val (sec, r) = top ?: return@collect
+                val c = sec.ctx
                 anchor = c.book.id to r.ref
                 prefs.savePosition(workKey, c.book.ref, r.ref)
                 vm.readingSpot = ReadingSpot(workKey, c.work.title, c.book.ref, c.book.label, r.ref)
             }
+    }
+    // When the list changes under the reader (a chapter loaded above joins the top paragraph), stay on the same passage.
+    LaunchedEffect(items) {
+        if (!placed) return@LaunchedEffect
+        androidx.compose.runtime.withFrameNanos { }
+        val (book, ref) = anchor
+        val top = itemsNow.getOrNull(listState.firstVisibleItemIndex)
+        val ok = top?.unit?.rows?.any { r -> r.ref == ref && top.sectionOf(r).ctx.book.id == book } == true
+        if (!ok) scrollToAnchor(book, ref)
     }
     // Load the previous / next chapter when the reader nears the top / end of what is loaded.
     val nearTop by remember { derivedStateOf { listState.firstVisibleItemIndex < 4 } }
@@ -633,6 +666,13 @@ private fun ReaderBody(
             ?: Scripts.scriptOf(first.mine.take(5).joinToString(" ") { it.text })
     }
     LaunchedEffect(mainScript, secondScript) { onScripts(mainScript, secondScript) }
+
+    // Without chapter headings, a chapter's first passage shows its chapter: "3:1".
+    fun refLabel(sec: Section, r: AlignedRow): String {
+        val num = r.ref.substringAfterLast('.').substringAfterLast(':')
+        val first = !breaks && sec.ctx.work.bookCount > 1 && sec.rows.firstOrNull() === r && ':' !in r.ref && '.' !in r.ref
+        return if (first) "${sec.ctx.book.ref ?: sec.ctx.book.label}:$num" else if (paragraphs) num else r.ref
+    }
 
     val rows = cur.rows
     val mineByRef = cur.mineByRef
@@ -763,7 +803,7 @@ private fun ReaderBody(
                             val withMine = !split || !upper
                             if (paragraphs) {
                                 ParaBlock(u, main, others, if (withMine) mineFor else noMine, fontSize, secondSize,
-                                    { r -> r.ref in item.sectionOf(r).marked }, numbers,
+                                    { r -> r.ref in item.sectionOf(r).marked }, numbers, { r -> refLabel(item.sectionOf(r), r) },
                                     onRef = { r -> passageTarget = PassageTarget(r, item.sectionOf(r)) })
                             } else {
                                 val row = u.rows.first()
@@ -775,6 +815,7 @@ private fun ReaderBody(
                                     fontSize = fontSize,
                                     secondSize = secondSize,
                                     bookmarked = row.ref in s.marked,
+                                    refLabel = refLabel(s, row),
                                     onRef = { passageTarget = PassageTarget(row, s) },
                                 )
                             }
@@ -1019,13 +1060,14 @@ private fun RowBlock(
     fontSize: Float,
     secondSize: Float,
     bookmarked: Boolean,
+    refLabel: String = row.ref,
     onRef: () -> Unit,
 ) {
     val main = primary?.let { row.cells[it.id] }
     Column(Modifier.fillMaxWidth().padding(bottom = (fontSize * 0.7f).dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable(onClick = onRef)) {
             Text(
-                row.ref,
+                refLabel,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(vertical = 2.dp),
@@ -1114,6 +1156,7 @@ private fun ParaBlock(
     secondSize: Float,
     isMarked: (AlignedRow) -> Boolean,
     numbers: Boolean,
+    numText: (AlignedRow) -> String,
     onRef: (AlignedRow) -> Unit,
 ) {
     val numColor = MaterialTheme.colorScheme.primary
@@ -1129,7 +1172,7 @@ private fun ParaBlock(
                     append(t)
                     return@forEachIndexed
                 }
-                val num = r.ref.substringAfterLast('.').substringAfterLast(':')
+                val num = numText(r)
                 withLink(LinkAnnotation.Clickable("ref:${r.ref}") { onRef(r) }) {
                     withStyle(SpanStyle(fontSize = (size * 0.6f).sp, color = numColor, baselineShift = BaselineShift.Superscript,
                         fontFamily = FontFamily.Default,
