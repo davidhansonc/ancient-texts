@@ -68,6 +68,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.filled.Close
 import app.anereader.data.WordGloss
+import app.anereader.data.LogeionGloss
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.mutableIntStateOf
@@ -761,7 +762,13 @@ private fun ReaderBody(
         value = null
         val w = tapped?.word ?: return@produceState
         val lx = vm.lexicon ?: return@produceState
-        value = withContext(Dispatchers.IO) { lx.gloss(w) }
+        val g = withContext(Dispatchers.IO) { lx.gloss(w) }
+        value = g
+        // Greek and Latin: Logeion's own short definition when online (what the site shows above LSJ / Lewis & Short)
+        if (tapped?.version?.language in setOf("grc", "lat") && g.lines.isNotEmpty()) {
+            val better = g.lines.map { l -> LogeionGloss.get(l.lemma)?.let { l.copy(meaning = it, source = "Logeion") } ?: l }
+            if (better != g.lines) value = g.copy(lines = better)
+        }
     }
     var ask by remember { mutableStateOf<ChapterAsk?>(null) }
     var deleteAsk by remember { mutableStateOf<Target?>(null) }
