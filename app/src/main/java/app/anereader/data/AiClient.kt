@@ -223,6 +223,21 @@ class AiClient(private val apiKey: String, private val model: String) {
         return (0 until arr.length()).map { arr.optString(it).trim() }.filter { it.isNotEmpty() }.distinct()
     }
 
+    /** A short English translation of [word] as it is used in [context] (for an Anki card): a few words, no comment. */
+    suspend fun wordInContext(word: String, language: String, context: String): String {
+        val prompt = buildString {
+            appendLine("Language: $language")
+            appendLine("Passage: ${context.take(1500)}")
+            appendLine("Word: $word")
+            appendLine()
+            append("Translate just this word (with its article, preposition or suffix if it has one) as it is used in " +
+                "this passage: a short English rendering of a few words that shows its form (tense, person, number), " +
+                "like a gloss in a reader's edition. Reply with the rendering only.")
+        }
+        return AiClient(apiKey, LEMMA_MODEL).complete(system(language), prompt, maxTokens = 2000).text
+            .lines().firstOrNull { it.isNotBlank() }.orEmpty().trim().trim('"', '*').take(120)
+    }
+
     private fun textOf(json: JSONObject): String {
         val content = json.optJSONArray("content") ?: JSONArray()
         return buildString {

@@ -23,6 +23,14 @@ object Platform {
         this.context = context.applicationContext
     }
 
+    internal val appContext: Context get() = context
+
+    /** Set by MainActivity: asks the user for a runtime permission (AnkiDroid's), true when granted. */
+    var askPermission: (suspend (String) -> Boolean)? = null
+
+    /** Adds Anki notes (the word popup's cards) to AnkiDroid. */
+    suspend fun ankiAdd(notes: List<app.anereader.data.AnkiNote>): app.anereader.data.AnkiResult = AnkiDroid.add(notes)
+
     /** How the UI names the device the app runs on ("saved on this phone"). */
     const val device = "phone"
     const val isDesktop = false

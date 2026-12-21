@@ -31,7 +31,7 @@ data class LexEntry(
 }
 
 /** A dictionary form, its parsings of the tapped word, and a short meaning. */
-data class GlossLine(val lemma: String, val parsings: List<String>, val meaning: String?)
+data class GlossLine(val lemma: String, val parsings: List<String>, val meaning: String?, val source: String? = null)
 data class WordGloss(val word: String, val lines: List<GlossLine>)
 
 /**
@@ -88,20 +88,37 @@ class Lexicon(private val dbs: List<LexiconDb>) {
         fun meaning(e: LexEntry): String = e.gloss?.takeIf { it.isNotBlank() }
             ?: e.plainBody.replace(Regex("\\s+"), " ").trim().removePrefix(e.headword).trim(' ', ',', '.', ';').take(160)
         fun pick(cands: List<LexEntry>): LexEntry? = cands.firstOrNull { !it.gloss.isNullOrBlank() } ?: cands.firstOrNull()
+        // One-line short definitions first (parsing download: Logeion for Greek and Latin, STEPBible for Hebrew).
+        val short = dbs.filter { it.hasParse }.flatMap { it.lookup((lemmas + word).distinct(), emptySet(), 20) }
+            .filter { it.lexicon.key.startsWith("shortdef-") }
+        fun shortFor(l: String, refs: List<String>): LexEntry? =
+            short.firstOrNull { x -> refs.any { r -> x.body.contains("$r<") } }
+                ?: short.firstOrNull { refs.isEmpty() && Parsing.sameWord(it.headword, l) }
+                ?: short.firstOrNull { refs.isEmpty() && fold(it.headword) == fold(l) }
+        fun line(lemma: String, parsings: List<String>, e: LexEntry?) =
+            GlossLine(lemma, parsings, e?.let(::meaning)?.takeIf { it.isNotBlank() }, e?.lexicon?.let { sourceName(it) })
         val lines = if (lemmas.isNotEmpty()) lemmas.map { l ->
             val a = hits.filter { it.lemma == l }
             val refs = a.mapNotNull { it.ref }
-            val e = pick(entries.filter { Parsing.sameWord(it.headword, l) })
+            val e = shortFor(l, refs)
+                ?: pick(entries.filter { Parsing.sameWord(it.headword, l) })
                 ?: pick(entries.filter { x -> refs.any { r -> x.body.contains("$r ") || x.body.contains("$r<") } })
                 ?: pick(entries.filter { fold(it.headword.substringBefore(',').substringBefore(' ')) == fold(l) })
                 ?: entries.firstOrNull().takeIf { lemmas.size == 1 }
-            GlossLine(l, a.map { it.description }.distinct().take(3), e?.let(::meaning)?.takeIf { it.isNotBlank() })
-        } else entries.distinctBy { it.headword to it.gloss }.take(3)
-            .map { GlossLine(it.headword, emptyList(), meaning(it).takeIf { m -> m.isNotBlank() }) }
+            line(l, a.map { it.description }.distinct().take(3), e)
+        } else (short.take(2) + entries).distinctBy { it.headword to it.gloss }.take(3)
+            .map { line(it.headword, emptyList(), it) }
         return WordGloss(word, lines)
     }
 
     fun close() = dbs.forEach { it.close() }
+
+    /** A short name for a lexicon, for a card's source line: "Logeion", "STEPBible", "LSJ"... */
+    private fun sourceName(l: LexiconInfo): String = when {
+        l.key == "shortdef-heb" -> "STEPBible"
+        l.key.startsWith("shortdef-") -> "Logeion"
+        else -> l.name.substringBefore(',').substringBefore(" (")
+    }
 
     companion object {
         fun fold(s: String): String = LexiconDb.fold(s)

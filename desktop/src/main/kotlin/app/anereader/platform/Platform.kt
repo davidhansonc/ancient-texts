@@ -40,6 +40,9 @@ object Platform {
 
     fun databaseFile(name: String): File = File(filesDir, name)
 
+    /** Adds Anki notes (the word popup's cards) to Anki through AnkiConnect, or to a file for File > Import. */
+    suspend fun ankiAdd(notes: List<app.anereader.data.AnkiNote>): app.anereader.data.AnkiResult = AnkiConnect.add(notes)
+
     private val prefsCache = HashMap<String, KeyValues>()
 
     @Synchronized

@@ -151,7 +151,16 @@ internal data class HebrewMarks(val accents: Boolean, val vowels: Boolean) {
 internal val LocalHebrewMarks = androidx.compose.runtime.compositionLocalOf { HebrewMarks(accents = true, vowels = true) }
 
 /** Set by the reader: what a tap on a word of an original-language text does (the quick gloss). */
-private val LocalWordTap = androidx.compose.runtime.compositionLocalOf<((String, androidx.compose.ui.geometry.Rect) -> Unit)?> { null }
+private val LocalWordTap = androidx.compose.runtime.compositionLocalOf<((WordTap) -> Unit)?> { null }
+
+/** A tapped word: where it is on screen, the passage (row) it is in, that passage's text and its version. */
+private class WordTap(
+    val word: String,
+    val rect: androidx.compose.ui.geometry.Rect,
+    val row: AlignedRow?,
+    val context: String,
+    val version: Version?,
+)
 
 private val WORD_PUNCT = "᾽᾿ʼ’'"
 
@@ -170,7 +179,13 @@ internal fun wordAt(text: String, offset: Int): String? {
 
 /** A tap (click) on a word of this text shows its quick gloss; links (verse numbers) and long presses are left alone. */
 @Composable
-private fun Modifier.wordTap(text: AnnotatedString, layout: () -> androidx.compose.ui.text.TextLayoutResult?): Modifier {
+private fun Modifier.wordTap(
+    text: AnnotatedString,
+    version: Version?,
+    /** The passage at a character offset of [text] and that passage's text. */
+    passageAt: (Int) -> Pair<AlignedRow?, String>,
+    layout: () -> androidx.compose.ui.text.TextLayoutResult?,
+): Modifier {
     val onWord = LocalWordTap.current ?: return this
     var coords by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
     return this.onGloballyPositioned { coords = it }.pointerInput(text) {
@@ -186,7 +201,8 @@ private fun Modifier.wordTap(text: AnnotatedString, layout: () -> androidx.compo
                 c.localToWindow(androidx.compose.ui.geometry.Offset(pos.x - 1, l.getLineTop(line))),
                 c.localToWindow(androidx.compose.ui.geometry.Offset(pos.x + 1, l.getLineBottom(line))),
             ) else androidx.compose.ui.geometry.Rect.Zero
-            onWord(word, rect)
+            val (row, context) = passageAt(off)
+            onWord(WordTap(word, rect, row, context, version))
         }
     }
 }
@@ -210,7 +226,7 @@ private class NextToWord(val word: androidx.compose.ui.geometry.Rect, val gapPx:
 
 /** The quick gloss beside the tapped word: dictionary form, short meaning and parsing. */
 @Composable
-private fun GlossCard(word: String, gloss: WordGloss?, hasLexicon: Boolean, onMore: () -> Unit, onClose: () -> Unit) {
+private fun GlossCard(word: String, gloss: WordGloss?, hasLexicon: Boolean, onMore: () -> Unit, onAnki: (() -> Unit)?, onClose: () -> Unit) {
     androidx.compose.material3.Surface(tonalElevation = 3.dp, shadowElevation = 8.dp,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -219,6 +235,7 @@ private fun GlossCard(word: String, gloss: WordGloss?, hasLexicon: Boolean, onMo
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(word, fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f))
+                if (onAnki != null) TextButton(onClick = onAnki) { Text("Anki") }
                 TextButton(onClick = onMore) { Text("Lexicon") }
                 IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Close") }
             }
@@ -738,10 +755,11 @@ private fun ReaderBody(
     var passageTarget by remember { mutableStateOf<PassageTarget?>(null) }
     var aiTarget by remember { mutableStateOf<AiTarget?>(null) }
     // A word tapped or clicked in the text: its quick gloss, from the lexicons and the parsing download (no AI).
-    var tapped by remember { mutableStateOf<Pair<String, androidx.compose.ui.geometry.Rect>?>(null) }
+    var tapped by remember { mutableStateOf<WordTap?>(null) }
+    var ankiFor by remember { mutableStateOf<AnkiDraft?>(null) }
     val gloss by produceState<WordGloss?>(null, tapped, vm.lexicon) {
         value = null
-        val w = tapped?.first ?: return@produceState
+        val w = tapped?.word ?: return@produceState
         val lx = vm.lexicon ?: return@produceState
         value = withContext(Dispatchers.IO) { lx.gloss(w) }
     }
@@ -825,7 +843,7 @@ private fun ReaderBody(
                 )
             }
         }
-        CompositionLocalProvider(LocalWordTap provides { w: String, r: androidx.compose.ui.geometry.Rect -> tapped = w to r }) {
+        CompositionLocalProvider(LocalWordTap provides { t: WordTap -> tapped = t }) {
         ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference) {
             val listPadding = { bottom: Boolean ->
                 PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp,
@@ -914,7 +932,9 @@ private fun ReaderBody(
             }
         }
         }
-        tapped?.let { (w, rect) ->
+        tapped?.let { tap ->
+            val w = tap.word
+            val rect = tap.rect
             val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 6.dp.roundToPx() }
             androidx.compose.ui.window.Popup(
                 popupPositionProvider = remember(rect) { NextToWord(rect, gap) },
@@ -926,11 +946,19 @@ private fun ReaderBody(
                     gloss = gloss,
                     hasLexicon = vm.lexicon != null,
                     onMore = { vm.pendingReference = refRequest(w); tapped = null; onOpenReference() },
+                    onAnki = gloss?.let { g ->
+                        {
+                            val sec = tap.row?.let { r -> items.firstOrNull { it.unit?.rows?.any { x -> x === r } == true }?.sectionOf(r) }
+                            ankiFor = AnkiDraft.of(tap.word, g, tap.context, tap.version, sec?.let { s -> tap.row?.let { r -> placeLabel(s, r) } })
+                            tapped = null
+                        }
+                    },
                     onClose = { tapped = null },
                 )
             }
         }
     }
+    ankiFor?.let { AnkiDialog(it, vm.ai) { ankiFor = null } }
     if (showLayers) {
         LayersSheet(
             versions = versions,
@@ -1129,11 +1157,11 @@ private fun RowBlock(
             if (bookmarked) Icon(AppIcons.Bookmark, contentDescription = "Bookmarked",
                 tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 4.dp).size(14.dp))
         }
-        if (main != null && primary != null) VersionText(main, primary, fontSize, tag = null)
+        if (main != null && primary != null) VersionText(main, primary, fontSize, tag = null, row = row)
         // In the lower pane the versions are the reading text: full size, tagged only when there are several.
         val size = secondSize
         parallel.forEach { v ->
-            row.cells[v.id]?.let { VersionText(it, v, size, tag = if (primary == null && parallel.size == 1) null else versionTag(v)) }
+            row.cells[v.id]?.let { VersionText(it, v, size, tag = if (primary == null && parallel.size == 1) null else versionTag(v), row = row) }
         }
         Target.entries.forEach { t ->
             mine[t]?.let { m ->
@@ -1220,9 +1248,11 @@ private fun ParaBlock(
         val marks = LocalHebrewMarks.current
         val parts = unit.rows.mapNotNull { r -> textOf(r)?.let { r to marks.apply(it) } }
         if (parts.isEmpty()) return
+        val starts = IntArray(parts.size)
         val text = buildAnnotatedString {
             parts.forEachIndexed { k, (r, t) ->
                 if (k > 0) append(" ")
+                starts[k] = length
                 if (!numbers) {
                     append(t)
                     return@forEachIndexed
@@ -1256,7 +1286,10 @@ private fun ParaBlock(
                 else -> MaterialTheme.colorScheme.onSurfaceVariant
             },
             style = TextStyle(textDirection = if (v?.rtl == true) TextDirection.Rtl else TextDirection.Content),
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).let { m -> if (v != null && !v.isEnglish) m.wordTap(text) { layout } else m },
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).let { m -> if (v != null && !v.isEnglish) m.wordTap(text, v, { off ->
+                val k = (starts.indexOfLast { it <= off }).coerceAtLeast(0)
+                parts[k].first to parts[k].second
+            }) { layout } else m },
         )
     }
     Column(Modifier.fillMaxWidth().padding(bottom = (fontSize * 0.9f).dp)) {
@@ -1346,7 +1379,7 @@ private fun TextSizeDialog(main: Float, second: Float, mainScript: String, secon
 }
 
 @Composable
-private fun VersionText(p: Passage, v: Version, size: Float, tag: String?) {
+private fun VersionText(p: Passage, v: Version, size: Float, tag: String?, row: AlignedRow? = null) {
     val tagColor = MaterialTheme.colorScheme.secondary
     val shown = LocalHebrewMarks.current.apply(p.text)
     val text = if (tag == null) AnnotatedString(shown) else buildAnnotatedString {
@@ -1365,7 +1398,7 @@ private fun VersionText(p: Passage, v: Version, size: Float, tag: String?) {
         lineHeight = (size * 1.5f).sp,
         color = if (tag == null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         style = TextStyle(textDirection = if (v.rtl) TextDirection.Rtl else TextDirection.Content),
-        modifier = Modifier.fillMaxWidth().padding(top = if (tag == null) 0.dp else 4.dp).let { m -> if (!v.isEnglish) m.wordTap(text) { layout } else m },
+        modifier = Modifier.fillMaxWidth().padding(top = if (tag == null) 0.dp else 4.dp).let { m -> if (!v.isEnglish) m.wordTap(text, v, { row to shown }) { layout } else m },
     )
 }
 
@@ -1672,5 +1705,16 @@ private fun openBibleApp(library: Library, app: String, workKey: String, chapter
         GoTo.rcvLink(library, workKey, chapter, verse)?.let { Platform.openExternal(it, "Recovery Version", GoTo.RCV_PACKAGE) }
     } else {
         GoTo.greekBibleLink(library, workKey, chapter, verse)?.let { Platform.openExternal(it, "The Greek Bible app") }
+    }
+}
+
+/** Where a passage is, for an Anki card: "Genesis 1:1", "Iliad 1.5". */
+private fun placeLabel(s: Section, r: AlignedRow): String {
+    val w = s.ctx.work.title
+    val b = s.ctx.book.ref
+    return when {
+        b == null -> "$w ${r.ref}"
+        b.all { it.isDigit() } && r.ref.all { it.isDigit() } -> "$w $b:${r.ref}"
+        else -> "$w, ${s.ctx.book.label} ${r.ref}"
     }
 }
