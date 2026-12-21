@@ -754,7 +754,8 @@ private fun ReaderBody(
         val (action, code) = request ?: return@LaunchedEffect
         chapterRequests.value = null
         if (action == "bookmark") {
-            visibleItem()?.let { v -> v.unit?.rows?.firstOrNull()?.let { toggleBookmark(v.section, it, add = true) } }
+            // The passage at the top of the screen, also inside a long paragraph (not the paragraph's first verse).
+            rowAtTop()?.let { (sec, r) -> toggleBookmark(sec, r, add = true) }
             return@LaunchedEffect
         }
         val target = Target.of(code) ?: return@LaunchedEffect
