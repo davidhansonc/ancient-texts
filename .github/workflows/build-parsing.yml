@@ -39,6 +39,10 @@ jobs:
           mkdir -p src dist
           git clone --depth 1 https://github.com/openscriptures/morphhb src/morphhb
           git clone --depth 1 https://github.com/openscriptures/HebrewLexicon src/HebrewLexicon
+          # short definitions: Logeion's Greek and Latin (helmadik/shortdefs), STEPBible's TBESH for Hebrew
+          git clone --depth 1 https://github.com/helmadik/shortdefs src/shortdefs
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/STEPBible/STEPBible-Data src/step
+          git -C src/step sparse-checkout set Lexicons
           # Greek: the Greek pack's parse tables (build-packs.yml), else the Greek rows of the last parsing.db
           R=https://github.com/${{ github.repository }}/releases/download
           curl -fsSL $R/pack-greek/greek-parse.db.gz | gunzip > src/greek.db \
@@ -56,10 +60,10 @@ jobs:
 
       - name: Build parsing.db
         run: |
-          v="morphhb $(git -C src/morphhb rev-parse --short HEAD); HebrewLexicon $(git -C src/HebrewLexicon rev-parse --short HEAD); morpheus ab6898f"
+          v="morphhb $(git -C src/morphhb rev-parse --short HEAD); HebrewLexicon $(git -C src/HebrewLexicon rev-parse --short HEAD); morpheus ab6898f; shortdefs $(git -C src/shortdefs rev-parse --short HEAD); STEPBible $(git -C src/step rev-parse --short HEAD)"
           python3 pipeline/parsing/build_parsing.py --out dist/parsing.db --greek src/greek.db --latin src/latin.db \
             --morpheus src/morpheus --greek-reader pipeline/greek --morphhb src/morphhb \
-            --hebrew-lexicon src/HebrewLexicon --versions "$v" --jobs 4
+            --hebrew-lexicon src/HebrewLexicon --shortdefs src/shortdefs --stepbible src/step/Lexicons --versions "$v" --jobs 4
           ls -la dist
 
       - name: Compress and write the manifest

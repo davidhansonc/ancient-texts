@@ -15,7 +15,7 @@ without AI. One download for every language that has open, word-level data:
       --greek-reader greek-reader/pipeline --morphhb morphhb --hebrew-lexicon HebrewLexicon
 
 Tables:
-  lexicons (...)                    empty: the app opens this file beside the lexicon databases
+  lexicons (...)                    the app opens this file beside the lexicon databases
   parse_lemmas (id, lemma, ref, n)  ref: Strong's number (H7225) for Hebrew, else null; n: certain occurrences
   parse_codes (id, code)            grc/lat: as Greek Reader (POS "-" person tense voice mood case number gender
                                     degree; Latin adds case B ablative, L locative, mood G gerundive, U supine,
@@ -23,6 +23,10 @@ Tables:
   parse_dial (id, dial)             dialect note (Greek), 0 = none
   parse_forms (lang, form, n, a)    a = "lemma.code.dial,...", most likely first
   para_breaks (work, book, ref, kind)  Hebrew Bible paragraph marks: a paragraph ends after this verse (p / s)
+  lexicons / entries / forms        short definitions, one line per dictionary form, for the quick gloss and Anki cards:
+                                    Greek and Latin from Logeion (helmadik/shortdefs, based on Perseus's short
+                                    definitions), Hebrew and Aramaic from STEPBible's TBESH (one gloss per Strong's
+                                    number, written in the body as "Strong's H1<")
   meta (key, value)
 """
 from __future__ import annotations
@@ -90,6 +94,93 @@ class Out:
         self.db.commit()
         self.db.execute("VACUUM")
         self.db.close()
+
+
+# ---------------------------------------------------------------- short definitions
+
+def _fold(s: str) -> str:
+    """Same as build_lexicon.fold and LexiconDb.fold in the app."""
+    s = unicodedata.normalize("NFD", s or "").lower().translate(str.maketrans("ךםןףץς", "כמנפצσ"))
+    return "".join(c for c in s if unicodedata.category(c)[0] == "L" or unicodedata.category(c) == "Nd")
+
+
+def _squash(s: str) -> str:
+    return re.sub(r"\s+", " ", s or "").strip()
+
+
+def _esc(s: str) -> str:
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def add_shortdefs(out: Out, shortdefs: Path | None, stepbible: Path | None):
+    db = out.db
+    n_lex = [0]
+
+    def lexicon(key, name, langs, license, source, info):
+        n_lex[0] += 1
+        db.execute("INSERT INTO lexicons VALUES (?,?,?,?,?,?,?,?,?)", (n_lex[0], key, name, langs, license, source, info, 0, n_lex[0]))
+        return n_lex[0]
+
+    def entry(lid, head, gloss, body, keys):
+        cur = db.execute("INSERT INTO entries (lexicon_id, headword, gloss, body) VALUES (?,?,?,?)", (lid, head, gloss, body))
+        db.executemany("INSERT INTO forms VALUES (?,?)", [(k, cur.lastrowid) for k in {k for k in keys if k}])
+
+    def tsv(lid, path: Path, label: str):
+        # lemma<TAB>definition; homographs are numbered (dico, dico2): one entry per lemma, numbered senses joined
+        groups: dict[str, list[tuple[int, str]]] = collections.defaultdict(list)
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if "\t" not in line: continue
+            lemma, d = line.split("\t", 1)
+            lemma, d = unicodedata.normalize("NFC", lemma.strip()), _squash(d)
+            if not lemma or not d or lemma == "lemma": continue
+            m = re.match(r"^(.*?)(\d*)$", lemma)
+            base, num = (m.group(1) or lemma), int(m.group(2) or 1)
+            groups[base].append((num, d))
+        n = 0
+        for base, defs in groups.items():
+            defs = sorted(set(defs))
+            gloss = defs[0][1] if len(defs) == 1 else "; ".join(f"({i}) {d}" for i, (_, d) in enumerate(defs[:4], 1))
+            body = "<br>".join(_esc(d) for _, d in defs)
+            entry(lid, base, gloss[:240], body, [_fold(base)])
+            n += 1
+        db.execute("UPDATE lexicons SET entries = ? WHERE id = ?", (n, lid))
+        out.counts[label] = n
+        print(f"  {label}: {n} lemmas", flush=True)
+
+    if shortdefs:
+        credit = ("Short definitions from Logeion (University of Chicago), based on the Perseus Digital Library's "
+                  "short definitions (Tufts). github.com/helmadik/shortdefs")
+        tsv(lexicon("shortdef-grc", "Short definitions (Logeion)", "grc", "Credit Perseus and Logeion (CC BY-SA, Perseus)",
+                    "github.com/helmadik/shortdefs", credit), shortdefs / "shortdefsGreekEnglishLogeion", "shortdefs_grc")
+        tsv(lexicon("shortdef-lat", "Short definitions (Logeion)", "lat", "Credit Perseus and Logeion (CC BY-SA, Perseus)",
+                    "github.com/helmadik/shortdefs", credit), shortdefs / "LogeionLatinshortdefs.txt", "shortdefs_lat")
+    tbesh = next(iter(sorted(stepbible.glob("TBESH*.txt"))), None) if stepbible else None
+    if tbesh:
+        # STEPBible's Translators Brief lexicon (TBESH, CC BY 4.0): a translator's one-line gloss per Strong's number
+        # ("to be", "to create", "God"); the first line of each number is its main sense.
+        lid = lexicon("shortdef-heb", "Short definitions (STEPBible)", "hbo arc", "CC BY 4.0 (STEPBible.org, Tyndale House)",
+                      "github.com/STEPBible/STEPBible-Data",
+                      "Glosses from STEPBible's Translators Brief lexicon of Extended Strongs for Hebrew (TBESH), "
+                      "based on Brown-Driver-Briggs via Online Bible.")
+        groups: dict[str, list] = {}
+        for line in tbesh.read_text(encoding="utf-8").splitlines():
+            c = line.split("\t")
+            if len(c) < 8 or not re.match(r"^H\d{4}[A-Za-z]?$", c[0]): continue
+            ref = f"H{int(c[0][1:5])}"
+            head, gloss, pos = unicodedata.normalize("NFC", _squash(c[3])), _squash(re.sub(r"<[^>]+>", "", c[6])), _squash(c[5])
+            if not head or not gloss: continue
+            g = groups.setdefault(ref, [head, gloss, pos, {head}])
+            g[3].add(head)
+        n = 0
+        for ref, (head, gloss, pos, heads) in groups.items():
+            body = _esc(gloss) + (f"<br><i>{_esc(pos)}</i>" if pos else "") + f"<br>Strong's {ref}<br>"
+            entry(lid, head, gloss[:240], body, [_fold(h) for h in heads])
+            n += 1
+        db.execute("UPDATE lexicons SET entries = ? WHERE id = ?", (n, lid))
+        out.counts["shortdefs_heb"] = n
+        print(f"  shortdefs_heb: {n} entries", flush=True)
+    db.execute("CREATE INDEX IF NOT EXISTS forms_key ON forms(key)")
+    db.execute("CREATE INDEX IF NOT EXISTS entries_lexicon ON entries(lexicon_id)")
 
 
 # ---------------------------------------------------------------- Greek
@@ -306,6 +397,8 @@ def main():
     ap.add_argument("--greek-reader", type=Path, help="greek-reader/pipeline (for build_parses.py)")
     ap.add_argument("--morphhb", type=Path)
     ap.add_argument("--hebrew-lexicon", type=Path)
+    ap.add_argument("--shortdefs", type=Path, help="helmadik/shortdefs (Logeion short definitions)")
+    ap.add_argument("--stepbible", type=Path, help="STEPBible-Data/Lexicons (TBESH)")
     ap.add_argument("--versions", default="")
     ap.add_argument("--jobs", type=int, default=4)
     a = ap.parse_args()
@@ -315,6 +408,7 @@ def main():
     if a.morphhb:
         add_hebrew(out, a.morphhb, a.hebrew_lexicon)
         add_paragraphs(out, a.morphhb)
+    add_shortdefs(out, a.shortdefs, a.stepbible)
     out.finish({"corpus_versions": a.versions})
     print({k: v for k, v in out.counts.items()}, f"{len(out.lemmas)} lemmas, {len(out.codes)} codes")
 
