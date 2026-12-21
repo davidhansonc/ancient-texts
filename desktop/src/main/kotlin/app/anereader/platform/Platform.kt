@@ -57,7 +57,9 @@ object Platform {
     fun docFile(stored: String): DocFile = PathFile(File(stored))
 
     /** Opens a link in another app or the browser; says so when nothing on the Mac opens it. */
-    fun openExternal(url: String, appName: String) {
+    /** Opens [url] in the app that handles it (or the browser); [pkg] is Android's app package, unused here. */
+    @Suppress("UNUSED_PARAMETER")
+    fun openExternal(url: String, appName: String, pkg: String? = null) {
         val ok = runCatching {
             if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) error("unsupported")
             Desktop.getDesktop().browse(URI(url))

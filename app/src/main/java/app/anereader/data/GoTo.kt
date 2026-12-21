@@ -303,14 +303,60 @@ class GoTo(private val lib: Library) {
         }
 
         private fun bibleMapLink(lib: Library, workKey: String, chapter: String?, verse: String?): String? {
+            val (osis, ch, v) = englishRef(lib, workKey, chapter, verse) ?: return null
+            return "ancientmaps://open?ref=$osis.$ch" + (v?.let { ".$it" } ?: "")
+        }
+
+        /**
+         * A Bible passage of [workKey] (bible.X in Hebrew numbering, coptic.nt.X) as an OSIS book with chapter and verse in
+         * the English numbering other Bible apps use: ("Ps", 23, 1); null outside the 66 books.
+         */
+        fun englishRef(lib: Library, workKey: String, chapter: String?, verse: String?): Triple<String, Int, Int?>? {
             val usfm = workKey.removePrefix("bible.").removePrefix("coptic.nt.").takeIf { it != workKey } ?: return null
             val osis = OSIS[usfm] ?: return null
             var ch = chapter?.toIntOrNull() ?: return null
-            var v = verse?.toIntOrNull()
+            var v = verse?.let { Regex("^\\d+").find(it.trim())?.value?.toIntOrNull() }
             if (workKey.startsWith("bible.")) {
                 lib.unmapVerse("eng", usfm, ch, v ?: 1)?.let { (c2, v2) -> ch = c2; if (v != null) v = if (v2 == 0) 1 else v2 }
             }
-            return "ancientmaps://open?ref=$osis.$ch" + (v?.let { ".$it" } ?: "")
+            return Triple(osis, ch, v)
+        }
+
+        /** The verse in David's Greek Bible app (Αἱ Ἅγιαι Γραφαί): greekbible://open?ref=John.1.14, English numbering. */
+        fun greekBibleLink(lib: Library, workKey: String, chapter: String?, verse: String?): String? =
+            englishRef(lib, workKey, chapter, verse)?.let { (b, c, v) -> "greekbible://open?ref=$b.$c.${v ?: 1}" }
+
+        /**
+         * The verse in Living Stream Ministry's online Recovery Version, whose pages its RcV app (com.rcvapp.lsm) opens:
+         * https://text.recoveryversion.bible/43_John_1.htm#Joh1-14 (the same links the Greek Bible app makes).
+         */
+        fun rcvLink(lib: Library, workKey: String, chapter: String?, verse: String?): String? {
+            val (b, c, v) = englishRef(lib, workKey, chapter, verse) ?: return null
+            val (num, name, code) = RCV[b] ?: return null
+            return "https://text.recoveryversion.bible/${num}_${name}_$c.htm#$code$c-${v ?: 1}"
+        }
+
+        const val RCV_PACKAGE = "com.rcvapp.lsm"
+
+        /** OSIS book -> (page number, page name, anchor code) of LSM's online text, e.g. John -> ("43", "John", "Joh"). */
+        private val RCV: Map<String, Triple<String, String, String>> by lazy {
+            ("Gen Genesis|Exod Exodus|Lev Leviticus|Num Numbers|Deut Deuteronomy|Josh Joshua|Judg Judges|Ruth Ruth|" +
+                "1Sam 1Samuel|2Sam 2Samuel|1Kgs 1Kings|2Kgs 2Kings|1Chr 1Chronicles|2Chr 2Chronicles|Ezra Ezra|Neh Nehemiah|Esth Esther|" +
+                "Job Job|Ps Psalms|Prov Proverbs|Eccl Ecclesiastes|Song SongofSongs|Isa Isaiah|Jer Jeremiah|Lam Lamentations|Ezek Ezekiel|" +
+                "Dan Daniel|Hos Hosea|Joel Joel|Amos Amos|Obad Obadiah|Jonah Jonah|Mic Micah|Nah Nahum|Hab Habakkuk|Zeph Zephaniah|" +
+                "Hag Haggai|Zech Zechariah|Mal Malachi|Matt Matthew|Mark Mark|Luke Luke|John John|Acts Acts|Rom Romans|1Cor 1Corinthians|" +
+                "2Cor 2Corinthians|Gal Galatians|Eph Ephesians|Phil Philippians|Col Colossians|1Thess 1Thessalonians|2Thess 2Thessalonians|" +
+                "1Tim 1Timothy|2Tim 2Timothy|Titus Titus|Phlm Philemon|Heb Hebrews|Jas James|1Pet 1Peter|2Pet 2Peter|1John 1John|" +
+                "2John 2John|3John 3John|Jude Jude|Rev Revelation").split("|").withIndex().associate { (i, x) ->
+                val (o, n) = x.split(" ")
+                val m = Regex("^([123])(.+)$").find(n)
+                val code = when (o) {
+                    "Jude" -> "Jde"
+                    "Phlm" -> "Phm"
+                    else -> if (m != null) "${"FST"[m.groupValues[1].toInt() - 1]}${m.groupValues[2].take(2)}" else n.take(3)
+                }
+                o to Triple((i + 1).toString().padStart(2, '0'), n, code)
+            }
         }
 
         private val BOOKS = listOf(

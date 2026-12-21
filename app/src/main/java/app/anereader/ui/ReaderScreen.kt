@@ -36,6 +36,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Create
@@ -483,6 +484,14 @@ private fun ReaderMenu(
             if (mapUrl != null) DropdownMenuItem(text = { Text("Places on the map") },
                 onClick = { onDismiss(); Platform.openExternal(mapUrl, "Ancient Maps") },
                 leadingIcon = { Icon(Icons.Filled.Place, contentDescription = null) })
+            val isBible = rememberQuery(ctx.work.key, ctx.book.ref) { GoTo.englishRef(library, ctx.work.key, ctx.book.ref, null) != null }
+            if (isBible == true) {
+                // The verse at the top of the screen, in David's Greek Bible app and in LSM's Recovery Version app
+                DropdownMenuItem(text = { Text("Open in Greek Bible") }, onClick = { onDismiss(); chapterRequests.value = "greekbible" to "" },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null) })
+                DropdownMenuItem(text = { Text("Open in Recovery Version") }, onClick = { onDismiss(); chapterRequests.value = "rcv" to "" },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null) })
+            }
             HorizontalDivider()
             Header("My translation")
             val what = if (ctx.work.bookCount > 1) "chapter" else "text"
@@ -758,6 +767,11 @@ private fun ReaderBody(
             rowAtTop()?.let { (sec, r) -> toggleBookmark(sec, r, add = true) }
             return@LaunchedEffect
         }
+        if (action == "greekbible" || action == "rcv") {
+            val (sec, r) = rowAtTop() ?: return@LaunchedEffect
+            openBibleApp(library, action, sec.ctx.work.key, sec.ctx.book.ref, r.ref)
+            return@LaunchedEffect
+        }
         val target = Target.of(code) ?: return@LaunchedEffect
         when (action) {
             "translate" -> {
@@ -938,6 +952,10 @@ private fun ReaderBody(
             crossRefs = xrefs.orEmpty(),
             mapUrl = rememberQuery(library, ctx.book.id, t.row.ref) { GoTo.mapLink(library, ctx.work.key, ctx.book.ref, t.row.ref) },
             onOpenMap = { url -> Platform.openExternal(url, "Ancient Maps") },
+            bibleApps = rememberQuery(library, ctx.book.id, t.row.ref) {
+                GoTo.englishRef(library, ctx.work.key, ctx.book.ref, t.row.ref) != null
+            } == true,
+            onOpenBibleApp = { app -> openBibleApp(library, app, ctx.work.key, ctx.book.ref, t.row.ref) },
             onOpenRef = { x ->
                 passageTarget = null
                 vm.pendingLink = DeepLink(x.workKey, x.bookRef, x.ref, inApp = true)
@@ -1464,6 +1482,8 @@ private fun PassageSheet(
     onOpenRef: (CrossRef) -> Unit,
     mapUrl: String?,
     onOpenMap: (String) -> Unit,
+    bibleApps: Boolean,
+    onOpenBibleApp: (String) -> Unit,
     versions: List<Version>,
     mine: Map<Target, SavedTranslation>,
     source: Version,
@@ -1514,7 +1534,13 @@ private fun PassageSheet(
                     }
                 }
             }
-            mapUrl?.let { u -> OutlinedButton(onClick = { onOpenMap(u) }) { Text("Places on the map") } }
+            if (mapUrl != null || bibleApps) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                mapUrl?.let { u -> OutlinedButton(onClick = { onOpenMap(u) }) { Text("Map") } }
+                if (bibleApps) {
+                    OutlinedButton(onClick = { onOpenBibleApp("greekbible") }) { Text("Greek Bible") }
+                    OutlinedButton(onClick = { onOpenBibleApp("rcv") }) { Text("RcV") }
+                }
+            }
             if (crossRefs.isNotEmpty()) CrossRefList(crossRefs, onOpenRef)
             editing?.let { t ->
                 OutlinedTextField(
@@ -1634,5 +1660,17 @@ private fun BookFooter(prevId: Long?, nextId: Long?, onGoToBook: (Long) -> Unit)
         if (prevId != null) OutlinedButton(onClick = { onGoToBook(prevId) }) { Text("← Previous") }
         else Spacer(Modifier.width(1.dp))
         if (nextId != null) Button(onClick = { onGoToBook(nextId) }) { Text("Next →") }
+    }
+}
+
+/**
+ * Opens a Bible verse in another app, in English numbering: [app] "greekbible" = David's Greek Bible app
+ * (greekbible://open?ref=John.1.14), "rcv" = LSM's Recovery Version app (its online text when the app isn't installed).
+ */
+private fun openBibleApp(library: Library, app: String, workKey: String, chapter: String, verse: String) {
+    if (app == "rcv") {
+        GoTo.rcvLink(library, workKey, chapter, verse)?.let { Platform.openExternal(it, "Recovery Version", GoTo.RCV_PACKAGE) }
+    } else {
+        GoTo.greekBibleLink(library, workKey, chapter, verse)?.let { Platform.openExternal(it, "The Greek Bible app") }
     }
 }

@@ -55,7 +55,15 @@ object Platform {
     fun docFile(stored: String): DocFile = UriFile(context, Uri.parse(stored))
 
     /** Opens a link in another app (Ancient Maps); says so when the app isn't installed. */
-    fun openExternal(url: String, appName: String) {
+    /** Opens [url] in another app; with [pkg], in that app when it is installed, else wherever the link goes (a browser). */
+    fun openExternal(url: String, appName: String, pkg: String? = null) {
+        if (pkg != null) {
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return
+            } catch (e: ActivityNotFoundException) {
+            }
+        }
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: ActivityNotFoundException) {
