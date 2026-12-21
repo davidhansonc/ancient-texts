@@ -1667,7 +1667,7 @@ private fun BookFooter(prevId: Long?, nextId: Long?, onGoToBook: (Long) -> Unit)
  * Opens a Bible verse in another app, in English numbering: [app] "greekbible" = David's Greek Bible app
  * (greekbible://open?ref=John.1.14), "rcv" = LSM's Recovery Version app (its online text when the app isn't installed).
  */
-private fun openBibleApp(library: Library, app: String, workKey: String, chapter: String, verse: String) {
+private fun openBibleApp(library: Library, app: String, workKey: String, chapter: String?, verse: String?) {
     if (app == "rcv") {
         GoTo.rcvLink(library, workKey, chapter, verse)?.let { Platform.openExternal(it, "Recovery Version", GoTo.RCV_PACKAGE) }
     } else {
