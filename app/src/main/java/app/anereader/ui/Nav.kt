@@ -39,7 +39,8 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 if (cur.primary != vk && vk !in cur.parallel) vm.prefs.saveLayers(scope, cur.copy(parallel = listOf(vk) + cur.parallel))
             }
         }
-        if (link.inApp) nav.navigate("reader/$id") else nav.navigate("reader/$id") { popUpTo("home") }
+        // From another app, the passage is the only screen, so the phone's Back button returns to that app.
+        if (link.inApp) nav.navigate("reader/$id") else nav.navigate("reader/$id") { popUpTo(nav.graph.id) { inclusive = true } }
     }
 
     vm.pendingGoTo?.let { q ->
@@ -88,7 +89,11 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 library = library,
                 vm = vm,
                 bookId = entry.arguments!!.getLong("bookId"),
-                onBack = { nav.popBackStack() },
+                // The arrow at the top stays in this app: Home when a link from another app opened the reader.
+                onBack = {
+                    if (nav.previousBackStackEntry != null) nav.popBackStack()
+                    else nav.navigate("home") { popUpTo(nav.graph.id) { inclusive = true } }
+                },
                 onOpenSettings = { nav.navigate("settings") },
                 onOpenChat = { nav.navigate("chat") },
                 onOpenReference = { nav.navigate("reference") },
