@@ -5,7 +5,7 @@ name: Build ANE library
 on:
   push:
     branches: [main, "claude/**"]
-    paths: [pipeline/ane/**, "!pipeline/ane/build_lexicon.py", "!pipeline/ane/fetch_lexica.sh", .github/workflows/build-ane-library.yml]
+    paths: [pipeline/ane/**, "!pipeline/ane/build_lexicon.py", "!pipeline/ane/bdb_full.py", "!pipeline/ane/fetch_lexica.sh", .github/workflows/build-ane-library.yml]
   schedule:
     - cron: "41 9 3 * *"      # monthly: the 3rd at 09:41 UTC
   workflow_dispatch:

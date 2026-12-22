@@ -9,7 +9,7 @@ Schema (lexicon_schema 1):
     lexicons(id, key, name, languages, license, source, info, entries, ord)
         languages: space-separated codes as in ane.db (hbo arc syc grc lat cop sux akk ...)
     entries(id, lexicon_id, headword, gloss, body)
-        body: the entry as light HTML (<b>, <i>, <br> only; everything else escaped)
+        body: the entry as light HTML (<b>, <i>, <sup>, <sub>, <br> only; everything else escaped)
     forms(key, entry_id)
         key: fold(word) for the headword and, where the lexicon lists them, attested forms.
         fold() must match Lexicon.fold() in the app: NFD, drop marks, lowercase, Hebrew final
@@ -32,6 +32,8 @@ from collections import defaultdict
 from pathlib import Path
 
 from lxml import etree
+
+import bdb_full
 
 HERE = Path(__file__).resolve().parent
 SCHEMA_VERSION = 1
@@ -138,6 +140,8 @@ def render(el, rules: dict, greek_beta: bool = False, in_greek: bool = False) ->
         return f"<b>{inner}</b>" if inner.strip() else inner
     if rule == "i":
         return f"<i>{inner}</i>" if inner.strip() else inner
+    if rule == "sup":                            # "62 <sup>b</sup>": the side of a Talmud page
+        return f"<sup>{inner.strip()}</sup>" if inner.strip() else inner
     if rule == "br":
         return "<br>" + inner
     if rule == "brb":
@@ -148,6 +152,7 @@ def render(el, rules: dict, greek_beta: bool = False, in_greek: bool = False) ->
 
 def tidy(h: str) -> str:
     h = re.sub(r"[ \t\r\n]+", " ", h)
+    h = re.sub(r"\s+<sup>", "<sup>", h)
     h = re.sub(r"\s*<br>\s*", "<br>", h)
     h = re.sub(r"(<br>){2,}", "<br>", h)
     h = re.sub(r"^(<br>)+|(<br>)+$", "", h.strip())
@@ -222,28 +227,23 @@ XMLLANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
 
 def load_bdb(w: LexWriter, root: Path):
-    f = root / "hebrew" / "BrownDriverBriggs.xml"
+    """The complete text (bdb_full.py): the Open Scriptures edition used before leaves much of many entries out."""
+    f = root / "bdb" / "unabridged-BDB-Hebrew-lexicon.csv.zip"
     if not f.exists():
         return print("  missing BDB")
     lid = w.lexicon("bdb", "Brown-Driver-Briggs Hebrew and English Lexicon", "hbo arc",
-                    "Public domain (1906). Digital edition: Open Scriptures Hebrew Bible project, CC BY 4.0.",
-                    "github.com/openscriptures/HebrewLexicon",
-                    "Biblical Hebrew and Biblical Aramaic. Entries follow BDB's root order.")
-    rules = {"w": "b", "def": "i", "pos": "i", "stem": "b", "asp": "i", "status": "skip", "page": "skip",
-             "sense": "brb", "em": "i"}
-    tree = etree.parse(str(f))
-    for part in tree.iter(OSHB + "part"):
-        aramaic = part.get(XMLLANG) == "arc"
-        for e in part.iter(OSHB + "entry"):
-            ws = e.findall(OSHB + "w")
-            head = plain(ws[0]) if ws else ""
-            if not head:
-                continue
-            d = e.find(".//" + OSHB + "def")
-            body = render(e, rules)
-            if aramaic:
-                body = "<i>Aramaic.</i> " + body
-            w.entry(lid, head, plain(d), body)
+                    "Public domain (1906). Digital text formatted by Eliran Wong.",
+                    "github.com/eliranwong/unabridged-BDB-Hebrew-lexicon",
+                    "The complete lexicon: Biblical Hebrew and Biblical Aramaic, in BDB's root order. Verse references "
+                    "are in the Hebrew Bible's numbering. […] stands for an Arabic, Syriac or Ethiopic word missing "
+                    "from the digital text.")
+    for _, strongs, aramaic, src in bdb_full.rows(f):
+        heads = bdb_full.head(src)
+        if not heads:
+            continue
+        top = ("Aramaic. " if aramaic else "") + " · ".join(strongs)
+        w.entry(lid, heads[0], bdb_full.gloss(src), (f"<i>{esc(top.strip())}</i><br>" if top.strip() else "") + bdb_full.body(src),
+                forms=heads)
 
 
 def load_strong_hebrew(w: LexWriter, root: Path):
@@ -282,7 +282,7 @@ def load_jastrow(w: LexWriter, root: Path):
                     "github.com/BraydenKO/Jastrow-Klein-Dicts (Sefaria's digitization)",
                     "Rabbinic Hebrew and Jewish Aramaic: Targums, Mishnah, Talmuds, Midrash.")
     rules = {"head-word": "b", "pos": "i", "italic": "i", "bold": "b", "binyan": "brb", "sense": "br",
-             "number": "b", "sup": "skip", "pgbrk": "skip"}
+             "number": "b", "sup": "sup", "pgbrk": "skip"}
     parser = etree.XMLParser(load_dtd=False, no_network=True, recover=True, resolve_entities=False)
     tree = etree.parse(str(f), parser)
     for e in tree.iter("entry"):

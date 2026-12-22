@@ -17,7 +17,8 @@ files() {
   git -C "$L/$dir" checkout -q
 }
 
-files openscriptures/HebrewLexicon hebrew /BrownDriverBriggs.xml /HebrewStrong.xml
+files openscriptures/HebrewLexicon hebrew /HebrewStrong.xml
+files eliranwong/unabridged-BDB-Hebrew-lexicon bdb /unabridged-BDB-Hebrew-lexicon.csv.zip
 files BraydenKO/Jastrow-Klein-Dicts jastrow "/Jastrow/data/01-Merged XML/Jastrow-full.xml"
 files andcross-studio/open-library syriac /data/lexicon/syriac/payne-smith-1903.tsv /data/lexicon/syriac/jennings-1926.tsv
 files PerseusDL/lexica perseus /CTS_XML_TEI/perseus/pdllex/lat/ls/lat.ls.perseus-eng2.xml '/CTS_XML_TEI/perseus/pdllex/grc/lsj/*.xml'

@@ -5,7 +5,7 @@ name: Build ANE lexicons
 on:
   push:
     branches: [main, "claude/**"]
-    paths: [pipeline/ane/build_lexicon.py, pipeline/ane/fetch_lexica.sh, .github/workflows/build-ane-lexicon.yml]
+    paths: [pipeline/ane/build_lexicon.py, pipeline/ane/bdb_full.py, pipeline/ane/fetch_lexica.sh, .github/workflows/build-ane-lexicon.yml]
   workflow_dispatch:
     inputs:
       publish:
