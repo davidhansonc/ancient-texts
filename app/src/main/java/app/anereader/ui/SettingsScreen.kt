@@ -106,6 +106,14 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Text("Appearance", style = MaterialTheme.typography.titleMedium)
+            androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("system" to "Like the ${Platform.device}", "light" to "Light", "dark" to "Dark").forEach { (m, label) ->
+                    androidx.compose.material3.FilterChip(selected = ThemeMode.mode == m, onClick = { ThemeMode.set(m) },
+                        label = { Text(label) })
+                }
+            }
+            HorizontalDivider()
             Text("Library packs", style = MaterialTheme.typography.titleMedium)
             Text(
                 "Each pack is a separate download; install only the ones you read. They open together as one library.",

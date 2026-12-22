@@ -29,6 +29,11 @@ val BrahmiFontFamily: FontFamily = FontFamily(Font(R.font.noto_sans_brahmi))
 
 /** Material You colors from the wallpaper (Android 12+), else null for the app's own. */
 @Composable
+/** The system's dark mode setting. */
+@Composable
+fun platformSystemDark(): Boolean = androidx.compose.foundation.isSystemInDarkTheme()
+
+@Composable
 fun platformColorScheme(dark: Boolean): ColorScheme? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
     val c = LocalContext.current

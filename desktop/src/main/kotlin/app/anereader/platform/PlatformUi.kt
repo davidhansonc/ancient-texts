@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.platform.Font
 import app.anereader.data.AiAction
@@ -29,6 +30,32 @@ val BrahmiFontFamily: FontFamily = FontFamily(Font(resource = "noto_sans_brahmi.
 /** The app's own colors (no wallpaper colors on desktop). */
 @Composable
 fun platformColorScheme(dark: Boolean): ColorScheme? = null
+
+/**
+ * The Mac's dark mode, followed while the app runs (also "Auto" switching at sunset): read from the global
+ * AppleInterfaceStyle default ("Dark", or missing in light mode) every few seconds. Compose's isSystemInDarkTheme
+ * did not follow it in the packaged app. Elsewhere Compose's own answer.
+ */
+@Composable
+fun platformSystemDark(): Boolean {
+    val fallback = androidx.compose.foundation.isSystemInDarkTheme()
+    if (!isMac) return fallback
+    var dark by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(macDark() ?: fallback) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(2000)
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { macDark() }?.let { dark = it }
+        }
+    }
+    return dark
+}
+
+private fun macDark(): Boolean? = runCatching {
+    val p = ProcessBuilder("/usr/bin/defaults", "read", "-g", "AppleInterfaceStyle").redirectErrorStream(true).start()
+    val out = p.inputStream.bufferedReader().readText()
+    p.waitFor()
+    out.trim().equals("Dark", ignoreCase = true)
+}.getOrNull()
 
 /** Returns a function that shows the Save dialog (with [suggestedName]) and passes the chosen file on. */
 @Composable

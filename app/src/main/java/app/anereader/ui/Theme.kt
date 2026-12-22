@@ -1,13 +1,17 @@
 package app.anereader.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import app.anereader.platform.CuneiformFontFamily
+import app.anereader.platform.Platform
+import app.anereader.platform.platformSystemDark
 import app.anereader.platform.platformColorScheme
 
 /**
@@ -40,9 +44,32 @@ private val Dark = darkColorScheme(
     tertiary = Color(0xFF9EC3E0),
 )
 
+/** Light or dark: "system" (follow the phone's or Mac's setting), "light" or "dark", chosen in Settings. */
+object ThemeMode {
+    private val prefs by lazy { Platform.prefs("ui") }
+    var mode by mutableStateOf("system")
+        private set
+    private var loaded = false
+
+    fun load() {
+        if (!loaded) { mode = prefs.getString("theme", "system") ?: "system"; loaded = true }
+    }
+
+    fun set(m: String) {
+        mode = m
+        prefs.putString("theme", m)
+    }
+}
+
 @Composable
 fun AneTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+    ThemeMode.load()
+    val system = platformSystemDark()
+    val dark = when (ThemeMode.mode) {
+        "light" -> false
+        "dark" -> true
+        else -> system
+    }
     val colors = platformColorScheme(dark) ?: if (dark) Dark else Light
     MaterialTheme(colorScheme = colors, content = content)
 }
