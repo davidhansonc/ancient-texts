@@ -20,6 +20,7 @@ import kotlinx.coroutines.sync.withLock
 import app.anereader.data.LibraryInstaller
 import app.anereader.data.LibraryManifest
 import app.anereader.data.ReadingPrefs
+import app.anereader.data.ScrollDb
 import app.anereader.data.TranslationStore
 import app.anereader.data.Translator
 import app.anereader.platform.Platform
@@ -83,6 +84,12 @@ class LibraryViewModel : ViewModel() {
     /** The joined lexicon downloads; null until one is installed. */
     var lexicon: Lexicon? by mutableStateOf(null)
         private set
+
+    /** The Dead Sea Scrolls lined up with the Hebrew Bible, bundled with the app; null until opened. */
+    var scrolls: ScrollDb? by mutableStateOf(null)
+        private set
+    /** The scroll read in place of the Masoretic text ([app.anereader.data.Scroll.key]), or null. */
+    var followScroll: String? by mutableStateOf(null)
 
     /**
      * One download: a pack (library database) or a lexicon database, each with its own manifest,
@@ -232,6 +239,7 @@ class LibraryViewModel : ViewModel() {
     init {
         viewModelScope.launch { load() }
         viewModelScope.launch { swapLock.withLock { openLexicons() } }
+        viewModelScope.launch { scrolls = withContext(Dispatchers.IO) { runCatching { ScrollDb.open() }.getOrNull() } }
     }
 
     private suspend fun openLexicons() {
@@ -288,6 +296,7 @@ class LibraryViewModel : ViewModel() {
     override fun onCleared() {
         (state as? LibraryState.Ready)?.library?.close()
         lexicon?.close()
+        scrolls?.close()
     }
 
     companion object {

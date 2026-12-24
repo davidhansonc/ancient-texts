@@ -50,6 +50,11 @@ class ReadingPrefs {
         get() = prefs.getLong("hebrew_vowels", 1L) == 1L
         set(v) = prefs.putLong("hebrew_vowels", if (v) 1L else 0L)
 
+    /** Hebrew Bible: a mark at each verse that survives in a Dead Sea Scroll. */
+    var scrollMarks: Boolean
+        get() = prefs.getLong("scroll_marks", 1L) == 1L
+        set(v) = prefs.putLong("scroll_marks", if (v) 1L else 0L)
+
     /** Continuous reading: a heading where one chapter runs into the next (off: the text runs straight on). */
     var chapterBreaks: Boolean
         get() = prefs.getLong("chapter_breaks", 1L) == 1L

@@ -8,6 +8,8 @@ __pycache__/
 
 # Database (download it, or bundle a small dev build locally)
 app/src/main/assets/*.db
+# ... except the scrolls lined up with the Hebrew Bible (pipeline/scrolls), which ship with the app
+!app/src/main/assets/scrolls.db
 
 # Android / Gradle
 .gradle/
