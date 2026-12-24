@@ -49,6 +49,7 @@ kotlin {
 }
 
 sourceSets["main"].resources.srcDir("../app/src/main/res/font")   // noto_sans_cuneiform.ttf
+sourceSets["main"].resources.srcDir("../app/src/main/assets")     // scrolls.db
 sourceSets["main"].resources.srcDir("icon")                       // icon.png (window and Dock)
 
 dependencies {

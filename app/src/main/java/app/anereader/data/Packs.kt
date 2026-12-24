@@ -108,7 +108,9 @@ private val ANE_SOURCES = listOf(
     "Bible versions" to "Westminster Leningrad Codex, Septuagint (Rahlfs), Clementine Vulgate, JPS 1917, " +
         "Brenton's Septuagint, Douay-Rheims and Etheridge's Targum Onkelos, from eBible.org (public domain).",
     "Peshitta" to "ETCBC Peshitta (github.com/ETCBC/peshitta), CC BY-NC 4.0.",
-    "Dead Sea Scrolls" to "ETCBC DSS, based on Martin Abegg's transcriptions (github.com/ETCBC/dss), CC BY-NC 4.0.",
+    "Dead Sea Scrolls" to "ETCBC DSS, based on Martin Abegg's transcriptions (github.com/ETCBC/dss), CC BY-NC 4.0. " +
+        "Compared with the Open Scriptures Hebrew Bible (CC BY 4.0). Dates of the scrolls mostly after Wikipedia, " +
+        "“List of the Dead Sea Scrolls” (CC BY-SA).",
     "Targums and rabbinic literature" to "Sefaria (sefaria.org) database export; each version keeps its own " +
         "license (public domain, CC0, CC BY, CC BY-SA, CC BY-NC).",
     "Coptic" to "Coptic SCRIPTORIUM (copticscriptorium.org, github.com/CopticScriptorium/corpora): Sahidic and " +

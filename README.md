@@ -30,6 +30,18 @@ keyed by work key + refs, so they survive pack updates and match across apps.
 `.github/workflows/build-packs.yml` builds the Greek and Latin packs (push to `pipeline/packs/**`, monthly, or by hand).
 The ANE and world-religion pipelines stay in their own repositories.
 
+## Dead Sea Scrolls beside the Hebrew Bible
+
+`app/src/main/assets/scrolls.db` comes with the app, so it works offline: every verse of the Hebrew Bible that survives
+in a scroll, lined up word by word with the Masoretic text. It drives the marks beside the verses, the comparison sheet,
+the scroll cards, the chapter overview and reading a single scroll (`data/Scrolls.kt`, `ui/ScrollsUi.kt`).
+`pipeline/scrolls/build_scrolls.py` builds it (by hand, about half a minute; see its docstring) from
+[ETCBC/dss](https://github.com/ETCBC/dss) (Martin Abegg's transcriptions, CC BY-NC 4.0) and
+[openscriptures/morphhb](https://github.com/openscriptures/morphhb) (CC BY 4.0). The background facts are in
+`pipeline/scrolls/scroll_info.tsv`: dates mostly after Wikipedia's
+[List of the Dead Sea Scrolls](https://en.wikipedia.org/wiki/List_of_the_Dead_Sea_Scrolls) (CC BY-SA), links to the
+photographs of the Leon Levy Dead Sea Scrolls Digital Library, and short notes written for the app.
+
 ## Moving over from the older apps
 
 Settings → "From the older reader apps" → Import a file: the older apps' exports of saved translations and

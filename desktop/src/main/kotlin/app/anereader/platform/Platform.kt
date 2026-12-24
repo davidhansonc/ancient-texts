@@ -54,8 +54,8 @@ object Platform {
         return JdbcDb(DriverManager.getConnection("jdbc:sqlite:${file.path}", props))
     }
 
-    /** A database bundled with the app, for development: none on desktop. */
-    fun openBundled(name: String): InputStream? = null
+    /** A file bundled with the app (app/src/main/assets), or null. */
+    fun openBundled(name: String): InputStream? = Platform::class.java.getResourceAsStream("/$name")
 
     fun docFile(stored: String): DocFile = PathFile(File(stored))
 

@@ -118,6 +118,8 @@ import app.anereader.data.Passage
 import app.anereader.data.ReadingPrefs
 import app.anereader.data.SavedTranslation
 import app.anereader.data.Scripts
+import app.anereader.data.Scroll
+import app.anereader.data.scrollChapter
 import app.anereader.data.Target
 import app.anereader.data.TranslateRequest
 import app.anereader.data.TranslationJob
@@ -381,6 +383,7 @@ private fun ReaderPage(
     var breaks by remember { mutableStateOf(prefs.chapterBreaks) }
     var accents by remember { mutableStateOf(prefs.hebrewAccents) }
     var vowels by remember { mutableStateOf(prefs.hebrewVowels) }
+    var scrollMarks by remember { mutableStateOf(prefs.scrollMarks) }
 
     val title = ctx?.let { if (it.work.bookCount > 1) "${it.work.title} · ${it.book.label}" else it.work.title } ?: ""
 
@@ -419,6 +422,8 @@ private fun ReaderPage(
                 onAccents = { menu = false; accents = it; prefs.hebrewAccents = it },
                 vowels = vowels,
                 onVowels = { menu = false; vowels = it; prefs.hebrewVowels = it },
+                scrollMarks = scrollMarks.takeIf { vm.scrolls != null && ctx?.work?.key?.startsWith("bible.") == true },
+                onScrollMarks = { menu = false; scrollMarks = it; prefs.scrollMarks = it },
             )
             if (showSizes) TextSizeDialog(
                 main = fontSize,
@@ -435,7 +440,8 @@ private fun ReaderPage(
         if (openCtx == null) return@ScreenScaffold Loading(padding)
         CompositionLocalProvider(LocalHebrewMarks provides HebrewMarks(accents, vowels)) {
         ReaderBody(library, vm, openCtx, fontSize, secondSize, { m, sc -> mainScript = m; secondScript = sc }, padding, showLayers,
-            { showLayers = it }, onOpenSettings, onOpenChat, onOpenReference, paragraphs, split, numbers, breaks, onCurrent = { currentId = it })
+            { showLayers = it }, onOpenSettings, onOpenChat, onOpenReference, paragraphs, split, numbers, breaks, scrollMarks,
+            onCurrent = { currentId = it })
         }
     }
 }
@@ -466,6 +472,9 @@ private fun ReaderMenu(
     onAccents: (Boolean) -> Unit,
     vowels: Boolean,
     onVowels: (Boolean) -> Unit,
+    /** Whether the Dead Sea Scrolls' margin marks show; null where there are none (not the Hebrew Bible). */
+    scrollMarks: Boolean?,
+    onScrollMarks: (Boolean) -> Unit,
 ) {
     var pick by remember { mutableStateOf<String?>(null) }   // "translate" | "delete": which language?
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
@@ -490,6 +499,10 @@ private fun ReaderMenu(
         if (hebrew) {
             Toggle("Hebrew vowels", vowels) { onVowels(!vowels) }
             Toggle("Hebrew cantillation", accents) { onAccents(!accents) }
+        }
+        if (scrollMarks != null) {
+            Toggle("Dead Sea Scroll marks", scrollMarks) { onScrollMarks(!scrollMarks) }
+            DropdownMenuItem(text = { Text("Scrolls in this chapter…") }, onClick = { onDismiss(); chapterRequests.value = "scrolls" to "" })
         }
         if (ctx != null) {
             HorizontalDivider()
@@ -554,6 +567,7 @@ private fun ReaderBody(
     split: Boolean,
     numbers: Boolean,
     breaks: Boolean,
+    scrollMarks: Boolean,
     onCurrent: (Long) -> Unit,
 ) {
     val prefs = vm.prefs
@@ -567,7 +581,11 @@ private fun ReaderBody(
     // Which versions to show, remembered for every work that has the same set of versions.
     val layerScope = remember(versions) { versions.map { it.key }.sorted().joinToString(",") }
     var layers by remember(layerScope) { mutableStateOf(prefs.layers(layerScope) ?: defaultLayers(versions)) }
-    val primary = versions.firstOrNull { it.key == layers.primary } ?: versions.firstOrNull()
+    // Reading one Dead Sea Scroll: its text stands in for the Masoretic text, which is then the main text.
+    val scrollDb = vm.scrolls?.takeIf { workKey.startsWith("bible.") }
+    val following = scrollDb?.let { db -> vm.followScroll?.let { db.byKey(it) } }
+    val primary = versions.firstOrNull { it.key == if (following != null) "wlc" else layers.primary }
+        ?: versions.firstOrNull { it.key == layers.primary } ?: versions.firstOrNull()
     // Two texts at most: the main one and one more (a version, or your saved translations).
     val parallel = layers.parallel.mapNotNull { k -> versions.firstOrNull { it.key == k } }.filter { it != primary }.take(1)
     val showMine = layers.showMine && parallel.isEmpty()
@@ -623,6 +641,39 @@ private fun ReaderBody(
             units.forEach { out.add(ReaderItem(s, it)) }
         }
         out
+    }
+
+    // The Dead Sea Scrolls: a mark at each verse some scroll has, and the text of the scroll being read.
+    var compareAt by remember { mutableStateOf<Triple<String, Int, Int>?>(null) }     // USFM book, chapter, verse
+    var stripOf by remember { mutableStateOf<Section?>(null) }
+    var cardOf by remember { mutableStateOf<Scroll?>(null) }
+    val scrollInk = scrollColors()
+    val hebrewMarks = LocalHebrewMarks.current
+    val scrollLayer by produceState<ScrollLayer?>(null, secs, scrollDb, scrollMarks, following, primary.id, scrollInk, hebrewMarks) {
+        val db = scrollDb
+        if (db == null || (!scrollMarks && following == null)) { value = null; return@produceState }
+        value = withContext(Dispatchers.IO) {
+            val counts = HashMap<Long, Int>()
+            val texts = HashMap<Long, AnnotatedString>()
+            secs.forEach { s ->
+                val (book, ch) = scrollChapter(workKey, s.ctx.book.ref) ?: return@forEach
+                val n = if (scrollMarks) db.counts(book, ch) else emptyMap()
+                val mine = following?.let { db.chapterOf(it.id, book, ch) }
+                s.rows.forEach { r ->
+                    val p = r.cells[primary.id] ?: return@forEach
+                    val v = r.ref.toIntOrNull() ?: return@forEach
+                    n[v]?.let { counts[p.id] = it }
+                    if (mine != null && primary.key == "wlc") texts[p.id] = mine[v]?.let { readingText(it, db.masoretic(book, ch, v), hebrewMarks, scrollInk) }
+                        ?: buildAnnotatedString { withStyle(SpanStyle(color = scrollInk.lost)) { append(hebrewMarks.apply(p.text)) } }
+                }
+            }
+            ScrollLayer(counts, texts) { r ->
+                val s = secs.firstOrNull { s -> s.rows.any { it === r } }
+                val at = s?.let { scrollChapter(workKey, it.ctx.book.ref) }
+                val v = r.ref.toIntOrNull()
+                if (at != null && v != null) compareAt = Triple(at.first, at.second, v)
+            }
+        }
     }
 
     val listState = rememberLazyListState()
@@ -792,6 +843,10 @@ private fun ReaderBody(
             rowAtTop()?.let { (sec, r) -> toggleBookmark(sec, r, add = true) }
             return@LaunchedEffect
         }
+        if (action == "scrolls") {
+            stripOf = cur
+            return@LaunchedEffect
+        }
         if (action == "greekbible" || action == "rcv") {
             val (sec, r) = rowAtTop() ?: return@LaunchedEffect
             openBibleApp(library, action, sec.ctx.work.key, sec.ctx.book.ref, r.ref)
@@ -850,7 +905,8 @@ private fun ReaderBody(
                 )
             }
         }
-        CompositionLocalProvider(LocalWordTap provides { t: WordTap -> tapped = t }) {
+        following?.let { s -> ScrollBanner(s, onCard = { cardOf = s }, onClose = { vm.followScroll = null }) }
+        CompositionLocalProvider(LocalWordTap provides { t: WordTap -> tapped = t }, LocalScrollLayer provides scrollLayer) {
         ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference) {
             val listPadding = { bottom: Boolean ->
                 PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp,
@@ -963,6 +1019,33 @@ private fun ReaderBody(
                     onClose = { tapped = null },
                 )
             }
+        }
+    }
+    if (scrollDb != null) {
+        compareAt?.let { (book, ch, v) ->
+            ScrollCompareSheet(scrollDb, library, book, ch, v, size = (fontSize * 0.9f).coerceIn(16f, 30f), onScroll = { cardOf = it },
+                onChapter = { compareAt = null; stripOf = secs.firstOrNull { it.ctx.book.ref == ch.toString() } ?: cur },
+                onDismiss = { compareAt = null })
+        }
+        stripOf?.let { s ->
+            val at = scrollChapter(workKey, s.ctx.book.ref)
+            if (at != null) ScrollChapterSheet(scrollDb, "${s.ctx.work.title} ${at.second}", at.first, at.second,
+                verseCount = s.byVersion[sourceVersion.id].orEmpty().maxOfOrNull { it.ref.toIntOrNull() ?: 0 } ?: 0,
+                onVerse = { v -> stripOf = null; compareAt = Triple(at.first, at.second, v) },
+                onScroll = { cardOf = it }, onDismiss = { stripOf = null })
+        }
+        cardOf?.let { s ->
+            val here = rememberQuery(s.id, ctx.book.id) {
+                scrollChapter(workKey, ctx.book.ref)?.let { (b, c) -> scrollDb.chapterOf(s.id, b, c).isNotEmpty() }
+            } == true
+            val own = rememberQuery(s.id) { library.workByKey("dss.${s.key}")?.key }
+            ScrollCard(scrollDb, library, s, hasHere = here, onRead = { at ->
+                cardOf = null; compareAt = null; stripOf = null
+                vm.followScroll = s.key
+                if (at != null) vm.pendingLink = DeepLink("bible.${at.first}", at.second.toString(), at.third.toString(), inApp = true)
+            }, onTranscription = own?.let { k ->
+                { cardOf = null; compareAt = null; stripOf = null; vm.pendingLink = DeepLink(k, null, null, inApp = true) }
+            }, onDismiss = { cardOf = null })
         }
     }
     ankiFor?.let { AnkiDialog(it, vm.ai) { ankiFor = null } }
@@ -1163,6 +1246,12 @@ private fun RowBlock(
             )
             if (bookmarked) Icon(AppIcons.Bookmark, contentDescription = "Bookmarked",
                 tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 4.dp).size(14.dp))
+            val layer = LocalScrollLayer.current
+            main?.let { layer?.counts?.get(it.id) }?.let { n ->
+                Text("◆ $n", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.padding(start = 6.dp).clickable(onClickLabel = "Compare $n Dead Sea Scrolls") { layer?.onMark?.invoke(row) }
+                        .padding(horizontal = 8.dp, vertical = 2.dp))
+            }
         }
         if (main != null && primary != null) VersionText(main, primary, fontSize, tag = null, row = row)
         // In the lower pane the versions are the reading text: full size, tagged only when there are several.
@@ -1253,14 +1342,26 @@ private fun ParaBlock(
     @Composable
     fun Flow(v: Version?, size: Float, tag: String?, italic: Boolean, textOf: (AlignedRow) -> String?) {
         val marks = LocalHebrewMarks.current
-        val parts = unit.rows.mapNotNull { r -> textOf(r)?.let { r to marks.apply(it) } }
+        // The main text may be a Dead Sea Scroll's, and carries the marks of the scrolls that have a verse.
+        val layer = LocalScrollLayer.current.takeIf { v != null && v == primary }
+        fun idOf(r: AlignedRow): Long? = v?.let { r.cells[it.id]?.id }
+        val markColor = MaterialTheme.colorScheme.tertiary
+        val parts = unit.rows.mapNotNull { r -> textOf(r)?.let { r to (layer?.texts?.get(idOf(r)) ?: AnnotatedString(marks.apply(it))) } }
         if (parts.isEmpty()) return
         val starts = IntArray(parts.size)
         val text = buildAnnotatedString {
             parts.forEachIndexed { k, (r, t) ->
                 if (k > 0) append(" ")
                 starts[k] = length
+                fun scrollMark() {
+                    val n = layer?.counts?.get(idOf(r)) ?: return
+                    withLink(LinkAnnotation.Clickable("scrolls:${r.ref}") { layer.onMark(r) }) {
+                        withStyle(SpanStyle(fontSize = (size * 0.5f).sp, color = markColor, baselineShift = BaselineShift.Superscript,
+                            fontFamily = FontFamily.Default)) { append("\u2009◆$n") }
+                    }
+                }
                 if (!numbers) {
+                    scrollMark()
                     append(t)
                     return@forEachIndexed
                 }
@@ -1272,6 +1373,7 @@ private fun ParaBlock(
                         append(if (isMarked(r)) "•$num" else num)
                     }
                 }
+                scrollMark()
                 append("\u2009")
                 append(t)
             }
@@ -1295,7 +1397,7 @@ private fun ParaBlock(
             style = TextStyle(textDirection = if (v?.rtl == true) TextDirection.Rtl else TextDirection.Content),
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp).let { m -> if (v != null && !v.isEnglish) m.wordTap(text, v, { off ->
                 val k = (starts.indexOfLast { it <= off }).coerceAtLeast(0)
-                parts[k].first to parts[k].second
+                parts[k].first to parts[k].second.text
             }) { layout } else m },
         )
     }
@@ -1388,8 +1490,9 @@ private fun TextSizeDialog(main: Float, second: Float, mainScript: String, secon
 @Composable
 private fun VersionText(p: Passage, v: Version, size: Float, tag: String?, row: AlignedRow? = null) {
     val tagColor = MaterialTheme.colorScheme.secondary
-    val shown = LocalHebrewMarks.current.apply(p.text)
-    val text = if (tag == null) AnnotatedString(shown) else buildAnnotatedString {
+    val own = LocalScrollLayer.current?.texts?.get(p.id)     // a Dead Sea Scroll read in place of the Masoretic text
+    val shown = own?.text ?: LocalHebrewMarks.current.apply(p.text)
+    val text = if (tag == null) own ?: AnnotatedString(shown) else buildAnnotatedString {
         append(shown)
         // Where the text comes from, after it, small, in its own direction.
         withStyle(SpanStyle(fontSize = (size * 0.72f).sp, color = tagColor, fontFamily = FontFamily.Default)) {
