@@ -23,15 +23,16 @@ data class SearchResult(
 )
 
 /**
- * AI search: the model searches the library with the chat's tools (full-text search of the English, go_to for
+ * AI search: the model searches the library with the chat's tools (full-text search of the English and of the original texts, go_to for
  * references it knows, read_passages to check) and reports the passages that answer the question, each with
- * why it fits. "Words" mode is the plain full-text search, without the AI.
+ * why it fits. The word searches (English, original languages) work without the AI.
  */
 class AiSearch(
     private val scope: CoroutineScope,
     private val settings: AiSettings,
     private val tools: ChatTools,
     private val library: () -> Library?,
+    private val lexicon: () -> Lexicon?,
 ) {
     var query by mutableStateOf("")
     var busy by mutableStateOf<String?>(null)
@@ -45,6 +46,8 @@ class AiSearch(
     var steps by mutableStateOf<List<String>>(emptyList())
         private set
     var wordHits by mutableStateOf<List<TextHit>?>(null)
+        private set
+    var originalHits by mutableStateOf<OriginalHits?>(null)
         private set
     private var job: Job? = null
 
@@ -63,6 +66,26 @@ class AiSearch(
             try {
                 val lib = library() ?: throw IllegalStateException("The library is not open.")
                 wordHits = withContext(Dispatchers.IO) { lib.searchText(wordQuery(q), null, 200) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                error = "Search failed: ${e.message}"
+            } finally {
+                busy = null
+            }
+        }
+    }
+
+    /** Words in the Greek, Latin, Hebrew and Aramaic texts, in all their forms unless [exact]. */
+    fun searchOriginal(q: String, exact: Boolean) {
+        stop()
+        query = q
+        error = null
+        job = scope.launch {
+            busy = "Searching…"
+            try {
+                val lib = library() ?: throw IllegalStateException("The library is not open.")
+                originalHits = withContext(Dispatchers.IO) { OriginalSearch.search(lib, lexicon(), q, exact) }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -161,7 +184,8 @@ class AiSearch(
             You are now the app's AI search. The reader describes what they are looking for: a topic, a teaching, a story,
             a half-remembered saying, a name, a comparison across texts and traditions. Search the library thoroughly: use search_text
             several times with synonyms, prefixes* and OR (the English translations are archaic in places: try thee/thou
-            wording, older spellings and the translators' terms, e.g. 'LORD', 'Allah', 'Brahman', 'Dhamma', 'Tao'), use go_to for
+            wording, older spellings and the translators' terms, e.g. 'LORD', 'Allah', 'Brahman', 'Dhamma', 'Tao'), use search_original
+            for the Greek, Latin, Hebrew or Aramaic words behind the topic or the word asked about (many texts have no English here), use go_to for
             references you already know, and read_passages to check that a passage really says what you think. Search every
             relevant pack and tradition unless the reader names one. Then call report_results once with the best passages (up to 25,
             most relevant first), each with the exact work_key, book_ref, ref and version key from the tools, a short label

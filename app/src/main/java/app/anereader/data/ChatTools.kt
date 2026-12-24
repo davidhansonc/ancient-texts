@@ -62,7 +62,7 @@ class ChatTools(
             "manuscript in the app that has it, Dead Sea Scrolls included. Returns ready-made links. Prefer this to find_verse.",
             props = JSONObject().put("reference", str("The reference, e.g. 'Gen 12:6', 'Ps 22:1 LXX', 'm. Avot 1:1', 'Q002575', 'Quran 2:255', 'Gita 2:47', 'Analects 1:1'")),
             required = listOf("reference")))
-        .put(tool("search_text", "Full-text search of the English translations in the library (every collection). " +
+        .put(tool("search_text", "Full-text search of the English translations in the library (every collection); for Greek, Latin, Hebrew or Aramaic words use search_original. " +
             "Query syntax (SQLite FTS): words separated by spaces must all occur; OR between alternatives (uppercase); " +
             "\"an exact phrase\"; prefix* (e.g. forgiv* matches forgive, forgiveness); NEAR/5 for words within 5 words; " +
             "-word to exclude. Case and accents are ignored; there is no stemming, so use prefixes and synonyms and try " +
@@ -72,6 +72,23 @@ class ChatTools(
             props = JSONObject()
                 .put("query", str("The FTS query, e.g. 'forgiv* enem*' or '\"golden rule\" OR (do NEAR/6 others)'"))
                 .put("work_prefix", str("Optional: only works whose key starts with this")),
+            required = listOf("query")))
+        .put(tool("search_original", "Search the original-language texts for words: Greek (Greek literature, Septuagint), Latin " +
+            "(Latin literature, Vulgate), Hebrew (Hebrew Bible, Dead Sea Scrolls, Mishnah, Talmud, Midrash) and Aramaic (Targums, " +
+            "Talmud). Write the words in their own script; accents, breathings, vowel points and case don't matter. A plain word is " +
+            "searched in all its inflected forms, whichever form you give (παράκλητος also finds παρακλήτου, παράκλητον); " +
+            "\"a quoted phrase\" is matched as spelled; a word* matches words beginning so. Several words must all occur in the " +
+            "passage. Inflected forms are attested forms from parsing data (Greek and Latin literature, the Hebrew Bible); for the " +
+            "spellings of the scrolls, rabbinic Hebrew and Targumic Aramaic, also try the spellings themselves or word*. Without vowel points " +
+            "a Hebrew word stands for every word spelled so: point it to choose one. Returns the number of passages, the number in " +
+            "each work, and 40 passages with links and a snippet (matches in **bold**); use offset for the next ones. " +
+            "Syriac, Coptic, cuneiform and the world-religion originals can't be searched.",
+            props = JSONObject()
+                .put("query", str("e.g. 'παράκλητος', '\"ἐν ἀρχῇ\"', 'חסד אמת', 'virtus fortuna', 'παρακλητ*'"))
+                .put("exact_form", JSONObject().put("type", "boolean").put("description", "true: only the words as spelled, not their other forms"))
+                .put("language", str("Optional: only texts in this language: grc, lat, hbo or arc"))
+                .put("work_prefix", str("Optional: only works whose key starts with this, as in search_text"))
+                .put("offset", JSONObject().put("type", "integer").put("description", "Passages to skip (default 0)")),
             required = listOf("query")))
         .put(tool("search_titles", "Search the titles of the works in the library (all collections). Matching ignores accents and case. " +
             "Returns up to 30 works with their work key, title and collection.",
@@ -160,9 +177,10 @@ class ChatTools(
             "Searched the texts for “$q”" to if (hits.isEmpty()) "No passages match. Try fewer words, OR, prefixes* or synonyms." else
                 hits.joinToString("\n") { h ->
                     val link = listOf(h.workKey, h.bookRef.orEmpty(), h.ref, h.versionKey).joinToString("|")
-                    "- [${h.workTitle} ${h.bookLabel} ${h.ref}](open:$link) (${h.versionLabel}): ${h.snippet}"
+                    "- [${h.workTitle} ${h.bookLabel} ${h.ref}](open:$link) (${h.versionLabel}): ${h.snippet.marked("[", "]")}"
                 }
         }
+        "search_original" -> searchOriginal(x)
         "read_passages" -> readPassages(x)
         "find_verse" -> findVerse(x)
         "lookup_lexicon" -> {
@@ -184,6 +202,37 @@ class ChatTools(
         }
         else -> "Unknown tool $name" to "Unknown tool."
     }
+
+    private fun searchOriginal(x: JSONObject): Pair<String, String> {
+        val lib = library() ?: return "Library not ready" to "The library is not open."
+        val lx = lexicon()
+        val q = x.optString("query").trim()
+        val exact = x.optBoolean("exact_form")
+        val r = OriginalSearch.search(lib, lx, q, exact, x.optString("language").trim().ifEmpty { null },
+            x.optString("work_prefix").trim().ifEmpty { null })
+        return "Searched the original texts for “$q”" to buildString {
+            if (r.notIndexed.isNotEmpty()) appendLine("NOT SEARCHED: ${r.notIndexed.joinToString(", ")}. The downloaded copy has no index of its " +
+                "original texts; the reader has to update it under Settings. Tell them so.")
+            if (!exact && lx?.canParse != true) appendLine("Only the exact spelling was searched: the \"Word forms and parsing\" download, " +
+                "which gives a word's other forms, is not installed (Reference screen).")
+            else if (r.unknown.isNotEmpty()) appendLine("Not in the parsing data, so searched only as spelled: ${r.unknown.joinToString(", ")}.")
+            if (r.lemmas.isNotEmpty()) appendLine("All forms of: ${r.lemmas.joinToString(", ")}.")
+            if (r.hits.isEmpty()) { append("No passages match."); return@buildString }
+            appendLine(if (r.complete) "Passages found: ${r.hits.size}." else "More than ${r.hits.size} passages, not all counted or listed: narrow the search with work_prefix or language.")
+            val works = r.hits.groupBy { Triple(it.group, it.workTitle, it.workKey) }.entries.sortedByDescending { it.value.size }
+            appendLine("By work: " + works.take(80).joinToString("; ") { (w, h) -> "${w.first.orEmpty()}, ${w.second} (${w.third}): ${h.size}" } +
+                if (works.size > 80) "; and ${works.size - 80} more works" else "")
+            val from = x.optInt("offset").coerceAtLeast(0)
+            val page = r.hits.drop(from).take(40)
+            page.forEach { h ->
+                val link = listOf(h.workKey, h.bookRef.orEmpty(), h.ref, h.versionKey).joinToString("|")
+                appendLine("- [${h.workTitle} ${h.bookLabel} ${h.ref}](open:$link) (${h.group.orEmpty()}; ${h.versionLabel}): ${h.snippet.marked("**", "**")}")
+            }
+            if (from + page.size < r.hits.size) append("(more: offset ${from + page.size})")
+        }
+    }
+
+    private fun String.marked(open: String, close: String) = replace(TextHit.OPEN.toString(), open).replace(TextHit.CLOSE.toString(), close)
 
     private fun findVerse(x: JSONObject): Pair<String, String> {
         val lib = library() ?: return "Library not ready" to "The library is not open."

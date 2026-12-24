@@ -135,6 +135,17 @@ class Library private constructor(private val packs: List<Pair<Pack, PackLibrary
         packs.flatMap { (p, l) -> runCatching { l.searchText(q, workPrefix, limit) }.getOrDefault(emptyList()).map { it.of(p) } }
             .take(limit)
 
+    /** Search in the original-language texts of every pack; see [OriginalSearch.search]. */
+    fun searchOriginal(terms: List<OriginalTerm>, language: String?, workPrefix: String?): OriginalHits {
+        val found = packs.map { (p, l) -> p to l.searchOriginal(terms, language, workPrefix) }
+        return OriginalHits(found.flatMap { (p, r) -> r.hits.map { it.of(p) } }, found.all { it.second.complete },
+            notIndexed = originalsNotIndexed())
+    }
+
+    /** Installed packs with original-language texts but no index of them (an older download). */
+    fun originalsNotIndexed(): List<String> =
+        packs.filter { (_, l) -> l.hasOriginals && !l.hasOriginalIndex }.map { it.first.name }
+
     fun findBook(workKey: String, bookRef: String?): Long? =
         packs.firstNotNullOfOrNull { (p, l) -> l.findBook(workKey, bookRef)?.let { enc(p, it) } }
 

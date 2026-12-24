@@ -27,6 +27,10 @@ The app opens every installed pack and joins them in `data/CombinedLibrary.kt` (
 index in bits 40+, lookups by work key ask every pack. Saved translations, bookmarks and reading positions are
 keyed by work key + refs, so they survive pack updates and match across apps.
 
+Word search has two indexes in a pack: `passage_fts` (the English) and `orig_fts` (the Greek, Latin, Hebrew and Aramaic,
+without accents and points; `pipeline/packs/index_originals.py`, run on the finished pack). The app folds queries the same
+way in `data/OriginalText.kt` and takes a word's other forms from the parsing download.
+
 `.github/workflows/build-packs.yml` builds the Greek and Latin packs (push to `pipeline/packs/**`, monthly, or by hand).
 The ANE and world-religion pipelines stay in their own repositories.
 

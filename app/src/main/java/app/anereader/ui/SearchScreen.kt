@@ -37,10 +37,13 @@ import androidx.compose.ui.unit.dp
 import app.anereader.DeepLink
 import app.anereader.LibraryViewModel
 import app.anereader.data.ChatSeed
+import app.anereader.data.OriginalSearch
+import app.anereader.data.TextHit
 
 /**
  * Search: "AI" asks the model to find passages that answer a question (it searches the English, checks the texts
- * and explains each hit); "Words" is the plain full-text search of the English translations.
+ * and explains each hit); "English" is the plain full-text search of the English translations; "Original languages"
+ * finds Greek, Latin, Hebrew and Aramaic words in the texts themselves, in all their forms or as spelled.
  */
 @Composable
 fun SearchScreen(
@@ -54,12 +57,20 @@ fun SearchScreen(
     vm.studyTab = "search"
     val s = vm.search
     var input by rememberSaveable { mutableStateOf(s.query) }
-    var ai by rememberSaveable { mutableStateOf(true) }
+    var mode by rememberSaveable { mutableStateOf("ai") }         // ai | english | original
+    var exact by rememberSaveable { mutableStateOf(false) }
+    val ai = mode == "ai"
 
     fun go() {
         val q = input.trim()
         if (q.isEmpty()) return
-        if (ai) s.searchAi(q) else s.searchWords(q)
+        // Greek or Hebrew letters are never in the English
+        if (mode == "english" && OriginalSearch.isOriginal(q)) mode = "original"
+        when (mode) {
+            "ai" -> s.searchAi(q)
+            "original" -> s.searchOriginal(q, exact)
+            else -> s.searchWords(q)
+        }
     }
 
     ScreenScaffold(title = "Search", onBack = onBack) { padding ->
@@ -71,7 +82,11 @@ fun SearchScreen(
                     onValueChange = { input = it },
                     modifier = Modifier.weight(1f),
                     textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = TextFont),
-                    placeholder = { Text(if (ai) "What are you looking for? e.g. teachings on forgiving enemies" else "Words in the English, e.g. compassion") },
+                    placeholder = { Text(when (mode) {
+                        "ai" -> "What are you looking for? e.g. teachings on forgiving enemies"
+                        "original" -> "Greek, Latin, Hebrew or Aramaic, e.g. παράκλητος"
+                        else -> "Words in the English, e.g. compassion"
+                    }) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { go() }),
                     maxLines = 4,
@@ -80,8 +95,13 @@ fun SearchScreen(
                 else Button(onClick = { go() }, modifier = Modifier.padding(top = 4.dp)) { Text("Search") }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = ai, onClick = { ai = true }, label = { Text("AI") })
-                FilterChip(selected = !ai, onClick = { ai = false }, label = { Text("Words") })
+                FilterChip(selected = ai, onClick = { mode = "ai" }, label = { Text("AI") })
+                FilterChip(selected = mode == "english", onClick = { mode = "english" }, label = { Text("English") })
+                FilterChip(selected = mode == "original", onClick = { mode = "original" }, label = { Text("Original languages") })
+            }
+            if (mode == "original") Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = !exact, onClick = { exact = false; if (s.originalHits != null) go() }, label = { Text("All forms") })
+                FilterChip(selected = exact, onClick = { exact = true; if (s.originalHits != null) go() }, label = { Text("As spelled") })
             }
             s.busy?.let {
                 LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp))
@@ -129,9 +149,33 @@ fun SearchScreen(
                         }
                     }
                     if (s.busy == null && s.results.isEmpty() && s.summary.isBlank() && s.error == null) item {
-                        Text("Ask in your own words. The AI searches the English translations of every collection, checks " +
+                        Text("Ask in your own words. The AI searches the English translations and the Greek, Latin, Hebrew and Aramaic texts, checks " +
                             "the passages, and lists the ones that fit, with why. Tap a result to open it. It uses your " +
                             "Anthropic API key (Settings).", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                } else if (mode == "original") {
+                    val r = s.originalHits
+                    if (r == null) item {
+                        Text("Finds words in the Greek, Latin, Hebrew and Aramaic texts. Accents, vowel points and capitals don't " +
+                            "matter. \"All forms\" also finds the word's other forms (παράκλητος finds παρακλήτου). Several words must " +
+                            "all be in the passage; a \"quoted phrase\" is found as spelled, and a word* by its beginning. No AI, no key needed.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                if (r.notIndexed.isNotEmpty()) Text("Not searched: ${r.notIndexed.joinToString(", ")}. Update the download in " +
+                                    "Settings to search its original texts.", color = MaterialTheme.colorScheme.error)
+                                Text(if (r.hits.size == 1) "1 passage" else if (r.complete) "${r.hits.size} passages" else "The first ${r.hits.size} passages",
+                                    style = MaterialTheme.typography.labelMedium)
+                                if (r.lemmas.isNotEmpty()) Text("All forms of ${r.lemmas.joinToString(", ")}",
+                                    style = MaterialTheme.typography.labelMedium)
+                                if (r.unknown.isNotEmpty()) Text(
+                                    if (vm.lexicon?.canParse == true) "Only as spelled: ${r.unknown.joinToString(", ")} (no other forms known)"
+                                    else "Only as spelled: finding a word's other forms needs the \"Word forms and parsing\" download (Lexicon tab)",
+                                    style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                        items(r.hits, key = { it.passageId }) { h -> HitRow(h, onOpen) }
                     }
                 } else {
                     val hits = s.wordHits
@@ -142,18 +186,7 @@ fun SearchScreen(
                     } else {
                         item { Text(if (hits.size >= 200) "The first 200 passages" else "${hits.size} passages",
                             style = MaterialTheme.typography.labelMedium) }
-                        items(hits, key = { it.passageId }) { h ->
-                            Column(
-                                Modifier.fillMaxWidth().clickable {
-                                    onOpen(DeepLink(h.workKey, h.bookRef, h.ref, h.versionKey, inApp = true))
-                                }.padding(vertical = 4.dp),
-                            ) {
-                                Text("${h.workTitle} · ${h.bookLabel} · ${h.ref}", fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
-                                Text(marked(h.snippet), fontFamily = TextFont, style = MaterialTheme.typography.bodyMedium)
-                                Text(h.versionLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
+                        items(hits, key = { it.passageId }) { h -> HitRow(h, onOpen) }
                     }
                 }
             }
@@ -161,12 +194,27 @@ fun SearchScreen(
     }
 }
 
-/** A snippet with the [matched] words in bold. */
+/** A passage a word search found; tapping it opens it. */
+@Composable
+private fun HitRow(h: TextHit, onOpen: (DeepLink) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clickable {
+            onOpen(DeepLink(h.workKey, h.bookRef, h.ref, h.versionKey, inApp = true))
+        }.padding(vertical = 4.dp),
+    ) {
+        Text(listOfNotNull(h.group, h.workTitle, h.bookLabel, h.ref).joinToString(" · "), fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
+        Text(marked(h.snippet), fontFamily = TextFont, style = MaterialTheme.typography.bodyMedium)
+        Text(h.versionLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** A snippet with the matched words in bold. */
 private fun marked(s: String): AnnotatedString = buildAnnotatedString {
     var i = 0
     while (i < s.length) {
-        val a = s.indexOf('[', i)
-        val b = if (a >= 0) s.indexOf(']', a) else -1
+        val a = s.indexOf(TextHit.OPEN, i)
+        val b = if (a >= 0) s.indexOf(TextHit.CLOSE, a) else -1
         if (a < 0 || b < 0) { append(s.substring(i)); break }
         append(s.substring(i, a))
         pushStyle(SpanStyle(fontWeight = FontWeight.Bold))

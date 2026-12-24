@@ -62,6 +62,12 @@ class Lexicon(private val dbs: List<LexiconDb>) {
         return Parsing.words(text).mapNotNull { db.parse(it) }
     }
 
+    /**
+     * Every form of [word]'s dictionary form(s) that the parsing tables have, or null where they don't know it.
+     * [word] may be the dictionary form or another form, with or without accents and points.
+     */
+    fun wordForms(word: String): WordForms? = dbs.firstOrNull { it.hasParse }?.wordForms(word)
+
     /** [entries] with those whose headword is one of [lemmas] (or names its Strong's number) first in each lexicon. */
     fun rank(entries: List<LexEntry>, lemmas: List<Analysis>): List<LexEntry> {
         if (lemmas.isEmpty()) return entries
@@ -176,6 +182,56 @@ class LexiconDb private constructor(private val db: SqlDb, index: Int) {
         }
         return null
     }
+
+    fun wordForms(word: String): WordForms? {
+        if (!hasParse) return null
+        val script = Parsing.langOf(word) ?: return null
+        val target = OriginalText.fold(word, script)
+        if (target.isEmpty()) return null
+        val nfc = Normalizer.normalize(word, Normalizer.Form.NFC)
+        val marked = Normalizer.normalize(word, Normalizer.Form.NFD).any { Character.getType(it) == Character.NON_SPACING_MARK.toInt() }
+        val langs = if (script == "heb") listOf("heb", "heb0") else listOf(script)
+
+        // Its dictionary form(s): [word] itself is one, or the tables parse it, or either does with the accents left out
+        fun lemmaIds(vararg spelled: String) = db.query(
+            "SELECT id FROM parse_lemmas WHERE lemma IN (${spelled.joinToString(",") { "?" }})", arrayOf(*spelled)) { it.getInt(0) }
+        fun parsed() = Parsing.keys(word).firstNotNullOfOrNull { (lang, key) ->
+            db.query("SELECT a FROM parse_forms WHERE lang = ? AND form = ?", arrayOf(lang, key)) { analysed(it.getString(0)) }.firstOrNull()
+        }.orEmpty()
+        fun unmarkedLemmas() = db.query("SELECT id, lemma FROM parse_lemmas") { it.getInt(0) to it.getString(1) }
+            .filter { (_, l) -> Parsing.langOf(l) == script && OriginalText.fold(l, script) == target }.map { it.first }
+        fun unmarkedForms() = db.query("SELECT form, a FROM parse_forms WHERE lang = ? AND length(form) BETWEEN ${target.length} AND ${target.length + 3}",
+            arrayOf(langs.last())) { c ->
+            if (OriginalText.fold(c.getString(0), script) == target) analysed(c.getString(1)) else emptyList()
+        }.flatten()
+        val steps = if (marked) listOf({ lemmaIds(nfc, nfc.lowercase()) }, ::parsed, ::unmarkedLemmas, ::unmarkedForms)
+            else listOf(::unmarkedLemmas, ::parsed, ::unmarkedForms)
+        val ids = steps.firstNotNullOfOrNull { it().ifEmpty { null } }?.distinct()?.take(24) ?: return null
+
+        // Every form with one of them among its analyses
+        val any = ids.joinToString(" OR ") { "instr(',' || a, ',$it.') > 0" }
+        val forms = langs.associateWith { lang ->
+            db.query("SELECT form FROM parse_forms WHERE lang = ? AND ($any)", arrayOf(lang)) { it.getString(0) }.toHashSet()
+        }
+        val folded = forms.values.flatten().map { OriginalText.fold(it, script) }.filterTo(HashSet()) { it.isNotEmpty() }
+        if (folded.isEmpty()) return null
+        val lemmas = db.query("SELECT lemma FROM parse_lemmas WHERE id IN (${ids.joinToString(",")})") { it.getString(0) }.distinct()
+        val known = HashMap<String, Boolean>()
+        return WordForms(lemmas, if (script == "heb") OriginalText.withParticles(folded) else folded) { raw ->
+            // A form the tables know only from other words is not one of these; one they don't know at all may be.
+            known.getOrPut(raw) {
+                val pointed = raw.any { it in '\u05B0'..'\u05BC' }
+                val keys = Parsing.keys(raw).filter { (lang, _) -> script != "heb" || (lang == "heb") == pointed }
+                script == "lat" || keys.firstNotNullOfOrNull { (lang, key) ->
+                    if (key in forms.getValue(lang)) true
+                    else db.query("SELECT 1 FROM parse_forms WHERE lang = ? AND form = ?", arrayOf(lang, key)) { false }.firstOrNull()
+                } ?: true
+            }
+        }
+    }
+
+    /** The lemma ids of a parse_forms.a value ("lemma.code.dial,..."). */
+    private fun analysed(a: String): List<Int> = a.split(',').mapNotNull { it.substringBefore('.').toIntOrNull() }.distinct()
 
     fun close() = db.close()
 
