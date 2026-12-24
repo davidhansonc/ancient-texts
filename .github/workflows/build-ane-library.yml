@@ -5,7 +5,7 @@ name: Build ANE library
 on:
   push:
     branches: [main, "claude/**"]
-    paths: [pipeline/ane/**, "!pipeline/ane/build_lexicon.py", "!pipeline/ane/bdb_full.py", "!pipeline/ane/fetch_lexica.sh", .github/workflows/build-ane-library.yml]
+    paths: [pipeline/ane/**, "!pipeline/ane/build_lexicon.py", "!pipeline/ane/bdb_full.py", "!pipeline/ane/fetch_lexica.sh", pipeline/packs/index_originals.py, .github/workflows/build-ane-library.yml]
   schedule:
     - cron: "41 9 3 * *"      # monthly: the 3rd at 09:41 UTC
   workflow_dispatch:
@@ -84,6 +84,9 @@ jobs:
       - name: Compare with the previous build
         if: inputs.only == '' || inputs.only == null
         run: python pipeline/check_report.py prev/build_report.json pipeline/build_report.json
+
+      - name: Index the Hebrew, Aramaic, Greek and Latin texts for word search
+        run: python ../pipeline/packs/index_originals.py dist/ane.db
 
       - name: Compress and write manifest
         run: |

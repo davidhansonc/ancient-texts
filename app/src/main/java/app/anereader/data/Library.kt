@@ -58,7 +58,7 @@ data class Passage(
 )
 
 /** A link from one passage to another (see Library.crossRefs). */
-/** A passage found by [Library.searchText]; [snippet] marks the matched words with [brackets]. */
+/** A passage found by [Library.searchText] or [OriginalSearch]; [snippet] has the matched words between [OPEN] and [CLOSE]. */
 data class TextHit(
     val passageId: Long,
     val workKey: String,
@@ -69,7 +69,15 @@ data class TextHit(
     val versionKey: String,
     val versionLabel: String,
     val snippet: String,
-)
+    /** The collection or author the work is under (original-language search only). */
+    val group: String? = null,
+) {
+    companion object {
+        // Control characters: the texts themselves have brackets of every kind.
+        const val OPEN = '\u0001'
+        const val CLOSE = '\u0002'
+    }
+}
 
 data class CrossRef(
     val workKey: String,
@@ -368,7 +376,7 @@ class PackLibrary private constructor(private val db: SqlDb) {
             c.getString(5), c.getString(6), c.getString(7), c.getString(8))
         if (hasTextIndex) {
             return query(
-                select.format("snippet(passage_fts, '[', ']', '…', -1, 40)",
+                select.format("snippet(passage_fts, '${TextHit.OPEN}', '${TextHit.CLOSE}', '…', -1, 40)",
                     "passage_fts f JOIN passages p ON p.id = f.docid", "passage_fts MATCH ?"),
                 listOfNotNull(q, prefixArg).toTypedArray(), ::read,
             )
@@ -380,6 +388,52 @@ class PackLibrary private constructor(private val db: SqlDb) {
                 "p.text LIKE ? AND p.version_id IN (SELECT id FROM versions WHERE kind IN ('english', 'modern') OR language = 'en')"),
             listOfNotNull("%$word%", prefixArg).toTypedArray(), ::read,
         )
+    }
+
+    /** Whether this pack has the index of its Greek, Latin, Hebrew and Aramaic texts (packs built before it was added don't). */
+    val hasOriginalIndex: Boolean by lazy { "orig_fts" in tables }
+
+    /** Whether it has such texts at all. */
+    val hasOriginals: Boolean by lazy {
+        query("SELECT 1 FROM versions WHERE language IN ($ORIGINAL_LANGS) LIMIT 1") { 1 }.isNotEmpty()
+    }
+
+    /** Passages of the original-language texts that have every one of [terms], in library order. */
+    fun searchOriginal(terms: List<OriginalTerm>, language: String?, workPrefix: String?): OriginalHits {
+        if (!hasOriginalIndex) return OriginalHits(emptyList(), true)
+        // The passages that may match, from the index
+        var ids: Set<Long>? = null
+        for (t in terms) {
+            val found = HashSet<Long>()
+            for (m in t.matches) {
+                query("SELECT docid FROM orig_fts WHERE orig_fts MATCH ?", arrayOf(m)) { it.getLong(0) }
+                    .forEach { if (ids?.contains(it) != false) found.add(it) }
+            }
+            ids = found
+            if (found.isEmpty()) break
+        }
+        // Read them, and keep those that do
+        val where = StringBuilder()
+        val args = ArrayList<String>()
+        if (!language.isNullOrBlank()) { where.append(" AND v.language = ?"); args.add(language) }
+        if (!workPrefix.isNullOrBlank()) { where.append(" AND substr(w.key, 1, ${workPrefix.length}) = ?"); args.add(workPrefix) }
+        val hits = ArrayList<TextHit>()
+        for (chunk in ids.orEmpty().sorted().chunked(500)) {
+            query(
+                "SELECT p.id, w.key, w.title, b.ref, b.label, p.ref, v.key, v.label, p.text, v.language, g.name " +
+                    "FROM passages p JOIN books b ON b.id = p.book_id JOIN works w ON w.id = b.work_id " +
+                    "JOIN versions v ON v.id = p.version_id JOIN groups g ON g.id = w.group_id " +
+                    "WHERE p.id IN (${chunk.joinToString(",")})$where ORDER BY p.id",
+                args.toTypedArray(),
+            ) { c ->
+                val script = OriginalText.SCRIPTS[c.getString(9)] ?: return@query null
+                val s = OriginalSearch.snippet(c.getString(8), script, terms) ?: return@query null
+                TextHit(c.getLong(0), c.getString(1), c.getString(2), c.getStringOrNull(3), c.getString(4), c.getString(5),
+                    c.getString(6), c.getString(7), s, c.getString(10))
+            }.filterNotNullTo(hits)
+            if (hits.size >= MAX_ORIGINAL_HITS) return OriginalHits(hits.take(MAX_ORIGINAL_HITS), false)
+        }
+        return OriginalHits(hits, true)
     }
 
     /** Find a book by its stable identity (work key + book ref). */
@@ -405,6 +459,10 @@ class PackLibrary private constructor(private val db: SqlDb) {
     )
 
     companion object {
+        /** More passages than this are not gone through (a word like "and"). */
+        const val MAX_ORIGINAL_HITS = 3000
+        private val ORIGINAL_LANGS = OriginalText.SCRIPTS.keys.joinToString(",") { "'$it'" }
+
         private const val GROUP_SELECT =
             "SELECT id, parent_id, name, name_native, info, work_count FROM groups"
         private const val WORK_SELECT = """

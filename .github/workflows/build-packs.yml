@@ -105,6 +105,7 @@ jobs:
           python3 pipeline/packs/convert_cts.py "$src" src/english.db --lang "$lang" \
             --out dist/${{ matrix.pack }}-pack.db --report dist/pack_report.json
           rm -f src/*.db
+          python3 pipeline/packs/index_originals.py dist/${{ matrix.pack }}-pack.db
           cat dist/pack_report.json
 
       - name: Compress and write the manifest

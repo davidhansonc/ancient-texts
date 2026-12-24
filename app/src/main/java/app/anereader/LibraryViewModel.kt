@@ -210,7 +210,8 @@ class LibraryViewModel : ViewModel() {
     )
     val chats = ChatStore(viewModelScope, ai, chatTools)
     /** AI search and word search (the Search tab). */
-    val search = app.anereader.data.AiSearch(viewModelScope, ai, chatTools) { (state as? LibraryState.Ready)?.library }
+    val search = app.anereader.data.AiSearch(viewModelScope, ai, chatTools,
+        library = { (state as? LibraryState.Ready)?.library }, lexicon = { lexicon })
     /** Where the reader is, for the chat (set by the reader screen). */
     var readingSpot: ReadingSpot? = null
     /** Which of the study tabs (chat, search, reference) the top-bar button opens. */
