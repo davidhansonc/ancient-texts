@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -81,8 +82,13 @@ internal class ScrollLayer(
     val counts: Map<Long, Int>,
     /** The verse as the scroll being read has it, with the Masoretic text in grey where it is lost. */
     val texts: Map<Long, AnnotatedString>,
+    /** The verses the scroll being read doesn't have: their text above is only the Masoretic one. */
+    val lacking: Set<Long>,
     val onMark: (AlignedRow) -> Unit,
-)
+) {
+    /** Whether passage [id] shows the scroll being read. */
+    fun reads(id: Long?): Boolean = id != null && id in texts && id !in lacking
+}
 
 internal val LocalScrollLayer = compositionLocalOf<ScrollLayer?> { null }
 
@@ -325,7 +331,14 @@ internal fun ScrollCompareSheet(
                     Column {
                         Text("Septuagint" + if (ref != "$chapter:$verse") " ($ref)" else "", style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        SelectionContainer { Text(text, fontFamily = GreekFont, fontSize = (size * 0.85f).sp, lineHeight = (size * 1.25f).sp) }
+                        val clipboard = LocalClipboardManager.current
+                        val citing = remember(clipboard, title, ref) { CitingClipboard(clipboard) { "$title $ref (Septuagint)" } }
+                        CompositionLocalProvider(LocalClipboardManager provides citing) {
+                            SelectionContainer {
+                                Text(markedPassage(AnnotatedString(text), "lxx"), fontFamily = GreekFont, fontSize = (size * 0.85f).sp,
+                                    lineHeight = (size * 1.25f).sp)
+                            }
+                        }
                     }
                 }
                 Legend()
