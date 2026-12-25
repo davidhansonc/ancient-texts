@@ -693,7 +693,8 @@ private fun ReaderBody(
         if (i < 0) i = list.indexOfFirst { it.section.ctx.book.id == book || it.unit?.rows?.any { r -> it.sectionOf(r).ctx.book.id == book } == true }
         i = i.coerceAtLeast(0)
         listState.scrollToItem(i)
-        lowerState.scrollToItem(i)
+        // Only when the lower pane is there: on a list that is never laid out, scrollToItem waits for ever.
+        if (split && (parallel.isNotEmpty() || showMine)) lowerState.scrollToItem(i)
         val rows = list.getOrNull(i)?.unit?.rows ?: return
         val k = rows.indexOfFirst { r -> r.ref == ref && list[i].sectionOf(r).ctx.book.id == book }
             .takeIf { it > 0 } ?: rows.indexOfFirst { r -> list[i].sectionOf(r).ctx.book.id == book }
