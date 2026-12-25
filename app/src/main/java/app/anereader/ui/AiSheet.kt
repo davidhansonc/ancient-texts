@@ -90,7 +90,7 @@ fun AiSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                target.selection,
+                withGreekFont(target.selection),
                 fontFamily = TextFont,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 3,
@@ -127,7 +127,7 @@ fun AiSheet(
                     }
                     else -> SelectionContainer {
                         Text(
-                            result.getOrDefault(""),
+                            withGreekFont(result.getOrDefault("")),
                             fontFamily = TextFont,
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.verticalScroll(rememberScrollState()),

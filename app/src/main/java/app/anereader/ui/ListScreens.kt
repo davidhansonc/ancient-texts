@@ -80,7 +80,7 @@ private fun GroupItem(g: Group, onClick: () -> Unit) {
     ListItem(
         headlineContent = { Text(g.name) },
         supportingContent = g.info?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
-        overlineContent = g.nameNative?.let { { Text(it, fontFamily = TextFont) } },
+        overlineContent = g.nameNative?.let { { Text(withGreekFont(it), fontFamily = TextFont) } },
         trailingContent = { Text(formatCount(g.workCount), style = MaterialTheme.typography.labelMedium) },
         modifier = Modifier.clickable(onClick = onClick),
     )
@@ -90,7 +90,7 @@ private fun GroupItem(g: Group, onClick: () -> Unit) {
 private fun WorkItem(w: Work, onClick: () -> Unit) {
     ListItem(
         headlineContent = { Text(w.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-        overlineContent = w.titleNative?.let { { Text(it, fontFamily = TextFont) } },
+        overlineContent = w.titleNative?.let { { Text(withGreekFont(it), fontFamily = TextFont) } },
         supportingContent = w.info?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
         modifier = Modifier.clickable(onClick = onClick),
     )

@@ -167,7 +167,7 @@ fun LexiconContent(vm: LibraryViewModel, req: ReferenceRequest, onOpenChat: () -
                 onValueChange = { query = it },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = TextFont),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = fontFor(query)),
                 placeholder = { Text("A word, its dictionary form, or English") },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { submitted = query.trim() }),
@@ -238,11 +238,11 @@ private fun ParsingCard(parses: List<WordParse>) {
                     var all by remember(wp.word) { mutableStateOf(false) }
                     val shown = if (all) wp.hits else wp.hits.take(4)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (parses.size > 1) Text(wp.word, fontFamily = TextFont, fontWeight = FontWeight.Bold,
+                        if (parses.size > 1) Text(withGreekFont(wp.word), fontFamily = TextFont, fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.titleMedium)
                         shown.forEach { a ->
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(a.lemma, fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
+                                Text(withGreekFont(a.lemma), fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
                                 Text(listOfNotNull(a.description, a.dial.ifBlank { null }, a.ref).joinToString(" · "),
                                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.weight(1f).padding(top = 2.dp))
@@ -299,13 +299,13 @@ private fun EntryRow(e: LexEntry, onAsk: () -> Unit) {
         verticalAlignment = Alignment.Top,
     ) {
         Column(Modifier.weight(1f).padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(e.headword, fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+            Text(withGreekFont(e.headword), fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
             if (!open) {
-                if (gloss.isNotEmpty()) Text(gloss, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                if (gloss.isNotEmpty()) Text(withGreekFont(gloss), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 SelectionContainer {
-                    Text(AnnotatedString.fromHtml(e.body), fontFamily = TextFont, style = MaterialTheme.typography.bodyMedium)
+                    Text(remember(e.body) { withGreekFont(AnnotatedString.fromHtml(e.body)) }, fontFamily = TextFont, style = MaterialTheme.typography.bodyMedium)
                 }
                 Text(e.lexicon.license, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

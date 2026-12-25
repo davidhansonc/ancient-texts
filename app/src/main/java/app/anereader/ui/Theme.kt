@@ -8,28 +8,68 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontFamily
+import app.anereader.data.Version
 import app.anereader.platform.CuneiformFontFamily
+import app.anereader.platform.GentiumFontFamily
 import app.anereader.platform.Platform
 import app.anereader.platform.platformSystemDark
 import app.anereader.platform.platformColorScheme
 
 /**
- * The system serif font with its fallbacks (Android: Noto; macOS: the system fonts) covers Hebrew, Syriac, Greek, Coptic,
- * cuneiform and transliteration diacritics.
+ * The system serif font with its fallbacks (Android: Noto; macOS: the system fonts) covers Hebrew, Syriac, Coptic,
+ * cuneiform and transliteration diacritics. Greek is in [GreekFont].
  */
 val TextFont: FontFamily = FontFamily.Serif
 
 /** Bundled Noto Sans Cuneiform (SIL OFL), so cuneiform signs show everywhere. */
 val CuneiformFont: FontFamily = CuneiformFontFamily
 
+/** Bundled Gentium Plus (SIL OFL), for all Greek. */
+val GreekFont: FontFamily = GentiumFontFamily
+
 /** The font for a version's text. */
-fun fontFor(versionKey: String): FontFamily = when (versionKey) {
+fun fontFor(v: Version): FontFamily = when (v.key) {
     "cun" -> CuneiformFont
     "avs" -> app.anereader.platform.AvestanFontFamily
     "pi.brah" -> app.anereader.platform.BrahmiFontFamily
-    else -> TextFont
+    else -> if (v.language == "grc") GreekFont else TextFont
 }
+
+/** The font for a text field: Gentium once there is Greek in it. */
+fun fontFor(text: String): FontFamily = if (text.any(::isGreekLetter)) GreekFont else TextFont
+
+/** Greek and Greek Extended, without the Coptic letters in the Greek block, which Gentium lacks. */
+private fun isGreekLetter(c: Char) = c in '\u0370'..'\u03E1' || c in '\u03F0'..'\u03FF' || c in '\u1F00'..'\u1FFF'
+
+/** [text] with its Greek in Gentium, whatever the font of the rest (a Greek word in an English sentence or a lexicon entry). */
+fun withGreekFont(text: String): AnnotatedString = withGreekFont(AnnotatedString(text))
+
+fun withGreekFont(text: AnnotatedString): AnnotatedString {
+    val s = text.text
+    if (s.none(::isGreekLetter)) return text
+    return AnnotatedString.Builder(text).apply {
+        var i = 0
+        while (i < s.length) {
+            if (!isGreekLetter(s[i])) { i++; continue }
+            // A run goes on over combining accents, and over the spaces and punctuation between Greek words.
+            var end = i + 1
+            var j = end
+            while (j < s.length) {
+                val c = s[j++]
+                if (isGreekLetter(c) || c in '\u0300'..'\u036F' || c in ELISION) end = j
+                else if (!c.isWhitespace() && c !in BETWEEN) break
+            }
+            addStyle(SpanStyle(fontFamily = GreekFont), i, end)
+            i = end
+        }
+    }.toAnnotatedString()
+}
+
+private const val ELISION = "\u2019\u02BC"
+private const val BETWEEN = ",.;:\u00B7-\u2013\u2014"
 
 private val Light = lightColorScheme(
     primary = Color(0xFF8A4B2A),

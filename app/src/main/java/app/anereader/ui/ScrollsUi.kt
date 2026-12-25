@@ -335,7 +335,7 @@ internal fun ScrollCompareSheet(
                         val citing = remember(clipboard, title, ref) { CitingClipboard(clipboard) { "$title $ref (Septuagint)" } }
                         CompositionLocalProvider(LocalClipboardManager provides citing) {
                             SelectionContainer {
-                                Text(markedPassage(AnnotatedString(text), "lxx"), fontFamily = TextFont, fontSize = (size * 0.85f).sp,
+                                Text(markedPassage(AnnotatedString(text), "lxx"), fontFamily = GreekFont, fontSize = (size * 0.85f).sp,
                                     lineHeight = (size * 1.25f).sp)
                             }
                         }

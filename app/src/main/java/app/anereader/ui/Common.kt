@@ -67,7 +67,7 @@ fun ScreenScaffold(
 @Composable
 private fun TitleBlock(title: String, subtitle: String?) {
     Column {
-        Text(title, fontFamily = TextFont, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(withGreekFont(title), fontFamily = TextFont, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (subtitle != null) {
             Text(
                 subtitle,
