@@ -19,12 +19,27 @@ PASSAGES = [
     ("fathers.pl.leo-the-great-epistolae", "28", "", None),
 ]
 
+# (word index, words as the app sends them, work key they must find)
+SEARCHES = [
+    ("passage_fts", '"not assumed" healed', "fathers.pg.gregory-of-nazianzus-pg037-epistolae"),
+    ("orig_fts", "απροσληπτον", "fathers.pg.gregory-of-nazianzus-pg037-epistolae"),
+    ("orig_fts", "recapitulationem", "fathers.irenaeus.adversus-haereses"),
+]
+
 
 def main(path):
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     problems = []
-    # passage_fts holds only the English of the table it names, which SQLite reports as malformed.
-    problems += [m for (m,) in db.execute("PRAGMA integrity_check") if m != "ok" and "passage_fts" not in m]
+    # Only ordinary tables: SQLite cannot validate the word indexes, since orig_fts keeps no text and passage_fts covers
+    # only the English of the table it names. Real searches test those instead.
+    for (table,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND rootpage > 0").fetchall():
+        problems += [f"{table}: {m}" for (m,) in db.execute(f'PRAGMA integrity_check("{table}")') if m != "ok"]
+    for index, words, key in SEARCHES:
+        found = db.execute(
+            f"SELECT 1 FROM passages p JOIN books b ON b.id = p.book_id JOIN works w ON w.id = b.work_id "
+            f"WHERE w.key = ? AND p.id IN (SELECT docid FROM {index} WHERE {index} MATCH ?)", (key, words)).fetchone()
+        if not found:
+            problems.append(f"{index}: “{words}” does not find {key}")
     works, originals = db.execute("SELECT count(*), (SELECT count(*) FROM versions WHERE kind = 'original') FROM works").fetchone()
     if works < 1900 or originals < 1400:
         problems.append(f"only {works} works, {originals} originals")
