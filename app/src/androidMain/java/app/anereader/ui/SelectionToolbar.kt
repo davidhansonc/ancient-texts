@@ -1,7 +1,5 @@
 package app.anereader.ui
 
-import android.content.ClipboardManager
-import android.content.Context
 import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
@@ -16,10 +14,12 @@ import app.anereader.data.AiAction
  * Translate / Parse / Define / Explain / Reference / Copy / Select all.
  *
  * Compose doesn't hand the selected text to a custom toolbar, so for the AI
- * actions we trigger Copy and read the text back from the clipboard.
+ * actions we trigger Copy and take the text from the reader's [clipboard]
+ * before it reaches the system's (which would also have the reference added).
  */
-class ReaderTextToolbar(
+internal class ReaderTextToolbar(
     private val view: View,
+    private val clipboard: () -> CitingClipboard?,
     private val onAiAction: (AiAction, String) -> Unit,
     private val onReference: (String) -> Unit = {},
 ) : TextToolbar {
@@ -58,10 +58,9 @@ class ReaderTextToolbar(
         actionMode = null
     }
 
-    private fun clipboardText(): String {
-        val cm = view.context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        return cm.primaryClip?.takeIf { it.itemCount > 0 }
-            ?.getItemAt(0)?.coerceToText(view.context)?.toString().orEmpty()
+    private fun selectedText(): String {
+        val copy = onCopy ?: return ""
+        return clipboard()?.selected(copy).orEmpty().replace(Regex("\\s+"), " ").trim()
     }
 
     private val callback = object : ActionMode.Callback2() {
@@ -90,8 +89,7 @@ class ReaderTextToolbar(
             when (val id = item.itemId) {
                 ID_COPY -> onCopy?.invoke()
                 ID_REFERENCE -> {
-                    onCopy?.invoke()
-                    val text = clipboardText().replace(Regex("\\s+"), " ").trim()
+                    val text = selectedText()
                     if (text.isNotEmpty()) onReference(text)
                 }
                 ID_SELECT_ALL -> {
@@ -100,8 +98,7 @@ class ReaderTextToolbar(
                 }
                 else -> {
                     val action = AiAction.entries.getOrNull(id) ?: return false
-                    onCopy?.invoke()
-                    val text = clipboardText().replace(Regex("\\s+"), " ").trim()
+                    val text = selectedText()
                     if (text.isNotEmpty()) onAiAction(action, text)
                 }
             }

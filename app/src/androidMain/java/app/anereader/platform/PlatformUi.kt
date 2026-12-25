@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.platform.LocalView
@@ -18,6 +19,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import app.anereader.R
 import app.anereader.data.AiAction
+import app.anereader.ui.CitingClipboard
 import app.anereader.ui.ReaderTextToolbar
 
 /** Bundled Noto Sans Cuneiform (SIL OFL), so cuneiform signs show on every phone. */
@@ -73,8 +75,9 @@ fun ReaderSelectionMenu(
     // The callbacks change with the reader's state; the toolbar calls the newest ones.
     val ai by rememberUpdatedState(onAiAction)
     val ref by rememberUpdatedState(onReference)
+    val clipboard by rememberUpdatedState(LocalClipboardManager.current as? CitingClipboard)
     val toolbar = remember(view) {
-        ReaderTextToolbar(view, onAiAction = { a, t -> ai(a, t) }, onReference = { ref(it) })
+        ReaderTextToolbar(view, clipboard = { clipboard }, onAiAction = { a, t -> ai(a, t) }, onReference = { ref(it) })
     }
     CompositionLocalProvider(LocalTextToolbar provides toolbar, content = content)
 }

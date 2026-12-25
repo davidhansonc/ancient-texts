@@ -1,5 +1,6 @@
 package app.anereader.ui
 
+import app.anereader.data.Citation
 import app.anereader.data.Bookmark
 import app.anereader.data.Parsing
 
@@ -655,6 +656,7 @@ private fun ReaderBody(
         value = withContext(Dispatchers.IO) {
             val counts = HashMap<Long, Int>()
             val texts = HashMap<Long, AnnotatedString>()
+            val lacking = HashSet<Long>()
             secs.forEach { s ->
                 val (book, ch) = scrollChapter(workKey, s.ctx.book.ref) ?: return@forEach
                 val n = if (scrollMarks) db.counts(book, ch) else emptyMap()
@@ -663,11 +665,12 @@ private fun ReaderBody(
                     val p = r.cells[primary.id] ?: return@forEach
                     val v = r.ref.toIntOrNull() ?: return@forEach
                     n[v]?.let { counts[p.id] = it }
+                    if (mine != null && mine[v] == null) lacking.add(p.id)
                     if (mine != null && primary.key == "wlc") texts[p.id] = mine[v]?.let { readingText(it, db.masoretic(book, ch, v), hebrewMarks, scrollInk) }
                         ?: buildAnnotatedString { withStyle(SpanStyle(color = scrollInk.lost)) { append(hebrewMarks.apply(p.text)) } }
                 }
             }
-            ScrollLayer(counts, texts) { r ->
+            ScrollLayer(counts, texts, lacking) { r ->
                 val s = secs.firstOrNull { s -> s.rows.any { it === r } }
                 val at = s?.let { scrollChapter(workKey, it.ctx.book.ref) }
                 val v = r.ref.toIntOrNull()
@@ -891,6 +894,12 @@ private fun ReaderBody(
         onOpenReference()
     }
 
+    // Text copied from the reader ends with its reference: author, work, passages and version.
+    val reference by androidx.compose.runtime.rememberUpdatedState { marks: List<String> ->
+        referenceFor(secs, marks, following?.siglum)
+    }
+    val citing = remember(clipboard) { CitingClipboard(clipboard) { reference(it) } }
+
     Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
         Target.entries.forEach { t ->
             val key = jobKey(workKey, bookRef, t)
@@ -907,6 +916,7 @@ private fun ReaderBody(
         }
         following?.let { s -> ScrollBanner(s, onCard = { cardOf = s }, onClose = { vm.followScroll = null }) }
         CompositionLocalProvider(LocalWordTap provides { t: WordTap -> tapped = t }, LocalScrollLayer provides scrollLayer) {
+        CompositionLocalProvider(LocalClipboardManager provides citing) {
         ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference) {
             val listPadding = { bottom: Boolean ->
                 PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp,
@@ -993,6 +1003,7 @@ private fun ReaderBody(
                     }
                 }
             }
+        }
         }
         }
         tapped?.let { tap ->
@@ -1106,9 +1117,7 @@ private fun ReaderBody(
                         by, System.currentTimeMillis(), ctx.work.title, ctx.book.label)))
                 }
             },
-            onCopy = { text ->
-                clipboard.setText(AnnotatedString(text))
-            },
+            clipboard = citing,
             bookmarked = t.row.ref in s.marked,
             onToggleBookmark = { toggleBookmark(s, t.row) },
             onOpenSettings = { passageTarget = null; onOpenSettings() },
@@ -1262,7 +1271,7 @@ private fun RowBlock(
         Target.entries.forEach { t ->
             mine[t]?.let { m ->
                 Text(
-                    m.text,
+                    markedPassage(AnnotatedString(m.text), copyMark(row, null, t)),
                     fontFamily = TextFont,
                     fontSize = secondSize.sp,
                     lineHeight = (secondSize * 1.45f).sp,
@@ -1340,8 +1349,9 @@ private fun ParaBlock(
     val numColor = MaterialTheme.colorScheme.primary
     val tagColor = MaterialTheme.colorScheme.secondary
     @Composable
-    fun Flow(v: Version?, size: Float, tag: String?, italic: Boolean, textOf: (AlignedRow) -> String?) {
+    fun Flow(v: Version?, size: Float, tag: String?, italic: Boolean, mineTarget: Target? = null, textOf: (AlignedRow) -> String?) {
         val marks = LocalHebrewMarks.current
+        val target = mineTarget
         // The main text may be a Dead Sea Scroll's, and carries the marks of the scrolls that have a verse.
         val layer = LocalScrollLayer.current.takeIf { v != null && v == primary }
         fun idOf(r: AlignedRow): Long? = v?.let { r.cells[it.id]?.id }
@@ -1350,6 +1360,11 @@ private fun ParaBlock(
         if (parts.isEmpty()) return
         val starts = IntArray(parts.size)
         val text = buildAnnotatedString {
+            pushStringAnnotation(CopyMarks.BLOCK, "")
+            fun passage(r: AlignedRow, t: AnnotatedString) {
+                val mark = copyMark(r, v, target, layer?.reads(idOf(r)) == true)
+                if (mark == null) append(t) else { pushStringAnnotation(CopyMarks.PASSAGE, mark); append(t); pop() }
+            }
             parts.forEachIndexed { k, (r, t) ->
                 if (k > 0) append(" ")
                 starts[k] = length
@@ -1362,7 +1377,7 @@ private fun ParaBlock(
                 }
                 if (!numbers) {
                     scrollMark()
-                    append(t)
+                    passage(r, t)
                     return@forEachIndexed
                 }
                 val num = numText(r)
@@ -1375,10 +1390,10 @@ private fun ParaBlock(
                 }
                 scrollMark()
                 append("\u2009")
-                append(t)
+                passage(r, t)
             }
             if (tag != null) withStyle(SpanStyle(fontSize = (size * 0.72f).sp, color = tagColor, fontFamily = FontFamily.Default)) {
-                append("\u2068  — $tag\u2069")
+                append(tagText(tag))
             }
         }
         var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
@@ -1407,7 +1422,7 @@ private fun ParaBlock(
         parallel.forEach { v ->
             Flow(v, size, if (primary == null && parallel.size == 1) null else versionTag(v), false) { r -> r.cells[v.id]?.text }
         }
-        Target.entries.forEach { t -> Flow(null, secondSize, null, true) { r -> mine(r)[t]?.text } }
+        Target.entries.forEach { t -> Flow(null, secondSize, null, true, t) { r -> mine(r)[t]?.text } }
     }
 }
 
@@ -1487,16 +1502,27 @@ private fun TextSizeDialog(main: Float, second: Float, mainScript: String, secon
     )
 }
 
+/**
+ * A text's version tag, kept left to right after Hebrew too. With marks, not isolates (U+2068, U+2069): Compose for
+ * Desktop throws "Directionality #22 is not defined" when a selection is dragged past the end of a line with one.
+ */
+private fun tagText(tag: String) = "\u200E  — $tag\u200E"
+
 @Composable
 private fun VersionText(p: Passage, v: Version, size: Float, tag: String?, row: AlignedRow? = null) {
     val tagColor = MaterialTheme.colorScheme.secondary
     val own = LocalScrollLayer.current?.texts?.get(p.id)     // a Dead Sea Scroll read in place of the Masoretic text
     val shown = own?.text ?: LocalHebrewMarks.current.apply(p.text)
-    val text = if (tag == null) own ?: AnnotatedString(shown) else buildAnnotatedString {
+    val body = own ?: AnnotatedString(shown)
+    val mark = row?.let { copyMark(it, v, null, LocalScrollLayer.current?.reads(p.id) == true) }
+    val text = if (tag == null) markedPassage(body, mark) else buildAnnotatedString {
+        pushStringAnnotation(CopyMarks.BLOCK, "")
+        if (mark != null) pushStringAnnotation(CopyMarks.PASSAGE, mark)
         append(shown)
+        if (mark != null) pop()
         // Where the text comes from, after it, small, in its own direction.
         withStyle(SpanStyle(fontSize = (size * 0.72f).sp, color = tagColor, fontFamily = FontFamily.Default)) {
-            append("\u2068  — $tag\u2069")
+            append(tagText(tag))
         }
     }
     var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
@@ -1635,7 +1661,7 @@ private fun PassageSheet(
     onTranslate: suspend (Target, String) -> String,
     onDelete: (Target) -> Unit,
     onSaveEdit: (Target, String) -> Unit,
-    onCopy: (String) -> Unit,
+    clipboard: CitingClipboard,
     bookmarked: Boolean,
     onToggleBookmark: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -1657,26 +1683,27 @@ private fun PassageSheet(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(row.ref, style = MaterialTheme.typography.titleMedium)
-            SelectionContainer {
+            // The sheet is a window of its own, with the system's clipboard until told otherwise.
+            CompositionLocalProvider(LocalClipboardManager provides clipboard) { SelectionContainer {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     versions.forEach { v ->
                         row.cells[v.id]?.let { p ->
-                            Text(v.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                            Text(markedPassage(AnnotatedString(v.label), null), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                             Text(
-                                p.text, fontFamily = fontFor(v.key),
+                                markedPassage(AnnotatedString(p.text), copyMark(row, v, null)), fontFamily = fontFor(v.key),
                                 style = TextStyle(textDirection = if (v.rtl) TextDirection.Rtl else TextDirection.Content),
                             )
                         }
                     }
                     Target.entries.forEach { t ->
                         mine[t]?.takeIf { editing != t }?.let { m ->
-                            Text("Your ${t.label} translation (${m.model})", style = MaterialTheme.typography.labelSmall,
+                            Text(markedPassage(AnnotatedString("Your ${t.label} translation (${m.model})"), null), style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.tertiary)
-                            Text(m.text, fontFamily = TextFont)
+                            Text(markedPassage(AnnotatedString(m.text), copyMark(row, null, t)), fontFamily = TextFont)
                         }
                     }
                 }
-            }
+            } }
             if (mapUrl != null || bibleApps) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 mapUrl?.let { u -> OutlinedButton(onClick = { onOpenMap(u) }) { Text("Map") } }
                 if (bibleApps) {
@@ -1747,10 +1774,13 @@ private fun PassageSheet(
                     Text(if (bookmarked) " Bookmarked" else " Bookmark")
                 }
                 TextButton(onClick = {
-                    onCopy(buildString {
-                        append(row.ref)
-                        versions.forEach { v -> row.cells[v.id]?.let { append("\n${versionTag(v)}: ${it.text}") } }
-                        mine.values.forEach { append("\n${it.target.short}: ${it.text}") }
+                    // Each text on its own line, after its tag when there are several; the reference follows them.
+                    val texts = versions.mapNotNull { v -> row.cells[v.id]?.let { Triple(versionTag(v), it.text, copyMark(row, v, null)) } } +
+                        mine.values.map { Triple(it.target.short, it.text, copyMark(row, null, it.target)) }
+                    clipboard.setText(buildAnnotatedString {
+                        texts.forEach { (tag, text, mark) ->
+                            append(markedPassage(AnnotatedString(if (texts.size > 1) "$tag: $text" else text), mark))
+                        }
                     })
                 }) { Text("Copy") }
                 Target.entries.forEach { t ->
@@ -1816,6 +1846,43 @@ private fun openBibleApp(library: Library, app: String, workKey: String, chapter
     } else {
         GoTo.greekBibleLink(library, workKey, chapter, verse)?.let { Platform.openExternal(it, "The Greek Bible app") }
     }
+}
+
+private const val SCROLL_MARK = "scroll"
+
+/** The reference for the copied passages [marks] (see [copyMark]). [scroll]: the scroll being read. */
+private fun referenceFor(secs: List<Section>, marks: List<String>, scroll: String?): String? {
+    val ctx = secs.firstOrNull()?.ctx ?: return null
+    val wanted = marks.map { it.split('/') }
+    val places = LinkedHashSet<Citation.Place>()
+    val versions = LinkedHashSet<String>()
+    secs.forEach { s ->
+        s.rows.forEach { r ->
+            wanted.filter { (v, p) -> r.cells[v.toLong()]?.id == p.toLong() }.forEach { (v, _, own) ->
+                places.add(Citation.Place(s.ctx.book.ref, s.ctx.book.label, r.ref))
+                val version = s.ctx.versions.firstOrNull { it.id == v.toLong() }
+                val name = when {
+                    own == SCROLL_MARK -> scroll
+                    own.isNotEmpty() -> Target.of(own)?.let { s.mineByRef[r.ref]?.get(it) }?.let { m ->
+                        if (m.model == "written by you") "my ${m.target.label} translation"
+                        else "${m.target.label} translation by ${m.model.replace("edited by you", "edited")}"
+                    }
+                    else -> version?.let { Citation.versionName(ctx.work, it) }
+                }
+                name?.let { versions.add(it) }
+            }
+        }
+    }
+    return if (places.isEmpty()) null else Citation.of(ctx.work, ctx.groupName, places.toList(), versions.toList())
+}
+
+/**
+ * Says which passage a text on screen is, for the reference added when it is copied: [v]'s, or your [mine]
+ * translation, or with [scroll] the text of the Dead Sea Scroll being read in place of [v].
+ */
+private fun copyMark(row: AlignedRow, v: Version?, mine: Target?, scroll: Boolean = false): String? {
+    val p = (if (v != null) row.cells[v.id] else row.cells.values.firstOrNull()) ?: return null
+    return "${p.versionId}/${p.id}/${mine?.code ?: if (scroll) SCROLL_MARK else ""}"
 }
 
 /** Where a passage is, for an Anki card: "Genesis 1:1", "Iliad 1.5". */
