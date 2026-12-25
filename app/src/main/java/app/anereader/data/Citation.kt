@@ -2,8 +2,8 @@ package app.anereader.data
 
 /**
  * The reference put after copied text: "Homer, Iliad 1.1–7 (Samuel Butler, 1898)", "Genesis 1:31–2:3".
- * The author is named only in the Greek and Latin packs, where a work's group is its author; elsewhere the group
- * is a collection or a genre.
+ * The author is named only in the Greek, Latin and Church Fathers packs, where a work's group is its author; elsewhere
+ * the group is a collection or a genre.
  */
 object Citation {
 
@@ -32,7 +32,7 @@ object Citation {
         else -> v.shortLabel.replace(" (", ", ").replace("(", "").replace(")", "")
     }
 
-    private fun isClassical(work: Work) = work.key.startsWith("urn:cts:")
+    private fun isClassical(work: Work) = work.key.startsWith("urn:cts:") || work.key.startsWith("fathers.")
 
     /** " 1.1–7", " 1:31–2:3", ", Tablet I obv. 1–5"; empty without places. */
     private fun span(work: Work, places: List<Place>): String {
@@ -59,7 +59,7 @@ object Citation {
         }
     }
 
-    /** A long passage of the Greek and Latin packs is split into paragraphs, "12 (1)", "12 (2)": the passage is 12. */
+    /** A long passage of those packs is split into paragraphs, "12 (1)", "12 (2)": the passage is 12. */
     private fun ref(work: Work, p: Place): String =
         if (isClassical(work)) p.ref.replace(PART, "") else p.ref
 

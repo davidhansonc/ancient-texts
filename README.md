@@ -17,6 +17,7 @@ The texts come in packs, each downloaded on its own from Settings (`app/.../data
 | Ancient Near East | `ane.db` | `ane-reader`, release `library` |
 | Greek | `greek-pack.db` | this repo, release `pack-greek` (from Greek Reader's `greek.db` + `english.db`) |
 | Latin | `latin-pack.db` | this repo, release `pack-latin` (Perseus canonical-latinLit) |
+| Church Fathers | `fathers-pack.db` | this repo, release `pack-fathers` (`pipeline/fathers`) |
 | World religions | `wrr.db` | `world-religion-reader`, release `library` |
 
 Lexicons are separate downloads too: the ANE lexicon database (Hebrew, Aramaic, Syriac, Greek, Latin, Coptic,
@@ -33,6 +34,12 @@ way in `data/OriginalText.kt` and takes a word's other forms from the parsing do
 
 `.github/workflows/build-packs.yml` builds the Greek and Latin packs (push to `pipeline/packs/**`, monthly, or by hand).
 The ANE and world-religion pipelines stay in their own repositories.
+
+`.github/workflows/build-fathers.yml` builds the Church Fathers pack (push to `pipeline/fathers/**`, or by hand) from
+sources at fixed commits (`fetch.sh`): Irenaeus' *Against Heresies* in the old Latin (`data/irenaeus-lat.tsv`, cut out of
+page transcriptions of Migne by `irenaeus.py`), the Vienna edition (CSEL), Migne's Latin Fathers from Corpus Corporum,
+the Patristic Text Archive, Migne's Greek Fathers (uncorrected OCR) and the ANF/NPNF English. `catalogue.py` says which
+source is used where two have the same work, `english_map.py` which translation belongs to which work.
 
 ## Dead Sea Scrolls beside the Hebrew Bible
 

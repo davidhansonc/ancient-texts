@@ -7,7 +7,8 @@ package app.anereader.data
  *
  * All are published on this repository's releases: "pack-ane" and "pack-world" (with their lexicons) by
  * build-ane-*.yml / build-world-*.yml (pipeline/ane, pipeline/world: the pipelines of the former ane-reader and
- * world-religion-reader repositories), "pack-greek" and "pack-latin" by build-packs.yml (pipeline/packs/).
+ * world-religion-reader repositories), "pack-greek" and "pack-latin" by build-packs.yml (pipeline/packs/),
+ * "pack-fathers" by build-fathers.yml (pipeline/fathers).
  *
  * Never reorder or reuse [index]: ids handed to the screens carry it (see [Library]).
  */
@@ -73,7 +74,18 @@ object Packs {
         sources = WORLD_SOURCES,
     )
 
-    val all = listOf(ane, greek, latin, world)
+    val fathers = Pack(
+        key = "fathers", index = 5, name = "Church Fathers",
+        blurb = "Irenaeus, Augustine, Chrysostom, Ambrose, Jerome, the Cappadocians and some 200 more, complete in Latin " +
+            "or Greek where an open text exists, with the Ante-Nicene and Nicene Fathers and other older English " +
+            "translations beside them. Works already in the Greek and Latin packs are mostly not repeated.",
+        dbName = "fathers-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-fathers/manifest.json",
+        lexicon = "ane",
+        sources = FATHERS_SOURCES,
+    )
+
+    val all = listOf(ane, greek, latin, fathers, world)
 
     fun byKey(key: String): Pack? = all.firstOrNull { it.key == key }
     fun byIndex(index: Int): Pack? = all.firstOrNull { it.index == index }
@@ -139,6 +151,23 @@ private val LATIN_SOURCES = listOf(
     "Latin texts" to "Perseus Digital Library canonical-latinLit (Tufts University), CC BY-SA 4.0.",
     "English translations" to "The English translations in canonical-latinLit (CC BY-SA 4.0), each anchored to the " +
         "Latin passage where it starts.",
+)
+
+private val FATHERS_SOURCES = listOf(
+    "Latin Fathers" to "Corpus Scriptorum Ecclesiasticorum Latinorum in the digital text of Open Greek and Latin " +
+        "(github.com/OpenGreekAndLatin/csel-dev, CC BY-SA 4.0), and Migne's Patrologia Latina in the digital text of " +
+        "Corpus Corporum (University of Zurich), as collected in github.com/len-rtz/patristic-sources.",
+    "Irenaeus, Against Heresies" to "The old Latin translation, complete, from Migne's Patrologia Graeca 7 (Massuet's text), " +
+        "read by machine (github.com/Fabio3rs/BibliothecaPatristica, CC0) and divided into Massuet's chapters and sections. " +
+        "Some sections of books 3 to 5 are damaged where the page prints Greek beside the Latin.",
+    "Greek Fathers" to "Patristic Text Archive, Berlin-Brandenburg Academy (github.com/PatristicTextArchive/pta_data, CC BY and " +
+        "CC BY-SA 4.0). The rest is Migne's Patrologia Graeca, read by machine and not corrected " +
+        "(github.com/clement315/Patrologiae-Graecae-Patris-Migne, MIT): expect a wrong letter every line or two. A few " +
+        "works are repeated from the Greek pack (CC BY-SA 4.0) so that their English stands beside them.",
+    "English translations" to "Ante-Nicene Fathers, Nicene and Post-Nicene Fathers (both series) and other translations of the " +
+        "19th and early 20th centuries (public domain), from the River Study Tools Church Fathers database " +
+        "(github.com/riverstudytools/fathers-lookup). They are lined up with the original by chapter and section " +
+        "numbers where both have them, and by length where they do not.",
 )
 
 private val WORLD_SOURCES = listOf(
