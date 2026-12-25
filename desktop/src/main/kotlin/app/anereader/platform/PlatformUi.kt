@@ -14,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.platform.Font
 import app.anereader.data.AiAction
 import java.awt.FileDialog
@@ -26,6 +28,14 @@ val CuneiformFontFamily: FontFamily = FontFamily(Font(resource = "noto_sans_cune
 /** Bundled Noto Sans Avestan and Noto Sans Brahmi (SIL OFL), for the generated Avestan and Brahmi scripts. */
 val AvestanFontFamily: FontFamily = FontFamily(Font(resource = "noto_sans_avestan.ttf"))
 val BrahmiFontFamily: FontFamily = FontFamily(Font(resource = "noto_sans_brahmi.ttf"))
+
+/** Bundled Gentium Plus (SIL OFL), for Greek. */
+val GentiumFontFamily: FontFamily = FontFamily(
+    Font(resource = "gentium_plus_regular.ttf", weight = FontWeight.Normal, style = FontStyle.Normal),
+    Font(resource = "gentium_plus_bold.ttf", weight = FontWeight.Bold, style = FontStyle.Normal),
+    Font(resource = "gentium_plus_italic.ttf", weight = FontWeight.Normal, style = FontStyle.Italic),
+    Font(resource = "gentium_plus_bold_italic.ttf", weight = FontWeight.Bold, style = FontStyle.Italic),
+)
 
 /** The app's own colors (no wallpaper colors on desktop). */
 @Composable

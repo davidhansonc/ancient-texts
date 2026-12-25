@@ -236,7 +236,7 @@ private fun GlossCard(word: String, gloss: WordGloss?, hasLexicon: Boolean, onMo
         modifier = Modifier.widthIn(min = 220.dp, max = 340.dp)) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(word, fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
+                Text(withGreekFont(word), fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f))
                 if (onAnki != null) TextButton(onClick = onAnki) { Text("Anki") }
                 TextButton(onClick = onMore) { Text("Lexicon") }
@@ -252,7 +252,7 @@ private fun GlossCard(word: String, gloss: WordGloss?, hasLexicon: Boolean, onMo
                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     gloss.lines.forEach { g ->
                         Column {
-                            Text(g.lemma, fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
+                            Text(withGreekFont(g.lemma), fontFamily = TextFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
                             Text(g.meaning ?: "(no short meaning; open Lexicon)", style = MaterialTheme.typography.bodyMedium,
                                 maxLines = 3, overflow = TextOverflow.Ellipsis,
                                 color = if (g.meaning == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
@@ -1262,7 +1262,7 @@ private fun RowBlock(
         Target.entries.forEach { t ->
             mine[t]?.let { m ->
                 Text(
-                    m.text,
+                    withGreekFont(m.text),
                     fontFamily = TextFont,
                     fontSize = secondSize.sp,
                     lineHeight = (secondSize * 1.45f).sp,
@@ -1346,7 +1346,7 @@ private fun ParaBlock(
         val layer = LocalScrollLayer.current.takeIf { v != null && v == primary }
         fun idOf(r: AlignedRow): Long? = v?.let { r.cells[it.id]?.id }
         val markColor = MaterialTheme.colorScheme.tertiary
-        val parts = unit.rows.mapNotNull { r -> textOf(r)?.let { r to (layer?.texts?.get(idOf(r)) ?: AnnotatedString(marks.apply(it))) } }
+        val parts = unit.rows.mapNotNull { r -> textOf(r)?.let { r to (layer?.texts?.get(idOf(r)) ?: withGreekFont(marks.apply(it))) } }
         if (parts.isEmpty()) return
         val starts = IntArray(parts.size)
         val text = buildAnnotatedString {
@@ -1385,7 +1385,7 @@ private fun ParaBlock(
         Text(
             text,
             onTextLayout = { layout = it },
-            fontFamily = v?.let { fontFor(it.key) } ?: TextFont,
+            fontFamily = v?.let { fontFor(it) } ?: TextFont,
             fontSize = size.sp,
             lineHeight = (size * 1.5f).sp,
             fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
@@ -1492,8 +1492,8 @@ private fun VersionText(p: Passage, v: Version, size: Float, tag: String?, row: 
     val tagColor = MaterialTheme.colorScheme.secondary
     val own = LocalScrollLayer.current?.texts?.get(p.id)     // a Dead Sea Scroll read in place of the Masoretic text
     val shown = own?.text ?: LocalHebrewMarks.current.apply(p.text)
-    val text = if (tag == null) own ?: AnnotatedString(shown) else buildAnnotatedString {
-        append(shown)
+    val text = if (tag == null) own ?: withGreekFont(shown) else buildAnnotatedString {
+        append(withGreekFont(shown))
         // Where the text comes from, after it, small, in its own direction.
         withStyle(SpanStyle(fontSize = (size * 0.72f).sp, color = tagColor, fontFamily = FontFamily.Default)) {
             append("\u2068  — $tag\u2069")
@@ -1503,7 +1503,7 @@ private fun VersionText(p: Passage, v: Version, size: Float, tag: String?, row: 
     Text(
         text,
         onTextLayout = { layout = it },
-        fontFamily = fontFor(v.key),
+        fontFamily = fontFor(v),
         fontSize = size.sp,
         lineHeight = (size * 1.5f).sp,
         color = if (tag == null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1663,7 +1663,7 @@ private fun PassageSheet(
                         row.cells[v.id]?.let { p ->
                             Text(v.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                             Text(
-                                p.text, fontFamily = fontFor(v.key),
+                                withGreekFont(p.text), fontFamily = fontFor(v),
                                 style = TextStyle(textDirection = if (v.rtl) TextDirection.Rtl else TextDirection.Content),
                             )
                         }
@@ -1672,7 +1672,7 @@ private fun PassageSheet(
                         mine[t]?.takeIf { editing != t }?.let { m ->
                             Text("Your ${t.label} translation (${m.model})", style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.tertiary)
-                            Text(m.text, fontFamily = TextFont)
+                            Text(withGreekFont(m.text), fontFamily = TextFont)
                         }
                     }
                 }
@@ -1690,7 +1690,7 @@ private fun PassageSheet(
                     value = draft,
                     onValueChange = { draft = it },
                     label = { Text("Your ${t.label} translation") },
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = TextFont),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = fontFor(draft)),
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 3,
                 )
