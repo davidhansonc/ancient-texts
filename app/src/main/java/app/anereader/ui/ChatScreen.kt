@@ -60,6 +60,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import app.anereader.DeepLink
 import app.anereader.LibraryViewModel
+import app.anereader.data.ChatLinks
 import app.anereader.data.ChatTurn
 import java.text.DateFormat
 import java.util.Date
@@ -156,8 +157,10 @@ fun ChatScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> U
                 }
                 if (status != null) {
                     item {
+                        val linkColor = MaterialTheme.colorScheme.primary
+                        val onLink = { l: DeepLink -> vm.pendingLink = l }
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(remember(status) { richText(status, linkColor, onLink) }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             LinearProgressIndicator(Modifier.fillMaxWidth())
                             TextButton(onClick = { store.stop() }) { Text("Stop") }
                         }
@@ -205,7 +208,7 @@ private fun TurnView(t: ChatTurn, onRetry: () -> Unit, last: Boolean, onLink: (D
             }
         }
         else -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (t.steps.isNotEmpty()) Steps(t.steps)
+            if (t.steps.isNotEmpty()) Steps(t.steps, onLink)
             if (t.text.isNotBlank()) SelectionContainer {
                 val linkColor = MaterialTheme.colorScheme.primary
                 Text(remember(t.text) { richText(t.text, linkColor, onLink) }, fontFamily = TextFont, style = MaterialTheme.typography.bodyLarge)
@@ -219,7 +222,8 @@ private fun TurnView(t: ChatTurn, onRetry: () -> Unit, last: Boolean, onLink: (D
 }
 
 @Composable
-private fun Steps(steps: List<String>) {
+private fun Steps(steps: List<String>, onLink: (DeepLink) -> Unit) {
+    val linkColor = MaterialTheme.colorScheme.primary
     var open by remember { mutableStateOf(false) }
     Column(
         Modifier
@@ -233,37 +237,45 @@ private fun Steps(steps: List<String>) {
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (open) steps.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (open) steps.forEach { Text(remember(it) { richText(it, linkColor, onLink) }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
 
-private val LINK = Regex("\\[([^\\]]+)\\]\\(\\s*open:([^|)\\s]+)(?:\\|([^|)]*))?(?:\\|([^|)]*))?(?:\\|([^)]*))?\\)")
 private val EMPHASIS = Regex("\\*\\*(.+?)\\*\\*|(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?![*\\w])")
+private const val LINK_MARK = '\uFFFC'
 
-/** **bold**, *italic* and passage links [label](open:work|book|ref|version), as the chat's answers use them. */
+/** **bold**, *italic* and passage links (see [ChatLinks]), as the chat's answers use them. */
 fun richText(s: String, linkColor: Color = Color.Unspecified, onLink: (DeepLink) -> Unit = {}): AnnotatedString = buildAnnotatedString {
-    fun emphasis(t: String) {
+    // Each link is one character while the emphasis is worked out, so that it may stand inside or around a link.
+    val links = ChatLinks.parse(s)
+    val text = buildString {
+        var last = 0
+        for (l in links) {
+            append(s.substring(last, l.range.first).replace(LINK_MARK, ' ')).append(LINK_MARK)
+            last = l.range.last + 1
+        }
+        append(s.substring(last).replace(LINK_MARK, ' '))
+    }
+    var next = 0
+    fun emphasis(t: String, plain: (String) -> Unit) {
         var last = 0
         for (m in EMPHASIS.findAll(t)) {
-            append(t, last, m.range.first)
+            plain(t.substring(last, m.range.first))
             val bold = m.groups[1]
-            if (bold != null) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(bold.value) }
-            else withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(m.groups[2]!!.value) }
+            if (bold != null) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { plain(bold.value) }
+            else withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { plain(m.groups[2]!!.value) }
             last = m.range.last + 1
         }
-        append(t, last, t.length)
+        plain(t.substring(last))
     }
-    var last = 0
-    for (m in LINK.findAll(s)) {
-        emphasis(s.substring(last, m.range.first))
-        val (label, work, book, ref) = m.destructured
-        val version = m.groups[5]?.value?.takeIf { it.isNotBlank() }
-        val link = DeepLink(work.trim(), book.trim().ifEmpty { null }, ref.trim().ifEmpty { null }, version?.trim(), inApp = true)
-        withLink(LinkAnnotation.Clickable("open", TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline))) {
-            onLink(link)
-        }) { append(label) }
-        last = m.range.last + 1
+    emphasis(text) { run ->
+        for (c in run) {
+            if (c != LINK_MARK) { append(c); continue }
+            val l = links[next++]
+            withLink(LinkAnnotation.Clickable("open", TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline))) {
+                onLink(l.target)
+            }) { emphasis(l.label) { append(it) } }
+        }
     }
-    emphasis(s.substring(last))
 }
