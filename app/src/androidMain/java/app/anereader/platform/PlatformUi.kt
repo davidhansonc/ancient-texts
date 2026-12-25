@@ -16,6 +16,8 @@ import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import app.anereader.R
 import app.anereader.data.AiAction
 import app.anereader.ui.ReaderTextToolbar
@@ -26,6 +28,14 @@ val CuneiformFontFamily: FontFamily = FontFamily(Font(R.font.noto_sans_cuneiform
 /** Bundled Noto Sans Avestan and Noto Sans Brahmi (SIL OFL), for the generated Avestan and Brahmi scripts. */
 val AvestanFontFamily: FontFamily = FontFamily(Font(R.font.noto_sans_avestan))
 val BrahmiFontFamily: FontFamily = FontFamily(Font(R.font.noto_sans_brahmi))
+
+/** Bundled Gentium Plus (SIL OFL), for Greek. */
+val GentiumFontFamily: FontFamily = FontFamily(
+    Font(R.font.gentium_plus_regular, FontWeight.Normal, FontStyle.Normal),
+    Font(R.font.gentium_plus_bold, FontWeight.Bold, FontStyle.Normal),
+    Font(R.font.gentium_plus_italic, FontWeight.Normal, FontStyle.Italic),
+    Font(R.font.gentium_plus_bold_italic, FontWeight.Bold, FontStyle.Italic),
+)
 
 /** The system's dark mode setting. */
 @Composable

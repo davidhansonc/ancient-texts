@@ -199,19 +199,19 @@ private fun TurnView(t: ChatTurn, onRetry: () -> Unit, last: Boolean, onLink: (D
         ) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(seed.label + if (seed.ref.isNotBlank()) " · ${seed.ref}" else "", style = MaterialTheme.typography.labelMedium)
-                Text(seed.text, fontFamily = TextFont, style = MaterialTheme.typography.titleMedium)
+                Text(withGreekFont(seed.text), fontFamily = TextFont, style = MaterialTheme.typography.titleMedium)
             }
         }
         t.role == "user" -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                SelectionContainer { Text(t.text, Modifier.padding(12.dp)) }
+                SelectionContainer { Text(withGreekFont(t.text), Modifier.padding(12.dp)) }
             }
         }
         else -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (t.steps.isNotEmpty()) Steps(t.steps, onLink)
             if (t.text.isNotBlank()) SelectionContainer {
                 val linkColor = MaterialTheme.colorScheme.primary
-                Text(remember(t.text) { richText(t.text, linkColor, onLink) }, fontFamily = TextFont, style = MaterialTheme.typography.bodyLarge)
+                Text(remember(t.text) { withGreekFont(richText(t.text, linkColor, onLink)) }, fontFamily = TextFont, style = MaterialTheme.typography.bodyLarge)
             }
             t.error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error)

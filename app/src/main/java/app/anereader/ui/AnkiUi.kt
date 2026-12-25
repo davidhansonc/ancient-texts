@@ -87,10 +87,10 @@ fun AnkiDialog(d: AnkiDraft, ai: AiSettings, onDismiss: () -> Unit) {
             Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(useForm, { useForm = it })
-                    Text("The word as written: ${d.form}", style = MaterialTheme.typography.titleSmall, fontFamily = TextFont)
+                    Text(withGreekFont("The word as written: ${d.form}"), style = MaterialTheme.typography.titleSmall, fontFamily = TextFont)
                 }
                 if (useForm) {
-                    if (d.context.isNotBlank()) Text(d.context, style = MaterialTheme.typography.bodySmall, fontFamily = TextFont,
+                    if (d.context.isNotBlank()) Text(withGreekFont(d.context), style = MaterialTheme.typography.bodySmall, fontFamily = TextFont,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4)
                     OutlinedTextField(translation, { translation = it }, label = { Text("Translation here") },
                         modifier = Modifier.fillMaxWidth(), singleLine = false)
@@ -104,7 +104,7 @@ fun AnkiDialog(d: AnkiDraft, ai: AiSettings, onDismiss: () -> Unit) {
                 }
                 if (useLemma) {
                     OutlinedTextField(lemma, { lemma = it }, label = { Text("Dictionary form") }, modifier = Modifier.fillMaxWidth(),
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = TextFont))
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = fontFor(lemma)))
                     OutlinedTextField(gloss, { gloss = it }, label = { Text("Gloss" + (d.source.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: "")) },
                         modifier = Modifier.fillMaxWidth())
                 }

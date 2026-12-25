@@ -81,7 +81,7 @@ fun SearchScreen(
                     value = input,
                     onValueChange = { input = it },
                     modifier = Modifier.weight(1f),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = TextFont),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = fontFor(input)),
                     placeholder = { Text(when (mode) {
                         "ai" -> "What are you looking for? e.g. teachings on forgiving enemies"
                         "original" -> "Greek, Latin, Hebrew or Aramaic, e.g. παράκλητος"
@@ -119,13 +119,13 @@ fun SearchScreen(
             ) {
                 if (ai) {
                     if (s.summary.isNotBlank()) item {
-                        Text(s.summary, fontFamily = TextFont, style = MaterialTheme.typography.bodyLarge)
+                        Text(withGreekFont(s.summary), fontFamily = TextFont, style = MaterialTheme.typography.bodyLarge)
                     }
                     items(s.results) { r ->
                         Card(Modifier.fillMaxWidth().clickable { onOpen(DeepLink(r.workKey, r.bookRef, r.ref, r.version, inApp = true)) }) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(r.label, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                                if (r.quote.isNotBlank()) Text("“${r.quote}”", fontFamily = TextFont, fontStyle = FontStyle.Italic)
+                                if (r.quote.isNotBlank()) Text(withGreekFont("“${r.quote}”"), fontFamily = TextFont, fontStyle = FontStyle.Italic)
                                 if (r.why.isNotBlank()) Text(r.why, style = MaterialTheme.typography.bodyMedium)
                             }
                         }
@@ -204,7 +204,7 @@ private fun HitRow(h: TextHit, onOpen: (DeepLink) -> Unit) {
     ) {
         Text(listOfNotNull(h.group, h.workTitle, h.bookLabel, h.ref).joinToString(" · "), fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
-        Text(marked(h.snippet), fontFamily = TextFont, style = MaterialTheme.typography.bodyMedium)
+        Text(withGreekFont(marked(h.snippet)), fontFamily = TextFont, style = MaterialTheme.typography.bodyMedium)
         Text(h.versionLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

@@ -325,7 +325,7 @@ internal fun ScrollCompareSheet(
                     Column {
                         Text("Septuagint" + if (ref != "$chapter:$verse") " ($ref)" else "", style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        SelectionContainer { Text(text, fontFamily = TextFont, fontSize = (size * 0.85f).sp, lineHeight = (size * 1.25f).sp) }
+                        SelectionContainer { Text(text, fontFamily = GreekFont, fontSize = (size * 0.85f).sp, lineHeight = (size * 1.25f).sp) }
                     }
                 }
                 Legend()
