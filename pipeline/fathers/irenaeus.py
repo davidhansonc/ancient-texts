@@ -8,6 +8,11 @@ which the English of the Ante-Nicene Fathers follows too); where a number was
 lost, the length of the English section decides which sentence begins it.
 
     python irenaeus.py TESTE_DIR fathers.sqlite harvey-vol1.txt out.tsv
+
+data/irenaeus-lat.tsv is not this output as it stands. It was gone over once more against Harvey (1857) and Stieren
+(1853) from archive.org: passages the columns had thrown out of place were put back, Migne's summaries and notes taken
+out, some sixty missing passages filled from those two editions, and the section bounds set again by the English. Edit
+that file from here on; running this script again would undo the repair.
 """
 import glob
 import math

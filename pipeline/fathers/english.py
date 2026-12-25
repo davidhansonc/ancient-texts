@@ -15,16 +15,27 @@ class English:
         self.used = set()
 
     def paragraphs(self, name):
-        """[(book, chapter, section, text)]; "volume:slug#3" is chapter 3 alone."""
+        """[(book, chapter, section, text)]; "volume:slug#3" is chapter 3 alone, "volume:slug@short"
+        the first of two versions printed chapter by chapter."""
         name, _, only = name.partition("#")
+        name, _, version = name.partition("@")
         wid = self.works[name][0]
-        return [(b, c, s, " ".join(t.split())) for b, c, s, t in self.db.execute(
+        rows = [(b, c, s, " ".join(t.split())) for b, c, s, t in self.db.execute(
             "SELECT book, chapter, section, text FROM paragraphs WHERE work_id = ? AND kind = 'text' ORDER BY ord", (wid,))
             if t and t.strip() and (not only or c == int(only))]
+        if version:
+            chapters = {}
+            for row in rows:
+                chapters.setdefault(row[1], []).append(row)
+            rows = [row for part in chapters.values() for row in part[:(len(part) + 1) // 2]]
+        return rows
 
     def renumbered(self, name, scheme):
         """{chapter: the number the original's edition gives it}"""
         wid = self.works[name][0]
+        if isinstance(scheme, int):                     # one of several works that the original counts through
+            return {c: c + scheme for c, in self.db.execute(
+                "SELECT DISTINCT chapter FROM paragraphs WHERE work_id = ? AND chapter IS NOT NULL", (wid,))}
         if scheme == "oxford":                          # a note before each letter gives its number in Fell's and Hartel's order
             numbers, chapter = {}, 0
             for c, kind, text in self.db.execute("SELECT chapter, kind, text FROM paragraphs WHERE work_id = ? ORDER BY ord", (wid,)):

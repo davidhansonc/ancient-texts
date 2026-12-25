@@ -10,6 +10,8 @@ import sys
 PASSAGES = [
     ("fathers.irenaeus.adversus-haereses", "1", "ab apostolis", "dispersed through our the whole world"),
     ("fathers.irenaeus.adversus-haereses", "3", "Matthaeus", "Matthew also issued a written Gospel among the Hebrews"),
+    ("fathers.irenaeus.adversus-haereses", "3", "quod enim alligavit virgo Eva", "Eve"),
+    ("fathers.irenaeus.adversus-haereses", "3", "quatuor regiones mundi", "four zones of the world"),
     ("fathers.irenaeus.adversus-haereses", "4", "Gloria enim Dei vivens homo", "the glory of God is a living man"),
     ("fathers.irenaeus.adversus-haereses", "5", "", "become what we are, that He might bring us to be even what He is Himself"),
     ("fathers.pg.gregory-of-nazianzus-pg037-epistolae", "101-106", "ἀπρόσληπτον", "has not assumed He has not healed"),
@@ -17,6 +19,10 @@ PASSAGES = [
     ("fathers.csel.stoa0040.stoa001", "1", "inquietum est cor nostrum", "our hearts are restless"),
     ("fathers.pta.pta0022.pta002", None, "ἐνηνθρώπησεν", "He was made man that we might be made God"),
     ("fathers.pl.leo-the-great-epistolae", "28", "", None),
+    ("fathers.edited.eusebius-historia-ecclesiastica", None, "", "Constantine"),
+    ("fathers.edited.tertullian-apologeticum", None, "semen est sanguis", "blood of Christians is seed"),
+    ("fathers.scan.apophthegmata-patrum", "1", "ἀββᾶς Ἀντώνιος", None),
+    ("fathers.scan.palladius-historia-lausiaca", "4", "Δίδυμος", None),
 ]
 
 # (word index, words as the app sends them, work key they must find)
