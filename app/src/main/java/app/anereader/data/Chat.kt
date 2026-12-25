@@ -122,6 +122,7 @@ class ChatStore(
         busy[id] = "Thinking…"
         jobs[id] = scope.launch {
             val steps = ArrayList<String>()
+            val seen = HashSet<String>()   // keys of the works the tools showed
             try {
                 if (!settings.hasKey) throw AiException("The chat needs your Anthropic API key. Add it in Settings.")
                 val client = AiClient(settings.apiKey, settings.model)
@@ -157,11 +158,15 @@ class ChatStore(
                                 .getOrElse { "Error in ${u.optString("name")}" to "Error: ${it.message}" }
                         }
                         steps.add(step)
+                        ChatLinks.parse(out).mapTo(seen) { it.target.workKey }
                         busy[id] = step
                         results.put(JSONObject().put("type", "tool_result").put("tool_use_id", u.optString("id")).put("content", out))
                     }
                     msgs.put(JSONObject().put("role", "user").put("content", results))
                 }
+                // Works linked earlier in the chat may be cited again.
+                chat.turns.forEach { t -> ChatLinks.parse(t.text).mapTo(seen) { it.target.workKey } }
+                answer = withContext(Dispatchers.IO) { tools.completeLinks(answer, seen) }
                 update(id) { it.copy(turns = it.turns + ChatTurn("assistant", answer.ifBlank { "(no reply)" }, steps = steps)) }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 update(id) { it.copy(turns = it.turns + ChatTurn("assistant", "", steps = steps, error = "Stopped.")) }

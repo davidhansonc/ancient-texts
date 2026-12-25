@@ -206,12 +206,43 @@ class GoTo(private val lib: Library) {
         )
     }
 
+    /** The passage refs of a book, as in the library. */
+    fun refs(bookId: Long): List<String> = refsCache.getOrPut(bookId) { lib.passageRefs(bookId) }
+
+    /** The place in [w] that a citation's numbers name ("1.155", "239 (2)"); null when it has no such passage. */
+    fun cite(w: Work, numbers: String): GoToHit? {
+        val books = booksCache.getOrPut(w.id) { lib.books(w.id) }
+        books.singleOrNull()?.let { b -> if (numbers in refs(b.id)) return GoToHit(w.title, "", w.key, b.ref, numbers) }
+        val parts = numbers.substringBefore(" (").split('.', ':', ' ').filter { it.isNotEmpty() }
+        if (parts.isEmpty()) return null
+        val hit = locate(w, parts, 0) ?: return null
+        // locate falls back to the start of the book; a citation needs its passage.
+        val exact = books.any { it.ref == hit.bookRef && (hit.ref != null || (parts.size == 1 && it.ref.equals(parts[0], ignoreCase = true))) }
+        if (!exact) return null
+        val para = if (numbers.contains(" (") && hit.ref != null) hit.ref.substringBefore(" (") + " (" + numbers.substringAfter(" (") else null
+        val book = lib.findBook(w.key, hit.bookRef)
+        return if (para != null && book != null && para in refs(book)) hit.copy(ref = para) else hit
+    }
+
+    /** A Bible verse cited as [name] [chapter]:[verse], in Hebrew numbering unless [scheme] is LXX or Vulg. */
+    fun bibleVerse(name: String, chapter: String, verse: String, scheme: String): GoToHit? {
+        if (name.length < 3) return null
+        val usfm = exactBook(name) ?: return null
+        val w = lib.workByKey("bible.$usfm") ?: lib.workByKey("coptic.nt.$usfm") ?: return null
+        val code = when (scheme.lowercase()) { "lxx" -> "lxx"; "vulg" -> "vul"; else -> "mt" }
+        val hit = bibleHits(w, usfm, listOf(chapter, verse), code).firstOrNull() ?: return null
+        val book = lib.findBook(w.key, hit.bookRef) ?: return null
+        return hit.takeIf { it.ref in refs(book) }
+    }
+
     private fun findRef(bookId: Long, parts: List<String>): String? {
-        val refs = refsCache.getOrPut(bookId) { lib.passageRefs(bookId) }
+        val refs = refs(bookId)
         fun norm(x: String) = x.lowercase().replace(':', '.').filter { it.isLetterOrDigit() || it == '.' || it == '-' }
         val wanted = listOf(parts.joinToString("."), parts.joinToString(":"), parts.joinToString(" ")).map(::norm)
         refs.firstOrNull { norm(it) in wanted }?.let { return it }
         refs.firstOrNull { r -> wanted.any { norm(r).startsWith("$it.") } }?.let { return it }
+        // Paragraphs of a long passage: "239 (1)", "239 (2)"
+        refs.firstOrNull { it.contains(" (") && norm(it.substringBefore(" (")) in wanted }?.let { return it }
         val n = parts.last().toIntOrNull() ?: return null
         if (parts.size == 1) {
             refs.firstOrNull { r ->
@@ -263,6 +294,9 @@ class GoTo(private val lib: Library) {
         private val FULL: List<Pair<String, String>> by lazy {
             BOOKS.map { (id, names) -> bookKey(names.substringBefore('|')) to id }
         }
+
+        /** The book a full name or a listed abbreviation stands for; unlike [bibleBook], no guessing from its first letters. */
+        private fun exactBook(name: String): String? = ALIASES[bookKey(name)]?.first
 
         fun bibleBook(name: String): Pair<String, Boolean>? {
             val k = bookKey(name)

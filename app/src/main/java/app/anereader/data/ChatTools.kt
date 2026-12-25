@@ -41,15 +41,17 @@ class ChatTools(
         append(
             "Link the reader to passages in the app: write [label](open:WORK_KEY|BOOK_REF|REF) or, to show one version " +
                 "beside the main text, [label](open:WORK_KEY|BOOK_REF|REF|VERSION_KEY), with the keys exactly as the tools " +
-                "give them (BOOK_REF empty for a work with a single book). Tapping the link opens the reader there. Link every " +
-                "passage you point to; use go_to to turn any reference (Bible, rabbinic, cuneiform, ETCSL, Dead Sea Scrolls, or a title followed by chapter and verse, e.g. 'Quran 2:255', 'Gita 2:47', '1 Nephi 3:7') into links, and for a Bible verse to see every version and manuscript that has it. ",
+                "give them (BOOK_REF empty for a work with a single book). Tapping the link opens the reader there. " +
+                "Every passage you name in an answer must be such a link, in lists, quotations and repeated mentions too: make the " +
+                "citation itself the label, e.g. [Philo, De Josepho 239](open:urn:cts:greekLit:tlg0018.tlg021.1st1K-grc1||239), and never " +
+                "write a bare reference to a text that is in the app. Copy the links that search and read results give; use go_to to turn any reference (Bible, rabbinic, cuneiform, ETCSL, Dead Sea Scrolls, or a title followed by chapter and verse, e.g. 'Quran 2:255', 'Gita 2:47', '1 Nephi 3:7') into links, and for a Bible verse to see every version and manuscript that has it. ",
         )
         append(
             "When you translate, put plausible alternative renderings in square brackets after your preferred one. " +
                 "When you write Koine Greek, write first-century Koine (Septuagint and New Testament usage) and render the " +
                 "divine name YHWH as $divineName. " +
                 "Reply concisely in plain text: paragraphs separated by blank lines, *italic* and **bold** allowed, no headings or tables. " +
-                "Cite passages by work title and ref.",
+                "Cite passages by work title and ref, each one a link.",
         )
     }
 
@@ -133,6 +135,12 @@ class ChatTools(
                 .put("language", str("Optional language code: hbo arc syc grc lat cop sux akk ...")),
             required = listOf("english")))
 
+    /** [answer] with its passage links checked and its plain citations linked; as it was if that fails. */
+    fun completeLinks(answer: String, seen: Set<String>): String {
+        val lib = library() ?: return answer
+        return runCatching { ChatLinks.complete(answer, lib, seen) }.getOrDefault(answer)
+    }
+
     /** Runs a tool; returns (a short line for the reader, the result for the model). */
     fun run(name: String, x: JSONObject): Pair<String, String> = when (name) {
         "search_titles" -> {
@@ -165,8 +173,7 @@ class ChatTools(
             val lib = library() ?: return "Library not ready" to "The library is not open."
             val hits = GoTo(lib).resolve(q, 60)
             "Looked up “$q”" to if (hits.isEmpty()) "Nothing in the library matches $q. Try search_titles." else hits.joinToString("\n") { h ->
-                val link = listOfNotNull(h.workKey, h.bookRef.orEmpty(), h.ref.orEmpty(), h.version).joinToString("|")
-                "- [${h.label}](open:$link) — ${h.detail}"
+                "- ${ChatLinks.write(h.label, h.workKey, h.bookRef, h.ref, h.version)} — ${h.detail}"
             }
         }
         "search_text" -> {
@@ -176,8 +183,7 @@ class ChatTools(
                 .getOrElse { return "Search failed" to "The query failed (${it.message}). Check the FTS syntax: plain words, OR, \"phrase\", prefix*." }
             "Searched the texts for “$q”" to if (hits.isEmpty()) "No passages match. Try fewer words, OR, prefixes* or synonyms." else
                 hits.joinToString("\n") { h ->
-                    val link = listOf(h.workKey, h.bookRef.orEmpty(), h.ref, h.versionKey).joinToString("|")
-                    "- [${h.workTitle} ${h.bookLabel} ${h.ref}](open:$link) (${h.versionLabel}): ${h.snippet.marked("[", "]")}"
+                    "- ${h.link()} (${h.versionLabel}): ${h.snippet.marked("[", "]")}"
                 }
         }
         "search_original" -> searchOriginal(x)
@@ -225,12 +231,13 @@ class ChatTools(
             val from = x.optInt("offset").coerceAtLeast(0)
             val page = r.hits.drop(from).take(40)
             page.forEach { h ->
-                val link = listOf(h.workKey, h.bookRef.orEmpty(), h.ref, h.versionKey).joinToString("|")
-                appendLine("- [${h.workTitle} ${h.bookLabel} ${h.ref}](open:$link) (${h.group.orEmpty()}; ${h.versionLabel}): ${h.snippet.marked("**", "**")}")
+                appendLine("- ${h.link()} (${h.group.orEmpty()}; ${h.versionLabel}): ${h.snippet.marked("**", "**")}")
             }
             if (from + page.size < r.hits.size) append("(more: offset ${from + page.size})")
         }
     }
+
+    private fun TextHit.link() = ChatLinks.write("$workTitle $bookLabel $ref", workKey, bookRef, ref, versionKey)
 
     private fun String.marked(open: String, close: String) = replace(TextHit.OPEN.toString(), open).replace(TextHit.CLOSE.toString(), close)
 
@@ -248,8 +255,9 @@ class ChatTools(
             ?: return "No chapter $label" to "${work.title} has no chapter $ch in the app."
         val found = lib.versionsAt(bookId, vs.toString())
         if (found.isEmpty()) return "Found no $label" to "No version in the app has $label (the versification may differ)."
-        return "Found $label in ${found.size} versions" to buildString {
-            appendLine("$label: work key ${work.key}, book ref $ch, ref $vs. Link: [$label](open:${work.key}|$ch|$vs)")
+        val link = ChatLinks.write(label, work.key, ch.toString(), vs.toString())
+        return "Found $link in ${found.size} versions" to buildString {
+            appendLine("$label: work key ${work.key}, book ref $ch, ref $vs. Link: $link")
             found.forEach { (v, t) ->
                 appendLine("- ${v.key} = ${v.label} [${v.kind}] link: (open:${work.key}|$ch|$vs|${v.key})")
                 appendLine("  ${t.take(600)}")
@@ -292,8 +300,11 @@ class ChatTools(
             last = i
         }
         if (last < rows.size - 1) sb.append("(more: continue from ref ${rows.getOrNull(last + 1)?.ref})")
-        val span = if (rows.isEmpty()) "" else " ${rows[a].ref}–${rows[last].ref}"
-        return "Read $label$span" to sb.toString()
+        if (rows.isEmpty()) return "Read $label" to sb.toString()
+        val span = if (a == last) " ${rows[a].ref}" else " ${rows[a].ref}–${rows[last].ref}"
+        fun link(l: String, ref: String) = ChatLinks.write(l, book.work.key, book.book.ref, ref)
+        sb.append("\nLink to a passage here (change the ref in both places for another one): ${link("$label ${rows[a].ref}", rows[a].ref)}")
+        return "Read ${link("$label$span", rows[a].ref)}" to sb.toString()
     }
 
     companion object {
