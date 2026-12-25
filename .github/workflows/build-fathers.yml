@@ -1,0 +1,62 @@
+# Builds the Church Fathers pack (pipeline/fathers) and publishes fathers-pack.db.gz + manifest.json to the
+# "pack-fathers" release, where the app looks (app/.../data/Packs.kt).
+name: Build Church Fathers pack
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: [pipeline/fathers/**, .github/workflows/build-fathers.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: build-fathers
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: pack-fathers
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+
+      - name: Download the sources
+        run: |
+          pip install -r pipeline/greek/requirements.txt
+          bash pipeline/fathers/fetch.sh src
+
+      - name: Build and check
+        run: |
+          python3 pipeline/fathers/build_db.py --sources src --out dist/fathers-pack.db --report dist/pack_report.json
+          python3 pipeline/packs/index_originals.py dist/fathers-pack.db
+          python3 pipeline/fathers/check.py dist/fathers-pack.db
+
+      - name: Compress and write the manifest
+        run: |
+          cd dist
+          gzip -k -9 fathers-pack.db
+          python3 ../pipeline/packs/make_manifest.py fathers-pack.db fathers-pack.db.gz \
+            --url "https://github.com/${{ github.repository }}/releases/download/$TAG/fathers-pack.db.gz" \
+            --out manifest.json
+
+      - name: Publish
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "Church Fathers pack" --latest=false --target "${{ github.sha }}" \
+              --notes "The Church Fathers library pack for the app (built by .github/workflows/build-fathers.yml)."
+          fi
+          cd dist
+          # The database first, the manifest last: the app never sees a manifest for a file not yet uploaded.
+          gh release upload "$TAG" fathers-pack.db.gz --clobber
+          gh release upload "$TAG" pack_report.json --clobber
+          gh release upload "$TAG" manifest.json --clobber
