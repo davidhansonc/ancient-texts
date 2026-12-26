@@ -24,3 +24,15 @@ Missing works:
 2. `read_scan.py` keeps the Greek lines and undoes the usual misreadings (χ for κ, δ for β, Latin letters for Greek).
 3. `chapters.py` and `columns.py` divide the text by the headings listed in `places.py` and `columns.py`.
 4. `vote.py` compares the words with the other scans; `mend.py` and `drop_noise.py` deal with what is left.
+
+## The Greek of Irenaeus (`../data/irenaeus-grc.tsv`)
+
+Against Heresies survives whole only in Latin. This file holds the Greek of 212 sections, one line each: book, chapter
+(0 = preface), section, source, text. "…" marks a gap. Edit it by hand; the scripts that made it were not kept.
+
+* The pieces and the sections they belong to follow Migne (PG 7), whose Greek was read from the scans.
+* Where a digital edition has the same words, its text is used: Epiphanius (Holl), Hippolytus, Eusebius, Theodoret,
+  Harvey's Irenaeus (1857) for book 1, and the catena on Acts (Cramer).
+* The rest was corrected word by word against other scans of Migne, Harvey and Stieren, and then by hand. No source is
+  named where Migne names none.
+* Left out: the letters (to Florinus and others), and the paraphrases of 1.29-30 in Theodoret and Epiphanius.

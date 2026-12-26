@@ -70,6 +70,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.filled.Close
 import app.anereader.data.WordGloss
 import app.anereader.data.LogeionGloss
+import app.anereader.data.Note
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.mutableIntStateOf
@@ -155,10 +156,10 @@ internal data class HebrewMarks(val accents: Boolean, val vowels: Boolean) {
 internal val LocalHebrewMarks = androidx.compose.runtime.compositionLocalOf { HebrewMarks(accents = true, vowels = true) }
 
 /** Set by the reader: what a tap on a word of an original-language text does (the quick gloss). */
-private val LocalWordTap = androidx.compose.runtime.compositionLocalOf<((WordTap) -> Unit)?> { null }
+internal val LocalWordTap = androidx.compose.runtime.compositionLocalOf<((WordTap) -> Unit)?> { null }
 
 /** A tapped word: where it is on screen, the passage (row) it is in, that passage's text and its version. */
-private class WordTap(
+internal class WordTap(
     val word: String,
     val rect: androidx.compose.ui.geometry.Rect,
     val row: AlignedRow?,
@@ -183,7 +184,7 @@ internal fun wordAt(text: String, offset: Int): String? {
 
 /** A tap (click) on a word of this text shows its quick gloss; links (verse numbers) and long presses are left alone. */
 @Composable
-private fun Modifier.wordTap(
+internal fun Modifier.wordTap(
     text: AnnotatedString,
     version: Version?,
     /** The passage at a character offset of [text] and that passage's text. */
@@ -679,6 +680,17 @@ private fun ReaderBody(
         }
     }
 
+    // Footnotes: a mark after each section that has one.
+    var openNotes by remember { mutableStateOf<OpenNotes?>(null) }
+    val noteLayer by produceState<NoteLayer?>(null, secs, primary.id) {
+        val notes = withContext(Dispatchers.IO) {
+            secs.map { s -> placeNotes(library.notes(s.ctx.book.id), s.rows, primary.id) }.fold(emptyMap<Long, List<Note>>()) { a, b -> a + b }
+        }
+        value = if (notes.isEmpty()) null else NoteLayer(notes) { r, ns ->
+            secs.firstOrNull { s -> s.rows.any { it === r } }?.let { s -> openNotes = OpenNotes(r, notePlace(s, ns.first()), ns) }
+        }
+    }
+
     val listState = rememberLazyListState()
     val lowerState = rememberLazyListState()
     // Where the reader is (chapter, passage ref): restored after a change of layout, saved as the reading position.
@@ -866,11 +878,15 @@ private fun ReaderBody(
         }
     }
 
+    // What surrounds a word or selection: the open footnote, or else the passages on screen.
+    fun contextOf(text: String): String = openNotes?.notes?.joinToString("\n") { it.text }?.take(5000)
+        ?: contextAround(rows, primary.id, text, visibleRowIndex())
+    fun languageOf(text: String): String = openNotes?.notes?.first()?.languageName ?: guessLanguage(text, shown)
     fun refRequest(text: String) = ReferenceRequest(
         query = text,
-        context = contextAround(rows, primary.id, text, visibleRowIndex()),
+        context = contextOf(text),
         source = title,
-        language = guessLanguage(text, shown),
+        language = languageOf(text),
     )
     val onSelectionAi = { action: AiAction, text: String ->
         // Parse: the parsing download answers without AI when it knows every word (up to three) of the selection.
@@ -879,19 +895,22 @@ private fun ReaderBody(
             vm.lexicon?.parse(text)?.size == words.size
         if (known) {
             vm.pendingReference = refRequest(text)
+            openNotes = null
             onOpenReference()
         } else {
             aiTarget = AiTarget(
                 action = action,
                 selection = text,
-                context = contextAround(rows, primary.id, text, visibleRowIndex()),
+                context = contextOf(text),
                 source = title,
-                language = guessLanguage(text, shown),
+                language = languageOf(text),
             )
+            openNotes = null
         }
     }
     val onSelectionReference = { text: String ->
         vm.pendingReference = refRequest(text)
+        openNotes = null
         onOpenReference()
     }
 
@@ -900,6 +919,34 @@ private fun ReaderBody(
         referenceFor(secs, marks, following?.siglum)
     }
     val citing = remember(clipboard) { CitingClipboard(clipboard) { reference(it) } }
+
+    val wordPopup: @Composable () -> Unit = {
+        tapped?.let { tap ->
+            val w = tap.word
+            val rect = tap.rect
+            val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 6.dp.roundToPx() }
+            androidx.compose.ui.window.Popup(
+                popupPositionProvider = remember(rect) { NextToWord(rect, gap) },
+                onDismissRequest = { tapped = null },
+                properties = androidx.compose.ui.window.PopupProperties(focusable = false, dismissOnClickOutside = true),
+            ) {
+                GlossCard(
+                    word = w,
+                    gloss = gloss,
+                    hasLexicon = vm.lexicon != null,
+                    onMore = { vm.pendingReference = refRequest(w); tapped = null; openNotes = null; onOpenReference() },
+                    onAnki = gloss?.let { g ->
+                        {
+                            val sec = tap.row?.let { r -> items.firstOrNull { it.unit?.rows?.any { x -> x === r } == true }?.sectionOf(r) }
+                            ankiFor = AnkiDraft.of(tap.word, g, tap.context, tap.version, sec?.let { s -> tap.row?.let { r -> placeLabel(s, r) } })
+                            tapped = null
+                        }
+                    },
+                    onClose = { tapped = null },
+                )
+            }
+        }
+    }
 
     Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
         Target.entries.forEach { t ->
@@ -916,7 +963,8 @@ private fun ReaderBody(
             }
         }
         following?.let { s -> ScrollBanner(s, onCard = { cardOf = s }, onClose = { vm.followScroll = null }) }
-        CompositionLocalProvider(LocalWordTap provides { t: WordTap -> tapped = t }, LocalScrollLayer provides scrollLayer) {
+        CompositionLocalProvider(LocalWordTap provides { t: WordTap -> tapped = t }, LocalScrollLayer provides scrollLayer,
+            LocalNoteLayer provides noteLayer) {
         CompositionLocalProvider(LocalClipboardManager provides citing) {
         ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference) {
             val listPadding = { bottom: Boolean ->
@@ -1007,30 +1055,11 @@ private fun ReaderBody(
         }
         }
         }
-        tapped?.let { tap ->
-            val w = tap.word
-            val rect = tap.rect
-            val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 6.dp.roundToPx() }
-            androidx.compose.ui.window.Popup(
-                popupPositionProvider = remember(rect) { NextToWord(rect, gap) },
-                onDismissRequest = { tapped = null },
-                properties = androidx.compose.ui.window.PopupProperties(focusable = false, dismissOnClickOutside = true),
-            ) {
-                GlossCard(
-                    word = w,
-                    gloss = gloss,
-                    hasLexicon = vm.lexicon != null,
-                    onMore = { vm.pendingReference = refRequest(w); tapped = null; onOpenReference() },
-                    onAnki = gloss?.let { g ->
-                        {
-                            val sec = tap.row?.let { r -> items.firstOrNull { it.unit?.rows?.any { x -> x === r } == true }?.sectionOf(r) }
-                            ankiFor = AnkiDraft.of(tap.word, g, tap.context, tap.version, sec?.let { s -> tap.row?.let { r -> placeLabel(s, r) } })
-                            tapped = null
-                        }
-                    },
-                    onClose = { tapped = null },
-                )
-            }
+        if (openNotes == null) wordPopup()
+    }
+    openNotes?.let { o ->
+        CompositionLocalProvider(LocalWordTap provides { t: WordTap -> tapped = t }) {
+            NotesSheet(o, fontSize, onSelectionAi, onSelectionReference, onDismiss = { tapped = null; openNotes = null }, popup = wordPopup)
         }
     }
     if (scrollDb != null) {
@@ -1263,7 +1292,7 @@ private fun RowBlock(
                         .padding(horizontal = 8.dp, vertical = 2.dp))
             }
         }
-        if (main != null && primary != null) VersionText(main, primary, fontSize, tag = null, row = row)
+        if (main != null && primary != null) VersionText(main, primary, fontSize, tag = null, row = row, notes = LocalNoteLayer.current)
         // In the lower pane the versions are the reading text: full size, tagged only when there are several.
         val size = secondSize
         parallel.forEach { v ->
@@ -1356,6 +1385,7 @@ private fun ParaBlock(
         // The main text may be a Dead Sea Scroll's, and carries the marks of the scrolls that have a verse.
         val layer = LocalScrollLayer.current.takeIf { v != null && v == primary }
         fun idOf(r: AlignedRow): Long? = v?.let { r.cells[it.id]?.id }
+        val notes = LocalNoteLayer.current.takeIf { v != null && v == primary }
         val markColor = MaterialTheme.colorScheme.tertiary
         val parts = unit.rows.mapNotNull { r -> textOf(r)?.let { r to (layer?.texts?.get(idOf(r)) ?: withGreekFont(marks.apply(it))) } }
         if (parts.isEmpty()) return
@@ -1369,6 +1399,10 @@ private fun ParaBlock(
             parts.forEachIndexed { k, (r, t) ->
                 if (k > 0) append(" ")
                 starts[k] = length
+                fun noteMark() {
+                    val ns = notes?.notes?.get(idOf(r)) ?: return
+                    appendNoteMark(r, ns, size, markColor, notes.onMark)
+                }
                 fun scrollMark() {
                     val n = layer?.counts?.get(idOf(r)) ?: return
                     withLink(LinkAnnotation.Clickable("scrolls:${r.ref}") { layer.onMark(r) }) {
@@ -1379,6 +1413,7 @@ private fun ParaBlock(
                 if (!numbers) {
                     scrollMark()
                     passage(r, t)
+                    noteMark()
                     return@forEachIndexed
                 }
                 val num = numText(r)
@@ -1392,6 +1427,7 @@ private fun ParaBlock(
                 scrollMark()
                 append("\u2009")
                 passage(r, t)
+                noteMark()
             }
             if (tag != null) withStyle(SpanStyle(fontSize = (size * 0.72f).sp, color = tagColor, fontFamily = FontFamily.Default)) {
                 append(tagText(tag))
@@ -1510,13 +1546,17 @@ private fun TextSizeDialog(main: Float, second: Float, mainScript: String, secon
 private fun tagText(tag: String) = "\u200E  — $tag\u200E"
 
 @Composable
-private fun VersionText(p: Passage, v: Version, size: Float, tag: String?, row: AlignedRow? = null) {
+private fun VersionText(p: Passage, v: Version, size: Float, tag: String?, row: AlignedRow? = null, notes: NoteLayer? = null) {
     val tagColor = MaterialTheme.colorScheme.secondary
     val own = LocalScrollLayer.current?.texts?.get(p.id)     // a Dead Sea Scroll read in place of the Masoretic text
     val shown = own?.text ?: LocalHebrewMarks.current.apply(p.text)
     val body = own ?: withGreekFont(shown)
     val mark = row?.let { copyMark(it, v, null, LocalScrollLayer.current?.reads(p.id) == true) }
-    val text = if (tag == null) markedPassage(body, mark) else buildAnnotatedString {
+    val noteColor = MaterialTheme.colorScheme.tertiary
+    val text = if (tag == null) buildAnnotatedString {
+        append(markedPassage(body, mark))
+        notes?.notes?.get(p.id)?.let { ns -> if (row != null) appendNoteMark(row, ns, size, noteColor, notes.onMark) }
+    } else buildAnnotatedString {
         pushStringAnnotation(CopyMarks.BLOCK, "")
         if (mark != null) pushStringAnnotation(CopyMarks.PASSAGE, mark)
         append(withGreekFont(shown))
@@ -1884,6 +1924,13 @@ private fun referenceFor(secs: List<Section>, marks: List<String>, scroll: Strin
 private fun copyMark(row: AlignedRow, v: Version?, mine: Target?, scroll: Boolean = false): String? {
     val p = (if (v != null) row.cells[v.id] else row.cells.values.firstOrNull()) ?: return null
     return "${p.versionId}/${p.id}/${mine?.code ?: if (scroll) SCROLL_MARK else ""}"
+}
+
+/** The section a footnote belongs to: "Adversus haereses (Against Heresies) 1.10.2". */
+private fun notePlace(s: Section, n: Note): String {
+    val w = s.ctx.work.title
+    val b = s.ctx.book.ref?.substringBefore("-part")     // a long book comes in parts: "1-part2"
+    return if (b != null && b.all { it.isDigit() }) "$w $b.${n.ref}" else if (b == null) "$w ${n.ref}" else "$w, ${s.ctx.book.label} ${n.ref}"
 }
 
 /** Where a passage is, for an Anki card: "Genesis 1:1", "Iliad 1.5". */
