@@ -231,6 +231,7 @@ SCHEMES = {
     "anf05:the-epistles-of-cyprian": "oxford",
     "npnf106:sermons-on-selected-lessons-of-the-new-testament": "ben",
     "npnf108:expositions-on-the-book-of-psalms": "lxx",
+    "anf02:visions": 0, "anf02:commandments": 5, "anf02:similitudes": 17,       # the Shepherd's 27 parts, counted through
 }
 
 # Works whose chapters the translators divided otherwise: lined up by length alone.
@@ -252,12 +253,104 @@ ENGLISH_AUTHORS = {
     "Bardesanes": "Bardaisan", "Mathetes": "Epistle to Diognetus", "Anonymous": "Anonymous and apocryphal",
 }
 
-# Edited Greek repeated from the Greek pack: (key, author, title, [(urn, book number, label)]).
+
+def _borrowed(rows):
+    out = []
+    for line in rows.strip().splitlines():
+        key, author, title, parts, *names = (x.strip() for x in line.split("|"))
+        works = []
+        for part in parts.split():
+            urn, _, number = part.partition("=")
+            works.append((urn, int(number) if number else None, f"Book {number}" if number else ""))
+        out.append((key, author, title, works))
+        for name in names:
+            ENGLISH.update(_table("fathers.edited.", f"{key} {name}"))
+    return out
+
+
+# Works that another pack has in an edited text, repeated here so that their English stands beside them: the Greek pack's
+# (tlg) and the Latin pack's (stoa). key | author | title | urn=book number ... | English, as in ENGLISH.
 BORROWED = [
     ("athanasius-contra-arianos", "Athanasius of Alexandria", "Orationes contra Arianos",
      [("tlg2035.tlg130", 1, "Oratio 1"), ("tlg2035.tlg131", 2, "Oratio 2"), ("tlg2035.tlg132", 3, "Oratio 3"), ("tlg2035.tlg117", 4, "Oratio 4")]),
     ("basil-epistulae", "Basil of Caesarea", "Epistulae", [("tlg2040.tlg004", None, "")]),
     ("theodoret-historia-ecclesiastica", "Theodoret of Cyrus", "Historia ecclesiastica", [("tlg4089.tlg003", None, "")]),
+    *_borrowed("""
+clement-of-rome-ad-corinthios | Clement of Rome | Epistula I ad Corinthios (First Epistle) | tlg1271.tlg001 | anf09:the-first-epistle-of-clement-to-the-corinthians
+clement-of-rome-ad-corinthios-ii | Clement of Rome | Epistula II ad Corinthios (Second Epistle) | tlg1271.tlg002 | anf09:the-second-epistle-of-clement
+clement-of-rome-homiliae | Clement of Rome (attributed) | Homiliae Clementinae (Clementine Homilies) | tlg1271.tlg006 | anf08:the-clementine-homilies
+clement-of-rome-ad-jacobum | Clement of Rome (attributed) | Epistula Clementis ad Jacobum (Clement to James) | tlg1271.tlg005 | anf08:epistle-of-clement-to-james
+clement-of-rome-petri-ad-jacobum | Clement of Rome (attributed) | Epistula Petri ad Jacobum (Peter to James) | tlg1271.tlg003 | anf08:epistle-of-peter-to-james
+didache | Anonymous and apocryphal | Didache (Teaching of the Twelve Apostles) | tlg1311.tlg001 | anf07:the-teaching-of-the-twelve-apostles
+barnabas-epistula | Barnabas | Epistula Barnabae (Epistle of Barnabas) | tlg1216.tlg001 | anf01:the-epistle-of-barnabas
+hermas-pastor | Hermas | Pastor (The Shepherd) | tlg1419.tlg001 | anf02:visions commandments similitudes
+ignatius-epistulae | Ignatius of Antioch | Epistulae VII (Seven Epistles) | tlg1443.tlg001 | anf01:epistle-to-the-ephesians-shorter-and-longer-versions@short epistle-to-the-magnesians-shorter-and-longer-versions@short epistle-to-the-trallians-shorter-and-longer-versions@short epistle-to-the-romans-shorter-and-longer-versions@short epistle-to-the-philadelphians-shorter-and-longer-versions@short epistle-to-the-smyrnaeans-shorter-and-longer-versions@short epistle-to-polycarp-shorter-and-longer-versions@short
+polycarp-ad-philippenses | Polycarp of Smyrna | Epistula ad Philippenses | tlg1622.tlg001 | anf01:epistle-to-the-philippians
+polycarp-martyrium | Polycarp of Smyrna | Martyrium Polycarpi (Martyrdom of Polycarp) | tlg1484.tlg001 | anf01:the-martyrdom-of-polycarp
+diognetus | Epistle to Diognetus | Epistula ad Diognetum | tlg0646.tlg004 | anf01:epistle-to-diognetus
+justin-apologia-i | Justin Martyr | Apologia I (First Apology) | tlg0645.tlg001 | anf01:the-first-apology
+justin-apologia-ii | Justin Martyr | Apologia II (Second Apology) | tlg0645.tlg002 | anf01:the-second-apology
+justin-dialogus | Justin Martyr | Dialogus cum Tryphone (Dialogue with Trypho) | tlg0645.tlg003 | anf01:dialogue-with-trypho
+tatian-ad-graecos | Tatian | Oratio ad Graecos (Address to the Greeks) | tlg1766.tlg001 | anf02:address-to-the-greeks
+athenagoras-legatio | Athenagoras | Legatio pro Christianis (Plea for the Christians) | tlg1205.tlg001 | anf02:a-plea-for-the-christians
+athenagoras-de-resurrectione | Athenagoras | De resurrectione | tlg1205.tlg002 | anf02:the-resurrection-of-the-dead
+theophilus-ad-autolycum | Theophilus of Antioch | Ad Autolycum | tlg1725.tlg001 | anf02:theophilus-to-autolycus
+clement-protrepticus | Clement of Alexandria | Protrepticus (Exhortation to the Heathen) | tlg0555.tlg001 | anf02:exhortation-to-the-heathen
+clement-paedagogus | Clement of Alexandria | Paedagogus (The Instructor) | tlg0555.tlg002 | anf02:the-instructor
+clement-stromata | Clement of Alexandria | Stromata | tlg0555.tlg004 | anf02:the-stromata-or-miscellanies
+clement-quis-dives | Clement of Alexandria | Quis dives salvetur (Who Is the Rich Man That Shall Be Saved?) | tlg0555.tlg006 | anf02:who-is-the-rich-man-that-shall-be-saved
+clement-eclogae | Clement of Alexandria | Eclogae propheticae | tlg0555.tlg005 | anf08:prophetic-eclogues-eclogae-propheticae
+hippolytus-refutatio | Hippolytus of Rome | Refutatio omnium haeresium (Refutation of All Heresies) | tlg2115.tlg060 | anf05:the-refutation-of-all-heresies
+origen-contra-celsum | Origen | Contra Celsum (Against Celsus) | tlg2042.tlg001 | anf04:origen-against-celsus
+origen-in-joannem | Origen | Commentarii in Joannem (Commentary on John) | tlg2042.tlg005 tlg2042.tlg079 | anf09:origen-s-commentary-on-the-gospel-of-john
+origen-in-matthaeum | Origen | Commentarii in Matthaeum (Commentary on Matthew) | tlg2042.tlg029 tlg2042.tlg030 | anf09:origen-s-commentary-on-matthew
+origen-philocalia | Origen | Philocalia | tlg2042.tlg019 | pearse12:philocalia
+origen-ad-africanum | Origen | Epistula ad Africanum | tlg2042.tlg045 | anf04:a-letter-from-origen-to-africanus
+methodius-symposium | Methodius of Olympus | Symposium (Banquet of the Ten Virgins) | tlg2959.tlg001 | anf06:the-banquet-of-the-ten-virgins-or-concerning-chastity
+methodius-de-libero-arbitrio | Methodius of Olympus | De libero arbitrio (Concerning Free Will) | tlg2959.tlg002 | anf06:concerning-free-will
+eusebius-historia-ecclesiastica | Eusebius of Caesarea | Historia ecclesiastica (Church History) | tlg2018.tlg002 | npnf201:church-history
+eusebius-praeparatio | Eusebius of Caesarea | Praeparatio evangelica | tlg2018.tlg001 | pearse14:praeparatio-evangelica
+eusebius-demonstratio | Eusebius of Caesarea | Demonstratio evangelica | tlg2018.tlg005 | pearse13:demonstratio-evangelica
+eusebius-vita-constantini | Eusebius of Caesarea | Vita Constantini (Life of Constantine) | tlg2018.tlg020 | npnf201:life-of-constantine
+eusebius-laus-constantini | Eusebius of Caesarea | De laudibus Constantini (Oration in Praise of Constantine) | tlg2018.tlg022 | npnf201:oration-in-praise-of-constantine
+eusebius-martyres-palaestinae | Eusebius of Caesarea | De martyribus Palaestinae (Martyrs of Palestine) | tlg2018.tlg003 | npnf201:the-martyrs-of-palestine
+constantine-ad-sanctos | Constantine | Oratio ad coetum sanctorum (Oration to the Assembly of the Saints) | tlg2018.tlg021 | npnf201:oration-of-constantine
+socrates-historia-ecclesiastica | Socrates Scholasticus | Historia ecclesiastica | tlg2057.tlg002 | npnf202:ecclesiastical-history-of-socrates
+sozomen-historia-ecclesiastica | Sozomen | Historia ecclesiastica | tlg2048.tlg001 | npnf202:ecclesiastical-history-of-sozomen
+testamentum-abrahae | Anonymous and apocryphal | Testamentum Abrahae (Testament of Abraham) | tlg1701.tlg001=1 tlg1701.tlg002=2 | anf09:the-testament-of-abraham
+minucius-octavius | Minucius Felix | Octavius | stoa0203.stoa001 | anf04:the-octavius-of-minucius-felix
+tertullian-ad-martyras | Tertullian | Ad martyras | stoa0275.stoa001 | anf03:ad-martyras
+tertullian-ad-nationes | Tertullian | Ad nationes | stoa0275.stoa002 | anf03:ad-nationes
+tertullian-ad-scapulam | Tertullian | Ad Scapulam | stoa0275.stoa003 | anf03:to-scapula
+tertullian-adversus-hermogenem | Tertullian | Adversus Hermogenem | stoa0275.stoa004 | anf03:against-hermogenes
+tertullian-adversus-judaeos | Tertullian | Adversus Judaeos | stoa0275.stoa005 | anf03:an-answer-to-the-jews
+tertullian-adversus-marcionem | Tertullian | Adversus Marcionem | stoa0275.stoa006 | anf03:the-five-books-against-marcion
+tertullian-adversus-praxean | Tertullian | Adversus Praxean | stoa0275.stoa007 | anf03:against-praxeas
+tertullian-adversus-valentinianos | Tertullian | Adversus Valentinianos | stoa0275.stoa008 | anf03:against-the-valentinians
+tertullian-apologeticum | Tertullian | Apologeticum (Apology) | stoa0275.stoa009 | anf03:apology
+tertullian-de-anima | Tertullian | De anima (On the Soul) | stoa0275.stoa010 | anf03:a-treatise-on-the-soul
+tertullian-de-baptismo | Tertullian | De baptismo | stoa0275.stoa011 | anf03:on-baptism
+tertullian-de-carne-christi | Tertullian | De carne Christi | stoa0275.stoa012 | anf03:on-the-flesh-of-christ
+tertullian-de-resurrectione | Tertullian | De carnis resurrectione | stoa0275.stoa026 | anf03:on-the-resurrection-of-the-flesh
+tertullian-de-corona | Tertullian | De corona | stoa0275.stoa013 | anf03:the-chaplet-or-de-corona
+tertullian-de-cultu-feminarum | Tertullian | De cultu feminarum | stoa0275.stoa014 | anf04:on-the-apparel-of-women
+tertullian-de-exhortatione-castitatis | Tertullian | De exhortatione castitatis | stoa0275.stoa015 | anf04:on-exhortation-to-chastity
+tertullian-de-fuga | Tertullian | De fuga in persecutione | stoa0275.stoa016 | anf04:de-fuga-in-persecutione
+tertullian-de-idolatria | Tertullian | De idololatria | stoa0275.stoa017 | anf03:on-idolatry
+tertullian-de-ieiunio | Tertullian | De ieiunio | stoa0275.stoa018 | anf04:on-fasting
+tertullian-de-monogamia | Tertullian | De monogamia | stoa0275.stoa019 | anf04:on-monogamy
+tertullian-de-oratione | Tertullian | De oratione | stoa0275.stoa020 | anf03:on-prayer
+tertullian-de-paenitentia | Tertullian | De paenitentia | stoa0275.stoa021 | anf03:on-repentance
+tertullian-de-pallio | Tertullian | De pallio | stoa0275.stoa022 | anf04:on-the-pallium
+tertullian-de-patientia | Tertullian | De patientia | stoa0275.stoa023 | anf03:on-patience
+tertullian-de-praescriptione | Tertullian | De praescriptione haereticorum | stoa0275.stoa024 | anf03:the-prescription-against-heretics
+tertullian-de-pudicitia | Tertullian | De pudicitia | stoa0275.stoa025 | anf04:on-modesty
+tertullian-de-spectaculis | Tertullian | De spectaculis | stoa0275.stoa027 | anf03:the-shows-or-de-spectaculis
+tertullian-de-testimonio-animae | Tertullian | De testimonio animae | stoa0275.stoa028 | anf03:the-soul-s-testimony
+tertullian-de-virginibus-velandis | Tertullian | De virginibus velandis | stoa0275.stoa029 | anf04:on-the-veiling-of-virgins
+tertullian-scorpiace | Tertullian | Scorpiace | stoa0275.stoa030 | anf03:scorpiace
+tertullian-ad-uxorem | Tertullian | Ad uxorem | stoa0276.stoa002 | anf04:to-his-wife
+"""),
 ]
 
 # Homilies missing from a Migne series because the Greek pack has them in an edited text.

@@ -8,8 +8,9 @@ SRC is the folder fetch.sh fills. Sources, best text first where two have the sa
   irenaeus-lat.tsv (data/)   the old Latin Irenaeus, cut out of PG 7 by irenaeus.py
   csel.db, pta.db            Vienna edition and Patristic Text Archive, built by Greek Reader's pipeline
   patristic-sources          Migne's Patrologia Latina from Corpus Corporum
-  migne-greek                Migne's Patrologia Graeca, uncorrected OCR
-  greek-pack.db              the Greek pack, for a few works whose English is only here
+  migne-greek                Migne's Patrologia Graeca, OCR mended by corrections.py
+  missing-volumes.txt.xz     (data/) works from the volumes that set lacks, see missing_volumes.py
+  greek-pack.db, latin-pack.db  the Greek and Latin packs, for the works whose English is only here
   fathers.sqlite             the English: ANF, NPNF and older public-domain translations
 """
 import argparse
@@ -26,6 +27,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "packs")]
 import catalogue as C                                            # noqa: E402
 import migne_greek                                               # noqa: E402
 import migne_latin                                               # noqa: E402
+import missing_volumes                                           # noqa: E402
 from convert_cts import INDEXES, SCHEMA, SCHEMA_VERSION, fold    # noqa: E402
 from english import English                                      # noqa: E402
 from english_map import BORROWED, ENGLISH, ENGLISH_AUTHORS, ENGLISH_SKIP, FILL, SCHEMES, UNNUMBERED    # noqa: E402
@@ -78,11 +80,11 @@ def irenaeus():
 
 
 def pack_books(db, urn, number=None, label=""):
-    """(books, source) of a work of the Greek pack, or one book numbered as told."""
+    """(books, source) of a work of the Greek or Latin pack, or one book numbered as told."""
     row = db.execute("SELECT w.id, v.id, v.source FROM works w JOIN versions v ON v.work_id = w.id "
                      "WHERE w.key LIKE ? AND v.kind = 'original'", (f"%{urn}.%",)).fetchone()
     if not row:
-        raise SystemExit(f"not in the Greek pack: {urn}")
+        raise SystemExit(f"not in the pack: {urn}")
     books = []
     for bid, ref, blabel in db.execute("SELECT id, ref, label FROM books WHERE work_id = ? ORDER BY ord", (row[0],)).fetchall():
         passages = number_refs([Passage(r.split(" (")[0], t, numbers_in(r)) for r, t in db.execute(
@@ -101,19 +103,22 @@ def letters_apart(books):
     return [Book(str(n), f"Epistula {n}", number_refs(ps), (n,)) for n, ps in out.items()]
 
 
-def borrowed(path):
-    """Works whose Greek is in the Greek pack, repeated here so that their English stands beside them."""
-    db = sqlite3.connect(path)
+def borrowed(greek, latin):
+    """Works whose original is in the Greek or the Latin pack, repeated here so that their English stands beside them."""
+    greek, latin = sqlite3.connect(greek), sqlite3.connect(latin)
     for key, author, title, parts in BORROWED:
+        is_latin = parts[0][0].startswith("stoa")
         books, source = [], ""
         for urn, number, label in parts:
-            found, source = pack_books(db, urn, number, label)
+            found, source = pack_books(latin if is_latin else greek, urn, number, label)
             books += found
         if key == "basil-epistulae":
             books = letters_apart(books)
         if len(books) == 1:
             books[0].ref = ""
-        yield Work(f"fathers.greek.{key}", author, title, "grc", "Greek", source, "CC BY-SA 4.0", books=books)
+        prefix = "greek" if f"fathers.greek.{key}" in ENGLISH else "edited"
+        yield Work(f"fathers.{prefix}.{key}", author, title, "lat" if is_latin else "grc", "Latin" if is_latin else "Greek", source,
+                   "CC BY-SA 4.0", books=books)
 
 
 def add_english(work, names, english):
@@ -121,13 +126,14 @@ def add_english(work, names, english):
     paragraphs = []
     for name in names:
         scheme = SCHEMES.get(name)
-        chapters = english.renumbered(name, scheme) if scheme else {}
-        part = names.index(name) + 1
+        chapters = english.renumbered(name, scheme) if scheme is not None else {}
+        part = names.index(name) + 1 if not isinstance(scheme, int) else None
         for b, c, s, t in english.paragraphs(name):
             if scheme == "oxford" and c not in chapters:
                 continue
             paragraphs.append((b if b is not None else (part if len(names) > 1 else None), chapters.get(c, c), s, t))
-        english.used.add(name.split("#")[0])
+        if "@" not in name:                                     # the other version is still wanted
+            english.used.add(name.split("#")[0])
     covered = {}
     for i, b in enumerate(work.books):
         for n in b.numbers:
@@ -172,7 +178,7 @@ def add_english(work, names, english):
         share = attach(work.books[i].passages, items)
         fixed += share * len(items)
         total += len(items)
-    title = english.works[names[0].split("#")[0]][2]
+    title = english.works[re.split("[#@]", names[0])[0]][2]
     work.english = (f"English · {series_of(names[0])}", f"{title}", round(fixed / total, 2) if total else 0.0)
 
 
@@ -291,9 +297,10 @@ def main(argv=None):
                       "Corpus Scriptorum Ecclesiasticorum Latinorum, digital text of Open Greek and Latin (Leipzig)", "CC BY-SA 4.0")
     works += from_cts(src / "pta.db", C.PTA_AUTHORS, set(), "pta", "Greek · PTA",
                       "Patristic Text Archive (Berlin-Brandenburg Academy)", "CC BY 4.0 / CC BY-SA 4.0")
-    works += borrowed(src / "greek-pack.db")
+    works += borrowed(src / "greek-pack.db", src / "latin-pack.db")
     works += migne_latin.works(src / "patristic-sources", C.LATIN_AUTHORS, C.LATIN_SKIP, C.LATIN_MERGE)
     works += migne_greek.works(src / "migne-greek", C.GREEK_VOLUMES, C.greek_author, C.GREEK_SKIP, lengths_of)
+    works += missing_volumes.works()
     originals = len(works)
     pack = sqlite3.connect(src / "greek-pack.db")
     for w in works:

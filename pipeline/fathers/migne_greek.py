@@ -1,7 +1,8 @@
 """Greek Fathers from Migne's Patrologia Graeca: the clement315 OCR text, by work, with Migne's column numbers.
 
-The text is uncorrected OCR (about one wrong letter in a hundred or two), so
-each work is labelled that way and is used only where no edited text is at hand.
+The text is OCR. corrections.py mends what other scans of the same pages and the
+dictionary could mend; about one word in thirty is still unknown to it, so each work is
+labelled as OCR and is used only where no edited text is at hand.
 """
 import bisect
 import csv
@@ -10,6 +11,7 @@ import re
 import unicodedata
 from pathlib import Path
 
+from corrections import corrected
 from model import Book, Passage, Work, number_refs, roman, split_long
 
 COLUMN = re.compile(r"\[col\. (\d+)\]\s*")
@@ -42,7 +44,8 @@ def greek_number(s):
 def paragraphs(path):
     """(column, heading?, text) of one file, columns marked where they begin."""
     column = None
-    for block in path.read_text(encoding="utf-8").split("\n\n")[2:]:
+    text = corrected(f"{path.parent.parent.name}/{path.stem}", path.read_text(encoding="utf-8"))
+    for block in text.split("\n\n")[2:]:
         block = " ".join(block.split())
         if not block or block.startswith("Migne, PG"):
             continue
@@ -276,7 +279,7 @@ def works(root, volumes, author_of, skip, lengths_of):
         if sum(len(p.text) for b in books for p in b.passages) < 300:
             continue
         number = int(re.match(r"PG(\d+)", members[0][0])[1])
-        yield Work(name, author, title, "grc", "Greek · Migne, uncorrected OCR",
+        yield Work(name, author, title, "grc", "Greek · Migne, OCR corrected by machine",
                    f"Migne, Patrologia Graeca {number}, OCR text by clement315 (Patrologiae-Graecae-Patris-Migne)", "MIT",
-                   "The numbers are Migne's columns. The Greek was read by machine and has not been corrected: "
-                   "expect a wrong letter every line or two.", books)
+                   "The numbers are Migne's columns. The Greek was read by machine and corrected by machine against "
+                   "other scans of the same pages: expect a wrong letter or accent every few lines.", books)
