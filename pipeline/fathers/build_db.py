@@ -65,18 +65,22 @@ def from_cts(path, names, skip, tag, label, source, license_):
 
 
 def irenaeus():
-    """Against Heresies: the complete old Latin."""
+    """Against Heresies: the complete old Latin, with the Greek that others quote as footnotes."""
     books = {}
     for line in open(HERE / "data" / "irenaeus-lat.tsv", encoding="utf-8"):
         b, c, s, text = line.rstrip("\n").split("\t")
         text = re.sub(r"^PRÆFATIO\. ", "", text)
         ref = f"{c}.{s}" if c != "0" else f"pr.{s}"
         books.setdefault(b, []).extend(Passage(ref, t, (int(c), int(s))) for t in split_long(text))
+    notes = []
+    for line in open(HERE / "data" / "irenaeus-grc.tsv", encoding="utf-8"):
+        b, c, s, source, text = line.rstrip("\n").split("\t")
+        notes.append((b, f"{c}.{s}" if c != "0" else f"pr.{s}", "grc", source or "Migne, PG 7", text))
     return Work("fathers.irenaeus.adversus-haereses", "Irenaeus of Lyons", "Adversus haereses (Against Heresies)", "lat",
                 "Latin · Migne", "Migne, Patrologia Graeca 7, page transcriptions by Fabio3rs (BibliothecaPatristica)", "CC0",
-                "Complete only in this old Latin translation. Much of book 1 and scattered pieces of the others survive in "
-                "Greek, and are in the Greek pack.",
-                [Book(b, f"Liber {b}", number_refs(p), (int(b),)) for b, p in books.items()])
+                "Irenaeus wrote in Greek, but the work is complete only in this old Latin translation. Where others quote "
+                "the Greek (nearly all of book 1, pieces of the rest), it is a footnote: tap [Gr] after a section.",
+                [Book(b, f"Liber {b}", number_refs(p), (int(b),)) for b, p in books.items()], notes=notes)
 
 
 def pack_books(db, urn, number=None, label=""):
@@ -214,12 +218,22 @@ def english_only(english):
                           for b, p in books.items()])
 
 
+# Footnotes to a section ("10.2") of a book. Only this pack has the table so far; the app does without it.
+NOTES = """
+CREATE TABLE notes (
+    id INTEGER PRIMARY KEY, book_id INTEGER NOT NULL REFERENCES books(id), ref TEXT NOT NULL, ord INTEGER NOT NULL,
+    language TEXT NOT NULL, source TEXT NOT NULL, text TEXT NOT NULL);
+CREATE INDEX notes_book ON notes(book_id, ord);
+"""
+
+
 def write(works, out, versions):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)
     con = sqlite3.connect(out)
     con.executescript("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;")
     con.executescript(SCHEMA)
+    con.executescript(NOTES)
     by_author = {}
     for w in works:
         by_author.setdefault(w.author, []).append(w)
@@ -253,6 +267,10 @@ def write(works, out, versions):
                                   (wid, b.ref or None, b.label or w.title, b_ord)).lastrowid
                 con.executemany("INSERT INTO passages(book_id, version_id, ref, ord, text) VALUES (?,?,?,?,?)",
                                 [(bid, vid, p.ref, i, p.text) for i, p in enumerate(b.passages) if p.text])
+                found = {p.ref.split(" (")[0] for p in b.passages}
+                con.executemany("INSERT INTO notes(book_id, ref, ord, language, source, text) VALUES (?,?,?,?,?,?)",
+                                [(bid, *n[1:2], i, *n[2:]) for i, n in enumerate(w.notes)
+                                 if n[0] == b.ref.split("-part")[0] and n[1] in found])
                 if eid:
                     con.executemany("INSERT INTO passages(book_id, version_id, ref, ord, text) VALUES (?,?,?,?,?)",
                                     [(bid, eid, p.ref, i, "\n\n".join(p.english)) for i, p in enumerate(b.passages) if p.english])

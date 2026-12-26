@@ -25,6 +25,9 @@ PASSAGES = [
     ("fathers.scan.palladius-historia-lausiaca", "4", "Δίδυμος", None),
 ]
 
+# (book, section, words) of the Greek of Irenaeus, which is in footnotes
+NOTES = [("1", "10.1", "ἐκκλησία"), ("3", "3.4", "Πολύκαρπος"), ("5", "30.3", "Ἀντιχρίστου")]
+
 # (word index, words as the app sends them, work key they must find)
 SEARCHES = [
     ("passage_fts", '"not assumed" healed', "fathers.pg.gregory-of-nazianzus-pg037-epistolae"),
@@ -62,7 +65,14 @@ def main(path):
                 "AND v.kind = ? AND p.text LIKE '%' || ? || '%'", (key, book, book, book, kind, words)).fetchone()
             if not found:
                 problems.append(f"{key} {book or ''}: no {kind} with “{words}”")
-    print(f"{works} works, {originals} originals")
+    notes = db.execute("SELECT count(*) FROM notes").fetchone()[0]
+    if notes != 212:
+        problems.append(f"{notes} footnotes instead of 212")
+    for book, ref, words in NOTES:
+        if not db.execute("SELECT 1 FROM notes n JOIN books b ON b.id = n.book_id WHERE b.ref = ? AND n.ref = ? "
+                          "AND n.text LIKE '%' || ? || '%'", (book, ref, words)).fetchone():
+            problems.append(f"footnote {book}.{ref}: no “{words}”")
+    print(f"{works} works, {originals} originals, {notes} footnotes")
     for p in problems:
         print("PROBLEM:", p)
     return 1 if problems else 0

@@ -57,7 +57,16 @@ data class Passage(
     val text: String,
 )
 
-/** A link from one passage to another (see Library.crossRefs). */
+/** A footnote to the section [ref] of a book, such as the Greek of a text that is complete only in Latin (see Library.notes). */
+data class Note(
+    val ref: String,
+    val language: String,
+    val source: String,
+    val text: String,
+) {
+    val languageName: String get() = LANGUAGES[language] ?: language
+}
+
 /** A passage found by [Library.searchText] or [OriginalSearch]; [snippet] has the matched words between [OPEN] and [CLOSE]. */
 data class TextHit(
     val passageId: Long,
@@ -79,6 +88,7 @@ data class TextHit(
     }
 }
 
+/** A link from one passage to another (see Library.crossRefs). */
 data class CrossRef(
     val workKey: String,
     val workTitle: String,
@@ -280,6 +290,15 @@ class PackLibrary private constructor(private val db: SqlDb) {
         ) { Passage(it.getLong(0), it.getLong(1), it.getString(2), it.getString(3)) }
             .groupBy { it.versionId }
     }
+
+    /** Older packs have no footnotes. */
+    private val hasNotes: Boolean by lazy { query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'notes'") { true }.isNotEmpty() }
+
+    /** The footnotes of a book, in order. */
+    fun notes(bookId: Long): List<Note> = if (!hasNotes) emptyList() else query(
+        "SELECT ref, language, source, text FROM notes WHERE book_id = ? ORDER BY ord",
+        arrayOf(bookId.toString()),
+    ) { Note(it.getString(0), it.getString(1), it.getString(2), it.getString(3)) }
 
     /** The versions that have passage [ref] in a book, with their text. */
     fun versionsAt(bookId: Long, ref: String): List<Pair<Version, String>> {

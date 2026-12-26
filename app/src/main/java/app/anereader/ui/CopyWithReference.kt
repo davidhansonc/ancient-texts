@@ -36,11 +36,15 @@ internal object CopyMarks {
                 at = b.end
             }
             // What is left is only the number of the next passage, whose text was not selected.
-        }.replace(SCROLL_COUNT, "").trim()
+        }.replace(SCROLL_COUNT, "").replace(NOTE_MARK, "").trim()
     }
 
     /** The reader's own mark for how many Dead Sea Scrolls have a verse. */
     private val SCROLL_COUNT = Regex("""\s?◆ ?\d+""")
+
+    /** The reader's own mark for a footnote in [language]; the thin space tells it from brackets in a text. */
+    fun noteMark(language: String): String = "\u2009[${language.take(2)}]"
+    private val NOTE_MARK = Regex("\u2009\\[\\p{Lu}\\p{Ll}\\]")
 }
 
 /** [text] marked as a text of its own that is wholly the passage [mark]. */

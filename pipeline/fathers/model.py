@@ -36,6 +36,7 @@ class Work:
     books: list = field(default_factory=list)
     english: tuple = ()      # (label, source, approximate)
     extra: list = field(default_factory=list)      # further original versions: (key, label, language, license, source, {book ref: [(ref, text)]})
+    notes: list = field(default_factory=list)      # footnotes: (book ref, section ref, language, source, text)
 
     def size(self):
         return sum(len(p.text) for b in self.books for p in b.passages)
