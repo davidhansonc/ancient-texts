@@ -108,5 +108,10 @@ class ReadingPrefs {
         prefs.putString("layers|$scope", "${l.primary}|${l.parallel.joinToString(",")}|${if (l.showMine) 1 else 0}")
     }
 
+    /** Saved translations not shown in the reader, by [Rendering.code]; the same for every text. */
+    var hiddenRenderings: Set<String>
+        get() = prefs.getString("hidden_renderings", "").orEmpty().split(",").filter { it.isNotEmpty() }.toSet()
+        set(v) = prefs.putString("hidden_renderings", v.joinToString(","))
+
     private fun posKey(workKey: String, bookRef: String?) = "pos|$workKey|${bookRef ?: ""}"
 }

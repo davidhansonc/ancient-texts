@@ -35,7 +35,7 @@ import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
-/** Your saved AI translations, by chapter and language; export and import for backup. */
+/** Your saved AI translations, by chapter and kind; export and import for backup. */
 @Composable
 fun SavedScreen(library: Library, store: TranslationStore, onBack: () -> Unit, onOpen: (Long) -> Unit) {
     val books by produceState<List<SavedBook>?>(null, store.revision) { value = store.books() }
@@ -80,12 +80,12 @@ fun SavedScreen(library: Library, store: TranslationStore, onBack: () -> Unit, o
                 item {
                     Text(
                         "No saved translations yet. In the reader, tap a passage's number to translate it, " +
-                            "or use the menu to translate a whole chapter into English or Koine Greek.",
+                            "or use the menu to translate a whole chapter into literal or readable English or Koine Greek.",
                         Modifier.padding(16.dp),
                     )
                 }
             }
-            items(list, key = { "${it.workKey}|${it.bookRef}|${it.target.code}" }) { b ->
+            items(list, key = { "${it.workKey}|${it.bookRef}|${it.rendering.code}" }) { b ->
                 ListItem(
                     headlineContent = {
                         Text(
@@ -94,7 +94,7 @@ fun SavedScreen(library: Library, store: TranslationStore, onBack: () -> Unit, o
                         )
                     },
                     supportingContent = {
-                        Text("${b.target.label} · ${b.count} passages · " +
+                        Text("${b.rendering.label} · ${b.count} passages · " +
                             DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(b.updatedAt)))
                     },
                     trailingContent = {
@@ -116,11 +116,11 @@ fun SavedScreen(library: Library, store: TranslationStore, onBack: () -> Unit, o
         AlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text("Delete ${b.count} saved passages?") },
-            text = { Text("Your ${b.target.label} translation of ${b.workTitle} ${b.bookLabel}.") },
+            text = { Text("Your translation (${b.rendering.label}) of ${b.workTitle} ${b.bookLabel}.") },
             confirmButton = {
                 TextButton(onClick = {
                     deleting = null
-                    scope.launch { store.delete(b.workKey, b.bookRef, b.target) }
+                    scope.launch { store.delete(b.workKey, b.bookRef, b.rendering) }
                 }) { Text("Delete") }
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } },
