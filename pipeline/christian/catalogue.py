@@ -48,6 +48,7 @@ class Text:
     chapters: str = ""       # for a scan: its list in data/chapters
     verse: bool = False      # poems: lines and stanzas are kept
     reread: bool = False     # read anew by pipeline/scans/ocr.py: data/ocr/<item>.tsv.xz
+    critical: bool = False   # for a scan: a critical edition, with readings at the foot and places of the Bible in the margin
     numbered: bool = False   # a scan with line numbers in the margin
     bands: bool = False      # a scan with two columns a page and headings across both
     aside: bool | str = False # a scan with notes in the margin and an editor's "[1 ...]" at the foot, both left out; "*" when those notes have other marks
@@ -206,7 +207,9 @@ def read(text, src):
         book = scan.reread(text.reading(src)) if text.reread else scan.pages(path)
         if text.aside:
             scan.without_asides(book, text.aside != "*")
-        if text.numbered:
+        if text.critical:
+            scan.take_off_apparatus(book)
+        if text.numbered or text.critical:
             scan.take_off_numbers(book)
         for p in book if text.feet else ():
             while p.lines and re.fullmatch(text.feet, p.lines[-1].text.strip()):
@@ -568,9 +571,37 @@ def sections_of(items, words, jump=4):
     return out
 
 
-def attach_sections(passages, paragraphs, jump=4):
+def sections_within(items, words, jump=4):
+    """The same for a part of a chapter, whose numbers begin anywhere: "7. ", "8. " ... and again "7. "."""
+    starts = [(i, int(m[1])) for i, x in enumerate(items) if (m := re.match(r"\W{0,2}(\d+)[.,] ", words(x)))]
+    rows = [(i, n) for (i, n), (_, after) in zip(starts, starts[1:]) if n <= starts[0][1] + 1 and n < after <= n + jump]
+    begin, now = (rows[-1][0], rows[-1][1] - 1) if rows else (0, max(0, starts[0][1] - 1) if starts else 0)
+    at, out = {i: n for i, n in starts if i >= begin}, {0: []}
+    for i, x in enumerate(items[begin:], begin):
+        if now < at.get(i, 0) <= now + jump:
+            now = at[i]
+            out[now] = [x]
+        else:
+            out[now if now in out else 0].append(x)
+    return out
+
+
+def meeting(left, right, words):
+    """How well two sides cut into sections agree: the sections both have, less those that stand elsewhere in the text."""
+    size = [sum(len(f(x)) for part in side.values() for x in part) or 1 for side, f in ((left, words), (right, str))]
+    told, score = [0, 0], 0
+    for n in sorted(set(left) | set(right)):
+        if left.get(n) and right.get(n):
+            score += 1 if abs(told[0] / size[0] - told[1] / size[1]) < 0.2 else -2
+        told = [told[0] + sum(len(words(x)) for x in left.get(n, [])), told[1] + sum(map(len, right.get(n, [])))]
+    return score
+
+
+def attach_sections(passages, paragraphs, jump=4, within=False):
     """English beside an original with the same numbered sections: each beside its own."""
-    left, right = sections_of(passages, lambda p: p.text, jump), sections_of(paragraphs, str, jump)
+    words = lambda p: p.text
+    left, right = max(((cut(passages, words, jump), cut(paragraphs, str, jump)) for cut in ((sections_of, sections_within) if within else (sections_of,))),
+                      key=lambda x: meeting(*x, words))
     here = sorted(k for k in left if left[k])
     beside = {k: [] for k in here}
     for n in sorted(right):
@@ -653,7 +684,7 @@ def work(entry, src):
             for ours, theirs in in_step([b.label for b in books], [c.label for c in chapters]):
                 beside = [p for j in theirs for p in chapters[j].paragraphs]
                 if ours and beside:
-                    attach_sections([p for i in ours for p in books[i].passages], beside, 15)
+                    attach_sections([p for i in ours for p in books[i].passages], beside, 15, within=True)
                     if len(ours) == 1 and len(heading := spoken(chapters[j].label for j in theirs)) in range(5, 160):
                         books[ours[0]].label = heading
         elif len(chapters) == len(books):

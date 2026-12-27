@@ -257,6 +257,43 @@ def take_off_numbers(book):
         p.lines = [x for x in p.lines if re.search(r"[^\W\d_]", x.text)]
 
 
+APPARATUS = re.compile(r"\W*(?:[zæ2]u ?\d|\d{1,2}(?:/\d+)? \S.*(?:\]|\b[A-Z]{1,2}\b)|\d{1,2}\] |\d\) |[*†]\)? |[a-zA-Z] ?\] )|.{3,60}\]")
+
+
+def take_off_apparatus(book):
+    """The foot of a page of a critical edition, in small type set close: readings of other prints and references. The places of the
+    Bible in the margin and the leaves of the first print, "[Bl. B iij]", go too."""
+    for p in book:
+        for _ in range(3):
+            if len(p.lines) < 8:
+                break
+            tops = [x.top for x in p.lines]
+            steps = [b - a for a, b in zip(tops, tops[1:]) if 0 < b - a < 0.06 * p.height]
+            if not steps:
+                break
+            pitch = statistics.quantiles(steps, n=10)[6]
+            k = len(p.lines) - 1
+            while k > 2 and tops[k] - tops[k - 1] < 0.9 * pitch:
+                k -= 1
+            small = statistics.median(x.bottom - x.top for x in p.lines[k:]) < 0.85 * statistics.median(x.bottom - x.top for x in p.lines[:k])
+            if not (APPARATUS.match(p.lines[k].text) or len(p.lines) - k > 2 and (small or any(APPARATUS.match(x.text) for x in p.lines[k:k + 3]))):
+                break
+            p.lines = p.lines[:k]
+        low = next((i for i, x in enumerate(p.lines) if i > 3 and x.top > 0.5 * p.height and re.match(r"\W*[zæ2]u ?\d+ [^\W\d]", x.text)), None)     # glosses of the margin, told at the foot
+        p.lines = [x for x in p.lines[:low] if not re.match(r"\W*Luthers Werke\W+[\w. ]{1,14}$|\W*\d{1,2} \S+$", x.text) or x is not p.lines[-1]]
+        full = [x for x in p.lines if x.right - x.left > 0.55 * p.width]
+        if len(full) < 5:
+            continue
+        left, right = statistics.median(x.left for x in full), statistics.median(x.right for x in full)
+        for x in p.lines:
+            if x.left < left - 0.05 * p.width:
+                x.text = re.sub(r"^\W*(?:\d\W? ?)?[^\W\d]\S{1,6} ?\d+\W{1,3}\d+(?:\W+\d+)?f*\.?\W* (?=\S)", "", x.text)
+            if x.right > right + 0.05 * p.width:
+                x.text = re.sub(r"\s\W*(?:\d\W? ?)?[^\W\d]\S{1,6} ?\d+\W{1,3}\d+(?:\W+\d+)?f*\W*$", "", x.text)
+            x.text = re.sub(r"\s*[\[(]B[li1]\W[^\])]{1,14}[\])]?[*°]?\s*", " ", x.text).strip()
+        p.lines = [x for x in p.lines if x.text]
+
+
 def body_width(book):
     wide = [x.right - x.left for p in book for x in p.lines]
     return statistics.quantiles(wide, n=10)[6] if len(wide) > 10 else 1

@@ -105,6 +105,46 @@ def in_order(p):
     return re.sub(r"(?:(?<=^)|(?<=[.:;,?!] ))(\d{1,3})\. (?=[A-Z])", verse, p)
 
 
+OPENS = re.compile(r"(\W{0,2})(\d{1,3})(?=[.,] )")
+MISTAKEN = {"8": "3", "9": "23", "5": "3", "7": "1", "1": "7", "0": "8", "3": "8", "6": "5"}
+
+
+def in_rows(paragraphs):
+    """The numbers of the verses with which the paragraphs of a chapter open, "1. 9. 8. 4. 183.", as they must have run: up, and
+    anew where the exposition follows the passage."""
+    rows = []
+    for i, p in enumerate(paragraphs):
+        if not (m := OPENS.match(p)):
+            continue
+        n = m[2]
+        can = {int(n): 0} | {None: 1.4}
+        for j, c in enumerate(n):
+            for x in ([n[:j] + d + n[j + 1:] for d in MISTAKEN.get(c, "")] + ([n[:j] + n[j + 1:]] if len(n) == 3 else [])):
+                can.setdefault(int(x), 1)
+        last = max([int(x) for x in re.findall(r"(?<=[.:;,?!] )(\d{1,2})\. (?=[A-Z])", p) if int(x) < int(n) + 40] or [0])
+        rows.append((i, m, can, last))
+    best = {(0, 0): (0, ())}                                # {(the number before, the highest inside that paragraph): (cost, choices)}
+    for i, m, can, last in rows:
+        now = {}
+        for (v, inner), (cost, chosen) in best.items():
+            for w, price in can.items():
+                if w is None:
+                    key, more = (v, inner), price
+                else:
+                    top = max(v, inner)
+                    ahead = 0.04 * min(w - top - 1, 15) if w > top else 0.1 if v and w == v else 0.6 if w <= 2 else 0.8 if inner >= w > v - 1 else 1.1
+                    key, more = (w, last if w < last else 0), price + ahead
+                if key not in now or now[key][0] > cost + more:
+                    now[key] = (cost + more, (chosen, w))
+        best = now
+    chosen, out = min(best.values(), key=lambda x: x[0])[1], list(paragraphs)
+    for i, m, _, _ in reversed(rows):
+        chosen, w = chosen
+        if w is not None and w != int(m[2]):
+            out[i] = f"{m[1]}{w}{out[i][m.end():]}"
+    return out
+
+
 class Reader:
     """Puts misread words right. The model is a pickle of (how often each word stands in the Latin and Fathers packs, words that
     differ by e and c only: {read: printed}, how often two words stand side by side where one of them is such a word)."""
@@ -388,7 +428,7 @@ def main():
             print(f"## {key}\tCalvini opera", file=f)
             told = iter(pool.map(mended, [p for _, ps in parts for p in ps], 200))
             for label, ps in parts:
-                print(f"# {label}", *(next(told) for _ in ps), sep="\n", file=f)
+                print(f"# {label}", *in_rows([next(told) for _ in ps]), sep="\n", file=f)
             print(key, len(parts), sum(len(p) for _, ps in parts for p in ps) // 1000, "K", flush=True)
 
 
