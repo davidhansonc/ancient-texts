@@ -70,7 +70,7 @@ class Text:
     unlabel: str = r"$^"     # what is taken out of the chapter labels
     labels: dict = field(default_factory=dict)     # chapter labels put right by hand: {number in order: label}
     bible: str = ""          # for a commentary of CCEL: the book of the Bible whose chapters are taken, each with all its parts
-    also: tuple = ()         # with bible: the other volumes of CCEL that belong to it
+    also: tuple = ()         # the other volumes of CCEL that belong to it
     lead: tuple = ()         # with bible: what the labels of the pieces before the first chapter have; None for one that is not there
     calm: bool = False       # for a scan in Latin: accents and full stops that the reading made of specks are taken out
     pick: object = ()        # the chapters taken and their order, by number, 0 for none that fits, (3, 4) for two in one; empty for all
@@ -289,10 +289,11 @@ def read(text, src):
     if text.umlauts:
         from repair import umlauts
         found = [Chapter(umlauts(c.label), [umlauts(p) for p in c.paragraphs], c.notes) for c in found]
-    if text.bible:
+    if text.bible or text.also:
         for volume in text.also:
             found += read(dataclasses.replace(text, item=re.sub(r"[^/]+(?=\.xml$)", volume, text.item), also=(), bible="", lead=(), pick=()), src)
-        found = by_book(found, text.bible, text.lead)
+        if text.bible:
+            found = by_book(found, text.bible, text.lead)
     if text.calm:
         for c in found:
             c.paragraphs = [calmed(p) for p in c.paragraphs]
@@ -314,11 +315,16 @@ def read(text, src):
 
 def by_book(chapters, name, lead):
     """The parts of a commentary, labelled "Chapter 3 · Acts 3:1-8", as the chapters of the book, after those that `lead` asks for."""
-    at = {}
+    at, now = {}, 0
     for c in chapters:
         m = re.search(rf"\b{name} (\d+)(?:: ?\d+|$)", c.label) or name in c.label and re.search(r"Chapter (\d+)", c.label) or name in ("Philemon", "Jude") and re.search(rf"{name} \d()", c.label)
         if m and "Translation" not in c.label:
-            at.setdefault(int(m[1] or 1), []).append(c)
+            now = int(m[1] or 1)
+            at.setdefault(now, []).append(c)
+        elif now and re.search(r"\bLecture\b", c.label) and (more := re.search(r"Chapter (\d+)", c.label)) and int(more[1]) in (now, now + 1):     # the prayer that ends a lecture, and the opening of the next
+            at.setdefault(int(more[1]), []).append(c)
+        else:
+            now = 0
     first = [next((c for c in chapters if part and re.search(part, c.label)), Chapter("", [])) for part in lead]
     return first + [Chapter(f"Chapter {n}", (j := joined(cs)).paragraphs, j.notes) for n, cs in sorted(at.items())]
 
@@ -574,6 +580,57 @@ def attach_sections(passages, paragraphs, jump=4):
             attach(left[k], [((), p) for p in beside[k]])
 
 
+BIBLE = {"Exodus": "Exod", "Leviticus": "Levit", "Numbers": "Numer", "Deuteronomy": "Deuter", "Matthew": "Matth", "Mark": "Marc", "Luke": "Luc"}
+
+
+def places(label):
+    """{(book, chapter, verse)} of "Exodus 34:17; Leviticus 19:4, 26:1" or "Exodi 34, 17 · Levitici 19, 4"."""
+    out, book = set(), None
+    for m in re.finditer(r"([A-Z][a-z]+) (?=\d)|(\d+):(\d+)|(\d+), (\d+)(?= ·|$)|(\d+)(?= ·|$)", label):
+        if m[1]:
+            book = next((i for i, (e, l) in enumerate(BIBLE.items()) if m[1] == e or m[1].startswith(l)), None)
+        elif book is not None:
+            out.add((book, int(m[2] or m[4] or m[6]), int(m[3] or m[5] or 0)))
+    return out
+
+
+def in_step(ours, theirs):
+    """[(parts of ours, parts of theirs)] of a harmony, both in Calvin's order, but cut at other places: a part that opens with no
+    place of the other's goes with the part before it."""
+    a, b = [places(x) for x in ours], [places(x) for x in theirs]
+
+    def fit(x, y):
+        return 3 * len(x & y) + (bool({p[:2] for p in x} & {p[:2] for p in y}))
+    best = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) - 1, -1, -1):
+        for j in range(len(b) - 1, -1, -1):
+            f = fit(a[i], b[j])
+            best[i][j] = max(best[i + 1][j], best[i][j + 1], f and f + best[i + 1][j + 1])
+    i = j = 0
+    out = [([], [])]
+    while i < len(a) or j < len(b):
+        f = i < len(a) and j < len(b) and fit(a[i], b[j])
+        if f and best[i][j] == f + best[i + 1][j + 1]:
+            out.append(([i], [j]))
+            i, j = i + 1, j + 1
+        elif j == len(b) or i < len(a) and best[i][j] == best[i + 1][j]:
+            out[-1][0].append(i)
+            i += 1
+        else:
+            out[-1][1].append(j)
+            j += 1
+    return out
+
+
+def spoken(labels):
+    """The places of some parts of the English as one heading: "Exodus 1:1-22"."""
+    found = list(dict.fromkeys(s for x in labels for s in x.split(" · ") if re.match(rf"(?:{'|'.join(BIBLE)}) \d+:\d", s)))
+    single = [re.fullmatch(r"(\w+ \d+):(\d+)(?:-(\d+))?", s) for s in found]
+    if len(found) > 1 and all(single) and len({m[1] for m in single}) == 1:
+        return f"{single[0][1]}:{min(int(m[2]) for m in single)}-{max(int(m[3] or m[2]) for m in single)}"
+    return "; ".join(re.sub(r";(?=\w)", "; ", s) for s in found)
+
+
 def work(entry, src):
     t, books, notes = entry.text, [], []
     chapters = read(t, src)
@@ -592,7 +649,14 @@ def work(entry, src):
     if entry.english:
         e = entry.english
         chapters = read(e, src)
-        if len(chapters) == len(books):
+        if entry.sections == "places":
+            for ours, theirs in in_step([b.label for b in books], [c.label for c in chapters]):
+                beside = [p for j in theirs for p in chapters[j].paragraphs]
+                if ours and beside:
+                    attach_sections([p for i in ours for p in books[i].passages], beside, 15)
+                    if len(ours) == 1 and len(heading := spoken(chapters[j].label for j in theirs)) in range(5, 160):
+                        books[ours[0]].label = heading
+        elif len(chapters) == len(books):
             for b, c in zip(books, chapters):
                 if entry.sections:
                     attach_sections(b.passages, c.paragraphs, 15 if e.bible else 4)

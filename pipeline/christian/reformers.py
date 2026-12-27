@@ -112,14 +112,45 @@ THOLUCK = [                                          # the volume at archive.org
 ]
 
 
+# the English name, the key in calvini.py, the Latin title, the volumes of the Calvini opera, those of the English, what comes before the first chapter, whether lectures
+OPERA = [
+    ("Genesis", "genesis", "Genesin", 23, (1, 2), r"^The Argument", False),
+    ("Joshua", "iosue", "librum Iosue", 25, (7,), r"^The Argument", False),
+    ("Isaiah", "isaias", "Isaiam prophetam", "36-37", (13, 14, 15, 16), r"^Calvin's Preface", False),
+    ("Jeremiah", "ieremias", "Ieremiam", "37-39", (17, 18, 19, 20, 21), r"Preface to Jeremiah", True),
+    ("Lamentations", "lamentationes", "Lamentationes Ieremiae", 39, (21,), r"Preface.*Lament", True),
+    ("Ezekiel", "ezechiel", "Ezechielis prophetae viginti capita priora", 40, (22, 23), r"^Chapter 1 · Lecture first$", True),
+    ("Daniel", "daniel", "Danielem prophetam", "40-41", (24, 25), r"^Calvin's Preface", True),
+    ("Hosea", "hosea", "Hoseam", 42, (26,), r"^The Argument", True),
+    ("Joel", "ioel", "Ioelem", 42, (27,), r"Preface to Joel", True),
+    ("Amos", "amos", "Amos", 43, (27,), r"Introduction to Amos", True),
+    ("Obadiah", "abdias", "Abdiam", 43, (27,), r"^Introduction .*Obadiah", True),
+    ("Jonah", "ionas", "Ionam", 43, (28,), r"Jonah · Introduction", True),
+    ("Micah", "michaeas", "Michaeam", 43, (28,), r"Micah · Preface", True),
+    ("Nahum", "nahum", "Nahum", 43, (28,), "", True),
+    ("Habakkuk", "habacuc", "Habacuc", 43, (29,), r"Preface to Habakkuk", True),
+    ("Zephaniah", "sophonias", "Sophoniam", 44, (29,), "", True),
+    ("Haggai", "haggaeus", "Haggaeum", 44, (29,), r"Preface to Haggai", True),
+    ("Zechariah", "zacharias", "Zachariam", 44, (30,), r"Preface to Zechariah", True),
+    ("Malachi", "malachias", "Malachiam", 44, (30,), r"Preface .*Malachi", True),
+]
+
+
 def calvin_latin():
-    """The commentaries on the New Testament in Calvin's Latin, with the English verse by verse beside them."""
-    for n, item, psalms, lead in ((1, "ioanniscalvinii03tholgoog", "1-72", 0), (2, "ioanniscalvinii04tholgoog", "73-150", 73)):
-        yield Entry("John Calvin", f"calvin.commentarius-psalms-{n}", f"Commentarius in Librum Psalmorum {n}: Psalmi {psalms} (Commentary on the Psalms)",
-                    scanned(item, f"calvin-psalmi-{n}", "ed. A. Tholuck, Berlin 1836, archive.org", language="lat", reread=True, calm=True, body=r"\W{0,3}1[.,] "),
-                    ccel_text("calvin", "calcom08", "Calvin Translation Society, 1844-1856, CCEL", also=("calcom09", "calcom10", "calcom11", "calcom12"), bible="Psalm", lead=("Author.s Preface",),
-                              pick=tuple(range(1, 74)) if n == 1 else tuple(range(74, 152))),
-                    info="Calvin's summaries before the Psalms, in small italics, could not be read well enough in Latin and stand in the English only.", sections=True)
+    """The commentaries in Calvin's Latin, with the English verse by verse beside them."""
+    english = lambda volumes, **more: ccel_text("calvin", f"calcom{volumes[0]:02d}", "Calvin Translation Society, 1844-1856, CCEL", also=tuple(f"calcom{v:02d}" for v in volumes[1:]), **more)
+    latin = lambda key, volumes, **more: Text(f"kept:calvini-opera:{key}", language="lat", edition=f"Calvini opera {volumes}, Brunswick 1882-1891, archive.org", **more)
+    opera = "Calvin gave these as lectures, taken down by his hearers."
+    for name, key, title, volumes, books, lead, lectures in OPERA:
+        yield Entry("John Calvin", f"calvin.commentarius-{name.lower()}", f"{'Praelectiones' if lectures else 'Commentarius'} in {title} (Commentary on {name})", latin(key, volumes),
+                    english(books, bible={"Genesis": "Gen", "Joshua": "Josh"}.get(name, name), lead=(lead,) if lead else ()), info=opera if lectures else "", sections=True)
+    for n, psalms, ours, theirs in ((1, "1-72", range(1, 74), range(1, 74)), (2, "73-150", range(74, 152), range(74, 152))):
+        yield Entry("John Calvin", f"calvin.commentarius-psalms-{n}", f"Commentarius in Librum Psalmorum {n}: Psalmi {psalms} (Commentary on the Psalms)", latin("psalmi", "31-32", pick=tuple(ours)),
+                    english((8, 9, 10, 11, 12), bible="Psalm", lead=("Author.s Preface",), pick=tuple(theirs)), sections=True)
+    yield Entry("John Calvin", "calvin.commentarius-law", "Commentarii in quatuor reliquos libros Mosis in formam harmoniae digesti (Harmony of the Law)", latin("lex", "24-25"),
+                english((3, 4, 5, 6), skip=r"Translator|Harmony of"), info="Exodus to Deuteronomy, the laws in the order of the Ten Commandments.", sections="places")
+    yield Entry("John Calvin", "calvin.commentarius-gospels", "Commentarius in Harmoniam Evangelicam (Harmony of Matthew, Mark and Luke)", latin("evangelia", "45"),
+                english((31, 32, 33), skip=r"Translator|Paget|Harmony of|John Calvin's Epistle"), sections="places")
     for item, chapters, books in THOLUCK:
         for label, title, name, volumes, lead in books:
             beside = ccel_text("calvin", f"calcom{volumes[0]}", "Calvin Translation Society, 1844-1856, CCEL", also=tuple(f"calcom{v}" for v in volumes[1:]), bible=name.replace("Hebrews", "Heb"), lead=lead)

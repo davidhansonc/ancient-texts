@@ -66,7 +66,7 @@ PACKS = {
             ("christian.bullinger.decades-1", None, "Dearly beloved"),
         ],
         "searches": [("orig_fts", "burg", "christian.luther.hymns-de"), ("orig_fts", "iob", "christian.calvin.sermons-job")],
-        "authors": {"Martin Luther": 83, "John Calvin": 72, "Philip Melanchthon": 6, "Jacobus Arminius": 3, "William Tyndale": 46, "Huldrych Zwingli": 4, "Heinrich Bullinger": 4},
+        "authors": {"Martin Luther": 83, "John Calvin": 93, "Philip Melanchthon": 6, "Jacobus Arminius": 3, "William Tyndale": 46, "Huldrych Zwingli": 4, "Heinrich Bullinger": 4},
         "notes": 10000,
     },
     "evangelists": {
