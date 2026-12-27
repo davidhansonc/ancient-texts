@@ -55,8 +55,9 @@ class Text:
     aside: bool | str = False # a scan with notes in the margin and an editor's "[1 ...]" at the foot, both left out; "*" when those notes have other marks
     columns: bool = False    # a scan with two columns a page: leaf n is counted as 2n-1 and 2n
     feet: str = ""           # for a scan: what may stand below the last line of a page (signatures, numbers)
+    tops: str = ""           # for a scan: the line over the page, which goes with the specks above it
     early: bool = False      # for a scan in German: printed in the spelling of 1520, which is kept
-    foot: bool | str = False # for a scan: footnotes "1) ..." below the page, called by "word1)" in it; "*" where some are "*) ..."
+    foot: bool | str = False # for a scan: footnotes "1) ..." below the page, called by "word1)" in it; "*" where some are "*) ..."; "small" where they open "1 ..." and only their print tells them
     body: str = ""           # for a scan: how the author's own words begin in every chapter; an editor's summary before them is left out
     skip: str = r"$^"        # for CCEL and web pages: divisions left out, by title
     umlauts: bool = False    # German typed with ae, oe, ue
@@ -217,6 +218,10 @@ def read(text, src):
             scan.take_off_numbers(book)
         if text.critical:
             scan.take_off_running_heads(book)
+        for p in book if text.tops else ():
+            over = next((i for i, x in enumerate(p.lines[:7]) if re.search(text.tops, x.text)), None)
+            if over is not None:
+                p.lines = p.lines[over + 1:]
         for p in book if text.feet else ():
             while p.lines and re.fullmatch(text.feet, p.lines[-1].text.strip()):
                 p.lines.pop()
@@ -246,7 +251,7 @@ def read(text, src):
                 erlangen(book)
             if text.foot == "-":
                 without_notes(book)
-            feet = lift_feet(book, first=r"\W{0,3}[\dl]\)\W{0,2}(?=[A-Z1-3])|In ed\. ", stars=True) if text.foot == "*" else lift_feet(book) if text.foot and text.foot != "-" else {}
+            feet = lift_feet(book, first=r"\W{0,3}[\dl]\)\W{0,2}(?=[A-Z1-3])|In ed\. ", stars=True) if text.foot == "*" else lift_small_feet(book) if text.foot == "small" else lift_feet(book) if text.foot and text.foot != "-" else {}
         if text.verse:                                   # where the original of a poem stands
             for p in book:
                 p.lines = [x for x in p.lines if not re.match(r"\((?:Vo|VoL)\S* ", x.text)]
@@ -257,6 +262,8 @@ def read(text, src):
             found = [(label, section_numbers(ps) if "·" in label else ps) for label, ps in found]
         if text.critical:                                # the editors' word on where a sermon comes from
             found = [(label, [weimar.tidy(p) for p in ps if len(p) > 900 or not re.search(r"\bUn[sf]re Aus\S{0,3}\. Bd|nachstehend verzeichneten Abw", p)]) for label, ps in found]
+        if text.foot == "small" and text.language == "en":       # the first of numbered paragraphs, set or read as "i."
+            found = [(label, [re.sub(r"^\W{0,2}[iIl]\. (?=[A-Z])", "1. ", p) for p in ps]) for label, ps in found]
         for pattern in text.clean:
             found = [(label, [q for p in ps if (q := re.sub(pattern, "", p).strip())]) for label, ps in found]
         mender = weimar.Reader() if text.critical and text.language == "de" else None if text.language == "lat" or text.early else Mender(text.language, " ".join(p for _, ps in found for p in ps), words=text.words)
@@ -486,6 +493,50 @@ def lift_feet(book, call=r" ?{}\)(?![\w)])", first=r"\W?[1l]\) ", above=0.4, sta
                     continue
                 p.lines[-1].text += mark
             kept[len(kept)] = ("*" * (int(number) - 6) if stars and number > "6" else number, note.strip())
+    return kept
+
+
+def lift_small_feet(book):
+    """Footnotes in smaller print, "1 ...", each opening a line, called by "word (1)" or "word1" on the page; returns them by mark."""
+    kept = {}
+    for p in book:
+        for x in p.lines:                                # specks of the margin
+            x.text = re.sub(r"^(?:[—|\[\];:,!'‘_“»*“]{1,2} )+(?=[a-zà-ÿ])", "", x.text)
+        sizes = [x.bottom - x.top for x in p.lines]
+        if len(sizes) < 6:
+            continue
+        size = statistics.quantiles(sizes, n=10)[5]
+        start = next((i for i in range(2, len(sizes)) if re.match(r"\W?\d{1,2}[*.]?\)? \W?\w|[*†‡] ?\w", p.lines[i].text)
+                      and statistics.mean(sizes[i:]) < 0.88 * size and statistics.median(sizes[i:]) < 0.88 * size), None)
+        start = len(sizes) if start is None else start
+        while start > 2 and sizes[start - 1] < 0.8 * size and len(p.lines[start - 1].text) > 20:       # the end of a note from the page before
+            start -= 1
+        notes, last = [], None
+        for x in p.lines[start:]:
+            m = re.match(r"\W?(\d{1,2}|[*†‡])[*.]?\)? ?(?=\W?\w)", x.text)
+            if m and (last is None or m[1].isdigit() and last.isdigit() and int(m[1]) == int(last) + 1):
+                last = m[1]
+                notes.append([last, [x.text[m.end():]]])
+            elif notes:
+                notes[-1][1].append(x.text)
+            elif kept:
+                number, words = kept[len(kept) - 1]
+                kept[len(kept) - 1] = number, re.sub(r"[¬-] (?=[a-zà-ÿ])", "", f"{words} {x.text.strip()}")
+        p.lines = p.lines[:start]
+        for number, words in notes:
+            mark = f"\x02{len(kept)}\x03"
+            call = rf" ?\({number}\)" if number.isdigit() else rf" ?{re.escape(number)}"
+            digits = number if number.isdigit() else re.escape(number)
+            for pattern in (call, rf"(?<=[a-zà-ÿ][.,;:?!'’])\*?{digits}(?![\d\w])|(?<=[a-zà-ÿ]){digits}(?![\d\w])"):
+                line = next((x for x in p.lines if re.search(pattern, x.text)), None)
+                if line:
+                    line.text = re.sub(pattern, mark, line.text, count=1)
+                    break
+            else:
+                p.lines[-1].text += mark
+            kept[len(kept)] = (number, re.sub(r"[¬-] (?=[a-zà-ÿ])", "", " ".join(w.strip() for w in words)))
+        for x in p.lines:                                # calls whose notes were not read
+            x.text = re.sub(r"(?<=\w) ?\(\d\)(?=[\s.,;:]|$)", "", x.text)
     return kept
 
 

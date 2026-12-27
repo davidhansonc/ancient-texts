@@ -72,6 +72,9 @@ def teresa():
     yield Entry(A, "teresa.life", "The Life of St. Teresa of Jesus, Written by Herself, with the Relations", ccel_text("teresa", "life", "tr. David Lewis, 1870, CCEL", pick=range(5, 58), unlabel="The (?:Life|Relations) · "))
     yield Entry(A, "teresa.interior-castle", "The Interior Castle", ccel_text("teresa", "castle2", "tr. the Benedictines of Stanbrook, 1921, CCEL", skip="Note|Introduction$"))
 
+    yield Entry(A, "teresa.camino", "Camino de perfección", scanned("obrasdesantatere03tere", "teresa-camino", "ed. Silverio de Santa Teresa, Burgos 1916", language="es", reread=True, foot="small", tops=r"CAMINO DE PERFEC|^\W{0,3}\w?\W{0,2}CAP[IÍ]TUL\S* \S+ \S?\S?\s?\d\d+", clean=(r" [-.*‘|—](?= [a-zà-ÿ])",)),
+                scanned("wayofperfection00tereuoft", "teresa-way", "tr. the Benedictines of Stanbrook, London 1919, archive.org", foot="small", tops=r"^\W*\w?.?[ch]h?a[pfi].{1,12}\]|THE WAY OF PERFECTION"))
+
 
 def john_of_the_cross():
     A = "John of the Cross"
