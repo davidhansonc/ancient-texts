@@ -63,6 +63,18 @@ def luther():
     yield Entry(A, "luther.selected-sermons", "Selected Sermons", book("sermons", "translated by John Nicholas Lenker and others, 1904-1909, CCEL"))
     yield Entry(A, "luther.epistle-sermons-2", "Epistle Sermons 2: Epiphany, Easter and Pentecost", web(28464, "translated by John Nicholas Lenker, 1909", start="First Sunday"))
     yield Entry(A, "luther.epistle-sermons-3", "Epistle Sermons 3: Trinity Sunday to Advent", web(30619, "translated by John Nicholas Lenker, 1909", start="Trinity"))
+    weimar = lambda item, chapters, edition, language="de", **more: scanned(item, chapters, f"{edition}, in the Weimar edition", language=language, **{"reread": True, "critical": True, **more})
+    summer = "Luther's church postil in the last form he approved, edited by Caspar Cruciger. Sermons for which the edition refers to another volume are left out."
+    yield Entry(A, "luther.epistel-ostern", "Kirchenpostille: Episteln von Ostern bis Pfingsten", weimar("werkekritischege21luthuoft", "luther-epistel-2", "Wittenberg 1544"),
+                web(28464, "translated by John Nicholas Lenker, 1909", start="First Sunday", whole=True, pick=(*range(15, 22), *range(23, 28)), less={3: slice(5, None), 10: slice(3, 32)}), info=summer)
+    yield Entry(A, "luther.epistel-trinitatis", "Kirchenpostille: Episteln von Trinitatis bis Advent", weimar("2werkekritischeg22luthuoft", "luther-epistel-3", "Wittenberg 1544"),
+                web(30619, "translated by John Nicholas Lenker, 1909", start="Trinity", whole=True, pick=(2, 3, 4, *range(6, 28)), less={15: slice(25, None)}), info=summer)
+    yield Entry(A, "luther.katechismus", "Deudsch Catechismus (Der große Katechismus)", weimar("dmartinlutherswe1301luth", "luther-katechismus", "Wittenberg 1529"),
+                book("largecatechism", "translated by F. Bente and W. H. T. Dau, 1921, CCEL", outer=1, pick=(0, *range(1, 25), 0, 25, 26, 0)))
+    peter = lambda *chapters: book("stpeter_stjude", "translated by E. H. Gillett, 1859, CCEL", pick=chapters)
+    yield Entry(A, "luther.petrus-1", "Epistel S. Petri gepredigt und ausgelegt", weimar("dmartinlutherswe112luth", "luther-petrus-1", "Wittenberg 1523"), peter(*range(2, 8)))
+    yield Entry(A, "luther.petrus-2", "Die ander Epistel S. Petri und eine S. Judas gepredigt und ausgelegt", weimar("dmartinlutherswe114luth", "luther-petrus-2", "Wittenberg 1524", critical="below"),
+                peter(*range(8, 13)))
     yield Entry(A, "luther.hymns-de", "Geistliche Lieder", web(47861, "herausgegeben von Conrad Höfer", language="de", start="Luther's Vorrede", verse=True))
     for n, names in enumerate(BIBEL, 1):
         name, _, english = names.partition("=")

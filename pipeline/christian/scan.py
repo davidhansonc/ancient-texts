@@ -260,6 +260,13 @@ def take_off_numbers(book):
 APPARATUS = re.compile(r"\W*(?:[zæ2]u ?\d|\d{1,2}(?:/\d+)? \S.*(?:\]|\b[A-Z]{1,2}\b)|\d{1,2}\] |\d\) |[*†]\)? |[a-zA-Z] ?\] )|.{3,60}\]")
 
 
+def is_reading(line):
+    """Whether a line tells how other prints read: "3 ermanung GS glaubigen DET 5 gueten Z"."""
+    numbers = len(re.findall(r"(?<![.,\d] )(?<!\d)\d{1,2}(?:/\d{1,2})? [^\W\d]", line))
+    signs = len(re.findall(r"\b(?!HERR|GOTT|HERRE|AMEN|JCH|ICH|I\b|V\b|S\b|D\b|M\b|X)[A-Z]{1,10}\d?\b(?!\.)", line))
+    return numbers > 1 and signs > 0 or numbers > 0 and signs > 1 or numbers > 0 and re.search(r"\w\] |\bfehlt\b", line) is not None or signs > 3
+
+
 def take_off_apparatus(book):
     """The foot of a page of a critical edition, in small type set close: readings of other prints and references. The places of the
     Bible in the margin and the leaves of the first print, "[Bl. B iij]", go too."""
@@ -279,19 +286,30 @@ def take_off_apparatus(book):
             if not (APPARATUS.match(p.lines[k].text) or len(p.lines) - k > 2 and (small or any(APPARATUS.match(x.text) for x in p.lines[k:k + 3]))):
                 break
             p.lines = p.lines[:k]
+        app = [is_reading(x.text) for x in p.lines]
+        foot = next((i for i in range(3, len(app)) if app[i] and p.lines[i].top > 0.3 * p.height and (sum(app[i:i + 4]) > min(2, len(app) - i - 1) or i > len(app) - 4 and re.match(r"\W*\d", p.lines[i].text))), None)
+        p.lines = p.lines[:foot]
         low = next((i for i, x in enumerate(p.lines) if i > 3 and x.top > 0.5 * p.height and re.match(r"\W*[zæ2]u ?\d+ [^\W\d]", x.text)), None)     # glosses of the margin, told at the foot
         p.lines = [x for x in p.lines[:low] if not re.match(r"\W*Luthers Werke\W+[\w. ]{1,14}$|\W*\d{1,2} \S+$", x.text) or x is not p.lines[-1]]
         full = [x for x in p.lines if x.right - x.left > 0.55 * p.width]
         if len(full) < 5:
             continue
         left, right = statistics.median(x.left for x in full), statistics.median(x.right for x in full)
+        p.lines = [x for x in p.lines if x.right > left + 0.02 * p.width and x.left < right - 0.03 * p.width]     # glosses in the margin
         for x in p.lines:
             if x.left < left - 0.05 * p.width:
                 x.text = re.sub(r"^\W*(?:\d\W? ?)?[^\W\d]\S{1,6} ?\d+\W{1,3}\d+(?:\W+\d+)?f*\.?\W* (?=\S)", "", x.text)
             if x.right > right + 0.05 * p.width:
                 x.text = re.sub(r"\s\W*(?:\d\W? ?)?[^\W\d]\S{1,6} ?\d+\W{1,3}\d+(?:\W+\d+)?f*\W*$", "", x.text)
-            x.text = re.sub(r"\s*[\[(]B[li1]\W[^\])]{1,14}[\])]?[*°]?\s*", " ", x.text).strip()
+            x.text = re.sub(r"\s*[\[(][BV][li1]\W[^\])]{1,14}[\])]?[*°]?\s*|\s*[\[(][CLXVIJTYOU1il!|xcv]{1,12}[\W\dv]{0,4}[\])]\s*", " ", x.text).strip()
         p.lines = [x for x in p.lines if x.text]
+
+
+def take_off_running_heads(book):
+    """In a critical edition the line over the page: "8 Crucigers Sommerpostille." or "Epistel am Ostertage. 1. Kor. 5, 6-8. 203"."""
+    for p in book:
+        if p.lines and p.lines[0].top < 0.14 * p.height and len(p.lines[0].text) < 100 and re.match(r"\W*(?:\d{1,3}\W+\D.*[.)\]]\W*$|\D.*[.,)\]] ?[\dlOSZ!]{1,4}\W*$)", p.lines[0].text):
+            del p.lines[0]
 
 
 def body_width(book):

@@ -12,6 +12,7 @@ import dataclasses
 import functools
 import html
 import importlib
+import itertools
 import json
 import re
 import unicodedata
@@ -48,7 +49,7 @@ class Text:
     chapters: str = ""       # for a scan: its list in data/chapters
     verse: bool = False      # poems: lines and stanzas are kept
     reread: bool = False     # read anew by pipeline/scans/ocr.py: data/ocr/<item>.tsv.xz
-    critical: bool = False   # for a scan: a critical edition, with readings at the foot and places of the Bible in the margin
+    critical: object = False # for a scan: a critical edition, with readings at the foot and places of the Bible in the margin; "below": and with notes in Latin over the German
     numbered: bool = False   # a scan with line numbers in the margin
     bands: bool = False      # a scan with two columns a page and headings across both
     aside: bool | str = False # a scan with notes in the margin and an editor's "[1 ...]" at the foot, both left out; "*" when those notes have other marks
@@ -74,6 +75,8 @@ class Text:
     also: tuple = ()         # the other volumes of CCEL that belong to it
     lead: tuple = ()         # with bible: what the labels of the pieces before the first chapter have; None for one that is not there
     calm: bool = False       # for a scan in Latin: accents and full stops that the reading made of specks are taken out
+    whole: bool = False      # all chapters under one outer title are one: "Title · First", "Title · Second"
+    less: dict = field(default_factory=dict)       # after `pick`: {chapter: the slice of its paragraphs left out}
     pick: object = ()        # the chapters taken and their order, by number, 0 for none that fits, (3, 4) for two in one; empty for all
 
     @property
@@ -211,12 +214,21 @@ def read(text, src):
             scan.take_off_apparatus(book)
         if text.numbered or text.critical:
             scan.take_off_numbers(book)
+        if text.critical:
+            scan.take_off_running_heads(book)
         for p in book if text.feet else ():
             while p.lines and re.fullmatch(text.feet, p.lines[-1].text.strip()):
                 p.lines.pop()
         if text.columns:
             book = [half for p in book for half in scan.halves(p)]
-        if text.language == "de":
+        if text.critical:
+            import weimar
+        if text.critical == "below":
+            weimar.without_latin(book)
+        if text.critical and text.language == "de":
+            for line in (x for p in book for x in p.lines):
+                line.text = weimar.plain(line.text)
+        elif text.language == "de":
             for line in (x for p in book for x in p.lines):
                 line.text = ligatures_1520(line.text) if text.early else ligatures(line.text)
         rows = [r for r in listed(text.chapters) if r[1] != "="]
@@ -242,7 +254,9 @@ def read(text, src):
             found = [(label, from_body(ps, text.body)) for label, ps in found]
         if text.bands:
             found = [(label, section_numbers(ps) if "·" in label else ps) for label, ps in found]
-        mender = None if text.language == "lat" or text.early else Mender(text.language, " ".join(p for _, ps in found for p in ps), words=text.words)
+        if text.critical:                                # the editors' word on where a sermon comes from
+            found = [(label, [weimar.tidy(p) for p in ps if len(p) > 900 or not re.search(r"\bUn[sf]re Aus\S{0,3}\. Bd|nachstehend verzeichneten Abw", p)]) for label, ps in found]
+        mender = weimar.Reader() if text.critical and text.language == "de" else None if text.language == "lat" or text.early else Mender(text.language, " ".join(p for _, ps in found for p in ps), words=text.words)
         right = {(label, n): new for n, (_, label, _, new) in enumerate((r for r in rows if r[1] != "-")) if new}
         for n, (label, ps) in enumerate(found):          # the chapter's first word, by hand or by rule
             if text.language == "en" and ps and ps[0]:
@@ -300,8 +314,12 @@ def read(text, src):
     if text.calm:
         for c in found:
             c.paragraphs = [calmed(p) for p in c.paragraphs]
+    if text.whole:
+        found = [joined(list(cs)) for _, cs in itertools.groupby(found, key=lambda c: c.label.split(" · ")[0])]
     if text.pick:
         found = [joined([found[n - 1] for n in (i if isinstance(i, tuple) else (i,))]) if i else Chapter("", []) for i in text.pick]
+    for n, out in text.less.items():
+        del found[n - 1].paragraphs[out]
     found = [c for c in found if not text.omit or not re.match(text.omit, c.label or "")]
     for until, after in ((text.until, 0), (r"(?i)transcriber.s notes?\b", 0.8)):      # the notes of Project Gutenberg's proofreaders are left out too
         at = [(k, i) for k, c in enumerate(found) for i, p in enumerate(c.paragraphs) if until and k >= after * (len(found) - 1) and re.match(until, p)]
