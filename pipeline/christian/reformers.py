@@ -75,6 +75,15 @@ def luther():
     yield Entry(A, "luther.petrus-1", "Epistel S. Petri gepredigt und ausgelegt", weimar("dmartinlutherswe112luth", "luther-petrus-1", "Wittenberg 1523"), peter(*range(2, 8)))
     yield Entry(A, "luther.petrus-2", "Die ander Epistel S. Petri und eine S. Judas gepredigt und ausgelegt", weimar("dmartinlutherswe114luth", "luther-petrus-2", "Wittenberg 1524", critical="below"),
                 peter(*range(8, 13)))
+    works_1 = lambda *chapters: web(31604, "Philadelphia 1915", start="Introduction", skip=SIDE, drop=NOTE, pick=chapters)
+    works_2 = lambda *chapters: web(34904, "Philadelphia 1916", start="Introduction", skip=SIDE, drop=NOTE, pick=chapters)
+    yield Entry(A, "luther.taufe", "Ein Sermon von dem heiligen hochwürdigen Sakrament der Taufe", weimar("dmartinlutherswe12luth", "luther-taufe", "Wittenberg 1519"), works_1(12))
+    yield Entry(A, "luther.sakrament", "Ein Sermon von dem hochwürdigen Sakrament des heiligen wahren Leichnams Christi und von den Bruderschaften",
+                weimar("dmartinlutherswe12luth", "luther-sakrament", "Wittenberg 1519"), works_2(2, 3))
+    yield Entry(A, "luther.kurze-form", "Eine kurze Form der zehn Gebote, des Glaubens und des Vaterunsers", weimar("dmartinlutherswe17luth", "luther-kurze-form", "Wittenberg 1520"), works_2(*range(25, 32)))
+    yield Entry(A, "luther.invocavit", "Acht Sermone, gepredigt zu Wittenberg in der Fasten (Invocavitpredigten)", weimar("dmartinlutherswe1103luth", "luther-invocavit", "printed 1523", critical="above"),
+                works_2(*range(34, 42)), info="The first page, with the opening sentences of the first sermon, is missing from the scan of the German.")
+    yield Entry(A, "luther.menschenlehre", "Von Menschenlehre zu meiden und Antwort auf Sprüche", weimar("dmartinlutherswe1102luth", "luther-menschenlehre", "Wittenberg 1522"), works_2(*range(43, 55)))
     sources = (r"\W{0,3}\(?(?:[AÀ4]|CA|AS?)[.,(]{0,2}\s?[\d°S][^()]{0,90}?\d[^()\s]{0,4}(?: ?V[ge]l[^()]{0,60})?\)+", r"(?<=[\w,.;:“]) ?[®©$#§Ü!?*°»«]{1,2}\)")       # where other editions have a piece: "(A. 371. — St. 379. — S. 347.)"
     for n, item in (1, "dmartinluthersti0102luth"), (2, "dmartinluthersti0304luth"):
         yield Entry(A, f"luther.tischreden-{n}", f"Tischreden oder Colloquia {n}",

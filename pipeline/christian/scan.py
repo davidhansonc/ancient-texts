@@ -264,12 +264,13 @@ def is_reading(line):
     """Whether a line tells how other prints read: "3 ermanung GS glaubigen DET 5 gueten Z"."""
     numbers = len(re.findall(r"(?<![.,\d] )(?<!\d)\d{1,2}(?:/\d{1,2})? [^\W\d]", line))
     signs = len(re.findall(r"\b(?!HERR|GOTT|HERRE|AMEN|JCH|ICH|I\b|V\b|S\b|D\b|M\b|X)[A-Z]{1,10}\d?\b(?!\.)", line))
-    return numbers > 1 and signs > 0 or numbers > 0 and signs > 1 or numbers > 0 and re.search(r"\w\] |\bfehlt\b", line) is not None or signs > 3
+    small = len(re.findall(r"(?<= )[a-o]{1,2}k?(?= \d| [>&%]|$)", line))                      # prints told by small letters: "2 wöllen dk 3 yhn ed"
+    return numbers > 1 and signs + (small > 1) > 0 or numbers > 0 and signs > 1 or numbers > 0 and re.search(r"\w\] |\bfehlt\b", line) is not None or signs > 3
 
 
-def take_off_apparatus(book):
+def take_off_apparatus(book, two=False):
     """The foot of a page of a critical edition, in small type set close: readings of other prints and references. The places of the
-    Bible in the margin and the leaves of the first print, "[Bl. B iij]", go too."""
+    Bible in the margin and the leaves of the first print, "[Bl. B iij]", go too. two: another printing of the same text stands under the readings, on every page, and goes with them."""
     for p in book:
         for _ in range(3):
             if len(p.lines) < 8:
@@ -287,6 +288,17 @@ def take_off_apparatus(book):
                 break
             p.lines = p.lines[:k]
         app = [is_reading(x.text) for x in p.lines]
+        if two:
+            keep, on = [], True
+            pitch = statistics.median([b.top - a.top for a, b in zip(p.lines, p.lines[1:])] or [0])
+            for i, x in enumerate(p.lines):
+                if re.match(r"\W*\d+\W+\d+\. \w+ 15\d\d\W*$", x.text):                # the next sermon opens lower on the page
+                    on = True
+                elif on and i > 1 and (app[i] and (sum(app[i:i + 4]) > 1 or re.match(r"\W*\d", x.text)) or re.match(r"\W*\d", x.text) and x.top - p.lines[i - 1].top > 1.25 * pitch and any(app[i:i + 4])):
+                    on = False
+                if on and not re.fullmatch(r"\W*\d{1,2}\W*", x.text):
+                    keep.append(x)
+            p.lines, app = keep, [False] * len(keep)
         foot = next((i for i in range(3, len(app)) if app[i] and p.lines[i].top > 0.3 * p.height and (sum(app[i:i + 4]) > min(2, len(app) - i - 1) or i > len(app) - 4 and re.match(r"\W*\d", p.lines[i].text))), None)
         p.lines = p.lines[:foot]
         low = next((i for i, x in enumerate(p.lines) if i > 3 and x.top > 0.5 * p.height and re.match(r"\W*[zæ2]u ?\d+ [^\W\d]", x.text)), None)     # glosses of the margin, told at the foot

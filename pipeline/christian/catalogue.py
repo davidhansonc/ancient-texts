@@ -49,7 +49,7 @@ class Text:
     chapters: str = ""       # for a scan: its list in data/chapters
     verse: bool = False      # poems: lines and stanzas are kept
     reread: bool = False     # read anew by pipeline/scans/ocr.py: data/ocr/<item>.tsv.xz
-    critical: object = False # for a scan: a critical edition, with readings at the foot and places of the Bible in the margin; "below": and with notes in Latin over the German
+    critical: object = False # for a scan: a critical edition, with readings at the foot and places of the Bible in the margin; "below": and with notes in Latin over the German; "above": and with a second printing under the first
     numbered: bool = False   # a scan with line numbers in the margin
     bands: bool = False      # a scan with two columns a page and headings across both
     aside: bool | str = False # a scan with notes in the margin and an editor's "[1 ...]" at the foot, both left out; "*" when those notes have other marks
@@ -212,7 +212,7 @@ def read(text, src):
         if text.aside:
             scan.without_asides(book, text.aside != "*")
         if text.critical:
-            scan.take_off_apparatus(book)
+            scan.take_off_apparatus(book, two=text.critical == "above")
         if text.numbered or text.critical:
             scan.take_off_numbers(book)
         if text.critical:
