@@ -19,7 +19,10 @@ The texts come in packs, each downloaded on its own from Settings (`app/.../data
 | Greek | `greek-pack.db` | this repo, release `pack-greek` (from Greek Reader's `greek.db` + `english.db`) |
 | Latin | `latin-pack.db` | this repo, release `pack-latin` (Perseus canonical-latinLit) |
 | Church Fathers | `fathers-pack.db` | this repo, release `pack-fathers` (`pipeline/fathers`) |
+| Thomas Aquinas | `aquinas-pack.db` | this repo, release `pack-aquinas` (`pipeline/aquinas`) |
 | Christian writers | `writers-pack.db` | this repo, release `pack-writers` (`pipeline/christian`) |
+| Preachers | `preachers-pack.db` | this repo, release `pack-preachers` (`pipeline/christian`) |
+| Reformers | `reformers-pack.db` | this repo, release `pack-reformers` (`pipeline/christian`) |
 | World religions | `wrr.db` | `world-religion-reader`, release `library` |
 
 Lexicons are separate downloads too: the ANE lexicon database (Hebrew, Aramaic, Syriac, Greek, Latin, Coptic,
