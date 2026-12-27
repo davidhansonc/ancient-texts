@@ -117,8 +117,9 @@ object Packs {
     )
     val reformers = Pack(
         key = "reformers", index = 9, name = "Reformers",
-        blurb = "Luther, Calvin, Melanchthon, Arminius and Tyndale: treatises, sermons and commentaries in English, with Luther's " +
-            "German Bible of 1545, Tyndale's Bible, the Augsburg Confession in Latin and German and Calvin's Institutes in Latin and French.",
+        blurb = "Luther, Calvin, Melanchthon, Zwingli, Bullinger, Arminius and Tyndale: treatises, sermons and commentaries in English, with " +
+            "Luther's German Bible of 1545, Tyndale's Bible, the Augsburg Confession in Latin and German, and Calvin's Institutes and Bible " +
+            "commentaries in his own Latin.",
         dbName = "reformers-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-reformers/manifest.json",
         lexicon = "ane",
@@ -126,7 +127,8 @@ object Packs {
     )
     val puritans = Pack(
         key = "puritans", index = 11, name = "Puritans",
-        blurb = "John Bunyan, John Owen, Richard Baxter and Thomas Watson, and Matthew Henry's commentary on the whole Bible.",
+        blurb = "John Bunyan, John Owen, Richard Baxter and Thomas Watson, and Matthew Henry's commentary on the whole Bible; " +
+            "Johann Arndt and Blaise Pascal in English.",
         dbName = "puritans-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-puritans/manifest.json",
         lexicon = null,
@@ -134,7 +136,8 @@ object Packs {
     )
     val evangelists = Pack(
         key = "evangelists", index = 12, name = "Preachers of the 1800s",
-        blurb = "J. C. Ryle, Alexander Maclaren's expositions of Scripture, Charles Finney, D. L. Moody, R. A. Torrey and E. M. Bounds.",
+        blurb = "J. C. Ryle, Alexander Maclaren's expositions of Scripture, Charles Finney, D. L. Moody, R. A. Torrey and E. M. Bounds; " +
+            "Kierkegaard and Abraham Kuyper in English.",
         dbName = "evangelists-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-evangelists/manifest.json",
         lexicon = null,
@@ -143,7 +146,7 @@ object Packs {
     val medieval = Pack(
         key = "medieval", index = 10, name = "Medieval writers",
         blurb = "Anselm, Bernard of Clairvaux, Hugh of St. Victor, Bonaventure, Meister Eckhart, Tauler, Julian of Norwich, Catherine of " +
-            "Siena, Teresa of Ávila, John of the Cross, Wycliffe's Bible and the letters of John Hus, in English or their own language.",
+            "Siena, Teresa of Ávila, John of the Cross, Wycliffe's Bible and John Hus, in English or their own language.",
         dbName = "medieval-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-medieval/manifest.json",
         lexicon = "ane",
@@ -277,8 +280,9 @@ private val REFORMERS_SOURCES = listOf(
     "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org), Project Gutenberg and scans on " +
         "archive.org; the edition is named with each text. The Latin and the older French come from scans read by machine and " +
         "corrected by rule, so some misread words remain.",
-    "Originals beside English" to "Calvin's Latin and French Institutes stand beside Beveridge's English section by section, and the Augsburg " +
-        "Confession's Latin and German beside its English.",
+    "Originals beside English" to "Calvin's Latin and French Institutes stand beside Beveridge's English section by section, his Latin commentaries " +
+        "beside the Calvin Translation Society's, and the Augsburg Confession's Latin and German beside its English. The Latin commentaries are " +
+        "from Tholuck's New Testament (1833-1834) and the Calvini opera (Brunswick 1882-1891).",
     "Bibles" to "Luther's in modern spelling from github.com/scrollmapper/bible_databases; Tyndale's in his own from github.com/gratis-bible/bible.",
     "Left out" to "Later translations still under copyright, and modern introductions printed with older texts.",
 )
