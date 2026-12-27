@@ -131,7 +131,7 @@ val LANGUAGES = mapOf(
     "ar" to "Arabic", "fa" to "Persian", "ur" to "Urdu", "ae" to "Avestan", "pal" to "Middle Persian",
     "sa" to "Sanskrit", "pi" to "Pali", "lzh" to "Classical Chinese", "zh" to "Chinese", "pa" to "Punjabi",
     "awa" to "Awadhi", "bo" to "Tibetan", "ja" to "Japanese", "pra" to "Prakrit", "en" to "English",
-    "de" to "German", "fr" to "French", "it" to "Italian", "es" to "Spanish", "he" to "Hebrew",
+    "de" to "German", "fr" to "French", "it" to "Italian", "es" to "Spanish", "nl" to "Dutch", "he" to "Hebrew",
 )
 
 /**

@@ -18,6 +18,7 @@ The texts come in packs, each downloaded on its own from Settings (`app/.../data
 | Greek | `greek-pack.db` | this repo, release `pack-greek` (from Greek Reader's `greek.db` + `english.db`) |
 | Latin | `latin-pack.db` | this repo, release `pack-latin` (Perseus canonical-latinLit) |
 | Church Fathers | `fathers-pack.db` | this repo, release `pack-fathers` (`pipeline/fathers`) |
+| Christian writers | `writers-pack.db` | this repo, release `pack-writers` (`pipeline/christian`) |
 | World religions | `wrr.db` | `world-religion-reader`, release `library` |
 
 Lexicons are separate downloads too: the ANE lexicon database (Hebrew, Aramaic, Syriac, Greek, Latin, Coptic,
@@ -28,8 +29,8 @@ The app opens every installed pack and joins them in `data/CombinedLibrary.kt` (
 index in bits 40+, lookups by work key ask every pack. Saved translations, bookmarks and reading positions are
 keyed by work key + refs, so they survive pack updates and match across apps.
 
-Word search has two indexes in a pack: `passage_fts` (the English) and `orig_fts` (the Greek, Latin, Hebrew and Aramaic,
-without accents and points; `pipeline/packs/index_originals.py`, run on the finished pack). The app folds queries the same
+Word search has two indexes in a pack: `passage_fts` (the English) and `orig_fts` (the Greek, Latin, Hebrew and Aramaic, and
+the French, German and Dutch of the Christian writers, without accents and points; `pipeline/packs/index_originals.py`, run on the finished pack). The app folds queries the same
 way in `data/OriginalText.kt` and takes a word's other forms from the parsing download.
 
 `.github/workflows/build-packs.yml` builds the Greek and Latin packs (push to `pipeline/packs/**`, monthly, or by hand).
@@ -45,8 +46,16 @@ from the Greek and Latin packs to stand beside their English. `data/greek-correc
 `data/missing-volumes.txt.xz` holds works from volumes that set lacks; both were made from other scans on archive.org by
 the scripts in `pipeline/fathers/scans`.
 
+`.github/workflows/build-christian.yml` builds the Christian writers pack (push to `pipeline/christian/**`, or by hand):
+Schaff, Simpson, Murray, Guyon, Penn-Lewis, Austin-Sparks, Hudson Taylor and M. E. Barber. `catalogue.py` lists every book
+with its source; `fetch.py` downloads them. CCEL's XML is read by `thml.py` (footnotes included), e-books and Project
+Gutenberg by `texts.py`, archive.org's scans by `scan.py`, with the chapter openings kept by hand in `data/chapters`.
+`ocr.py` reads a scan anew with Tesseract where the archive's own reading is poor (Fraktur, the long s): run by hand,
+results in `data/ocr`. `repair.py` mends misread words. T. Austin-Sparks is not in the public domain: his texts must stay
+unchanged and free, with the statement in `catalogue.py`.
+
 Footnotes are an optional table of a pack, `notes` (book, section, language, source, text). The reader puts a mark such as
-[Gr] after the section, and a tap opens the note (`ui/NotesUi.kt`). Packs without the table work as before.
+[Gr], or [n] for an author's own notes, after the section, and a tap opens the note (`ui/NotesUi.kt`). Packs without the table work as before.
 
 ## Dead Sea Scrolls beside the Hebrew Bible
 

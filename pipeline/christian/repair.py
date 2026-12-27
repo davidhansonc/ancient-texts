@@ -1,0 +1,160 @@
+"""Letters the OCR of an old print took for one another, put right where only one common word fits.
+
+A word that is in use as it stands is never changed, nor is one the book itself has often. "fehr" becomes "sehr", "tbe"
+"the", "bave" "have"; "Kybele" and "Simeon Stylites" stay.
+"""
+import itertools
+import re
+from collections import Counter
+from functools import lru_cache
+
+from wordfreq import zipf_frequency
+
+COMMON = [("rn", "m"), ("m", "rn"), ("li", "h"), ("tb", "th"), ("tli", "th"), ("ii", "n"), ("ii", "u"), ("vv", "w"), ("cl", "d"), ("c", "e"), ("e", "c"),
+          ("b", "h"), ("h", "b"), ("u", "n"), ("n", "u"), ("l", "i"), ("i", "l"), ("l", "t"), ("t", "l"), ("o", "e"), ("ri", "n"), ("in", "m"), ("m", "in"), ("nn", "m"),
+          ("iu", "in"), ("o", "c"), ("f", "t"), ("a", "s"), ("ni", "m"), ("1", "l"), ("v", "y"), ("j", "i")]
+LONG_S = [("f", "s")]
+FRAKTUR = [("h", "ch"), ("ß", "tz"), ("ß", "ss"), ("ii", "ü"), ("u", "ü"), ("o", "ö"), ("a", "ä"), ("v", "r"), ("r", "v"), ("c", "e"), ("e", "c"), ("n", "u"), ("u", "n"), ("b", "d"), ("d", "b"),
+           ("t", "k"), ("k", "t"), ("f", "k"), ("f", "s"), ("y", "h"), ("b", "h"), ("h", "b"), ("m", "w"), ("w", "m"), ("l", "k"), ("i", "l"), ("l", "i"), ("t", "l"), ("l", "t"), ("r", "x"), ("j", "i"), ("rn", "m")]
+FRENCH = LONG_S + [("ff", "ss"), ("ll", "ss"), ("fl", "st"), ("ft", "st"), ("û", "st"), ("ç", "c"), ("e", "é"), ("é", "e"), ("è", "é"), ("é", "è"), ("à", "a"), ("c", "e"), ("e", "c"), ("n", "u"), ("u", "n"),
+                   ("i", "l"), ("l", "i"), ("t", "l"), ("l", "t"), ("j", "i"), ("rn", "m"), ("tn", "m"), ("ni", "m"), ("v", "y"), ("h", "b"), ("b", "h"), ("fi", "si"), ("a", "à"), ("ï", "i"), ("ii", "u"), ("iJ", "il")]
+TABLES = {"en": COMMON, "nl": COMMON, "de": FRAKTUR, "fr": FRENCH, "es": COMMON + LONG_S, "it": COMMON + LONG_S, "lat": COMMON + LONG_S}
+# Spelling of the time, as today's: what the frequencies of today are asked for.
+OLD = {
+    "de": [(r"ct", "kt"), (r"^ue", "ü"), (r"^ae", "ä"), (r"mählig", "mählich"), (r"th(?!eo|em|es)", "t"), (r"iren$", "ieren"), (r"irt", "iert"), (r"irung", "ierung"), (r"ey", "ei"), (r"ß(?=t|$)", "ss"), (r"niß", "nis"), (r"c(?=[aourlt])", "k"), (r"c(?=[eiäö])", "z"), (r"ae", "ä")],
+    "fr": [(r"oi(t|s|ent)$", r"ai\1"), (r"([ae])ns$", r"\1nts"), (r"oître", "aître"), (r"y$", "i"), (r"é[sz]$", "ez"), (r"ez$", "és"), (r"^sç", "s"), (r"oib", "aib")],
+    "en": [(r"our", "or"), (r"or", "our")],
+}
+# What the frequencies cannot tell: both readings are words, but in these books it is nearly always the one with s.
+CERTAIN = {
+    "fr": dict(fe="se", fa="sa", fi="si", fes="ses", fon="son", fans="sans", fous="sous", foit="soit", foient="soient", font="sont", fera="sera", feront="seront", feroit="seroit",
+               feroient="seroient", fent="sent", fainte="sainte", faint="saint", fuis="suis", fur="sur", feul="seul", fens="sens", elt="est", elft="est", eft="est", ef="est", ainfi="ainsi", cft="est", fut="fut",
+               fût="fût", ferveurs="ferveurs", ferveur="ferveur", aufli="aussi", juites="suites", flle="elle", flles="elles", laifent="laissent", laifant="laissant", déhors="dehors", fueur="sueur"),
+    "de": dict(ih="ich", mih="mich", dih="dich", sih="sich", auh="auch", noh="noch", doh="doch", dur="dur", durh="durch", nah="nach", niht="nicht", iſt="ist"),
+}
+
+
+def ligatures(s):
+    """Tesseract's way of writing the ch and ck of Fraktur: "lateiniſ<hen", "griechiſ{", "zurü>"."""
+    s = re.sub(r"ſ[<{\\](?:h\b|h(?=[a-zäöüß])|)", "sch", s)
+    s = re.sub(r"(?<=[^\W\d_])[<{\\]h?|(?<!\S)[<{\\]h?(?=[a-zäöüß])", "ch", s)
+    s = re.sub(r"(?<=[^\W\d_])[>}]", "ck", s).replace("ﬅ", "st")
+    s = re.sub(r"ſh(?!of)", "sch", s)
+    s = re.sub(r"ckk", "ck", re.sub(r"chch", "ch", re.sub(r"\bſi(?:ch|h)ch\b", "ſich", s)))
+    s = re.sub(r"lih(?=\b|e[nmrs]?\b)|(?<=l)ih(?=[eks]\w*keit)", "lich", s)
+    s = re.sub(r"\bJ(?=[bcdfghklmnpqrstvwxz])", "I", s)
+    return re.sub(r"[ﬀﬄ]+", "", re.sub(r"\bGu(?=oſti|osti|ade)", "Gn", re.sub(r"\bh?riſtli?(?=[ck])", "chriſtli", s)))
+
+
+class Mender:
+    def __init__(self, language, text, long_s=False):
+        self.language = language
+        self.table = TABLES[language] + (LONG_S if long_s and LONG_S[0] not in TABLES[language] else [])
+        self.book = Counter(re.findall(r"[^\W\d_]+", text))
+        self.changed = Counter()
+
+    @lru_cache(None)
+    def use(self, word):
+        """How common a word is, from 0 to 8, counting its old spelling and, in German, compounds."""
+        if self.language == "lat":
+            return min(5.0, self.book[word] ** 0.5)
+        low = word.lower()
+        n = zipf_frequency(low, self.language)
+        for pattern, now in OLD.get(self.language, []):
+            if n < 2.5 and re.search(pattern, low):
+                n = max(n, zipf_frequency(re.sub(pattern, now, low), self.language) - 0.5)
+        if n < 1.5 and self.language in ("de", "nl") and len(low) > 8:
+            for i in range(4, len(low) - 3):
+                a, b = low[:i], low[i:]
+                parts = min(max(zipf_frequency(a, self.language), zipf_frequency(a[:-1], self.language) if a[-1] in "sn" else 0), zipf_frequency(b, self.language))
+                n = max(n, parts - 1.6 if parts >= 3 else 0)
+        return n
+
+    def variants(self, word):
+        """What the word may have been, with the number of misread letters."""
+        seen, edge = {word: 0}, {word}
+        for depth in range(1, 3 if self.language == "de" else 4):
+            nxt = set()
+            for w in edge:
+                for bad, good in self.table:
+                    at = w.find(bad)
+                    while at >= 0:
+                        if at == 0 and bad == "h":
+                            at = w.find(bad, 1)
+                            continue
+                        v = w[:at] + good + w[at + len(bad):]
+                        if v not in seen:
+                            seen[v] = depth
+                            nxt.add(v)
+                        at = w.find(bad, at + 1)
+            edge = nxt if len(nxt) < 1500 else set(itertools.islice(sorted(nxt), 1500))
+        return seen
+
+    @lru_cache(None)
+    def word(self, word):
+        core = word.replace("ſ", "s")
+        low = core.lower()
+        sure = CERTAIN.get(self.language, {}).get(low)
+        if sure and not core.isupper():
+            return sure.capitalize() if core[0].isupper() else sure
+        if len(low) < 3 or not re.fullmatch(r"[^\W\d_]+", low) or core.isupper() and len(core) > 1:
+            return core
+        have = self.use(low)
+        names = core[0].isupper() and self.language != "de"
+        if have >= (1.5 if self.language != "de" else 1.8) and not ("f" in low and self.table[0] == LONG_S[0]) or self.book[word] >= (3 if names else 12) and self.language != "de" and not ("f" in low and self.table[0] == LONG_S[0]):
+            return core
+        best, score = low, have + (0.6 if have else 0)
+        for v, depth in self.variants(low).items():
+            if depth:
+                s = self.use(v) - (0.9 if self.language == "de" else 0.75) * depth - (0.6 if names else 0)
+                if self.use(v) >= 2.6 and s > score + (1.2 if have else 0.2):
+                    best, score = v, s
+        if best == low and have < 1.5 and self.language in ("fr", "de"):          # no such word: at least no f where only a long s can stand
+            best = re.sub(r"f(?=[tpqcmngbvd])", "s", re.sub(r"(?<=[aeiouyéèêî])(?:ff|fl|fj)(?=[aeiouyéèê])", "ss", low)) if self.language == "fr" else low
+        if best == low:
+            return core
+        out = best[0].upper() + best[1:] if core[0].isupper() else best
+        self.changed[(word, out)] += 1
+        return out
+
+    def text(self, s):
+        if self.language == "fr":                           # an italic "&"
+            s = re.sub(r"[€Ç©](?:[\dZS&?]|(?=\s))\??", "&", s)
+        if self.language == "nl":
+            s = re.sub(r"(?<=[A-Za-z])\\+j|(?<=[a-z])\\+(?=[nk]\b)|(?<=[a-z])\^j?(?=\b|[nk]\b)|(?<=h)\\+i\b", "ij", s)
+        if self.language == "de":
+            s = ligatures(s)
+        if self.language == "fr":
+            s = re.sub(r"\bfoi[ -]+(?=même)", "soi-", s)
+        return re.sub(r"[^\W\d_]+", lambda m: self.word(m[0]) if len(m[0]) > 5 or s[m.end():m.end() + 1] != "." else m[0].replace("ſ", "s"), s)
+
+
+# The large first letter of a chapter is often lost or misread: what the rest of the word most likely belonged to.
+INITIALS = {"HE": "THE", "HEN": "WHEN", "HIS": "THIS", "HERE": "THERE", "HAT": "WHAT", "HO": "WHO", "HY": "WHY", "N": "IN", "T": "IT", "F": "IF", "S": "AS", "E": "WE", "ND": "AND", "O": "SO",
+            "ET": "LET", "OW": "HOW", "VERY": "EVERY", "HILE": "WHILE", "HESE": "THESE", "HOSE": "THOSE", "OD": "GOD", "UT": "BUT", "UR": "OUR"}
+
+
+def initial(paragraph):
+    """The opening of an English chapter with its first word made whole."""
+    p = re.sub(r"(?:(?<=\s)|^)[\^*=~■|<>\\_©-]+\s", "", paragraph)
+    m = re.match(r"\W*(?:[^\W\d_]{0,2}[\W_]*)??([^\W\d_][^\s\w,.;:!?'’]*(?:[^\W\d_][\^*=~]*)*)(?=\s+(\S+))", p) if not re.match(r"[\W_]*[\"“‘'(]", p) else None
+    if not m or m.end() > 20:
+        return paragraph
+    whole = re.sub(r"[\W_]", "", p[:m.end()])
+    tail = re.search(r"[A-ZÀ-Þ]+$", whole)
+    if not tail or whole in ("I", "A") or re.match(r"[A-Z]\.", p):
+        return paragraph
+    after, tail = m[2], tail[0]
+    for n in range(0, min(3, len(tail))):
+        w = tail[n:]
+        full = INITIALS.get(w)
+        if w == "HE" and re.match(r"(?i)(who|is|was|has|had|that|will|shall|did|does|came|said)\b", after):
+            full = w
+        if not full and len(w) > 1 and zipf_frequency(w.lower(), "en") >= 3.3:
+            full = w if n == 0 else None
+        if not full and len(w) > 2:
+            full = max((c + w for c in "ABCDEFGHIJKLMNOPQRSTUVWY"), key=lambda v: zipf_frequency(v.lower(), "en"))
+            full = full if zipf_frequency(full.lower(), "en") >= 4 else None
+        if full:
+            return (full if len(after) > 1 and after.isupper() else full.capitalize()) + p[m.end():]
+    return paragraph

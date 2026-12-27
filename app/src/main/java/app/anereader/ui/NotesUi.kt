@@ -57,7 +57,7 @@ internal fun placeNotes(notes: List<Note>, rows: List<AlignedRow>, versionId: Lo
     return notes.mapNotNull { n -> last[n.ref]?.let { it to n } }.groupBy({ it.first }, { it.second })
 }
 
-/** The mark of a footnote, after the text it belongs to: "[Gr]". */
+/** The mark of a footnote, after the text it belongs to: "[Gr]", or "[n]" for a note of the author's. */
 internal fun AnnotatedString.Builder.appendNoteMark(row: AlignedRow, notes: List<Note>, size: Float, color: Color, onMark: (AlignedRow, List<Note>) -> Unit) {
     withLink(LinkAnnotation.Clickable("note:${row.ref}") { onMark(row, notes) }) {
         withStyle(SpanStyle(fontSize = (size * 0.5f).sp, color = color, baselineShift = BaselineShift.Superscript, fontFamily = FontFamily.Default)) {
@@ -65,6 +65,10 @@ internal fun AnnotatedString.Builder.appendNoteMark(row: AlignedRow, notes: List
         }
     }
 }
+
+/** An original beside the text says where it is from; a note of the author's own has only its number in the book ([Note.source]). */
+private val Note.heading get() = if (language != "en") "$languageName · from $source" else if (source.isBlank()) "Footnote" else "Footnote $source"
+private val Note.credit get() = if (language != "en") "$languageName: $source" else heading.lowercase()
 
 /** The footnotes of a passage. Words can be tapped and text selected as in the reader; [popup] is the reader's word popup. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,10 +89,10 @@ internal fun NotesSheet(
             Text(open.place, style = MaterialTheme.typography.titleMedium)
             open.notes.forEach { n ->
                 Column {
-                    Text("${n.languageName} · from ${n.source}", style = MaterialTheme.typography.labelMedium,
+                    Text(n.heading, style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val clipboard = LocalClipboardManager.current
-                    val citing = remember(clipboard, open, n) { CitingClipboard(clipboard) { "${open.place} (${n.languageName}: ${n.source})" } }
+                    val citing = remember(clipboard, open, n) { CitingClipboard(clipboard) { "${open.place} (${n.credit})" } }
                     CompositionLocalProvider(LocalClipboardManager provides citing) {
                         ReaderSelectionMenu(onAiAction = onAiAction, onReference = onReference) {
                             SelectionContainer { NoteText(open.row, n, size) }

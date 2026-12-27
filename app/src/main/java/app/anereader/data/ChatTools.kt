@@ -19,6 +19,9 @@ class ChatTools(
                 "and Sumerian, Akkadian and other cuneiform texts from ORACC, ETCSL and CDLI (in transliteration, with generated " +
                 "cuneiform signs). Greek: Greek literature from Homer to the Church Fathers (Perseus, First1KGreek), work keys are " +
                 "CTS URNs like 'urn:cts:greekLit:tlg0012.tlg001.perseus-grc2'. Latin: classical and late Latin literature (Perseus). " +
+                "Church Fathers: Greek and Latin Fathers, work keys start with 'fathers.'. Christian writers: Philip Schaff, A. B. Simpson, " +
+                "Andrew Murray, Madame Guyon, Jessie Penn-Lewis, T. Austin-Sparks, Hudson Taylor, M. E. Barber, in English and some in " +
+                "French, German or Dutch, work keys start with 'christian.'. " +
                 "World religions: the Qur'an and hadith, the Latter-day Saint scriptures, the Pali Canon and the Chinese Agamas, " +
                 "the Vedas, the Bhagavad Gita, the Ramayana and Mahabharata, Sikh scripture, the Confucian classics and the " +
                 "Daodejing, the Avesta. " +
@@ -76,8 +79,8 @@ class ChatTools(
                 .put("work_prefix", str("Optional: only works whose key starts with this")),
             required = listOf("query")))
         .put(tool("search_original", "Search the original-language texts for words: Greek (Greek literature, Septuagint), Latin " +
-            "(Latin literature, Vulgate), Hebrew (Hebrew Bible, Dead Sea Scrolls, Mishnah, Talmud, Midrash) and Aramaic (Targums, " +
-            "Talmud). Write the words in their own script; accents, breathings, vowel points and case don't matter. A plain word is " +
+            "(Latin literature, Vulgate), Hebrew (Hebrew Bible, Dead Sea Scrolls, Mishnah, Talmud, Midrash), Aramaic (Targums, " +
+            "Talmud), and French, German and Dutch (later Christian writers, in the spelling of their time). Write the words in their own script; accents, breathings, vowel points and case don't matter. A plain word is " +
             "searched in all its inflected forms, whichever form you give (παράκλητος also finds παρακλήτου, παράκλητον); " +
             "\"a quoted phrase\" is matched as spelled; a word* matches words beginning so. Several words must all occur in the " +
             "passage. Inflected forms are attested forms from parsing data (Greek and Latin literature, the Hebrew Bible); for the " +
