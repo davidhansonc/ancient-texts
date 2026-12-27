@@ -1,10 +1,10 @@
 """
 Medieval teachers and mystics: Anselm, Bernard of Clairvaux, Hugh of St. Victor, Bonaventure, Meister Eckhart, John Tauler, Julian of Norwich,
-Catherine of Siena, Teresa of Ávila, John of the Cross, John Hus.
+Catherine of Siena, Teresa of Ávila, John of the Cross, John Wycliffe, John Hus.
 
 Left out as still in copyright: CCEL's Mind's Road to God (tr. Boas), and E. Allison Peers' translations of Teresa and John of the Cross.
 """
-from catalogue import Entry, ccel_text, latin_library, webpage
+from catalogue import Entry, Text, ccel_text, latin_library, webpage
 
 
 def anselm():
@@ -83,6 +83,23 @@ def hus():
     yield Entry(A, "hus.letters", "Letters Written during His Exile and Imprisonment", webpage(77359, "ed. Émile de Bonnechose, tr. C. Mackenzie, 1846, Project Gutenberg 77359", pick=range(4, 80), unlabel="Preliminary Notice · |Letters of John Huss · "))
 
 
+WYCLIFFE = ("Genesis;Exodus;Leviticus;Numbers;Deuteronomy;Joshua;Judges;Ruth;I Samuel=1 Samuel (1 Kings);II Samuel=2 Samuel (2 Kings);I Kings=1 Kings (3 Kings);"
+            "II Kings=2 Kings (4 Kings);I Chronicles=1 Chronicles;II Chronicles=2 Chronicles;Ezra;Nehemiah;I Esdras=1 Esdras (3 Esdras);Tobit;Judith;Esther;Job;Psalms;Proverbs;"
+            "Ecclesiastes;Song of Solomon;Wisdom;Sirach;Isaiah;Jeremiah;Lamentations;Baruch;Ezekiel;Daniel;Hosea;Joel;Amos;Obadiah;Jonah;Micah;Nahum;Habakkuk;Zephaniah;Haggai;"
+            "Zechariah;Malachi;I Maccabees=1 Maccabees;II Maccabees=2 Maccabees;Prayer of Manasses;Matthew;Mark;Luke;John;Acts;Romans;I Corinthians=1 Corinthians;"
+            "II Corinthians=2 Corinthians;Galatians;Ephesians;Philippians;Colossians;I Thessalonians=1 Thessalonians;II Thessalonians=2 Thessalonians;I Timothy=1 Timothy;"
+            "II Timothy=2 Timothy;Titus;Philemon;Laodiceans=Laodiceans (apocryphal);Hebrews;James;I Peter=1 Peter;II Peter=2 Peter;I John=1 John;II John=2 John;III John=3 John;Jude;"
+            "Revelation of John=Revelation").split(";")
+
+
+def wycliffe():
+    for n, names in enumerate(WYCLIFFE, 1):
+        part, _, name = names.partition("=")
+        yield Entry("John Wycliffe", f"wycliffe.bible-{n:02d}", f"The Bible: {name or part}",
+                    Text("https://raw.githubusercontent.com/scrollmapper/bible_databases/master/formats/json/Wycliffe.json", part=part, edition="the later version, about 1395, in Middle English"),
+                    info="Translated from the Latin by Wycliffe and his followers.")
+
+
 def entries():
-    for each in (anselm, bernard, hugh, bonaventure, eckhart, tauler, julian, catherine, teresa, john_of_the_cross, hus):
+    for each in (anselm, bernard, hugh, bonaventure, eckhart, tauler, julian, catherine, teresa, john_of_the_cross, wycliffe, hus):
         yield from each()

@@ -1,5 +1,5 @@
 """
-Puritans and pietists: John Bunyan, Richard Baxter, Thomas Watson, Matthew Henry, John Owen.
+Puritans and pietists: John Bunyan, Richard Baxter, Thomas Watson, Matthew Henry, John Owen, Johann Arndt, Blaise Pascal.
 """
 from catalogue import Entry, ccel_text, webpage
 
@@ -146,6 +146,16 @@ def owen():
                                                        unlabel=rf"(?i) · (?:{repeated[0] if repeated else title[:9]}).*"))
 
 
+def arndt():
+    yield Entry("Johann Arndt", "arndt.true-christianity", "True Christianity", webpage(34736, "translated by A. W. Boehm, revised by Charles F. Schaeffer, 1868, Project Gutenberg 34736", pick=range(3, 191)))
+
+
+def pascal():
+    A = "Blaise Pascal"
+    yield Entry(A, "pascal.pensees", "Thoughts (Pensées)", ccel_text("pascal", "pensees", "translated by W. F. Trotter, CCEL"))
+    yield Entry(A, "pascal.provincial-letters", "The Provincial Letters", webpage(73959, "translated by Thomas M'Crie, Project Gutenberg 73959", start="Letter I$"))
+
+
 def entries():
-    for each in (bunyan, baxter, watson, henry, owen):
+    for each in (bunyan, baxter, watson, henry, owen, arndt, pascal):
         yield from each()

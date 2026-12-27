@@ -203,6 +203,17 @@ class Mender:
         return re.sub(r"[^\W\d_]+", lambda m: self.word(m[0]) if len(m[0]) > 5 or s[m.end():m.end() + 1] != "." or m[0].lower() in CERTAIN.get(self.language, {}) else m[0].replace("ſ", "s"), s)
 
 
+def umlauts(text):
+    """German typed with ae, oe and ue, as it is written."""
+    def word(m):
+        w = made = m[0]
+        for a, b in (("ae", "ä"), ("oe", "ö"), ("ue", "ü"), ("Ae", "Ä"), ("Oe", "Ö"), ("Ue", "Ü")):
+            for _ in range(made.count(a)):
+                made = re.sub(rf"(?<![qQ{'aeäAE' if b in 'üÜ' else ''}]){a}", b, made)
+        return made if zipf_frequency(made, "de") >= zipf_frequency(w, "de") else w
+    return re.sub(r"\b\w*[aouAOU]e\w*", word, text)
+
+
 # The large first letter of a chapter is often lost or misread: what the rest of the word most likely belonged to.
 INITIALS = {"HE": "THE", "HEN": "WHEN", "HIS": "THIS", "HERE": "THERE", "HAT": "WHAT", "HO": "WHO", "HY": "WHY", "N": "IN", "T": "IT", "F": "IF", "S": "AS", "E": "WE", "ND": "AND", "O": "SO",
             "ET": "LET", "OW": "HOW", "VERY": "EVERY", "HILE": "WHILE", "HESE": "THESE", "HOSE": "THOSE", "OD": "GOD", "UT": "BUT", "UR": "OUR"}

@@ -55,6 +55,7 @@ class Text:
     foot: bool | str = False # for a scan: footnotes "1) ..." below the page, called by "word1)" in it; "*" where some are "*) ..."
     body: str = ""           # for a scan: how the author's own words begin in every chapter; an editor's summary before them is left out
     skip: str = r"$^"        # for CCEL and web pages: divisions left out, by title
+    umlauts: bool = False    # German typed with ae, oe, ue
     omit: str = ""              # for web pages: chapters left out, by their whole label
     until: str = ""          # for web pages: the paragraph the advertisements after the book begin with
     depth: int = 6           # for Project Gutenberg's web pages: how deep the headings go that open a chapter
@@ -243,15 +244,24 @@ def read(text, src):
     elif path.name.endswith("pg274.txt"):
         import theses
         found = [Chapter(*c) for c in theses.theses(path)]
+    elif path.name.endswith("_en_tyndale.xml"):          # a Bible of github.com/gratis-bible/bible
+        verses = {}
+        for chapter, verse in re.findall(rf"<verse osisID='{text.part}\.(\d+)\.\d+'[^>]*>(.*?)</verse>", path.read_text("utf-8"), re.S):
+            if verse := html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", verse))).strip():
+                verses.setdefault(chapter, []).append(verse)
+        found = [Chapter(f"Chapter {n}", ps) for n, ps in verses.items()]
     elif path.suffix == ".xml":
         found = ccel(path, text)
     elif path.suffix == ".json":                         # a Bible of github.com/scrollmapper/bible_databases: a verse is a paragraph
         chosen = next(b for b in json.loads(path.read_text("utf-8"))["books"] if b["name"] == text.part)
-        found = [Chapter(f"Kapitel {c['chapter']}", [v["text"] for v in c["verses"]]) for c in chosen["chapters"]]
+        word = "Kapitel" if text.language == "de" else "Chapter"
+        found = [Chapter(f"{word} {c['chapter']}", [v["text"].strip() for v in c["verses"] if v["text"].strip()]) for c in chosen["chapters"]]
     elif text.item.startswith(latinlibrary.URL):
         found = [Chapter(*c, []) for c in latinlibrary.chapters(path, text.heads, text.start)]
     elif text.cuts:
         found = cut(web.chapters(path, heads=r"$^"), text.cuts)
+        for c in found:
+            c.paragraphs = [re.sub(r"^\d+\] ", "", p) for p in c.paragraphs]
     elif path.suffix == ".html":
         found = [with_feet(Chapter(*c), text.drop) for c in web.chapters(path, text.depth, text.heads, text.skip, text.start)]
         if text.end:
@@ -261,6 +271,9 @@ def read(text, src):
         found = [Chapter(label, mended(ps)) for label, ps in (c[:2] for c in texts.sections(blocks, text.heads, text.start, text.end))]
     for i, c in enumerate(found, 1):
         c.label = text.labels.get(i, re.sub(text.unlabel, "", c.label))
+    if text.umlauts:
+        from repair import umlauts
+        found = [Chapter(umlauts(c.label), [umlauts(p) for p in c.paragraphs], c.notes) for c in found]
     if text.pick:
         found = [joined([found[n - 1] for n in (i if isinstance(i, tuple) else (i,))]) if i else Chapter("", []) for i in text.pick]
     found = [c for c in found if not text.omit or not re.match(text.omit, c.label or "")]

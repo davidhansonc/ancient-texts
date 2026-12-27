@@ -44,7 +44,7 @@ class Reader(HTMLParser):
             self.off, self.skipping = 1, tag
             return
         name = a.get("id") or a.get("name") or ""
-        if re.search(r"(?i)foot-?note|^fn", name) and not re.search(r"(?i)anchor|ref|^fna|^fnr", name):
+        if re.search(r"(?i)foot-?note|^fn", name) and not re.search(r"(?i)anchor|ref|^fna|^fnr", name) or re.fullmatch(r"f\d+", name) and "footnote" in kind:
             if self.text and self.foot is None and "".join(self.text).strip():
                 self.close_block()
             self.foot = name
@@ -85,7 +85,7 @@ class Reader(HTMLParser):
     def handle_data(self, data):
         if self.off:
             return
-        if self.link and re.fullmatch(r"\W*(?:\d{1,3}|[A-Z]{1,2}|[*†‡§]+)\W*", data) and re.search(r"(?i)note|^fn", self.link):
+        if self.link and re.fullmatch(r"\W*(?:\d{1,3}|[A-Z]{1,2}|[*†‡§]+)\W*", data) and re.search(r"(?i)note|^fn|^f\d+$", self.link):
             if self.foot is None:
                 self.text.append(f"\x01{self.link}\x02{data.strip(' []()')}\x03")
             return

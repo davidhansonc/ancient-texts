@@ -1,5 +1,6 @@
 """
-Preachers and thinkers of the 1800s: J. C. Ryle, Alexander Maclaren, Charles G. Finney, D. L. Moody, R. A. Torrey, E. M. Bounds.
+Preachers and thinkers of the 1800s: J. C. Ryle, Alexander Maclaren, Charles G. Finney, D. L. Moody, R. A. Torrey, E. M. Bounds, Søren Kierkegaard,
+Abraham Kuyper.
 
 Left out: Bounds' "The Weapon of Prayer" (first printed 1931).
 """
@@ -100,6 +101,23 @@ def bounds():
     yield Entry(A, "bounds.necessity-of-prayer", "The Necessity of Prayer", ccel_text("bounds", "necessity", "1929, CCEL"))
 
 
+def kierkegaard():
+    A = "Søren Kierkegaard"
+    hollander = lambda first, last, **more: web(60333, "translated by L. M. Hollander, 1923", pick=range(first, last + 1), unlabel=r"^.*HOLLANDER · ", **more)
+    yield Entry(A, "kierkegaard.diapsalmata", "Diapsalmata", hollander(3, 3), info="A selection from Either/Or, 1843.")
+    yield Entry(A, "kierkegaard.banquet", "The Banquet (In Vino Veritas)", hollander(4, 9), info="From Stages on Life's Way, 1845.")
+    yield Entry(A, "kierkegaard.fear-and-trembling", "Fear and Trembling", hollander(11, 17), info="The first half of the book of 1843.")
+    yield Entry(A, "kierkegaard.preparation", "Preparation for a Christian Life", hollander(19, 34), info="From Practice in Christianity, 1850.")
+    yield Entry(A, "kierkegaard.present-moment", "The Present Moment", hollander(35, 47), info="From the papers he published in 1855.")
+
+
+def kuyper():
+    A = "Abraham Kuyper"
+    yield Entry(A, "kuyper.holy-spirit", "The Work of the Holy Spirit", ccel_text("kuyper", "holy_spirit", "translated by Henri De Vries, 1900, CCEL", skip="Explanatory notes|Introductory Note"))
+    yield Entry(A, "kuyper.near-unto-god", "To Be Near unto God", ccel_text("kuyper", "near", "translated by John Hendrik de Vries, 1918, CCEL"))
+    yield Entry(A, "kuyper.gomer", "Gomer voor den Sabbath", web(37014, "1889", language="nl", pick=range(2, 62), unlabel=r"^.* · "))
+
+
 def entries():
-    for each in (ryle, maclaren, finney, moody, torrey, bounds):
+    for each in (ryle, maclaren, finney, moody, torrey, bounds, kierkegaard, kuyper):
         yield from each()

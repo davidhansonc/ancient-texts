@@ -56,9 +56,12 @@ PACKS = {
             ("christian.calvin.institutes", None, "knowledge of ourselves"),
             ("christian.calvin.commentary-38", None, "Romans"),
             ("christian.calvin.sermons-job", "craignant Dieu", None),
+            ("christian.melanchthon.confessio-augustana", "Ecclesiae magno consensu", "Churches"),
+            ("christian.melanchthon.augsburger-konfession", "Erbsünde", None),
+            ("christian.tyndale.bible-10", None, "worde"),
         ],
         "searches": [("orig_fts", "burg", "christian.luther.hymns-de"), ("orig_fts", "iob", "christian.calvin.sermons-job")],
-        "authors": {"Martin Luther": 17, "John Calvin": 50},
+        "authors": {"Martin Luther": 83, "John Calvin": 50, "Philip Melanchthon": 6, "Jacobus Arminius": 3, "William Tyndale": 34},
         "notes": 10000,
     },
     "evangelists": {
@@ -71,7 +74,7 @@ PACKS = {
             ("christian.bounds.power-through-prayer", None, "God is looking for better men"),
         ],
         "searches": [("passage_fts", '"constituted means"', "christian.finney.revivals")],
-        "authors": {"J. C. Ryle": 6, "Alexander Maclaren": 20, "Charles G. Finney": 5, "D. L. Moody": 16, "R. A. Torrey": 7, "E. M. Bounds": 6},
+        "authors": {"J. C. Ryle": 6, "Alexander Maclaren": 20, "Charles G. Finney": 5, "D. L. Moody": 16, "R. A. Torrey": 7, "E. M. Bounds": 6, "Søren Kierkegaard": 5, "Abraham Kuyper": 3},
         "notes": 40,
     },
     "medieval": {
@@ -83,9 +86,10 @@ PACKS = {
             ("christian.julian.revelations", None, "all manner of thing shall be well"),
             ("christian.catherine.dialogo", "misericordia", None),
             ("christian.teresa.interior-castle", None, "mansion"),
+            ("christian.wycliffe.bible-51", None, "word"),
         ],
         "searches": [("orig_fts", "misericordia", "christian.catherine.dialogo")],
-        "authors": {"Anselm of Canterbury": 6, "Bernard of Clairvaux": 3, "Hugh of St. Victor": 7, "Teresa of Ávila": 2, "Catherine of Siena": 3},
+        "authors": {"Anselm of Canterbury": 6, "Bernard of Clairvaux": 3, "Hugh of St. Victor": 7, "Teresa of Ávila": 2, "Catherine of Siena": 3, "John Wycliffe": 74},
         "notes": 2000,
     },
     "puritans": {
@@ -98,7 +102,7 @@ PACKS = {
             ("christian.owen.mortification", None, "be killing sin"),
         ],
         "searches": [("passage_fts", '"wilderness of this world"', "christian.bunyan.pilgrims-progress")],
-        "authors": {"John Bunyan": 44, "Richard Baxter": 8, "Thomas Watson": 6, "Matthew Henry": 67, "John Owen": 30},
+        "authors": {"John Bunyan": 44, "Richard Baxter": 8, "Thomas Watson": 6, "Matthew Henry": 67, "John Owen": 30, "Johann Arndt": 1, "Blaise Pascal": 2},
         "notes": 2000,
     },
 }

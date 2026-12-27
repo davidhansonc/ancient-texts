@@ -1,7 +1,7 @@
 """
-The reformers: Martin Luther and John Calvin.
+The reformers: Martin Luther, John Calvin, Philip Melanchthon, Jacobus Arminius, William Tyndale.
 """
-from catalogue import Entry, Text, ccel_text, gutenberg, scanned, webpage
+from catalogue import Entry, Text, ccel_text, gutenberg, latin_library, scanned, webpage
 
 CALCOM = """Genesis 1-23|Genesis 24-50|Harmony of Exodus, Leviticus, Numbers and Deuteronomy 1|Harmony of the Law 2|Harmony of the Law 3|Harmony of the Law 4
 Joshua|Psalms 1-35|Psalms 36-66|Psalms 67-92|Psalms 93-119|Psalms 119-150|Isaiah 1-16|Isaiah 17-32|Isaiah 33-48|Isaiah 49-66
@@ -95,6 +95,53 @@ def calvin():
         yield Entry(A, f"calvin.commentary-{n:02d}", f"Commentary on {name}", ccel_text("calvin", f"calcom{n:02d}", "Calvin Translation Society, 1844-1856, CCEL"))
 
 
+def melanchthon():
+    A = "Philip Melanchthon"
+    numbers = "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX XXI".split()
+    abuses = ["XXII. De utraque specie", "XXIII. De coniugio sacerdotum", "XXIV. De missa", "XXV. De confessione", "XXVI. De discrimine ciborum", "XXVII. De votis monachorum", "XXVIII. De potestate ecclesiastica"]
+    latin = ["De Deo", "De peccato originis", "De Filio Dei", "De iustificatione", "De ministerio ecclesiastico", "De nova obedientia", "De ecclesia", "Quid sit ecclesia", "De baptismo", "De coena Domini",
+             "De confessione", "De poenitentia", "De usu sacramentorum", "De ordine ecclesiastico", "De ritibus ecclesiasticis", "De rebus civilibus", "De Christi reditu ad iudicium", "De libero arbitrio",
+             "De causa peccati", "De bonis operibus", "De cultu sanctorum"]
+    german = ["Von Gott", "Von der Erbsünde", "Von dem Sohne Gottes", "Von der Rechtfertigung", "Vom Predigtamt", "Vom neuen Gehorsam", "Von der Kirche", "Was die Kirche sei", "Von der Taufe",
+              "Vom heiligen Abendmahl", "Von der Beichte", "Von der Buße", "Vom Gebrauch der Sakramente", "Vom Kirchenregiment", "Von Kirchenordnungen", "Von Polizei und weltlichem Regiment",
+              "Von der Wiederkunft Christi zum Gericht", "Vom freien Willen", "Von der Ursache der Sünde", "Vom Glauben und guten Werken", "Vom Dienst der Heiligen", "Von beider Gestalt des Sakraments",
+              "Vom Ehestand der Priester", "Von der Messe", "Von der Beichte", "Vom Unterschied der Speisen", "Von Klostergelübden", "Von der Bischöfe Gewalt"]
+    augsburg = lambda language, *cuts, **more: webpage(607, "Concordia Triglotta, 1921, Project Gutenberg 607", language=language, cuts=cuts, **more)
+    english = webpage(275, "translated by F. Bente and W. H. T. Dau, 1921, Project Gutenberg 275", pick=(2, *range(3, 23), (23, 24), *range(25, 33)))
+    yield Entry(A, "melanchthon.confessio-augustana", "Confessio Augustana",
+                augsburg("lat", ("Latin Text", "Praefatio"), *((rf"Art\.? {n}\. ", f"{n}. {name}") for n, name in zip(numbers, latin)),
+                         *((rf"(?i)(?:[IV]+\. )?{name.split('. ')[1][:12]}.*\[Article", name) for name in abuses), ("Epilogus", "Epilogus"), ("German Text", None)),
+                english, info="The confession presented to the emperor Charles V at Augsburg in 1530, written by Melanchthon.")
+    yield Entry(A, "melanchthon.augsburger-konfession", "Die Augsburgische Konfession",
+                augsburg("de", ("Vorrede", "Vorrede"), *((rf"Der {n}\. Artikel", f"{n}. {name}") for n, name in zip([*numbers, "XXII", "XXIII", "XXIV", "XXV", "XXVI", "XXVII", "XXVIII"], german)),
+                         ("Schluss", "Schluß"), umlauts=True), english)
+    yield Entry(A, "melanchthon.apology", "Apology of the Augsburg Confession", ccel_text("melanchthon", "apology", "translated by F. Bente and W. H. T. Dau, 1921, CCEL"))
+    library = lambda name, heads, **more: latin_library(f"melanchthon/{name}", heads, **more)
+    yield Entry(A, "melanchthon.vita-lutheri", "Historia de vita et actis Lutheri", library("hist", "HISTORIA DE VITA"))
+    yield Entry(A, "melanchthon.laus-vitae-scholasticae", "De laude vitae scholasticae oratio", library("laude", "MELANCHTHON"))
+    yield Entry(A, "melanchthon.obitus-lutheri", "De obitu Martini Lutheri", library("obitu", "MELANCHTHON"))
+
+
+def arminius():
+    A = "Jacobus Arminius"
+    for n, title, unlabel in ((1, "Orations, Declaration of Sentiments, Apology, Public Disputations", r"^Vol\.? \S+(?: Section \d+)? · "), (2, "Private Disputations, Romans 7, Letter to Hippolytus, Articles", r"$^"),
+                              (3, "Conference with Junius, Examination of Perkins, Romans 9", r"$^")):
+        yield Entry(A, f"arminius.works-{n}", f"Works {n}: {title}", ccel_text("arminius", f"works{n}", f"translated by {'W. R. Bagnall' if n == 3 else 'James Nichols'}, CCEL", unlabel=unlabel))
+
+
+TYNDALE = ("Gen=Genesis;Exod=Exodus;Lev=Leviticus;Num=Numbers;Deut=Deuteronomy;Jonah=Jonah;Matt=Matthew;Mark=Mark;Luke=Luke;John=John;Acts=Acts;Rom=Romans;1Cor=1 Corinthians;2Cor=2 Corinthians;Gal=Galatians;"
+           "Eph=Ephesians;Phil=Philippians;Col=Colossians;1Thess=1 Thessalonians;2Thess=2 Thessalonians;1Tim=1 Timothy;2Tim=2 Timothy;Titus=Titus;Phlm=Philemon;Heb=Hebrews;Jas=James;1Pet=1 Peter;2Pet=2 Peter;"
+           "1John=1 John;2John=2 John;3John=3 John;Jude=Jude;Rev=Revelation").split(";")
+
+
+def tyndale():
+    for n, names in enumerate(TYNDALE, 1):
+        part, name = names.split("=")
+        yield Entry("William Tyndale", f"tyndale.bible-{n:02d}", f"The Bible: {name}",
+                    Text("https://raw.githubusercontent.com/gratis-bible/bible/master/en/tyndale.xml", part=part, edition="Tyndale's own spelling, 1525-1534 (github.com/gratis-bible/bible)"))
+    yield Entry("William Tyndale", "tyndale.jonas", "The Prophete Jonas, with an Introduction", webpage(24890, "1531, Project Gutenberg 24890"))
+
+
 def entries():
-    for each in (luther, calvin):
+    for each in (luther, calvin, melanchthon, arminius, tyndale):
         yield from each()
