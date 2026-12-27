@@ -31,6 +31,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -122,12 +124,13 @@ import app.anereader.data.SavedTranslation
 import app.anereader.data.Scripts
 import app.anereader.data.Scroll
 import app.anereader.data.scrollChapter
+import app.anereader.data.Rendering
 import app.anereader.data.Target
 import app.anereader.data.TranslateRequest
 import app.anereader.data.TranslationJob
 import app.anereader.data.Version
 import app.anereader.data.align
-import app.anereader.data.jobKey
+import app.anereader.data.jobPrefix
 import app.anereader.data.versionTag
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -279,7 +282,8 @@ private class Section(
     /** Verse refs after which a paragraph ends (Hebrew Bible marks), or null: no data for this work. */
     val paraEnds: Set<String>?,
 ) {
-    val mineByRef: Map<String, Map<Target, SavedTranslation>> = mine.groupBy { it.ref }.mapValues { (_, l) -> l.associateBy { it.target } }
+    val mineByRef: Map<String, Map<Rendering, SavedTranslation>> =
+        mine.sortedBy { it.rendering }.groupBy { it.ref }.mapValues { (_, l) -> l.associateBy { it.rendering } }
 }
 
 /** A list item: a chapter heading ([unit] null) or a passage / paragraph of [section]. */
@@ -300,8 +304,8 @@ private fun ChapterHeading(label: String, first: Boolean) {
     )
 }
 
-/** A chapter translation waiting for confirmation. */
-private data class ChapterAsk(val target: Target, val missing: Int, val total: Int)
+/** A chapter translation waiting for confirmation: [part] is the one of this kind to complete, [another] a new one. */
+private data class ChapterAsk(val part: Rendering, val missing: Int, val total: Int, val another: Rendering)
 
 @Composable
 fun ReaderScreen(
@@ -449,7 +453,7 @@ private fun ReaderPage(
 }
 
 /** Chapter-wide actions live in the overflow menu; they talk to the body through [chapterRequests]. */
-private val chapterRequests = mutableStateOf<Pair<String, String>?>(null)   // action -> target code
+private val chapterRequests = mutableStateOf<Pair<String, String>?>(null)   // action -> rendering code
 
 @Composable
 private fun ReaderMenu(
@@ -478,7 +482,7 @@ private fun ReaderMenu(
     scrollMarks: Boolean?,
     onScrollMarks: (Boolean) -> Unit,
 ) {
-    var pick by remember { mutableStateOf<String?>(null) }   // "translate" | "delete": which language?
+    var pick by remember { mutableStateOf(false) }   // translate: which kind?
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         @Composable
         fun Header(t: String) = Text(t, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
@@ -528,25 +532,29 @@ private fun ReaderMenu(
             HorizontalDivider()
             Header("My translation")
             val what = if (ctx.work.bookCount > 1) "chapter" else "text"
-            DropdownMenuItem(text = { Text("Translate this $what…") }, onClick = { onDismiss(); pick = "translate" },
+            DropdownMenuItem(text = { Text("Translate this $what…") }, onClick = { onDismiss(); pick = true },
                 leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) })
-            DropdownMenuItem(text = { Text("Delete my translation here…") }, onClick = { onDismiss(); pick = "delete" },
+            DropdownMenuItem(text = { Text("Show my translations…") }, onClick = { onDismiss(); chapterRequests.value = "show" to "" },
+                leadingIcon = { Icon(Icons.Filled.List, contentDescription = null) })
+            DropdownMenuItem(text = { Text("Delete a saved translation…") }, onClick = { onDismiss(); chapterRequests.value = "delete" to "" },
                 leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) })
         }
     }
-    pick?.let { action ->
+    if (pick) {
         AlertDialog(
-            onDismissRequest = { pick = null },
-            title = { Text(if (action == "translate") "Translate into" else "Delete my translation in") },
+            onDismissRequest = { pick = false },
+            title = { Text("Translate into") },
             text = {
                 Column {
-                    Target.entries.forEach { t ->
-                        TextButton(onClick = { pick = null; chapterRequests.value = action to t.code }) { Text(t.label) }
+                    Rendering.KINDS.forEach { k ->
+                        TextButton(onClick = { pick = false; chapterRequests.value = "translate" to k.code }) { Text(k.label) }
                     }
+                    Text("Literal goes word for word; readable goes thought for thought. Each is saved by itself.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { pick = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { pick = false }) { Text("Cancel") } },
         )
     }
 }
@@ -592,6 +600,10 @@ private fun ReaderBody(
     val parallel = layers.parallel.mapNotNull { k -> versions.firstOrNull { it.key == k } }.filter { it != primary }.take(1)
     val showMine = layers.showMine && parallel.isEmpty()
     val shown = listOfNotNull(primary) + parallel
+    // Which of your saved translations stay out of the text (chosen in the ⋮ menu).
+    var hidden by remember { mutableStateOf(prefs.hiddenRenderings) }
+    fun hide(codes: Set<String>) { hidden = codes; prefs.hiddenRenderings = codes }
+    fun setLayers(l: ReadingPrefs.Layers) { layers = l; prefs.saveLayers(layerScope, l) }
 
     // The version AI translations are made from, whatever is on screen: the original-language text
     // (for cuneiform, the transliteration the signs were made from, never the generated signs),
@@ -790,9 +802,9 @@ private fun ReaderBody(
     val mainScript = remember(first, primary) {
         Scripts.scriptOf(first.byVersion[primary.id].orEmpty().take(5).joinToString(" ") { it.text })
     }
-    val secondScript = remember(first, parallel) {
+    val secondScript = remember(first, parallel, hidden) {
         parallel.firstOrNull()?.let { v -> Scripts.scriptOf(first.byVersion[v.id].orEmpty().take(5).joinToString(" ") { it.text }) }
-            ?: Scripts.scriptOf(first.mine.take(5).joinToString(" ") { it.text })
+            ?: Scripts.scriptOf(first.mine.filter { it.rendering.code !in hidden }.take(5).joinToString(" ") { it.text })
     }
     LaunchedEffect(mainScript, secondScript) { onScripts(mainScript, secondScript) }
 
@@ -801,6 +813,23 @@ private fun ReaderBody(
         val num = r.ref.substringAfterLast('.').substringAfterLast(':')
         val first = !breaks && sec.ctx.work.bookCount > 1 && sec.rows.firstOrNull() === r && ':' !in r.ref && '.' !in r.ref
         return if (first) "${sec.ctx.book.ref ?: sec.ctx.book.label}:$num" else if (paragraphs) num else r.ref
+    }
+
+    // Your saved translations of the chapters loaded, and which of them are in the text.
+    val saved = remember(secs) { secs.flatMap { it.mine }.map { it.rendering }.distinct().sorted() }
+    fun isShown(r: Rendering) = showMine && r.code !in hidden
+    fun show(r: Rendering, on: Boolean) {
+        val others = saved.filter { it != r }
+        if (on) {
+            // Coming from another second text, only the one asked for; else beside those already there.
+            hide(if (showMine) hidden - r.code else hidden + others.map { it.code } - r.code)
+            if (!showMine) setLayers(layers.copy(parallel = emptyList(), showMine = true))
+        } else {
+            hide(hidden + r.code)
+            // The last one off: the second text is the usual one again.
+            if (others.none { it.code !in hidden }) setLayers(defaultLayers(versions).let { d ->
+                layers.copy(parallel = d.parallel - layers.primary, showMine = false) })
+        }
     }
 
     val rows = cur.rows
@@ -838,16 +867,23 @@ private fun ReaderBody(
         }
     }
     var ask by remember { mutableStateOf<ChapterAsk?>(null) }
-    var deleteAsk by remember { mutableStateOf<Target?>(null) }
+    var showPick by remember { mutableStateOf(false) }
+    var deletePick by remember { mutableStateOf(false) }
+    var deleteAsk by remember { mutableStateOf<Rendering?>(null) }
 
     fun aids(s: Section): List<Pair<String, Map<String, String>>> =
         shown.filter { it != sourceVersion && (it.isEnglish || it.kind == "ancient") }
             .mapNotNull { v -> s.byVersion[v.id]?.let { ps -> v.label to ps.associate { it.ref to it.text } } }
 
-    fun job(s: Section, target: Target, passages: List<Pair<String, String>>) = TranslationJob(
+    fun job(s: Section, rendering: Rendering, passages: List<Pair<String, String>>) = TranslationJob(
         workKey = workKey, workTitle = s.ctx.work.title, bookRef = s.ctx.book.ref, bookLabel = s.ctx.book.label,
-        source = sourceVersion, passages = passages, aids = aids(s), target = target,
+        source = sourceVersion, passages = passages, aids = aids(s), rendering = rendering,
     )
+
+    fun translateChapter(rendering: Rendering, passages: List<Passage>) {
+        hide(hidden - rendering.code)     // what you have just asked for is shown
+        vm.translator.start(job(cur, rendering, passages.map { it.ref to it.text }))
+    }
 
     // Requests from the overflow menu: about the chapter on screen.
     val request by chapterRequests
@@ -868,13 +904,18 @@ private fun ReaderBody(
             openBibleApp(library, action, sec.ctx.work.key, sec.ctx.book.ref, r.ref)
             return@LaunchedEffect
         }
-        val target = Target.of(code) ?: return@LaunchedEffect
         when (action) {
             "translate" -> {
                 val src = chapterSource.orEmpty()
-                ask = ChapterAsk(target, src.count { mineByRef[it.ref]?.get(target) == null }, src.size)
+                val kind = Rendering.of(code) ?: return@LaunchedEffect
+                val here = cur.mine.map { it.rendering } + vm.translator.running(workKey, bookRef)
+                // Complete the fullest translation of this kind, not a second one of a single passage.
+                val part = here.filter { it.kind == kind }.groupingBy { it }.eachCount().entries
+                    .maxWithOrNull(compareBy({ it.value }, { -it.key.n }))?.key ?: kind
+                ask = ChapterAsk(part, src.count { mineByRef[it.ref]?.get(part) == null }, src.size, kind.free(here))
             }
-            "delete" -> deleteAsk = target
+            "show" -> showPick = true
+            "delete" -> deletePick = true
         }
     }
 
@@ -949,9 +990,9 @@ private fun ReaderBody(
     }
 
     Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
-        Target.entries.forEach { t ->
-            val key = jobKey(workKey, bookRef, t)
-            vm.translator.states[key]?.let { st ->
+        val jobs = jobPrefix(workKey, bookRef)
+        vm.translator.states.filterKeys { it.startsWith(jobs) }.forEach { (key, st) ->
+            Rendering.of(key.removePrefix(jobs))?.let { t ->
                 JobBar(
                     label = "${t.label}: ${st.done} of ${st.total} passages",
                     progress = if (st.total == 0) 0f else st.done.toFloat() / st.total,
@@ -959,6 +1000,7 @@ private fun ReaderBody(
                     error = st.error,
                     onStop = { vm.translator.cancel(key) },
                     onDismiss = { vm.translator.dismiss(key) },
+                    onShow = if (isShown(t) || t !in saved) null else ({ show(t, true) }),
                 )
             }
         }
@@ -984,9 +1026,9 @@ private fun ReaderBody(
                                 ChapterHeading(s.ctx.book.label, first = s === secs.first())
                                 return@items
                             }
-                            val mineFor: (AlignedRow) -> Map<Target, SavedTranslation> =
-                                { r -> if (showMine) item.sectionOf(r).mineByRef[r.ref].orEmpty() else emptyMap() }
-                            val noMine: (AlignedRow) -> Map<Target, SavedTranslation> = { emptyMap() }
+                            val mineFor: (AlignedRow) -> Map<Rendering, SavedTranslation> =
+                                { r -> if (showMine) item.sectionOf(r).mineByRef[r.ref].orEmpty().filterKeys { it.code !in hidden } else emptyMap() }
+                            val noMine: (AlignedRow) -> Map<Rendering, SavedTranslation> = { emptyMap() }
                             // Single view: everything in one list. Split: the main text above; the rest below.
                             val main = if (!split || upper) primary else null
                             val others = if (!split) parallel else if (upper) emptyList() else parallel
@@ -1094,7 +1136,11 @@ private fun ReaderBody(
         LayersSheet(
             versions = versions,
             layers = layers,
-            onChange = { layers = it; prefs.saveLayers(layerScope, it) },
+            onChange = {
+                // Turned on here with every one of them off: show them all rather than nothing.
+                if (it.showMine && !layers.showMine && saved.all { r -> r.code in hidden }) hide(hidden - saved.map { r -> r.code }.toSet())
+                setLayers(it)
+            },
             onDismiss = { setShowLayers(false) },
         )
     }
@@ -1124,26 +1170,32 @@ private fun ReaderBody(
             source = sourceVersion,
             sourceText = t.row.cells[sourceVersion.id]?.text ?: chapterSource?.firstOrNull { it.ref == t.row.ref }?.text,
             hasKey = vm.ai.hasKey,
-            onTranslate = { target, text ->
-                val j = job(s, target, listOf(t.row.ref to text))
+            onTranslate = { kind, text ->
+                val j = job(s, kind, listOf(t.row.ref to text))
                 AiClient(vm.ai.apiKey, vm.ai.model).translate(
                     TranslateRequest("${j.workTitle}, ${j.bookLabel}", j.source.languageName, j.source.label,
-                        j.passages, j.aids, target, vm.ai.divineName),
+                        j.passages, j.aids, kind.target, kind.style, vm.ai.divineName),
                 ).values.firstOrNull()?.also { out ->
-                    store.save(listOf(SavedTranslation(workKey, bookRef, t.row.ref, target, out, sourceVersion.key,
+                    // Beside what is saved, never over it; nor under a chapter translation that is still running.
+                    val taken = store.forBook(workKey, bookRef).filter { it.ref == t.row.ref }.map { it.rendering } +
+                        vm.translator.running(workKey, bookRef)
+                    val rendering = kind.free(taken)
+                    withContext(Dispatchers.Main) { hide(hidden - rendering.code) }
+                    store.save(listOf(SavedTranslation(workKey, bookRef, t.row.ref, rendering, out, sourceVersion.key,
                         vm.ai.model, System.currentTimeMillis(), ctx.work.title, ctx.book.label)))
                 } ?: throw IllegalStateException("The model returned no translation.")
             },
-            onDelete = { target -> scope.launch { store.delete(workKey, bookRef, target, t.row.ref) } },
-            onSaveEdit = { target, text ->
-                val old = mineByRef[t.row.ref]?.get(target)
+            onDelete = { r -> scope.launch { store.delete(workKey, bookRef, r, t.row.ref) } },
+            onSaveEdit = { rendering, text ->
+                val old = mineByRef[t.row.ref]?.get(rendering)
                 val by = when {
                     old == null -> "written by you"
                     old.model == "written by you" || old.model.endsWith("edited by you") -> old.model
                     else -> "${old.model}, edited by you"
                 }
+                if (old == null) hide(hidden - rendering.code)
                 scope.launch {
-                    store.save(listOf(SavedTranslation(workKey, bookRef, t.row.ref, target, text, old?.sourceVersion ?: sourceVersion.key,
+                    store.save(listOf(SavedTranslation(workKey, bookRef, t.row.ref, rendering, text, old?.sourceVersion ?: sourceVersion.key,
                         by, System.currentTimeMillis(), ctx.work.title, ctx.book.label)))
                 }
             },
@@ -1170,12 +1222,12 @@ private fun ReaderBody(
         val chars = src.sumOf { it.text.length }
         AlertDialog(
             onDismissRequest = { ask = null },
-            title = { Text("Translate into ${a.target.label}?") },
+            title = { Text("Translate into ${a.part.kind.label}?") },
             text = {
                 Text(
                     if (!vm.ai.hasKey) "Add your Anthropic API key in Settings first."
                     else "From ${sourceVersion.label}: ${a.total} passages (about ${formatCount(chars)} characters). " +
-                        (if (a.missing < a.total) "${a.total - a.missing} already have a saved translation. " else "") +
+                        (if (a.missing < a.total) "${a.total - a.missing} already have a saved translation of this kind, which is kept. " else "") +
                         "Uses ${vm.ai.model}, billed to your API key. You can leave the reader while it works.",
                 )
             },
@@ -1185,34 +1237,76 @@ private fun ReaderBody(
                 } else if (a.missing > 0) {
                     TextButton(onClick = {
                         ask = null
-                        vm.translator.start(job(cur, a.target,
-                            src.filter { mineByRef[it.ref]?.get(a.target) == null }.map { it.ref to it.text }))
+                        translateChapter(a.part, src.filter { mineByRef[it.ref]?.get(a.part) == null })
                     }) { Text(if (a.missing < a.total) "Translate ${a.missing} missing" else "Translate") }
                 } else {
                     TextButton(onClick = {
                         ask = null
-                        vm.translator.start(job(cur, a.target, src.map { it.ref to it.text }))
-                    }) { Text("Translate again") }
+                        translateChapter(a.another, src)
+                    }) { Text("Make another") }
                 }
             },
             dismissButton = {
                 if (vm.ai.hasKey && a.missing in 1 until a.total) {
                     TextButton(onClick = {
                         ask = null
-                        vm.translator.start(job(cur, a.target, src.map { it.ref to it.text }))
-                    }) { Text("Redo all") }
+                        translateChapter(a.another, src)
+                    }) { Text("Make another") }
                 }
                 TextButton(onClick = { ask = null }) { Text("Cancel") }
             },
         )
     }
 
+    if (showPick) {
+        AlertDialog(
+            onDismissRequest = { showPick = false },
+            title = { Text("Show my translations") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    if (saved.isEmpty()) Text("There is no saved translation here yet.")
+                    saved.forEach { r ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .toggleable(value = isShown(r), role = Role.Checkbox, onValueChange = { show(r, it) })
+                                .padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = isShown(r), onCheckedChange = null)
+                            Text(r.label, Modifier.padding(start = 12.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showPick = false }) { Text("Done") } },
+        )
+    }
+
+    if (deletePick) {
+        AlertDialog(
+            onDismissRequest = { deletePick = false },
+            title = { Text("Delete a saved translation") },
+            text = {
+                Column {
+                    val counts = cur.mine.groupingBy { it.rendering }.eachCount().toSortedMap()
+                    if (counts.isEmpty()) Text("There is no saved translation of ${cur.ctx.book.label}.")
+                    counts.forEach { (r, n) ->
+                        TextButton(onClick = { deletePick = false; deleteAsk = r }) { Text("${r.label} · $n passage${if (n == 1) "" else "s"}") }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { deletePick = false }) { Text("Cancel") } },
+        )
+    }
+
     deleteAsk?.let { t ->
-        val n = cur.mine.count { it.target == t }
+        val n = cur.mine.count { it.rendering == t }
         AlertDialog(
             onDismissRequest = { deleteAsk = null },
-            title = { Text("Delete your ${t.label} translation?") },
-            text = { Text(if (n == 0) "There is no saved ${t.label} translation here." else "$n saved passages will be deleted.") },
+            title = { Text("Delete your translation (${t.label})?") },
+            text = { Text("$n saved passage${if (n == 1) "" else "s"} will be deleted.") },
             confirmButton = {
                 TextButton(enabled = n > 0, onClick = {
                     deleteAsk = null
@@ -1267,7 +1361,7 @@ private fun RowBlock(
     row: AlignedRow,
     primary: Version?,
     parallel: List<Version>,
-    mine: Map<Target, SavedTranslation>,
+    mine: Map<Rendering, SavedTranslation>,
     fontSize: Float,
     secondSize: Float,
     bookmarked: Boolean,
@@ -1298,10 +1392,15 @@ private fun RowBlock(
         parallel.forEach { v ->
             row.cells[v.id]?.let { VersionText(it, v, size, tag = if (primary == null && parallel.size == 1) null else versionTag(v), row = row) }
         }
-        Target.entries.forEach { t ->
-            mine[t]?.let { m ->
+        val tagColor = MaterialTheme.colorScheme.secondary
+        mine.forEach { (t, m) ->
+            key(t) {
                 Text(
-                    markedPassage(withGreekFont(m.text), copyMark(row, null, t)),
+                    buildAnnotatedString {
+                        append(markedPassage(withGreekFont(m.text), copyMark(row, null, t)))
+                        if (mine.size > 1) withStyle(SpanStyle(fontSize = (secondSize * 0.72f).sp, color = tagColor,
+                            fontFamily = FontFamily.Default, fontStyle = FontStyle.Normal)) { append(tagText(t.short)) }
+                    },
                     fontFamily = TextFont,
                     fontSize = secondSize.sp,
                     lineHeight = (secondSize * 1.45f).sp,
@@ -1368,7 +1467,7 @@ private fun ParaBlock(
     unit: ReadUnit,
     primary: Version?,
     parallel: List<Version>,
-    mine: (AlignedRow) -> Map<Target, SavedTranslation>,
+    mine: (AlignedRow) -> Map<Rendering, SavedTranslation>,
     fontSize: Float,
     secondSize: Float,
     isMarked: (AlignedRow) -> Boolean,
@@ -1379,9 +1478,8 @@ private fun ParaBlock(
     val numColor = MaterialTheme.colorScheme.primary
     val tagColor = MaterialTheme.colorScheme.secondary
     @Composable
-    fun Flow(v: Version?, size: Float, tag: String?, italic: Boolean, mineTarget: Target? = null, textOf: (AlignedRow) -> String?) {
+    fun Flow(v: Version?, size: Float, tag: String?, italic: Boolean, own: Rendering? = null, textOf: (AlignedRow) -> String?) {
         val marks = LocalHebrewMarks.current
-        val target = mineTarget
         // The main text may be a Dead Sea Scroll's, and carries the marks of the scrolls that have a verse.
         val layer = LocalScrollLayer.current.takeIf { v != null && v == primary }
         fun idOf(r: AlignedRow): Long? = v?.let { r.cells[it.id]?.id }
@@ -1393,7 +1491,7 @@ private fun ParaBlock(
         val text = buildAnnotatedString {
             pushStringAnnotation(CopyMarks.BLOCK, "")
             fun passage(r: AlignedRow, t: AnnotatedString) {
-                val mark = copyMark(r, v, target, layer?.reads(idOf(r)) == true)
+                val mark = copyMark(r, v, own, layer?.reads(idOf(r)) == true)
                 if (mark == null) append(t) else { pushStringAnnotation(CopyMarks.PASSAGE, mark); append(t); pop() }
             }
             parts.forEachIndexed { k, (r, t) ->
@@ -1429,7 +1527,7 @@ private fun ParaBlock(
                 passage(r, t)
                 noteMark()
             }
-            if (tag != null) withStyle(SpanStyle(fontSize = (size * 0.72f).sp, color = tagColor, fontFamily = FontFamily.Default)) {
+            if (tag != null) withStyle(SpanStyle(fontSize = (size * 0.72f).sp, color = tagColor, fontFamily = FontFamily.Default, fontStyle = FontStyle.Normal)) {
                 append(tagText(tag))
             }
         }
@@ -1459,7 +1557,8 @@ private fun ParaBlock(
         parallel.forEach { v ->
             Flow(v, size, if (primary == null && parallel.size == 1) null else versionTag(v), false) { r -> r.cells[v.id]?.text }
         }
-        Target.entries.forEach { t -> Flow(null, secondSize, null, true, t) { r -> mine(r)[t]?.text } }
+        val own = unit.rows.flatMap { mine(it).keys }.distinct().sorted()
+        own.forEach { t -> key(t) { Flow(null, secondSize, if (own.size > 1) t.short else null, true, t) { r -> mine(r)[t]?.text } } }
     }
 }
 
@@ -1587,6 +1686,7 @@ private fun JobBar(
     error: String?,
     onStop: () -> Unit,
     onDismiss: () -> Unit,
+    onShow: (() -> Unit)?,
 ) {
     Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -1596,6 +1696,7 @@ private fun JobBar(
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.weight(1f),
                 )
+                if (onShow != null) TextButton(onClick = onShow) { Text("Show") }
                 if (running) TextButton(onClick = onStop) { Text("Stop") }
                 else TextButton(onClick = onDismiss) { Text("OK") }
             }
@@ -1683,8 +1784,8 @@ private fun VersionLabel(v: Version, modifier: Modifier = Modifier) {
     }
 }
 
-/** Tapping a passage's ref: translate just that passage, copy it, or delete your translation of it. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Tapping a passage's ref: translate just that passage, copy it, or edit or delete your translations of it. */
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun PassageSheet(
     row: AlignedRow,
@@ -1695,13 +1796,13 @@ private fun PassageSheet(
     bibleApps: Boolean,
     onOpenBibleApp: (String) -> Unit,
     versions: List<Version>,
-    mine: Map<Target, SavedTranslation>,
+    mine: Map<Rendering, SavedTranslation>,
     source: Version,
     sourceText: String?,
     hasKey: Boolean,
-    onTranslate: suspend (Target, String) -> String,
-    onDelete: (Target) -> Unit,
-    onSaveEdit: (Target, String) -> Unit,
+    onTranslate: suspend (Rendering, String) -> String,
+    onDelete: (Rendering) -> Unit,
+    onSaveEdit: (Rendering, String) -> Unit,
     clipboard: CitingClipboard,
     bookmarked: Boolean,
     onToggleBookmark: () -> Unit,
@@ -1709,10 +1810,25 @@ private fun PassageSheet(
     onDismiss: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    var busy by remember { mutableStateOf<Target?>(null) }
+    var busy by remember { mutableStateOf<Rendering?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    var editing by remember { mutableStateOf<Target?>(null) }
+    var editing by remember { mutableStateOf<Rendering?>(null) }
     var draft by remember { mutableStateOf("") }
+    @Composable
+    fun Editor(t: Rendering) {
+        OutlinedTextField(
+            value = draft,
+            onValueChange = { draft = it },
+            label = { Text("Your translation (${t.label})") },
+            textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = fontFor(draft)),
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 3,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(enabled = draft.isNotBlank(), onClick = { onSaveEdit(t, draft.trim()); editing = null }) { Text("Save") }
+            TextButton(onClick = { editing = null }) { Text("Cancel") }
+        }
+    }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier
@@ -1736,11 +1852,17 @@ private fun PassageSheet(
                             )
                         }
                     }
-                    Target.entries.forEach { t ->
-                        mine[t]?.takeIf { editing != t }?.let { m ->
-                            Text(markedPassage(AnnotatedString("Your ${t.label} translation (${m.model})"), null), style = MaterialTheme.typography.labelSmall,
+                    mine.forEach { (t, m) ->
+                        if (editing == t) DisableSelection { Editor(t) } else key(t) {
+                            Text(markedPassage(AnnotatedString("${t.label} (${m.model})"), null), style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.tertiary)
                             Text(markedPassage(withGreekFont(m.text), copyMark(row, null, t)), fontFamily = TextFont)
+                            if (editing == null) DisableSelection {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    TextButton(onClick = { draft = m.text; editing = t }) { Text("Edit") }
+                                    TextButton(onClick = { onDelete(t) }) { Text("Delete") }
+                                }
+                            }
                         }
                     }
                 }
@@ -1753,24 +1875,11 @@ private fun PassageSheet(
                 }
             }
             if (crossRefs.isNotEmpty()) CrossRefList(crossRefs, onOpenRef)
-            editing?.let { t ->
-                OutlinedTextField(
-                    value = draft,
-                    onValueChange = { draft = it },
-                    label = { Text("Your ${t.label} translation") },
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = fontFor(draft)),
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 3,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(enabled = draft.isNotBlank(), onClick = { onSaveEdit(t, draft.trim()); editing = null }) { Text("Save") }
-                    TextButton(onClick = { editing = null }) { Text("Cancel") }
-                }
-            }
+            editing?.takeIf { it !in mine }?.let { Editor(it) }
             if (editing == null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Target.entries.forEach { t ->
-                    TextButton(onClick = { draft = mine[t]?.text.orEmpty(); editing = t }) {
-                        Text(if (mine[t] != null) "Edit ${t.short}" else "Write ${t.short}")
+                    TextButton(onClick = { draft = ""; editing = Rendering(t).free(mine.keys) }) {
+                        Text("Write my own ${t.short}")
                     }
                 }
             }
@@ -1783,8 +1892,8 @@ private fun PassageSheet(
                 Button(onClick = onOpenSettings) { Text("Open Settings") }
             } else {
                 Text("Translate from ${source.label}", style = MaterialTheme.typography.bodySmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Target.entries.forEach { t ->
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Rendering.KINDS.forEach { t ->
                         OutlinedButton(
                             enabled = busy == null,
                             onClick = {
@@ -1802,7 +1911,7 @@ private fun PassageSheet(
                                     }
                                 }
                             },
-                        ) { Text(if (mine[t] == null) t.label else "${t.label} again") }
+                        ) { Text(if (mine.keys.none { it.kind == t }) t.label else "Another: ${t.label}") }
                     }
                     if (busy != null) CircularProgressIndicator(Modifier.size(24.dp))
                 }
@@ -1817,16 +1926,13 @@ private fun PassageSheet(
                 TextButton(onClick = {
                     // Each text on its own line, after its tag when there are several; the reference follows them.
                     val texts = versions.mapNotNull { v -> row.cells[v.id]?.let { Triple(versionTag(v), it.text, copyMark(row, v, null)) } } +
-                        mine.values.map { Triple(it.target.short, it.text, copyMark(row, null, it.target)) }
+                        mine.values.map { Triple(it.rendering.short, it.text, copyMark(row, null, it.rendering)) }
                     clipboard.setText(buildAnnotatedString {
                         texts.forEach { (tag, text, mark) ->
                             append(markedPassage(AnnotatedString(if (texts.size > 1) "$tag: $text" else text), mark))
                         }
                     })
                 }) { Text("Copy") }
-                Target.entries.forEach { t ->
-                    if (mine[t] != null) TextButton(onClick = { onDelete(t) }) { Text("Delete my ${t.short}") }
-                }
             }
             Text(
                 "AI translations can contain mistakes. Saved translations stay on this ${Platform.device}.",
@@ -1904,9 +2010,9 @@ private fun referenceFor(secs: List<Section>, marks: List<String>, scroll: Strin
                 val version = s.ctx.versions.firstOrNull { it.id == v.toLong() }
                 val name = when {
                     own == SCROLL_MARK -> scroll
-                    own.isNotEmpty() -> Target.of(own)?.let { s.mineByRef[r.ref]?.get(it) }?.let { m ->
-                        if (m.model == "written by you") "my ${m.target.label} translation"
-                        else "${m.target.label} translation by ${m.model.replace("edited by you", "edited")}"
+                    own.isNotEmpty() -> Rendering.of(own)?.let { s.mineByRef[r.ref]?.get(it) }?.let { m ->
+                        if (m.model == "written by you") "my ${m.rendering.phrase} translation"
+                        else "${m.rendering.phrase} translation by ${m.model.replace("edited by you", "edited")}"
                     }
                     else -> version?.let { Citation.versionName(ctx.work, it) }
                 }
@@ -1921,7 +2027,7 @@ private fun referenceFor(secs: List<Section>, marks: List<String>, scroll: Strin
  * Says which passage a text on screen is, for the reference added when it is copied: [v]'s, or your [mine]
  * translation, or with [scroll] the text of the Dead Sea Scroll being read in place of [v].
  */
-private fun copyMark(row: AlignedRow, v: Version?, mine: Target?, scroll: Boolean = false): String? {
+private fun copyMark(row: AlignedRow, v: Version?, mine: Rendering?, scroll: Boolean = false): String? {
     val p = (if (v != null) row.cells[v.id] else row.cells.values.firstOrNull()) ?: return null
     return "${p.versionId}/${p.id}/${mine?.code ?: if (scroll) SCROLL_MARK else ""}"
 }

@@ -10,12 +10,12 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** One saved AI translation of one passage. Keyed by work key + book ref + passage ref + target. */
+/** One saved AI translation of one passage. Keyed by work key + book ref + passage ref + rendering. */
 data class SavedTranslation(
     val workKey: String,
     val bookRef: String?,
     val ref: String,
-    val target: Target,
+    val rendering: Rendering,
     val text: String,
     val sourceVersion: String,
     val model: String,
@@ -24,20 +24,20 @@ data class SavedTranslation(
     val bookLabel: String,
 )
 
-/** Saved translations of one book in one target language, for the Saved translations screen. */
+/** Saved translations of one book in one rendering, for the Saved translations screen. */
 data class SavedBook(
     val workKey: String,
     val workTitle: String,
     val bookRef: String?,
     val bookLabel: String,
-    val target: Target,
+    val rendering: Rendering,
     val count: Int,
     val updatedAt: Long,
 )
 
 /**
  * Your AI translations, kept in their own database (translations.db) so they survive
- * library updates. [revision] changes on every write so screens can recompose.
+ * library updates. A passage may have several: the target column holds [Rendering.code]. [revision] changes on every write so screens can recompose.
  */
 class TranslationStore {
     private val db: SqlDb by lazy {
@@ -57,10 +57,10 @@ class TranslationStore {
 
     private fun rows(sql: String, args: Array<String>): List<SavedTranslation> =
         db.query(sql, args) { c ->
-            Target.of(c.getString(3))?.let { target ->
+            Rendering.of(c.getString(3))?.let { rendering ->
                 SavedTranslation(
                     workKey = c.getString(0), bookRef = c.getString(1).ifEmpty { null }, ref = c.getString(2),
-                    target = target, text = c.getString(4), sourceVersion = c.getString(5),
+                    rendering = rendering, text = c.getString(4), sourceVersion = c.getString(5),
                     model = c.getString(6), createdAt = c.getLong(7), workTitle = c.getString(8),
                     bookLabel = c.getString(9),
                 )
@@ -78,9 +78,9 @@ class TranslationStore {
             """SELECT work_key, MAX(work_title), book_ref, MAX(book_label), target, COUNT(*), MAX(created_at)
                FROM translations GROUP BY work_key, book_ref, target ORDER BY MAX(created_at) DESC""",
         ) { c ->
-            Target.of(c.getString(4))?.let { target ->
+            Rendering.of(c.getString(4))?.let { rendering ->
                 SavedBook(c.getString(0), c.getString(1), c.getString(2).ifEmpty { null }, c.getString(3),
-                    target, c.getInt(5), c.getLong(6))
+                    rendering, c.getInt(5), c.getLong(6))
             }
         }.filterNotNull()
     }
@@ -92,7 +92,7 @@ class TranslationStore {
                 items.forEach { t ->
                     db.exec(
                         "INSERT OR REPLACE INTO translations ($columns) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                        arrayOf(t.workKey, t.bookRef ?: "", t.ref, t.target.code, t.text, t.sourceVersion,
+                        arrayOf(t.workKey, t.bookRef ?: "", t.ref, t.rendering.code, t.text, t.sourceVersion,
                             t.model, t.createdAt, t.workTitle, t.bookLabel),
                     )
                 }
@@ -101,14 +101,14 @@ class TranslationStore {
         revision++
     }
 
-    suspend fun delete(workKey: String, bookRef: String?, target: Target, ref: String? = null) {
+    suspend fun delete(workKey: String, bookRef: String?, rendering: Rendering, ref: String? = null) {
         withContext(Dispatchers.IO) {
             if (ref == null) {
                 db.exec("DELETE FROM translations WHERE work_key = ? AND book_ref = ? AND target = ?",
-                    arrayOf(workKey, bookRef ?: "", target.code))
+                    arrayOf(workKey, bookRef ?: "", rendering.code))
             } else {
                 db.exec("DELETE FROM translations WHERE work_key = ? AND book_ref = ? AND target = ? AND ref = ?",
-                    arrayOf(workKey, bookRef ?: "", target.code, ref))
+                    arrayOf(workKey, bookRef ?: "", rendering.code, ref))
             }
         }
         revision++
@@ -121,7 +121,7 @@ class TranslationStore {
         all.forEach { t ->
             arr.put(JSONObject()
                 .put("work", t.workKey).put("book", t.bookRef ?: JSONObject.NULL).put("ref", t.ref)
-                .put("target", t.target.code).put("text", t.text).put("source_version", t.sourceVersion)
+                .put("target", t.rendering.code).put("text", t.text).put("source_version", t.sourceVersion)
                 .put("model", t.model).put("created_at", t.createdAt).put("work_title", t.workTitle)
                 .put("book_label", t.bookLabel))
         }
@@ -133,19 +133,19 @@ class TranslationStore {
         val arr = JSONObject(json).getJSONArray("translations")
         val existing = withContext(Dispatchers.IO) {
             rows("SELECT $columns FROM translations", arrayOf())
-                .associateBy { listOf(it.workKey, it.bookRef ?: "", it.ref, it.target.code) }
+                .associateBy { listOf(it.workKey, it.bookRef ?: "", it.ref, it.rendering.code) }
         }
         val items = (0 until arr.length()).mapNotNull { i ->
             val o = arr.getJSONObject(i)
-            val target = Target.of(o.optString("target")) ?: return@mapNotNull null
+            val rendering = Rendering.of(o.optString("target")) ?: return@mapNotNull null
             val t = SavedTranslation(
                 workKey = o.getString("work"), bookRef = if (o.isNull("book")) null else o.getString("book"),
-                ref = o.getString("ref"), target = target, text = o.getString("text"),
+                ref = o.getString("ref"), rendering = rendering, text = o.getString("text"),
                 sourceVersion = o.optString("source_version"), model = o.optString("model"),
                 createdAt = o.optLong("created_at"), workTitle = o.optString("work_title"),
                 bookLabel = o.optString("book_label"),
             )
-            val old = existing[listOf(t.workKey, t.bookRef ?: "", t.ref, t.target.code)]
+            val old = existing[listOf(t.workKey, t.bookRef ?: "", t.ref, t.rendering.code)]
             t.takeIf { old == null || old.createdAt < it.createdAt }
         }
         save(items)
