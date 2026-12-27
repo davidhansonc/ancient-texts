@@ -61,6 +61,32 @@ PACKS = {
         "authors": {"Martin Luther": 17, "John Calvin": 50},
         "notes": 10000,
     },
+    "evangelists": {
+        "passages": [
+            ("christian.ryle.holiness", None, "Sanctification"),
+            ("christian.maclaren.psalms", None, "Blessedness"),
+            ("christian.finney.revivals", None, "right use of the constituted means"),
+            ("christian.moody.way-to-god", None, "love of God"),
+            ("christian.torrey.how-to-pray", None, "importance of prayer"),
+            ("christian.bounds.power-through-prayer", None, "God is looking for better men"),
+        ],
+        "searches": [("passage_fts", '"constituted means"', "christian.finney.revivals")],
+        "authors": {"J. C. Ryle": 6, "Alexander Maclaren": 20, "Charles G. Finney": 5, "D. L. Moody": 16, "R. A. Torrey": 7, "E. M. Bounds": 6},
+        "notes": 40,
+    },
+    "puritans": {
+        "passages": [
+            ("christian.bunyan.pilgrims-progress", None, "wilderness of this world"),
+            ("christian.bunyan.come-and-welcome", None, "in no wise cast out"),
+            ("christian.baxter.reformed-pastor", None, "Take heed"),
+            ("christian.watson.body-of-divinity", None, "glorify God"),
+            ("christian.henry.commentary-01", None, "In the beginning"),
+            ("christian.owen.mortification", None, "be killing sin"),
+        ],
+        "searches": [("passage_fts", '"wilderness of this world"', "christian.bunyan.pilgrims-progress")],
+        "authors": {"John Bunyan": 44, "Richard Baxter": 8, "Thomas Watson": 6, "Matthew Henry": 67, "John Owen": 30},
+        "notes": 2000,
+    },
 }
 SHARE = "word for word, we ask if you choose to share these messages"
 

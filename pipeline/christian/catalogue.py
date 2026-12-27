@@ -8,8 +8,12 @@ T. Austin-Sparks, whose publishers claim no copyright and ask that his texts be 
 Left out on purpose: reprints whose wording was modernized (several of A. B. Simpson's on archive.org), and pieces of
 M. E. Barber's first printed after 1930.
 """
+import dataclasses
+import functools
 import html
+import importlib
 import re
+import statistics
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -49,10 +53,13 @@ class Text:
     foot: bool | str = False # for a scan: footnotes "1) ..." below the page, called by "word1)" in it; "*" where some are "*) ..."
     body: str = ""           # for a scan: how the author's own words begin in every chapter; an editor's summary before them is left out
     skip: str = r"$^"        # for CCEL and web pages: divisions left out, by title
+    omit: str = ""              # for web pages: chapters left out, by their whole label
+    until: str = ""          # for web pages: the paragraph the advertisements after the book begin with
     depth: int = 6           # for Project Gutenberg's web pages: how deep the headings go that open a chapter
     cuts: tuple = ()         # for a web page whose headings do not help: ((what a chapter opens with, label), ...) in order, None for what is left out
     outer: int = 0           # for CCEL: how many outer titles all divisions share
-    part: str = ""           # for CCEL: only the outermost division so entitled
+    part: str = ""           # for CCEL: only the outermost division so entitled; for a scan: the work whose name opens the labels ("Work · Chapter")
+    words: str = ""          # for a scan: a list of words of the time in data, which stay as they are
     split: str = ""          # for CCEL: a paragraph that opens a chapter of its own; the paragraph after it is the chapter's title
     drop: str = r"$^"        # for CCEL and web pages: paragraphs left out
     unlabel: str = r"$^"     # what is taken out of the chapter labels
@@ -154,10 +161,24 @@ def without_title(paragraph, label):
     return paragraph
 
 
+READ = {}
+
+
+def read_once(item, src, text):
+    """The chapters of a scan that holds several works; only the last such scan is kept in mind."""
+    if (item, text.chapters) not in READ:
+        READ.clear()
+        READ[item, text.chapters] = read(text, src)
+    return READ[item, text.chapters]
+
+
 def read(text, src):
     """The chapters of a text."""
     path = src / text.local
-    if text.chapters and path.suffix == ".txt":
+    if text.chapters and text.part:
+        whole = read_once(text.item, src, dataclasses.replace(text, part="", pick=(), labels={}))
+        found = [Chapter(c.label.partition(" · ")[2] or c.label, [*c.paragraphs], [*c.notes]) for c in whole if c.label.split(" · ")[0] == text.part]
+    elif text.chapters and path.suffix == ".txt":
         found = typed(path, [r[:3] for r in listed(text.chapters)])
     elif text.chapters:
         from repair import Mender, initial, ligatures, ligatures_1520
@@ -184,7 +205,9 @@ def read(text, src):
         else:
             if text.foot == "*":
                 erlangen(book)
-            feet = lift_feet(book, first=r"\W{0,3}[\dl]\)\W{0,2}(?=[A-Z1-3])|In ed\. ", stars=True) if text.foot == "*" else lift_feet(book) if text.foot else {}
+            if text.foot == "-":
+                without_notes(book)
+            feet = lift_feet(book, first=r"\W{0,3}[\dl]\)\W{0,2}(?=[A-Z1-3])|In ed\. ", stars=True) if text.foot == "*" else lift_feet(book) if text.foot and text.foot != "-" else {}
         if text.verse:                                   # where the original of a poem stands
             for p in book:
                 p.lines = [x for x in p.lines if not re.match(r"\((?:Vo|VoL)\S* ", x.text)]
@@ -193,7 +216,7 @@ def read(text, src):
             found = [(label, from_body(ps, text.body)) for label, ps in found]
         if text.bands:
             found = [(label, section_numbers(ps) if "·" in label else ps) for label, ps in found]
-        mender = None if text.language == "lat" or text.early else Mender(text.language, " ".join(p for _, ps in found for p in ps))
+        mender = None if text.language == "lat" or text.early else Mender(text.language, " ".join(p for _, ps in found for p in ps), words=text.words)
         right = {(label, n): new for n, (_, label, _, new) in enumerate((r for r in rows if r[1] != "-")) if new}
         for n, (label, ps) in enumerate(found):          # the chapter's first word, by hand or by rule
             if text.language == "en" and ps and ps[0]:
@@ -219,6 +242,8 @@ def read(text, src):
         found = cut(web.chapters(path, heads=r"$^"), text.cuts)
     elif path.suffix == ".html":
         found = [with_feet(Chapter(*c), text.drop) for c in web.chapters(path, text.depth, text.heads, text.skip, text.start)]
+        if text.end:
+            found = found[:next(i for i, c in enumerate(found) if re.match(text.end, c.label))]
     else:
         blocks = texts.epub(path) if path.suffix == ".epub" else texts.gutenberg(path)
         found = [Chapter(label, mended(ps)) for label, ps in (c[:2] for c in texts.sections(blocks, text.heads, text.start, text.end))]
@@ -226,6 +251,15 @@ def read(text, src):
         c.label = text.labels.get(i, re.sub(text.unlabel, "", c.label))
     if text.pick:
         found = [joined([found[n - 1] for n in (i if isinstance(i, tuple) else (i,))]) if i else Chapter("", []) for i in text.pick]
+    found = [c for c in found if not text.omit or not re.match(text.omit, c.label or "")]
+    for until, after in ((text.until, 0), (r"(?i)transcriber.s notes?\b", 0.8)):      # the notes of Project Gutenberg's proofreaders are left out too
+        at = [(k, i) for k, c in enumerate(found) for i, p in enumerate(c.paragraphs) if until and k >= after * (len(found) - 1) and re.match(until, p)]
+        if at:
+            k, i = at[0]
+            found[k].paragraphs = found[k].paragraphs[:i]
+            found = found[:k + bool(i)]
+        elif until == text.until and until:
+            raise SystemExit(f"{text.local} does not end with {until!r}")
     if not found:
         raise SystemExit(f"nothing read from {text.local}")
     return found
@@ -311,6 +345,22 @@ def erlangen(book):
             line.text = re.sub(r"(?<=\w)[- .]*-[ -]*$", "-" if re.search(r"\w-|\.-$|- -$", s[-4:]) else "", re.sub(r"^\W*[-—]\W*(?=[a-z])", "", s))
 
 
+def without_notes(book):
+    """Luther's works in German (Erlangen 1826-1857): the readings of other editions, "a) Orig. ...", off the foot of the pages, and their calls."""
+    note = re.compile(r"[\W_]{0,3}(?:[\da-zſß]{1,2}|[*†]{1,3}|\w?\W{1,2})\s?\)\W{0,2}\s?\S")
+    signature = re.compile(r"(?i).{0,14}(?:luth\w*|uthers|buthers)\W.{0,24}(?:bd|b0|schr|sch|\d)\W.{0,12}")
+    for p in book:
+        while p.lines and (signature.fullmatch(p.lines[-1].text) or re.fullmatch(r"[\W_]*\w{0,3}[\W_]*\w{0,2}[\W_]*", p.lines[-1].text)):
+            p.lines.pop()
+        size = statistics.median(x.bottom - x.top for x in p.lines) if p.lines else 0
+        at = next((i for i in range(len(p.lines) // 3, len(p.lines)) if note.match(p.lines[i].text)
+                   and statistics.median(x.bottom - x.top for x in p.lines[i:]) <= size and all(note.match(x.text) or not x.starts for x in p.lines[i:i + 2])), None)
+        if at:
+            p.lines = p.lines[:at]
+        for x in p.lines:
+            x.text = re.sub(r"(?<=[\w,.;:?!])(\s?)\W{0,2}(?:\d{1,3}|[a-z])\W?\s?\)(?![\w])", lambda m: m[0] if "(" in x.text[:m.start()].rpartition(")")[2] else "", x.text)
+
+
 def lift_feet(book, call=r" ?{}\)(?![\w)])", first=r"\W?[1l]\) ", above=0.4, stars=False):
     """Takes the footnotes "1) ..." off the feet of the pages and marks their places in the lines; returns them by mark."""
     kept = {}
@@ -385,9 +435,14 @@ def with_feet(chapter, drop):
     return Chapter(chapter.label.replace("♦", ""), kept, sorted([(max(at[n], 1), *more) for n, *more in chapter.notes] + notes, key=lambda n: n[0]))
 
 
+@functools.lru_cache(maxsize=1)          # one file may hold many works
+def divisions(path, skip):
+    return thml.chapters(path, skip)
+
+
 def ccel(path, text):
     out = []
-    for c in thml.chapters(path, text.skip):
+    for c in divisions(path, text.skip):
         if not re.match(text.part, c.titles[0]):
             continue
         titles = [t for t in (c.titles[text.outer:] or c.titles[-1:]) if t]
@@ -875,21 +930,16 @@ def entries():
         yield from each()
 
 
-def preachers_pack():
-    import preachers
-    return preachers
+# The packs besides "writers", each with a file of its own that holds its entries().
+PACKS = ("preachers", "reformers", "evangelists", "puritans")
 
 
-def reformers_pack():
-    import reformers
-    return reformers
-
-
-PACKS = {"preachers": preachers_pack, "reformers": reformers_pack}
+def pack_entries(pack):
+    return entries() if pack == "writers" else importlib.import_module(pack).entries()
 
 
 def works(src, pack="writers"):
-    for e in entries() if pack == "writers" else PACKS[pack]().entries():
+    for e in pack_entries(pack):
         yield work(e, src)
     if pack == "writers":
         yield from barber()

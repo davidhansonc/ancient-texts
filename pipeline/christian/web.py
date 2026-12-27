@@ -40,7 +40,7 @@ class Reader(HTMLParser):
             return
         if self.off:
             return
-        if tag == "span" and re.search(r"pagenum|page-?number|\bpn\b|x-ebookmaker-pageno|lineno?\b", kind) or tag == "a" and re.search(r"pagenum", kind):
+        if tag == "span" and re.search(r"pagenum|pageno|page-?number|\bpn\b|x-ebookmaker-pageno|lineno?\b", kind) or tag == "a" and re.search(r"pagenum|pageno", kind):
             self.off, self.skipping = 1, tag
             return
         name = a.get("id") or a.get("name") or ""

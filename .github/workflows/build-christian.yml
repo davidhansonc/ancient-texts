@@ -1,11 +1,11 @@
-# Builds the packs of later Christian authors (pipeline/christian): writers, preachers and reformers. Each is published as
+# Builds the packs of later Christian authors (pipeline/christian) that are named in pipeline/christian/packs.txt. Each is published as
 # NAME-pack.db.gz + manifest.json to the "pack-NAME" release, where the app looks (app/.../data/Packs.kt).
 name: Build Christian writers packs
 
 on:
   push:
     branches: [main, "claude/**"]
-    paths: [pipeline/christian/**, .github/workflows/build-christian.yml]
+    paths: [pipeline/christian/packs.txt]      # a pack is built anew only when it is asked for there
   workflow_dispatch:
 
 permissions:
@@ -14,14 +14,24 @@ permissions:
 concurrency: build-christian
 
 jobs:
+  choose:
+    runs-on: ubuntu-latest
+    outputs:
+      packs: ${{ steps.read.outputs.packs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: echo "packs=$(sed 's/#.*//' pipeline/christian/packs.txt | tr -s ' \t' '\n' | grep . | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: choose
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
       fail-fast: false
       max-parallel: 1          # the libraries the sources come from ask for few requests at a time
       matrix:
-        pack: [writers, preachers, reformers]
+        pack: ${{ fromJSON(needs.choose.outputs.packs) }}
     env:
       GH_TOKEN: ${{ github.token }}
       PACK: ${{ matrix.pack }}

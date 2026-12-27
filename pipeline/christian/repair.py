@@ -4,12 +4,15 @@ A word that is in use as it stands is never changed, nor is one the book itself 
 "the", "bave" "have"; "Kybele" and "Simeon Stylites" stay.
 """
 import itertools
+import lzma
 import re
 from collections import Counter
 from functools import lru_cache
+from pathlib import Path
 
 from wordfreq import zipf_frequency
 
+DATA = Path(__file__).resolve().parent / "data"
 COMMON = [("rn", "m"), ("m", "rn"), ("li", "h"), ("tb", "th"), ("tli", "th"), ("ii", "n"), ("ii", "u"), ("vv", "w"), ("cl", "d"), ("c", "e"), ("e", "c"),
           ("b", "h"), ("h", "b"), ("u", "n"), ("n", "u"), ("l", "i"), ("i", "l"), ("l", "t"), ("t", "l"), ("o", "e"), ("ri", "n"), ("in", "m"), ("m", "in"), ("nn", "m"),
           ("iu", "in"), ("o", "c"), ("f", "t"), ("a", "s"), ("ni", "m"), ("1", "l"), ("v", "y"), ("j", "i")]
@@ -72,8 +75,12 @@ def ligatures_1520(s):
     return re.sub(r"cch", "ch", re.sub(r"\b([Kk])ne(?:<|h)t", r"\1necht", s))
 
 
+FOREIGN = str.maketrans("íìîïéèêëàáãôòóûùúŸÿ", "iiiieeeeaaaöooüuuÜü")
+
+
 class Mender:
-    def __init__(self, language, text, long_s=False):
+    def __init__(self, language, text, long_s=False, words=""):
+        self.old = set(lzma.open(DATA / f"{words}.txt.xz", "rt", encoding="utf-8").read().split()) if words else ()
         self.language = language
         self.table = TABLES[language] + (LONG_S if long_s and LONG_S[0] not in TABLES[language] else [])
         self.book = Counter(re.findall(r"[^\W\d_]+", text))
@@ -81,7 +88,7 @@ class Mender:
 
     @lru_cache(None)
     def known(self, low):
-        n = zipf_frequency(low, self.language)
+        n = max(zipf_frequency(low, self.language), 3.3 if low in self.old else 0)
         for pattern, now in OLD.get(self.language, []):
             if n < 2.5 and re.search(pattern, low):
                 n = max(n, zipf_frequency(re.sub(pattern, now, low), self.language) - 0.5)
@@ -177,6 +184,8 @@ class Mender:
             s = re.sub(r"(?<=[A-Za-z])\\+j|(?<=[a-z])\\+(?=[nk]\b)|(?<=[a-z])\^j?(?=\b|[nk]\b)|(?<=h)\\+i\b", "ij", s)
         if self.language == "de":
             s = ligatures(s)
+            if self.old:
+                s = s.translate(FOREIGN)
             s = re.sub(r"(?i)\b(de[nrms]|die|das|dieser?|diesen|ihren?|seinen?|[iaz]m|zum|zur|beiden|unseren) legte(?=[nr]?\b)", r"\1 letzte", s)
         if self.language == "fr":
             s = re.sub(r"\bfoi[ -]+(?=même)", "soi-", s)

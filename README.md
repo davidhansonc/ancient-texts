@@ -22,6 +22,8 @@ The texts come in packs, each downloaded on its own from Settings (`app/.../data
 | Thomas Aquinas | `aquinas-pack.db` | this repo, release `pack-aquinas` (`pipeline/aquinas`) |
 | Christian writers | `writers-pack.db` | this repo, release `pack-writers` (`pipeline/christian`) |
 | Preachers | `preachers-pack.db` | this repo, release `pack-preachers` (`pipeline/christian`) |
+| Puritans | `puritans-pack.db` | this repo, release `pack-puritans` (`pipeline/christian`) |
+| Evangelists | `evangelists-pack.db` | this repo, release `pack-evangelists` (`pipeline/christian`) |
 | Reformers | `reformers-pack.db` | this repo, release `pack-reformers` (`pipeline/christian`) |
 | World religions | `wrr.db` | `world-religion-reader`, release `library` |
 
@@ -50,7 +52,7 @@ from the Greek and Latin packs to stand beside their English. `data/greek-correc
 `data/missing-volumes.txt.xz` holds works from volumes that set lacks; both were made from other scans on archive.org by
 the scripts in `pipeline/fathers/scans`.
 
-`.github/workflows/build-christian.yml` builds the Christian writers pack (push to `pipeline/christian/**`, or by hand):
+`.github/workflows/build-christian.yml` builds the Christian writers pack (the packs named in `pipeline/christian/packs.txt`, when that file changes, or by hand):
 Schaff, Simpson, Murray, Guyon, Penn-Lewis, Austin-Sparks, Hudson Taylor and M. E. Barber. `catalogue.py` lists every book
 with its source; `fetch.py` downloads them. CCEL's XML is read by `thml.py` (footnotes included), e-books and Project
 Gutenberg by `texts.py`, archive.org's scans by `scan.py`, with the chapter openings kept by hand in `data/chapters`.
