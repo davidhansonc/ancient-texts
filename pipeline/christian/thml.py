@@ -32,7 +32,10 @@ def text_of(e, notes):
         if c.tag == "note":
             words = squeeze(" ".join(text_of(x, []) for x in c) if len(c) else c.text or "") or squeeze("".join(c.itertext()))
             if words:
-                notes.append((c.get("n") or "", words))
+                mark = c.get("n") or ""
+                if words.startswith(mark + " ") and not re.match(r"\d ?(?:Sam|Ki|Chr|Mac|Cor|Th|Tim|Pet|Jo|Es)", words):
+                    words = words[len(mark) + 1:]        # its number stands in the note too
+                notes.append((mark, words))
         elif c.tag == "br":
             out.append(" ")
         elif c.tag not in ("pb", "index", "insertIndex", "img"):

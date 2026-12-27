@@ -42,7 +42,7 @@ class Text:
     skip: str = r"$^"        # for CCEL: divisions left out, by title
     outer: int = 0           # for CCEL: how many outer titles all divisions share
     labels: dict = field(default_factory=dict)     # chapter labels put right by hand: {number in order: label}
-    pick: tuple = ()         # the chapters taken and their order, by number, 0 for none that fits; empty for all
+    pick: object = ()        # the chapters taken and their order, by number, 0 for none that fits; empty for all
 
     @property
     def url(self):
@@ -224,22 +224,11 @@ def schaff():
     yield Entry(A, "schaff.person-of-christ", "The Person of Christ", ccel_text("schaff", "person", "CCEL", outer=1))
     yield Entry(A, "schaff.christ-of-the-gospels", "The Christ of the Gospels",
                 ccel_text("schaff", "romance", "from The Romance of M. Renan, and the Christ of the Gospels, 1868, CCEL", skip=r"(?!The Christ of the Gospels)"))
-    yield Entry(A, "schaff.oldest-church-manual", "The Oldest Church Manual, Called the Teaching of the Twelve Apostles",
-                scanned("oldestchurchmanu00scha", "schaff-oldest-church-manual", "New York 1885", reread=True))
-    yield Entry(A, "schaff.companion", "A Companion to the Greek Testament and the English Version",
-                scanned("acompaniontotheg00schauoft", "schaff-companion", "New York 1883"))
     yield Entry(A, "schaff.bible-lands", "Through Bible Lands", scanned("throughbibleland00schauoft", "schaff-bible-lands", "New York 1878"))
-    yield Entry(A, "schaff.literature-and-poetry", "Literature and Poetry", scanned("literaturepoetry00schauoft", "schaff-literature-and-poetry", "New York 1890", reread=True))
     yield Entry(A, "schaff.propaedeutic", "Theological Propaedeutic", scanned("theologicalpropd03scha", "schaff-propaedeutic", "New York 1893"))
     yield Entry(A, "schaff.apostolische-kirche", "Geschichte der apostolischen Kirche",
                 scanned("geschichtederapo00schauoft", "schaff-apostolische-kirche", "Leipzig 1854", language="de", reread=True),
-                scanned("historyoftheapos00schauoft", "schaff-apostolic-church", "History of the Apostolic Church, tr. E. D. Yeomans, 1853"))
-    yield Entry(A, "schaff.alte-kirche", "Geschichte der alten Kirche",
-                scanned("geschichtederal00schagoog", "schaff-alte-kirche", "Leipzig 1867", language="de", reread=True))
-    yield Entry(A, "schaff.protestantismus", "Das Princip des Protestantismus",
-                scanned("11340876bsb", "schaff-protestantismus", "Chambersburg 1845", language="de", reread=True))
-    yield Entry(A, "schaff.suende", "Die Sünde wider den heiligen Geist",
-                scanned("diesndewiderden01schagoog", "schaff-suende", "Halle 1841", language="de", reread=True))
+                scanned("historyoftheapos00schauoft", "schaff-apostolic-church", "History of the Apostolic Church, tr. E. D. Yeomans, 1853", pick=range(2, 172)))
     yield Entry(A, "schaff.neander", "August Neander: Erinnerungen",
                 scanned("augustneander00scha", "schaff-neander", "Gotha 1886", language="de", reread=True))
 
@@ -347,11 +336,11 @@ def guyon():
 
 def penn_lewis():
     A = "Jessie Penn-Lewis"
-    war = "war-on-the-saints-1925-fourth-edition"
     yield Entry(A, "penn-lewis.job", "The Story of Job", scanned("storyofjobglimps0000unse", "penn-lewis-job", "first published 1902"))
     yield Entry(A, "penn-lewis.conquest-of-canaan", "The Conquest of Canaan", Text("the-conquest-of-canaan", "the conquest of canaan_djvu.xml", edition="1911", chapters="penn-lewis-conquest-of-canaan"))
     yield Entry(A, "penn-lewis.war-on-the-saints", "War on the Saints",
-                Text(war, "War On The Saints 1925 Fourth Edition_djvu.xml", edition="4th edition 1925, the full text", chapters="penn-lewis-war-on-the-saints"),
+                Text("war-on-the-saints-1925-fourth-edition", "War On The Saints 1925 Fourth Edition_djvu.xml",
+                     edition="4th edition 1925, the full text", chapters="penn-lewis-war-on-the-saints"),
                 info="Written with Evan Roberts.")
     yield Entry(A, "penn-lewis.soul-and-spirit", "Soul and Spirit", Text("SoulAndSpiritByJessiePenn-lewis", "SoulAndSpirit-JessiePenn-lewis.epub", edition="archive.org"))
     yield Entry(A, "penn-lewis.touchstone", "The Cross: The Touchstone of Faith", scanned("crosstouchstoneo00penn", "penn-lewis-touchstone", "archive.org"))
@@ -384,7 +373,7 @@ def austin_sparks():
         ("nehemiah", "Nehemiah: A Living Message for God's People Today", "NehemiahByT.AustinSparks", "Nehemiah", {}),
         ("ruth", "Notes on the Book of Ruth", "NotesOnTheBookOfRuthByT.AustinSparks", "NotesOnTheBookOfRuth", {}),
     ]:
-        yield Entry(A, f"austin-sparks.{key}", title, Text(item, f"{file}-T.AustinSparks.epub", edition="archive.org", **more), info=SHARE,
+        yield Entry(A, f"austin-sparks.{key}", title, Text(item, f"{file}-T.AustinSparks.epub", edition="archive.org", **more),
                     license="Shared freely, word for word, with the statement his publishers ask for", closing=SHARE)
 
 
@@ -415,6 +404,10 @@ def barber():
             passages = [Passage(str(n), piece, (n,)) for n, s in enumerate(stanzas, 1) for piece in ([s] if kind != "letters" else split_long(s))]
             books.append(Book(str(i), f"{name} · {printed}" if printed else name, number_refs(passages), (i,)))
         yield Work(f"christian.barber.{kind}", "M. E. Barber", title, "en", f"English · {edition}", f"{edition}, collected by the M. E. Barber Project", "Public domain", books=books)
+
+
+# What the reader is told on an author's page.
+AUTHORS = {"T. Austin-Sparks": SHARE}
 
 
 def entries():

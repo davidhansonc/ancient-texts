@@ -50,8 +50,8 @@ def write(works, out, pack, versions):
         by_author.setdefault(w.author, []).append(w)
     for a_ord, author in enumerate(sorted(by_author, key=lambda a: fold(surname(a)))):
         mine = by_author[author]                                 # in the order of the catalogue
-        gid = con.execute("INSERT INTO groups(key, name, sort_key, work_count) VALUES (?,?,?,?)",
-                          ("author." + re.sub(r"[^a-z0-9]+", "-", fold(author)).strip("-"), author, a_ord, len(mine))).lastrowid
+        gid = con.execute("INSERT INTO groups(key, name, info, sort_key, work_count) VALUES (?,?,?,?,?)",
+                          ("author." + re.sub(r"[^a-z0-9]+", "-", fold(author)).strip("-"), author, catalogue.AUTHORS.get(author), a_ord, len(mine))).lastrowid
         for w_ord, w in enumerate(mine):
             wid = con.execute("INSERT INTO works(group_id, key, title, info, citation, sort_key, search) VALUES (?,?,?,?,?,?,?)",
                               (gid, w.key, w.title, w.info or None, "section", w_ord,

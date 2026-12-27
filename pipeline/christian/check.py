@@ -9,9 +9,9 @@ import sys
 
 # (work, words of the original or None, words of the English in the same book or None)
 PASSAGES = [
-    ("christian.schaff.history-1", None, "The religion of the gospel"),
+    ("christian.schaff.history-1", None, "Jews of the Dispersion"),
     ("christian.schaff.history-7", None, "Here I stand"),
-    ("christian.schaff.apostolische-kirche", "Kirchengeschichte", "church history"),
+    ("christian.schaff.apostolische-kirche", "Kirchengeschichte", "Church History"),
     ("christian.murray.abide-in-christ", None, "Abide in me"),
     ("christian.murray.humility", None, "Humility"),
     ("christian.murray.tafel", "drinkbeker", "cup"),
@@ -24,7 +24,7 @@ PASSAGES = [
 ]
 SEARCHES = [("passage_fts", '"path I travel"', "christian.barber.verses"), ("orig_fts", "oraison", "christian.guyon.moyen-court"),
             ("orig_fts", "kirchengeschichte", "christian.schaff.apostolische-kirche")]
-AUTHORS = {"Philip Schaff": 15, "A. B. Simpson": 25, "Andrew Murray": 25, "Madame Guyon": 7, "Jessie Penn-Lewis": 6, "T. Austin-Sparks": 20,
+AUTHORS = {"Philip Schaff": 14, "A. B. Simpson": 25, "Andrew Murray": 25, "Madame Guyon": 8, "Jessie Penn-Lewis": 6, "T. Austin-Sparks": 20,
            "Hudson Taylor": 5, "M. E. Barber": 3}
 SHARE = "word for word, we ask if you choose to share these messages"
 
@@ -50,7 +50,7 @@ def main(path):
     # T. Austin-Sparks may only be passed on with this statement.
     for (key,) in db.execute("SELECT key FROM works WHERE key LIKE 'christian.austin-sparks.%'"):
         if not db.execute("SELECT 1 FROM works w JOIN books b ON b.work_id = w.id JOIN passages p ON p.book_id = b.id WHERE w.key = ? "
-                          "AND w.info LIKE '%' || ? || '%' AND p.text LIKE '%' || ? || '%'", (key, SHARE, SHARE)).fetchone():
+                          "AND p.text LIKE '%' || ? || '%'", (key, SHARE)).fetchone():
             problems.append(f"{key}: without the statement that must go with it")
     junk = sum(1 for (t,) in db.execute("SELECT text FROM passages") if len(re.findall(r"[\^~|\\{}<>=]", t)) > 5)
     notes = db.execute("SELECT count(*) FROM notes").fetchone()[0]

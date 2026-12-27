@@ -124,7 +124,8 @@ def take_off_heads(book):
             alike = 3 < len(key) < 70 and any(abs(len(o) - len(key)) < 6 and difflib.SequenceMatcher(None, o, key).ratio() > 0.75 for o in near)
             beside = re.match(r"^\W*\d{1,3}\b\W*[^a-zà-ÿ]{4,}$|^[^a-zà-ÿ]{4,}\W+\d{1,3}\W*$", text)
             low = line.top / p.height > level[i] + 0.05
-            if not low and (alike or beside) and not OPENING.match(text):
+            section = re.match(r"^\W*[\dkA]{1,4}\W+(?:i )?[$§8]\W{0,3}\d+[.,]|^[^\[\]]{0,14}\]\W*[$§8S]?\W{0,3}[\dk]+\b|^.{0,40}[$§]\W{0,4}[IVXTL1Î]+\b.{0,16}\s[\djk$]{2,3}\W*$", text)      # "26 § 9. Its Relation [Gen."
+            if not low and section or not low and (alike or beside) and not OPENING.match(text):
                 p.lines.pop(0)
                 p.head = True
                 continue
@@ -182,6 +183,21 @@ def join(parts, known=None):
     return re.sub(r"\s+", " ", text)
 
 
+def foot(lines, height):
+    """Where the notes at the foot of a page begin: a mark, and smaller print or closer lines from there on."""
+    step = [b.top - a.top for a, b in zip(lines, lines[1:])]
+    for i, x in enumerate(lines):
+        if i < 2 or not re.match(r"[*†‡§•]+\)?\s?\w|[1-9¹²³]\d?\s?\)|[1-9¹²³]\s?[A-Z(]", x.text):
+            continue
+        rest = lines[i:]
+        if i > len(lines) * 0.5 and x.bottom - x.top < 0.92 * height and all(y.bottom - y.top < height * 1.02 for y in rest):
+            return i
+        above, below = statistics.median(step[:i - 1] or [1]), statistics.median(step[i:] or [0])
+        if (len(rest) == 1 and i > len(lines) * 0.8 or below and below < 0.94 * above) and re.match(r"[*†‡1¹]" if i > len(lines) * 0.35 else r"1\)" if len(lines) < 38 else r"1\)|1 [A-Z]", x.text):
+            return i
+    return len(lines)
+
+
 def paragraphs(lines_by_page, width):
     """Paragraphs across page ends; a note at a page's foot is held back until the paragraph it interrupts is done."""
     out, current, held = [], [], []
@@ -199,8 +215,7 @@ def paragraphs(lines_by_page, width):
             continue
         edge = statistics.median(x.left for x in lines)
         height = statistics.median(x.bottom - x.top for x in lines)
-        note = next((i for i, x in enumerate(lines) if i > len(lines) * 0.5 and re.match(r"[*†‡§•]\s?\w|[1-9¹²³]\s?[A-Z(]", x.text)
-                     and x.bottom - x.top < 0.92 * height and all(y.bottom - y.top < height * 1.02 for y in lines[i:])), len(lines))
+        note = foot(lines, height)
         for i, x in enumerate(lines[:note]):
             indented = x.left - edge > 0.025 * width
             before = lines[i - 1] if i else None
@@ -261,9 +276,11 @@ def without_heading(chunk, label, width):
     if chunk and chunk[0]:
         key, lines, off = letters(label), chunk[0], 0
         for n, line in enumerate(lines[:min(7, len(lines) - 1)], 1):
-            if not is_heading(line, width):
+            text = re.sub(r"^\W{0,3}(?:[$§&8S]\W{1,4})?[\dIVXlk]{1,5}[.,:]\W*", "", line.text)
+            numbered = n == 1 and label.startswith("§") and text != line.text and letters(text)[:6] == key.lstrip("0123456789")[:6]
+            if not is_heading(line, width) and not numbered:
                 break
-            t = letters(line.text)
+            t = letters(text) or letters(line.text)
             caps = sum(c.isupper() for c in line.text) > 0.7 * max(1, sum(c.isalpha() for c in line.text))
             alike = max((difflib.SequenceMatcher(None, t, key[i:i + len(t)]).ratio() for i in range(0, max(1, len(key) - len(t) + 1))), default=0)
             if len(t) <= 3 or alike >= (0.55 if caps else 0.7) or re.match(rf"(?i)\W*(?:chapter|{NUMERAL})\b", line.text) and n == off + 1:

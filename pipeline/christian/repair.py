@@ -16,7 +16,7 @@ COMMON = [("rn", "m"), ("m", "rn"), ("li", "h"), ("tb", "th"), ("tli", "th"), ("
 LONG_S = [("f", "s")]
 FRAKTUR = [("h", "ch"), ("ß", "tz"), ("ß", "ss"), ("ii", "ü"), ("u", "ü"), ("o", "ö"), ("a", "ä"), ("v", "r"), ("r", "v"), ("c", "e"), ("e", "c"), ("n", "u"), ("u", "n"), ("b", "d"), ("d", "b"),
            ("t", "k"), ("k", "t"), ("f", "k"), ("f", "s"), ("y", "h"), ("b", "h"), ("h", "b"), ("m", "w"), ("w", "m"), ("l", "k"), ("i", "l"), ("l", "i"), ("t", "l"), ("l", "t"), ("r", "x"), ("j", "i"), ("rn", "m")]
-FRENCH = LONG_S + [("ff", "ss"), ("ll", "ss"), ("fl", "st"), ("ft", "st"), ("û", "st"), ("ç", "c"), ("e", "é"), ("é", "e"), ("è", "é"), ("é", "è"), ("à", "a"), ("c", "e"), ("e", "c"), ("n", "u"), ("u", "n"),
+FRENCH = LONG_S + [("ff", "ss"), ("ll", "ss"), ("fl", "st"), ("ft", "st"), ("lt", "st"), ("lf", "ss"), ("û", "st"), ("ç", "c"), ("e", "é"), ("é", "e"), ("è", "é"), ("é", "è"), ("à", "a"), ("c", "e"), ("e", "c"), ("n", "u"), ("u", "n"),
                    ("i", "l"), ("l", "i"), ("t", "l"), ("l", "t"), ("j", "i"), ("rn", "m"), ("tn", "m"), ("ni", "m"), ("v", "y"), ("h", "b"), ("b", "h"), ("fi", "si"), ("a", "à"), ("ï", "i"), ("ii", "u"), ("iJ", "il")]
 TABLES = {"en": COMMON, "nl": COMMON, "de": FRAKTUR, "fr": FRENCH, "es": COMMON + LONG_S, "it": COMMON + LONG_S, "lat": COMMON + LONG_S}
 # Spelling of the time, as today's: what the frequencies of today are asked for.
@@ -30,18 +30,24 @@ CERTAIN = {
     "fr": dict(fe="se", fa="sa", fi="si", fes="ses", fon="son", fans="sans", fous="sous", foit="soit", foient="soient", font="sont", fera="sera", feront="seront", feroit="seroit",
                feroient="seroient", fent="sent", fainte="sainte", faint="saint", fuis="suis", fur="sur", feul="seul", fens="sens", elt="est", elft="est", eft="est", ef="est", ainfi="ainsi", cft="est", fut="fut",
                fût="fût", ferveurs="ferveurs", ferveur="ferveur", aufli="aussi", juites="suites", flle="elle", flles="elles", laifent="laissent", laifant="laissant", déhors="dehors", fueur="sueur"),
-    "de": dict(ih="ich", mih="mich", dih="dich", sih="sich", auh="auch", noh="noch", doh="doch", dur="dur", durh="durch", nah="nach", niht="nicht", iſt="ist"),
+    "de": dict(ih="ich", si="sich", au="an", iu="in", zn="zu", ju="in", jun="in", mih="mich", dih="dich", sih="sich", auh="auch", noh="noch", doh="doch", dur="dur", durh="durch", nah="nach", wax="war", ex="er", fich="sich", uach="nach", vou="von", uud="und", ohue="ohne", niht="nicht", iſt="ist"),
 }
 
 
 def ligatures(s):
     """Tesseract's way of writing the ch and ck of Fraktur: "lateiniſ<hen", "griechiſ{", "zurü>"."""
+    # the sch and s that open a word: "\\{<on", "\\hnell", "\\o", "\\pät"
+    s = re.sub(r"(?<![^\W\d_])\\?[{<]+h?(?!ri|or|ar)(?=[a-zäöü])|(?<![^\W\d_])\\[{<]*c?h(?=[a-zäöü])|(?<=[^\W\d_])\\c?h?(?=l)|(?<![^\W\d_])\\(?=[wlmnr])", "sch", s)
+    s = re.sub(r"(?<!\S)\\i(?!\w)", "ſich", s)
+    s = re.sub(r"(?<![^\W\d_])\\(?=ſ)", "", re.sub(r"(?<![^\W\d_])\\(?=[aeiouäöüpt])", "s", s))
     s = re.sub(r"ſ[<{\\](?:h\b|h(?=[a-zäöüß])|)", "sch", s)
     s = re.sub(r"(?<=[^\W\d_])[<{\\]h?|(?<!\S)[<{\\]h?(?=[a-zäöüß])", "ch", s)
     s = re.sub(r"(?<=[^\W\d_])[>}]", "ck", s).replace("ﬅ", "st")
     s = re.sub(r"ſh(?!of)", "sch", s)
+    s = re.sub(r"[sſ]ch(?=[sſ]ch)", "", s)
     s = re.sub(r"ckk", "ck", re.sub(r"chch", "ch", re.sub(r"\bſi(?:ch|h)ch\b", "ſich", s)))
     s = re.sub(r"lih(?=\b|e[nmrs]?\b)|(?<=l)ih(?=[eks]\w*keit)", "lich", s)
+    s = re.sub(r"\b([iI])ſ\b", r"\1st", s)
     s = re.sub(r"\bJ(?=[bcdfghklmnpqrstvwxz])", "I", s)
     return re.sub(r"[ﬀﬄ]+", "", re.sub(r"\bGu(?=oſti|osti|ade)", "Gn", re.sub(r"\bh?riſtli?(?=[ck])", "chriſtli", s)))
 
@@ -101,13 +107,21 @@ class Mender:
             return core
         have = self.use(low)
         names = core[0].isupper() and self.language != "de"
+        if self.language == "de" and have < 4.6:               # deu for den, seiuer for seiner: words too, but rare ones
+            for bad, good in (("u", "n"), ("n", "u"), ("x", "r"), ("f", "s")):
+                for at in (m.start() for m in re.finditer(bad, low)):
+                    v = low[:at] + good + low[at + 1:]
+                    if self.use(v) > max(have + 2.2, 4.2):
+                        self.changed[(word, v)] += 1
+                        return v[0].upper() + v[1:] if core[0].isupper() else v
         if have >= (1.5 if self.language != "de" else 1.8) and not ("f" in low and self.table[0] == LONG_S[0]) or self.book[word] >= (3 if names else 12) and self.language != "de" and not ("f" in low and self.table[0] == LONG_S[0]):
             return core
         best, score = low, have + (0.6 if have else 0)
         for v, depth in self.variants(low).items():
             if depth:
                 s = self.use(v) - (0.9 if self.language == "de" else 0.75) * depth - (0.6 if names else 0)
-                if self.use(v) >= 2.6 and s > score + (1.2 if have else 0.2):
+                plain = have == 0 and v == low.replace("f", "s")            # rare, but only the long s stands in its way
+                if self.use(v) >= (1.4 if plain else 2.6) and s > score + (1.2 if have else 0.2):
                     best, score = v, s
         if best == low and have < 1.5 and self.language in ("fr", "de"):          # no such word: at least no f where only a long s can stand
             best = re.sub(r"f(?=[tpqcmngbvd])", "s", re.sub(r"(?<=[aeiouyéèêî])(?:ff|fl|fj)(?=[aeiouyéèê])", "ss", low)) if self.language == "fr" else low
@@ -117,7 +131,13 @@ class Mender:
         self.changed[(word, out)] += 1
         return out
 
+    @lru_cache(None)
+    def torn(self, a, b):
+        return not a.isupper() and self.use(a + b) >= 2.6 and min(self.use(a), self.use(b)) < 2.4
+
     def text(self, s):
+        if self.language in ("en", "nl"):                  # "abso lutely": the hyphen of a line's end was not read
+            s = re.sub(r"\b([^\W\d_]{2,}) (?=([a-zà-ÿ]{2,})\b)", lambda m: m[1] if self.torn(m[1], m[2]) else m[0], s)
         if self.language == "fr":                           # an italic "&"
             s = re.sub(r"[€Ç©](?:[\dZS&?]|(?=\s))\??", "&", s)
         if self.language == "nl":
@@ -126,7 +146,7 @@ class Mender:
             s = ligatures(s)
         if self.language == "fr":
             s = re.sub(r"\bfoi[ -]+(?=même)", "soi-", s)
-        return re.sub(r"[^\W\d_]+", lambda m: self.word(m[0]) if len(m[0]) > 5 or s[m.end():m.end() + 1] != "." else m[0].replace("ſ", "s"), s)
+        return re.sub(r"[^\W\d_]+", lambda m: self.word(m[0]) if len(m[0]) > 5 or s[m.end():m.end() + 1] != "." or m[0].lower() in CERTAIN.get(self.language, {}) else m[0].replace("ſ", "s"), s)
 
 
 # The large first letter of a chapter is often lost or misread: what the rest of the word most likely belonged to.
