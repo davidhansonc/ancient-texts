@@ -11,11 +11,13 @@ M. E. Barber's first printed after 1930.
 import html
 import re
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import scan
 import texts
 import thml
+import web
 from model import Book, Passage, Work, attach, number_refs, split_long
 
 HERE = Path(__file__).resolve().parent
@@ -39,10 +41,23 @@ class Text:
     chapters: str = ""       # for a scan: its list in data/chapters
     verse: bool = False      # poems: lines and stanzas are kept
     reread: bool = False     # read anew by pipeline/scans/ocr.py: data/ocr/<item>.tsv.xz
-    skip: str = r"$^"        # for CCEL: divisions left out, by title
+    numbered: bool = False   # a scan with line numbers in the margin
+    bands: bool = False      # a scan with two columns a page and headings across both
+    columns: bool = False    # a scan with two columns a page: leaf n is counted as 2n-1 and 2n
+    feet: str = ""           # for a scan: what may stand below the last line of a page (signatures, numbers)
+    early: bool = False      # for a scan in German: printed in the spelling of 1520, which is kept
+    foot: bool | str = False # for a scan: footnotes "1) ..." below the page, called by "word1)" in it; "*" where some are "*) ..."
+    body: str = ""           # for a scan: how the author's own words begin in every chapter; an editor's summary before them is left out
+    skip: str = r"$^"        # for CCEL and web pages: divisions left out, by title
+    depth: int = 6           # for Project Gutenberg's web pages: how deep the headings go that open a chapter
+    cuts: tuple = ()         # for a web page whose headings do not help: ((what a chapter opens with, label), ...) in order, None for what is left out
     outer: int = 0           # for CCEL: how many outer titles all divisions share
+    part: str = ""           # for CCEL: only the outermost division so entitled
+    split: str = ""          # for CCEL: a paragraph that opens a chapter of its own; the paragraph after it is the chapter's title
+    drop: str = r"$^"        # for CCEL and web pages: paragraphs left out
+    unlabel: str = r"$^"     # what is taken out of the chapter labels
     labels: dict = field(default_factory=dict)     # chapter labels put right by hand: {number in order: label}
-    pick: object = ()        # the chapters taken and their order, by number, 0 for none that fits; empty for all
+    pick: object = ()        # the chapters taken and their order, by number, 0 for none that fits, (3, 4) for two in one; empty for all
 
     @property
     def url(self):
@@ -63,6 +78,7 @@ class Entry:
     english: Text = None
     info: str = ""
     license: str = "Public domain"
+    sections: bool = False   # the original and the English have the same numbered sections
     closing: str = ""        # a statement that goes with the text
 
 
@@ -89,6 +105,17 @@ def mended(paragraphs):
     return out
 
 
+def joined(chapters):
+    """Several chapters as one, where the other language has only one."""
+    if len(chapters) == 1:
+        return chapters[0]
+    out = Chapter(chapters[0].label, [])
+    for c in chapters:
+        out.notes += [(at + len(out.paragraphs), mark, words) for at, mark, words in c.notes]
+        out.paragraphs += c.paragraphs
+    return out
+
+
 def garbled(p):
     """Whether a paragraph of a scan is a drawing or a torn table that was read as letters."""
     words = p.split()
@@ -96,48 +123,273 @@ def garbled(p):
     return len(words) > 2 and sum(1 for w in words if not re.fullmatch(good, w)) > .42 * len(words)
 
 
+def typed(path, rows):
+    """A plain text with a paragraph on every line; data/chapters has the lines where the chapters begin."""
+    lines = [html.unescape(x).strip() for x in path.read_text("utf-8").splitlines()]
+    feet = dict(m.groups() for x in lines[rows[-1][0]:] if (m := re.fullmatch(r"(\d+)\s{1,3}(\D.*)", x)))
+    out = []
+    for (line, label, words), after in zip(rows, rows[1:]):
+        if not lines[line - 1].startswith(words):
+            raise SystemExit(f"{path.name}, line {line}: expected {words!r}")
+        if label == "-":
+            continue
+        c = Chapter(label, [])
+        for x in lines[line:after[0] - 1]:
+            if re.search(r"[^\W\d_]", x) and scan.letters(x) not in scan.letters(label):
+                c.notes += [(len(c.paragraphs) + 1, m[1], feet[m[1]]) for m in re.finditer(r"\[(\d+)\]", x) if m[1] in feet]
+                c.paragraphs.append(re.sub(r"\s*\[\d+\]", "", x))
+        out.append(c)
+    return out
+
+
+def without_title(paragraph, label):
+    """A chapter's first paragraph less the title that the scan ran into it."""
+    title = scan.letters(re.sub(r"\(.*?\)$", "", label.split(" · ")[-1]))
+    if len(title) < 8:
+        return paragraph
+    for m in re.finditer(r"\S+", paragraph[:len(label) + 40]):
+        head = scan.letters(paragraph[:m.end()])
+        if abs(len(head) - len(title)) <= 2 and re.search(r"[.!?]\W*$", m[0]) and SequenceMatcher(None, head, title, autojunk=False).ratio() > 0.88:
+            return re.sub(r"^A\. ?D\. ?[\d–-]+\W*$", "", paragraph[m.end():].lstrip(" -—"))
+    return paragraph
+
+
 def read(text, src):
     """The chapters of a text."""
     path = src / text.local
-    if text.chapters:
-        from repair import Mender, initial, ligatures
+    if text.chapters and path.suffix == ".txt":
+        found = typed(path, [r[:3] for r in listed(text.chapters)])
+    elif text.chapters:
+        from repair import Mender, initial, ligatures, ligatures_1520
         book = scan.reread(HERE / "data" / "ocr" / f"{text.item}.tsv.xz") if text.reread else scan.pages(path)
+        if text.numbered:
+            scan.take_off_numbers(book)
+        for p in book if text.feet else ():
+            while p.lines and re.fullmatch(text.feet, p.lines[-1].text.strip()):
+                p.lines.pop()
+        if text.columns:
+            book = [half for p in book for half in scan.halves(p)]
         if text.language == "de":
             for line in (x for p in book for x in p.lines):
-                line.text = ligatures(line.text)
+                line.text = ligatures_1520(line.text) if text.early else ligatures(line.text)
         rows = [r for r in listed(text.chapters) if r[1] != "="]
         fixes = [(old, new) for _, mark, old, new in listed(text.chapters) if mark == "="]     # misread anywhere in the book
         for line in (x for p in book for x in p.lines if fixes):
             for old, new in fixes:
                 line.text = line.text.replace(old, new)
+        if text.bands:
+            columns = scan.bands(book)
+            feet = lift_feet([c for _, c in columns], r"\W?{}(?=[\s.,;:]|$)", r"\W?[\dlîiS)][)»] ?\S", 0.7)
+            book = scan.rejoined(columns, len(book))
+        else:
+            if text.foot == "*":
+                erlangen(book)
+            feet = lift_feet(book, first=r"\W{0,3}[\dl]\)\W{0,2}(?=[A-Z1-3])|In ed\. ", stars=True) if text.foot == "*" else lift_feet(book) if text.foot else {}
         if text.verse:                                   # where the original of a poem stands
             for p in book:
                 p.lines = [x for x in p.lines if not re.match(r"\((?:Vo|VoL)\S* ", x.text)]
         found = scan.chapters(book, [r[:3] for r in rows], text.verse)
-        mender = Mender(text.language, " ".join(p for _, ps in found for p in ps))
+        if text.body:
+            found = [(label, from_body(ps, text.body)) for label, ps in found]
+        if text.bands:
+            found = [(label, section_numbers(ps) if "·" in label else ps) for label, ps in found]
+        mender = None if text.language == "lat" or text.early else Mender(text.language, " ".join(p for _, ps in found for p in ps))
         right = {(label, n): new for n, (_, label, _, new) in enumerate((r for r in rows if r[1] != "-")) if new}
         for n, (label, ps) in enumerate(found):          # the chapter's first word, by hand or by rule
+            if text.language == "en" and ps and ps[0]:
+                ps[0] = without_title(ps[0], label)
             ps[:3] = [initial(p) if text.language == "en" and (label, n) not in right else p for p in ps[:3]]
-            for old, new in (r.split("=>") for r in right.get((label, n), "").split(";;") if r):
+            for old, new in (r.replace("\\n", "\n").split("=>") for r in right.get((label, n), "").split(";;") if r):
                 ps[:3] = [p.replace(old, new, 1) for p in ps[:3]]
-        found = [Chapter(label, [mender.text(p) for p in ps if p.strip() and not garbled(p) and not re.fullmatch(r"\W*(?:CHAPTER|Chapter) [\w.]{1,8}\W*", p)]) for label, ps in found]
+        found = [Chapter(label, [mender.text(p) if mender else p for p in ps if p.strip() and not garbled(p) and not re.fullmatch(r"\W*(?:CHAPTER|Chapter) [\w.]{1,8}\W*", p)]) for label, ps in found]
+        if feet:
+            found = [with_lifted(c, feet) for c in found]
+        if text.foot == "*":                             # calls whose notes were not read
+            for c in found:
+                c.paragraphs = [re.sub(r"(?<=[a-zà-ÿ.,;:?!])[1-9]\)(?=[\s.,;:?]|$)|(?<=[A-Za-z][.,] \d)[1-9]\)|(?<=[A-Za-z][.,] \d\d)[1-9]\)|(?<=[A-Za-z][.,] \d\d\d)[1-9]\)", "", p) for p in c.paragraphs]
+    elif path.name.endswith("_calvin_sermons.xml"):
+        import job
+        found = [Chapter(*c) for c in job.sermons(path, text.part)]
+    elif path.name.endswith("pg274.txt"):
+        import theses
+        found = [Chapter(*c) for c in theses.theses(path)]
     elif path.suffix == ".xml":
         found = ccel(path, text)
+    elif text.cuts:
+        found = cut(web.chapters(path, heads=r"$^"), text.cuts)
+    elif path.suffix == ".html":
+        found = [with_feet(Chapter(*c), text.drop) for c in web.chapters(path, text.depth, text.heads, text.skip, text.start)]
     else:
         blocks = texts.epub(path) if path.suffix == ".epub" else texts.gutenberg(path)
         found = [Chapter(label, mended(ps)) for label, ps in (c[:2] for c in texts.sections(blocks, text.heads, text.start, text.end))]
     for i, c in enumerate(found, 1):
-        c.label = text.labels.get(i, c.label)
+        c.label = text.labels.get(i, re.sub(text.unlabel, "", c.label))
     if text.pick:
-        found = [found[i - 1] if i else Chapter("", []) for i in text.pick]
+        found = [joined([found[n - 1] for n in (i if isinstance(i, tuple) else (i,))]) if i else Chapter("", []) for i in text.pick]
     if not found:
         raise SystemExit(f"nothing read from {text.local}")
     return found
 
 
+def cut(chapters, cuts):
+    """A journal cut into chapters where a paragraph opens with the next of `cuts`."""
+    found, wanted = [Chapter(None, [])], list(cuts)
+    for _, paragraphs, notes in chapters:
+        for n, p in enumerate(paragraphs, 1):
+            if wanted and re.match(wanted[0][0], p):
+                found.append(Chapter(wanted.pop(0)[1], []))
+            found[-1].paragraphs.append(p)
+            found[-1].notes += [(len(found[-1].paragraphs), *rest) for at, *rest in notes if at == n]
+    if wanted:
+        raise SystemExit(f"no paragraph opens with {wanted[0][0]!r}")
+    return [c for c in found if c.label]
+
+
+MARGIN = re.compile(r"^\[(?:Intro,)?[A-Z][a-z]+(?:-\d+)+\w?\]\s*")       # "[Way-1-12] ", the numbers William Law's editor gave the paragraphs
+
+
+def from_body(paragraphs, pattern):
+    """The paragraphs of a chapter from the one that opens as `pattern` says, or from the place inside one of the first."""
+    for i, p in enumerate(paragraphs[:8]):
+        if re.match(pattern, p):
+            return paragraphs[i:]
+    for i, p in enumerate(paragraphs[:3]):
+        inside = re.search(rf"(?<=[.\s]\s){pattern}(?=[A-Z][a-z]+ [a-z])", p)
+        if inside:
+            return [p[inside.start():], *paragraphs[i + 1:]]
+    return paragraphs
+
+
+MISREAD = {"0": "0OoQ", "1": "14lIiJîh", "2": "2âîz", "3": "38S", "4": "41&k", "5": "5S", "6": "6CG", "7": "7", "8": "8S", "9": "9g"}
+
+
+def as_number(n):
+    """A pattern for the number as the scan may have read it: "1 4", "44" and "l4" for 14."""
+    return r"\W{0,2}" + r"\s?".join(f"[{MISREAD[d]}]" for d in str(n)) + r"\W{0,2}\s"
+
+
+def section_numbers(paragraphs):
+    """Sections that open with "2 Quant à ce que" get "2. ", and one that the scan ran into the section before is cut off."""
+    out, now = [], 0
+    for i, p in enumerate(paragraphs):
+        if not i:
+            p, now = "1. " + re.sub(r"^\W*(?:[1lIih4îK\\]{1,2}\W?\s+)?\W*(?=\w)", "", p), 1
+        else:
+            n, m = next(((n, m) for n in range(now + 1, now + 7) if (m := re.match(as_number(n) + r"\W{0,2}(?=[A-ZÀ-ÝŒ])", p))), (0, None))
+            if not m and (m := re.match(r"\W{0,2}(?=[^ ]*[\d\\M])[\dlIiMUb\\-]{1,4}\W{0,2} (?=(?:1[1Il] )?[A-ZÀ-ÝŒ][a-zà-ÿ'])", p)):
+                n = now + 1                 # a number, but not to be made out
+            if m:
+                for missed in range(now + 1, n):
+                    for k in range(len(out) - 1, -1, -1):
+                        if inside := re.search(r"(?<=[.?!:»*] )" + as_number(missed) + r"(?=[A-ZÀ-ÝŒ][a-zà-ÿ' ])", out[k]):
+                            out[k:k + 1] = [out[k][:inside.start()].strip(), f"{missed}. {out[k][inside.end():]}"]
+                            break
+                        if re.match(r"\d+\. ", out[k]):
+                            break
+                p, now = f"{n}. {p[m.end():]}", n
+        out.append(p)
+    return out
+
+
+def erlangen(book):
+    """The Erlangen edition of Luther's Latin works: its running heads off, "*)" made "7)" for lift_feet, and what the scan often misread."""
+    one = {"!": "1", "?": "2", "^": "1"}
+    for p in book:
+        heads = [n for n, x in enumerate(p.lines[:4]) if p.leaf != 124 and len(x.text) < 75 and re.search(
+            r"(?i)erasmum r\S*\W*[\dIVXlSO]*\W*$|d\. ?m\. ?l\.|\bserv\S* arb\S* d|mart\S* luth\S* pr|de capt\S* bab|pra?e+[lh][ui]?d\S*\W*[\dIVXl]*\W*$", x.text)]
+        if heads:
+            del p.lines[:heads[-1] + 1]
+        while p.lines and re.fullmatch(r"\W*\w{0,3}\W*", p.lines[0].text):
+            p.lines.pop(0)
+        for line in p.lines:
+            s = re.sub(r" +(?=[,;:.](?:\s|$))", "", line.text)
+            s = re.sub(r"&(?=[A-Z])", "", s).replace("&", "a")          # this edition never writes "&"
+            s = re.sub(r"^([!?^])\)", lambda m: one[m[1]] + ")", s)
+            s = re.sub(r"(\w[,.;:]?) ?([!?^])\s?\)", lambda m: m[1] + one[m[2]] + ")" if "(" not in s[:m.start()].rpartition(")")[2] else m[0], s)
+            s = re.sub(r"( ?)(\*{1,3})\s?\)", lambda m: (m[1] if not m.start() else "") + f"{6 + len(m[2])})", s)
+            s = re.sub(r"\s*[\^|•»«]\s*", " ", s).strip()
+            line.text = re.sub(r"(?<=\w)[- .]*-[ -]*$", "-" if re.search(r"\w-|\.-$|- -$", s[-4:]) else "", re.sub(r"^\W*[-—]\W*(?=[a-z])", "", s))
+
+
+def lift_feet(book, call=r" ?{}\)(?![\w)])", first=r"\W?[1l]\) ", above=0.4, stars=False):
+    """Takes the footnotes "1) ..." off the feet of the pages and marks their places in the lines; returns them by mark."""
+    kept = {}
+    for p in book:
+        start = next((i for i in range(int(len(p.lines) * above), len(p.lines)) if re.match(first, p.lines[i].text)), None)
+        if start is None or not stars and any(re.match(r"\d+\. [A-Z]", x.text) for x in p.lines[start:]):
+            continue
+        words = " ".join(x.text.strip() for x in p.lines[start:])
+        p.lines = p.lines[:start]
+        words = re.sub(r"[¬-] (?=[a-z])", "", words)
+        parts = re.split(r"(?:^|(?<=\s))\W?([1-9l])\) ?", "1) " + re.sub(r"^\W?\w?\W{1,2}\s?", "", words) if words[:1] != "2" else words)[1:]
+        for number, note in zip(parts[::2], parts[1::2]):
+            number = number.replace("l", "1")
+            mark = f"\x02{len(kept)}\x03"
+            for line in p.lines:
+                text = re.sub(r"(?<=[a-zà-ÿA-Z.,;:?!])" + call.format(number), mark, line.text, count=1)
+                if text != line.text:
+                    line.text = text
+                    break
+            else:
+                if not p.lines:
+                    continue
+                p.lines[-1].text += mark
+            kept[len(kept)] = ("*" * (int(number) - 6) if stars and number > "6" else number, note.strip())
+    return kept
+
+
+def with_lifted(chapter, kept):
+    notes = []
+    for n, p in enumerate(chapter.paragraphs, 1):
+        notes += [(n, *kept[int(k)]) for k in re.findall(r"\x02(\d+)\x03", p)]
+    return Chapter(chapter.label, [re.sub(r"\x02\d+\x03", "", re.sub(r"(?<=[a-zà-ÿ])-((?:\x02\d+\x03)+) (?=[a-zà-ÿ])", r"\1", p)) for p in chapter.paragraphs], notes)
+
+
+def split_at(chapters, pattern):
+    """Chapters cut where a paragraph like "SERMON II." stands."""
+    out = []
+    for c in chapters:
+        at = [i for i, p in enumerate(c.paragraphs) if re.fullmatch(pattern, p)]
+        if not at:
+            out.append(c)
+            continue
+        first = re.fullmatch(r"(\D+)2", c.paragraphs[at[0]])
+        if at[0] and first:         # the first one was read as a title: "Jan. 1"
+            c = Chapter(c.label, [first[1] + "1", *c.paragraphs], [(n + 1, *more) for n, *more in c.notes])
+            at = [0, *(i + 1 for i in at)]
+        if at[0]:
+            at.insert(0, 0)
+        for a, z in zip(at, at[1:] + [len(c.paragraphs)]):
+            label, first = c.label, a
+            if re.fullmatch(pattern, c.paragraphs[a]):
+                label, first = f"{texts.tidy(c.paragraphs[a])} · {texts.tidy(c.paragraphs[a + 1])}", a + 2
+            out.append(Chapter(label, c.paragraphs[first:z], [(max(n - first, 1), *more) for n, *more in c.notes if a < n <= z]))
+    return out
+
+
+SMALL = str.maketrans("¹²³⁴⁵⁶⁷⁸⁹⁰", "1234567890")
+
+
+def with_feet(chapter, drop):
+    """Paragraphs like "¹ Page 32." put at the foot, as notes to the paragraph that has the mark; `drop` paragraphs left out."""
+    kept, notes, at = [], [], {}
+    for i, p in enumerate(chapter.paragraphs, 1):
+        foot = re.match(r"([¹²³⁴⁵⁶⁷⁸⁹⁰]+)\s*(.+)", p, re.S)
+        if foot and kept:
+            home = next((n for n in range(len(kept), max(len(kept) - 6, 0), -1) if foot[1] in kept[n - 1]), len(kept))
+            kept[home - 1] = kept[home - 1].replace(foot[1], "", 1)
+            notes.append((home, foot[1].translate(SMALL), foot[2]))
+        elif not re.fullmatch(drop, p):
+            kept.append(p.replace("♦", ""))
+        at[i] = len(kept)
+    return Chapter(chapter.label.replace("♦", ""), kept, sorted([(max(at[n], 1), *more) for n, *more in chapter.notes] + notes, key=lambda n: n[0]))
+
+
 def ccel(path, text):
     out = []
     for c in thml.chapters(path, text.skip):
+        if not re.match(text.part, c.titles[0]):
+            continue
         titles = [t for t in (c.titles[text.outer:] or c.titles[-1:]) if t]
         titles = [texts.tidy(t) for i, t in enumerate(titles) if t not in titles[:i]]
         if len(titles) > 1 and len(titles[0]) > 20:       # what sets a section apart comes first
@@ -150,23 +402,50 @@ def ccel(path, text):
                 n += 1
             else:
                 break
-        notes = [(max(p - n, 1), mark, words) for p, mark, words in c.notes]
-        out.append(Chapter(" · ".join(titles), [t for t in c.paragraphs[n:]], notes))
-    return out
+        gone = [i for i, t in enumerate(c.paragraphs, 1) if i <= n or re.fullmatch(text.drop, t)]
+        notes = [(max(p - sum(i <= p for i in gone), 1), mark, words) for p, mark, words in c.notes]
+        out.append(Chapter(" · ".join(titles), [MARGIN.sub("", t) for i, t in enumerate(c.paragraphs, 1) if i not in gone], notes))
+    return [c for c in (split_at(out, text.split) if text.split else out) if c.paragraphs]
 
 
 LANGUAGE = {"en": "English", "fr": "French", "de": "German", "nl": "Dutch", "es": "Spanish", "it": "Italian", "lat": "Latin", "zh": "Chinese"}
 
 
-def book_of(number, chapter, title):
+def book_of(number, chapter, title, language):
     passages, notes = [], []
     marks = {}
     for at, mark, words in chapter.notes:
         marks.setdefault(at, []).append((mark, words))
     for n, p in enumerate(chapter.paragraphs, 1):
         passages += [Passage(str(n), piece, (n,)) for piece in ([p] if "\n" in p else split_long(p))]
-        notes += [(str(number), str(n), "en", mark, words) for mark, words in marks.get(n, [])]
+        notes += [(str(number), str(n), language, mark, words) for mark, words in marks.get(n, [])]
     return Book(str(number), chapter.label or title, number_refs(passages), (number,)), notes
+
+
+def sections_of(items, words):
+    """{number of the section: the items in it}, where the sections open with "1. ", "2. " ...; of two rows of numbers the second counts."""
+    starts = [(i, int(m[1])) for i, x in enumerate(items) if (m := re.match(r"(\d+)[.,] ", words(x)))]
+    ones = [i for i, n in starts if n == 1]
+    out, now = {0: []}, 0
+    begin = ones[-1] if ones else 0
+    at = {i: n for i, n in starts if i >= begin}
+    for i, x in enumerate(items[begin:] if ones else items, begin):
+        if now < at.get(i, 0) <= now + 4:
+            now = at[i]
+        out.setdefault(now, []).append(x)
+    return out
+
+
+def attach_sections(passages, paragraphs):
+    """English beside an original with the same numbered sections: each beside its own."""
+    left, right = sections_of(passages, lambda p: p.text), sections_of(paragraphs, str)
+    here = sorted(k for k in left if left[k])
+    beside = {k: [] for k in here}
+    for n in sorted(right):
+        beside[max((k for k in here if k <= n), default=here[0])] += right[n]
+    for k in here:
+        if beside[k]:
+            attach(left[k], [((), p) for p in beside[k]])
 
 
 def work(entry, src):
@@ -175,7 +454,7 @@ def work(entry, src):
     if entry.closing:
         chapters.append(Chapter("Please share this freely", [entry.closing]))
     for i, c in enumerate(chapters, 1):
-        b, more = book_of(i, c, entry.title)
+        b, more = book_of(i, c, entry.title, t.language)
         books.append(b)
         notes += more
     if len(books) == 1:
@@ -189,6 +468,9 @@ def work(entry, src):
         chapters = read(e, src)
         if len(chapters) == len(books):
             for b, c in zip(books, chapters):
+                if entry.sections:
+                    attach_sections(b.passages, c.paragraphs)
+                    continue
                 attach(b.passages, [((), p) for p in c.paragraphs])
         else:
             attach([p for b in books for p in b.passages], [((), p) for c in chapters for p in c.paragraphs])
@@ -202,6 +484,11 @@ def ccel_text(author, book, edition, **more):
 
 def gutenberg(number, edition, **more):
     return Text(f"https://gutenberg.pglaf.org/cache/epub/{number}/pg{number}.txt", edition=edition, **more)
+
+
+def webpage(number, edition, **more):
+    """A book of Project Gutenberg from its web page, which has headings and footnotes."""
+    return Text(f"https://gutenberg.pglaf.org/cache/epub/{number}/pg{number}-images.html", edition=edition, **more)
 
 
 def scanned(item, chapters, edition, **more):
@@ -229,10 +516,19 @@ def schaff():
     yield Entry(A, "schaff.apostolische-kirche", "Geschichte der apostolischen Kirche",
                 scanned("geschichtederapo00schauoft", "schaff-apostolische-kirche", "Leipzig 1854", language="de", reread=True),
                 scanned("historyoftheapos00schauoft", "schaff-apostolic-church", "History of the Apostolic Church, tr. E. D. Yeomans, 1853", pick=range(2, 172)))
+    yield Entry(A, "schaff.alte-kirche", "Geschichte der alten Kirche",
+                scanned("geschichtederal00schagoog", "schaff-alte-kirche", "2nd edition, Leipzig 1867-1869, archive.org geschichtederal00schagoog", language="de", reread=True),
+                info="Pages 384-394 (the end of § 118, § 119 and the start of § 120) are missing from the scan.")
     yield Entry(A, "schaff.suende", "Die Sünde wider den heiligen Geist",
                 scanned("diesndewiderden01schagoog", "schaff-suende", "Halle 1841", language="de", reread=True))
     yield Entry(A, "schaff.neander", "August Neander: Erinnerungen",
                 scanned("augustneander00scha", "schaff-neander", "Gotha 1886", language="de", reread=True))
+    yield Entry(A, "schaff.oldest-church-manual", "The Oldest Church Manual, Called the Teaching of the Twelve Apostles",
+                scanned("oldestchurchmanu00scha", "schaff-oldest-church-manual", "New York 1885, archive.org oldestchurchmanu00scha", reread=True))
+    yield Entry(A, "schaff.companion", "A Companion to the Greek Testament and the English Version",
+                scanned("companiontogreek00scharich", "schaff-companion", "4th edition, New York, archive.org companiontogreek00scharich"))
+    yield Entry(A, "schaff.literature-and-poetry", "Literature and Poetry",
+                scanned("literaturepoetry00schauoft", "schaff-literature-and-poetry", "New York 1890, archive.org literaturepoetry00schauoft", reread=True))
 
 
 TITLES = r"!(?-i:\d+\.\s+(?=[A-Z' ]{6}|\"[A-Z' ]{6}))"
@@ -379,6 +675,7 @@ def austin_sparks():
                     license="Shared freely, word for word, with the statement his publishers ask for", closing=SHARE)
 
 
+LAURENT, MOLINOS = "Laurent de la Résurrection - La Pratique de La Présence de Dieu.txt", "Miguel de Molinos - Guía espiritual.txt"
 SCHOOL = r"!(?-i:THE [A-Z' ]{8,}$|LEARNING UNDER THE ANOINTING$|A ZERO POINT$)"
 
 
@@ -390,6 +687,154 @@ def taylor():
                 heads=r"!(?:A Ribband of Blue|Blessed Prosperity|Blessed Adversity|Coming to the King|A Full Reward|Under the Shepherd’?'?s Care|Self-Denial versus Self-Assertion|All Sufficiency)"))
     yield Entry(A, "taylor.separation-and-service", "Separation and Service", gutenberg(26384, "Project Gutenberg", start=r"Numbers vi, vii\.$"))
     yield Entry(A, "taylor.unfailing-springs", "Unfailing Springs", gutenberg(57109, "Project Gutenberg"))
+
+
+def fenelon():
+    A = "François Fénelon"
+    paris = lambda chapters: Text("delexistenceded00unkngoog", "delexistenceded00unkngoog_djvu.xml", "fr", "ed. Charpentier, Paris 1880, archive.org delexistenceded00unkngoog", chapters=chapters, reread=True)
+    works = lambda chapters: Text("oeuvrescomplte06fnuoft", "oeuvrescomplte06fnuoft_djvu.xml", "fr", "Œuvres complètes 6, Paris 1850, archive.org oeuvrescomplte06fnuoft", chapters=chapters, reread=True, columns=True)
+    yield Entry(A, "fenelon.existence-of-god", "Traité de l'existence et des attributs de Dieu", paris("fenelon-existence"),
+                ccel_text("fenelon", "existence_god", "The Existence of God, ed. Henry Morley, CCEL", pick=(*range(2, 94), *[0] * 8)),
+                info="The English has the first part.")
+    yield Entry(A, "fenelon.religion-and-church", "Lettres sur la religion et sur l'autorité de l'Église", paris("fenelon-lettres-religion"))
+    yield Entry(A, "fenelon.sermons", "Deux sermons", paris("fenelon-sermons"))
+    yield Entry(A, "fenelon.manuel-de-piete", "Manuel de piété", works("fenelon-manuel"))
+    yield Entry(A, "fenelon.instructions", "Instructions et avis sur la morale et la perfection chrétienne", works("fenelon-instructions"),
+                ccel_text("fenelon", "progress", "from Spiritual Progress, tr. J. W. Metcalf, 1853, CCEL", outer=0, skip=r"Spiritual Progress$|Editor|Method of Prayer|On The Way|Spiritual Maxims",
+                          pick=(32, 0, 0, 0, 0, 17, 26, 0, 18, 0, 6, 0, 0, 0, 13, 0, 0, 2, 0, 0, 0, 30, (16, 23), 0, 21, 25, 8, 0, 31, 0, 0, 0, 11, 0, 27, 14, 22, 29, 28, 0, 0, 0)),
+                info="The English is Metcalf's translation of nineteen of the pieces; all he translated is in Christian Counsel.")
+    yield Entry(A, "fenelon.maxims", "Explication des maximes des saints sur la vie intérieure",
+                Text("explicationdesm00fn", "explicationdesm00fn_djvu.xml", "fr", "the text of 1697, ed. A. Chérel, Paris 1911, archive.org explicationdesm00fn", chapters="fenelon-maximes", reread=True))
+    yield Entry(A, "fenelon.maxims-english", "Maxims of the Saints", ccel_text("fenelon", "maxims", "abridged by T. C. Upham, CCEL"),
+                info="Upham's shortened English of the Explication des maximes des saints.")
+    yield Entry(A, "fenelon.christian-counsel", "Christian Counsel and Spiritual Letters",
+                ccel_text("fenelon", "progress", "from Spiritual Progress, tr. J. W. Metcalf, 1853, CCEL", outer=0, skip=r"Spiritual Progress$|Editor|Method of Prayer|On The Way|Spiritual Maxims"))
+
+
+def lawrence():
+    A = "Brother Lawrence"
+    yield Entry(A, "lawrence.presence-of-god", "La Pratique de la présence de Dieu",
+                Text("laurent-de-la-resurrection-la-pratique-de-la-presence-de-dieu", LAURENT, "fr", "after the editions of 1692 and 1693, Valdemar Teodoro Éditeur, archive.org", chapters="lawrence"),
+                ccel_text("lawrence", "practice", "The Practice of the Presence of God, CCEL", pick=(0, 0, 2, 3, 4, 5, 0, 9, 10, 11, 12, 7, 0, 8, 13, 14, 15, 16, 6, 17, 18, 19, 20)),
+                info="The life, the conversations, the maxims and the letters. The English has the conversations and fifteen of the sixteen letters.")
+
+
+def molinos():
+    yield Entry("Miguel de Molinos", "molinos.spiritual-guide", "Guía espiritual",
+                Text("miguel-de-molinos-guia-espiritual_202310", MOLINOS, "es", "first published 1675, Valdemar Teodoro Editor, archive.org", chapters="molinos"),
+                ccel_text("molinos", "guide", "The Spiritual Guide Which Disentangles the Soul, 1685 translation, CCEL",
+                          pick=(7, (8, 9), 10, 11, 12, (13, 14), (15, 16), (17, 18), 19, (20, 21), 22, 23,
+                                (24, 25), (26, 27), 28, 29, (30, 31), (32, 33), (34, 35), (36, 37), 38, 39, (40, 41),
+                                (42, 43), 44, 45, 46, 47, (48, 49), 50, 51, 52, 53, 54, 55, 56, (57, 58), 59, 60, 61, 62)))
+    yield Entry("Miguel de Molinos", "molinos.daily-communion", "A Brief Treatise on Daily Communion",
+                ccel_text("molinos", "guide", "1685 translation, CCEL", pick=(65, 66, 67, 68)))
+
+
+def kempis():
+    A = "Thomas à Kempis"
+    pohl = lambda chapters, **more: scanned("thomaehemerkena03pohlgoog", chapters, "ed. M. J. Pohl, Opera omnia 2, Freiburg 1904", language="lat", reread=True, **more)
+    yield Entry(A, "kempis.imitation", "De imitatione Christi",
+                pohl("kempis-imitation", pick=(*range(1, 38), *range(56, 115), *range(38, 56))),
+                gutenberg(1653, "The Imitation of Christ, tr. William Benham, 1874, Project Gutenberg", pick=tuple(range(3, 117))),
+                info="Pohl prints the text of Thomas's own manuscript of 1441. Fourteen pages missing in the scan (book III, chapters 31-32 and 52-56) come from the edition of 1888.")
+    yield Entry(A, "kempis.disciplina", "Libellus de disciplina claustralium", pohl("kempis-disciplina"))
+    yield Entry(A, "kempis.exercitium", "Libellus spiritualis exercitii", pohl("kempis-exercitium"))
+    yield Entry(A, "kempis.fragilitas", "Libellus de recognitione propriae fragilitatis", pohl("kempis-fragilitas"))
+    yield Entry(A, "kempis.opuscula", "Opuscula: Epistula ad regularem, Recommendatio humilitatis, De mortificata vita, De bona pacifica vita, De elevatione mentis, Brevis admonitio", pohl("kempis-opuscula"))
+    yield Entry(A, "kempis.founders", "The Founders of the New Devotion: Lives of Gerard Groote, Florentius Radewin and Their Followers",
+                ccel_text("kempis", "founders", "tr. J. P. Arthur, 1905, CCEL", skip=r"Prefatory Material"))
+    yield Entry(A, "kempis.mount-st-agnes", "The Chronicle of the Canons Regular of Mount St. Agnes", webpage(16759, "tr. J. P. Arthur, 1906, Project Gutenberg"))
+
+
+def law():
+    A = "William Law"
+    yield Entry(A, "law.christian-perfection", "A Practical Treatise upon Christian Perfection", ccel_text("law", "apracticaltreat", "first published 1726, CCEL", outer=1, pick=tuple(range(3, 17))))
+    yield Entry(A, "law.serious-call", "A Serious Call to a Devout and Holy Life", ccel_text("law", "serious_call", "first published 1729, CCEL", skip=r"Appendix|Acknowledg"))
+    yield Entry(A, "law.errors", "A Demonstration of the Gross and Fundamental Errors of a Late Book", ccel_text("law", "errors", "first published 1737, CCEL"))
+    yield Entry(A, "law.regeneration", "The Grounds and Reasons of Christian Regeneration", ccel_text("law", "grounds", "first published 1739, CCEL"))
+    yield Entry(A, "law.appeal", "An Appeal to All That Doubt or Disbelieve the Truths of the Gospel", ccel_text("law", "doubt", "first published 1740, CCEL"))
+    yield Entry(A, "law.spirit-of-prayer", "The Spirit of Prayer", ccel_text("law", "prayer", "first published 1749-1750, CCEL"))
+    yield Entry(A, "law.way-to-divine-knowledge", "The Way to Divine Knowledge", ccel_text("law", "waytodivine", "first published 1752, CCEL"))
+    yield Entry(A, "law.spirit-of-love", "The Spirit of Love", ccel_text("law", "love2", "first published 1752-1754, CCEL", pick=(1, 3, 4, 5)))
+    works = lambda *pick, **more: ccel_text("law", "humbleearnest", "The Works of the Reverend William Law, CCEL", pick=pick, **more)
+    yield Entry(A, "law.letters", "A Collection of Letters", works(*range(7, 17), (17, 18), *range(19, 33)))
+    yield Entry(A, "law.letters-to-a-lady", "Letters to a Lady Inclined to Enter into the Communion of the Church of Rome", works(34, 35, 36))
+    yield Entry(A, "law.address-to-the-clergy", "An Humble, Earnest and Affectionate Address to the Clergy", works(5))
+
+
+def mackintosh():
+    A = "C. H. Mackintosh"
+    book = lambda number, years, start, **more: webpage(number, f"{years}, Project Gutenberg {number}", start=start, **more)
+    yield Entry(A, "mackintosh.genesis", "Notes on the Book of Genesis", book(37915, "American edition", "Preface", labels={3: "Chapter I"}))
+    yield Entry(A, "mackintosh.exodus", "Notes on the Book of Exodus", book(40596, "American edition", "Preface", labels={3: "Chapter I"}))
+    yield Entry(A, "mackintosh.leviticus", "Notes on the Book of Leviticus", book(40610, "American edition", "Preface$", labels={3: "Chapter I"}))
+    yield Entry(A, "mackintosh.numbers", "Notes on the Book of Numbers", book(76552, "American edition", "Preface"))
+    yield Entry(A, "mackintosh.deuteronomy-1", "Notes on the Book of Deuteronomy 1", book(41571, "American edition", "Preface"))
+    yield Entry(A, "mackintosh.deuteronomy-2", "Notes on the Book of Deuteronomy 2", book(41584, "American edition", "Chapter VII$"))
+    for n, number, title, start, labels in [
+        (1, 41502, "The All-Sufficiency of Christ", "Forgiveness",
+         {**{8 + i: f"The All-Sufficiency of Christ · Part {r}" for i, r in enumerate(("II", "III", "IV", "V"), 1)}, **{17 + i: f"Life and Times of Josiah · Part {r}" for i, r in enumerate(("II", "III", "IV", "V", "VI", "VII"), 1)}}),
+        (2, 40556, "The Call of God, The Lord's Coming", '"God for Us"', {}),
+        (3, 37274, "The Man of God, The Assembly of God, Papers on Evangelization", "The Man of God",
+         {33 + i: f"Papers on Evangelization · Letters to an Evangelist · {r}" for i, r in enumerate(("I", "II", "III", "IV", "V", "VI", "VII"), 1)}),
+        (4, 40575, "Conversion, Simon Peter, The Great Commission", "Conversion", {33: "The Tribe of Levi · Glad Tidings", 34: "The Tribe of Levi · The Ministry of Reconciliation"}),
+        (5, 40515, "Elijah the Tishbite", "God's Fulness", {}),
+        (6, 42343, "The Life and Times of David, King of Israel", "Christ in the Vessel", {23: "The Life and Times of David · Introduction"}),
+    ]:
+        yield Entry(A, f"mackintosh.writings-{n}", f"Miscellaneous Writings {n}: {title}", book(number, "Loizeaux Brothers", start, labels=labels))
+
+
+MULLER = {"s": ("Supplies for the School", "The schools, Bibles, missions and tracts"), "o": ("(?:Supplies|Means) for the (?:support|Orphan)", "The orphans"),
+          "h": ("(?:Full account|Account|Further [Aa]ccount)", "The new Orphan-Houses"), "m": ("Miscellaneous [Pp]oints", "The institution"), "p": ("Matters connected", "My own affairs")}
+
+
+def muller():
+    A = "George Müller"
+    narrative = lambda number, edition, *cuts: webpage(number, f"{edition}, Project Gutenberg {number}", cuts=cuts)
+    N = "A Narrative of Some of the Lord's Dealings with George Müller"
+    period = [r"Account of the New", r"Further Account of the New", r"Full account of the reasons", r"Further account of the intended"]
+    yield Entry(A, "muller.narrative-1", f"{N} 1", narrative(20379, "first published 1837, 9th edition 1895",
+                ("TO THE$", "Prefaces"), ("NARRATIVE,$", "Early life, 1805-1829"), ("On March 19th, 1829", "1829-1830"), ("On October 7th, 1830", "1830-1831"), ("January 7, 1832", "1832"),
+                ("January 4, 1833", "1833"), ("January 1, 1834", "1834"), ("January 1, 1835", "1835"), ("January 1, 1836", "1836"), ("January 2, 1837", "1837")))
+    yield Entry(A, "muller.narrative-2", f"{N} 2", narrative(22034, "first published 1841",
+                ("PREFACE TO", "Preface, and July to December 1837"), ("REVIEW OF THE YEAR 1837", "Review of the year 1837"), ("January 1, 1838", "1838"), ("REVIEW OF THE YEAR 1838", "Review of the year 1838"),
+                ("January 1st, 2nd, and 3rd", "1839"), ("REVIEW OF THE YEAR 1839", "Review of the year 1839"), ("January 1, 1840", "1840"), ("REVIEW OF THE YEAR 1840", "Review of the year 1840")))
+    yield Entry(A, "muller.narrative-3", f"{N} 3", narrative(22148, "first published 1845",
+                ("PREFACE", "Preface"), ("NARRATIVE,", "December 1840"), ("Jan. 1, 1841", "1841"), ("REVIEW OF THE YEAR 1841", "Review of the year 1841"), ("January 1, 1842", "1842"),
+                ("REVIEW OF THE YEAR 1842", "Review of the year 1842"), ("Jan. 21, 1843", "1843"), ("Jan. 1, 1844", "1844"), ("1. My Journal gives", "Conclusion")))
+    parts = [("1844-1846", "sohm"), ("1846-1848", "sohm"), ("1848-1850", "somph"), ("1850-1851", "som"), ("1851-1852", "hsom"), ("1852-1853", "hsm"), ("1853-1854", "hsmp"), ("1854-1855", "hsm"), ("1855-1856", "hsomp")]
+    yield Entry(A, "muller.narrative-4", f"{N} 4", narrative(20245, "first published 1856",
+                ("PREFACE", "Preface"), *((MULLER[x][0], f"{MULLER[x][1]}, {years}") for years, order in parts for x in order)))
+    yield Entry(A, "muller.answers-to-prayer", "Answers to Prayer, from George Müller's Narratives", webpage(25891, "compiled by A. E. C. Brooks, Project Gutenberg 25891", depth=2, start="How to Ascertain", labels={5: "Appendix A"}),
+                info="Chosen from the Narratives by A. E. C. Brooks.")
+
+
+def govett():
+    A = "Robert Govett"
+    for key, title, item, file, edition in [
+        ("jews-gentiles-church", "The Jews, the Gentiles, and the Church of God in the Gospel of Matthew", "jews-gentiles-church-matthew", "jews-gentiles-church-matthew", "Norwich 1869"),
+        ("tracts-on-the-kingdom", "Tracts on the Kingdom", "kingdom-future", "kingdom-future", "Norwich about 1870"),
+        ("eternal-punishment", "Eternal Suffering of the Wicked, and Hades", "eternal-punishment", "eternal_punishment", "Norwich 1871"),
+        ("galatians", "Moses or Christ? The Argument of the Epistle to the Galatians", "galatians_govett", "galatians", "Norwich 1872"),
+        ("resurrection", "Christ's Resurrection and Ours, or 1 Corinthians 15 Expounded", "christsresurrec00govegoog", "christsresurrec00govegoog", "Glasgow 1876"),
+        ("brides-bath", "The Bride's Bath", "Robert_Govett_Bath", "bath", "Norwich 1876"),
+        ("how-interpret", "How Interpret the Apocalypse?", "how-to-interpret-the-apocalypse", "how-to-interpret-the-apocalypse", "Norwich 1879"),
+        ("romans", "The Righteousness of God the Salvation of the Believer: Romans Expounded", "govett-romans", "romans", "Norwich 1891"),
+        ("twofoldness", "The Twofoldness of Divine Truth", "twofoldness", "twofoldness", "Norwich 1892"),
+        ("parables", "The Parables", "parables_202301", "parables", "tracts printed at Norwich in the 19th century"),
+        ("sermon-on-the-mount", "The Sermon on the Mount Expounded", "sermon-on-the-mount", "sermon-on-the-mount", "8th edition"),
+        ("apocalypse", "The Apocalypse Expounded by Scripture", "apocalypseexpoun00gove", "apocalypseexpoun00gove", "abridged from the four volumes of 1864, London 1920"),
+        ("entrance", "Entrance into the Kingdom, or Reward According to Works", "entranceintoking00gove", "entranceintoking00gove", "2nd edition, London 1922"),
+        ("calvinism", "Calvinism by Calvin", "calvinism-by-calvin", "calvin", "London 1840"),
+    ]:
+        yield Entry(A, f"govett.{key}", title, Text(item, f"{file}_djvu.xml", edition=f"{edition}, archive.org {item}", chapters=f"govett-{key}"),
+                    info="Discourses by Calvin and the ministers of Geneva on God's election, translated by Govett, with his introduction." if key == "calvinism" else "")
+
+
+def pember():
+    A = "G. H. Pember"
+    yield Entry(A, "pember.earths-earliest-ages", "Earth's Earliest Ages, and Their Connection with Modern Spiritualism and Theosophy", scanned("earthsearliestag00pemb", "pember-earths-earliest-ages", "London 1889, archive.org earthsearliestag00pemb", reread=True))
+    yield Entry(A, "pember.great-prophecies", "The Great Prophecies Concerning the Gentiles, the Jews, and the Church of God", scanned("greatpropheciesc00pembuoft", "pember-great-prophecies", "London 1887, archive.org greatpropheciesc00pembuoft"))
 
 
 BARBER = [("verses", "Verses of a Pilgrim", "The Verses of a Pilgrim, 1930"), ("poems", "Other Poems", "poems printed 1897-1929"),
@@ -408,16 +853,43 @@ def barber():
         yield Work(f"christian.barber.{kind}", "M. E. Barber", title, "en", f"English · {edition}", f"{edition}, collected by the M. E. Barber Project", "Public domain", books=books)
 
 
+def darby():
+    A = "J. N. Darby"
+    yield Entry(A, "darby.etudes", "Études sur la Parole, destinées à aider le chrétien dans la lecture du saint Livre",
+                Text("tudessurlaparol00darbgoog", "tudessurlaparol00darbgoog_djvu.xml", "fr", "2nd edition, archive.org tudessurlaparol00darbgoog", chapters="darby-etudes", reread=True),
+                info="The French original of the Synopsis, Genesis to II Samuel.")
+    for n, item, books in [(1, "synopsisofbookso01darb", "Genesis to II Chronicles"), (2, "synopsisofbookso02darb", "Ezra to Malachi"), (3, "synopsisofbookso03darb", "Matthew to John"),
+                           (4, "Synopsis4", "Acts to Philippians"), (5, "synopsisofbookso05darb", "Colossians to Revelation")]:
+        yield Entry(A, f"darby.synopsis-{n}", f"Synopsis of the Books of the Bible {n}: {books}", Text(item, f"{item}_djvu.xml" if n != 4 else "Synopsis 4_djvu.xml", edition=f"London, G. Morrish, archive.org {item}", chapters=f"darby-synopsis-{n}", reread=n != 4,
+                         feet=r"[\W\dIVXLCYUJTAMN]{1,22}|[YV]OL.{1,24}|(?=.*[—|§~{}<>\[\]])(?:\w{0,4}[\W_]+){3,}\w{0,4}|rr cui.*|a mee.*|.*HAW ritom.*|e gis.*|PAGE|\W*\w{1,2}\W*|[\W\divxl]{1,8}|.*G\. Morrish.*|END OF VOL.*|London: .{1,3} Morrish.*"))
+    yield Entry(A, "darby.psalms", "Practical Reflections on the Psalms", scanned("practicalreflect00darb", "darby-psalms", "London, archive.org practicalreflect00darb"))
+    yield Entry(A, "darby.spiritual-songs", "Spiritual Songs", scanned("spiritualsongs00darb", "darby-songs", "London 1883, archive.org spiritualsongs00darb", verse=True))
+
+
 # What the reader is told on an author's page.
 AUTHORS = {"T. Austin-Sparks": SHARE}
 
 
 def entries():
-    for each in (schaff, simpson, murray, guyon, penn_lewis, austin_sparks, taylor):
+    for each in (schaff, simpson, murray, guyon, penn_lewis, austin_sparks, taylor, fenelon, lawrence, molinos, kempis, law, darby, mackintosh, muller, govett, pember):
         yield from each()
 
 
-def works(src):
-    for e in entries():
+def preachers_pack():
+    import preachers
+    return preachers
+
+
+def reformers_pack():
+    import reformers
+    return reformers
+
+
+PACKS = {"preachers": preachers_pack, "reformers": reformers_pack}
+
+
+def works(src, pack="writers"):
+    for e in entries() if pack == "writers" else PACKS[pack]().entries():
         yield work(e, src)
-    yield from barber()
+    if pack == "writers":
+        yield from barber()

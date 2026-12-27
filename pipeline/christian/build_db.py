@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build the pack of later Christian writers, everything in catalogue.py.
+Build a pack of later Christian writers: "writers" (catalogue.py), "preachers" (preachers.py) or "reformers" (reformers.py).
 
     python build_db.py writers --sources SRC --out dist/writers-pack.db [--report dist/report.json]
 
@@ -94,12 +94,12 @@ def write(works, out, pack, versions):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("pack", choices=["writers"])
+    ap.add_argument("pack", choices=["writers", *catalogue.PACKS])
     ap.add_argument("--sources", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--report", type=Path)
     a = ap.parse_args(argv)
-    t0, works = time.time(), list(catalogue.works(a.sources))
+    t0, works = time.time(), list(catalogue.works(a.sources, a.pack))
     write(works, a.out, a.pack, catalogue.VERSIONS)
     # The word index of the originals, here also for the modern languages (as in the app's data/OriginalText.kt).
     index_originals.SCRIPT.update({"fr": "lat", "de": "lat", "nl": "lat", "es": "lat", "it": "lat"})

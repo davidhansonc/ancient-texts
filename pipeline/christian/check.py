@@ -1,46 +1,83 @@
 #!/usr/bin/env python3
 """Check a finished pack of Christian writers before it is published: known sentences stand where they belong.
 
-    python check.py dist/writers-pack.db
+    python check.py dist/writers-pack.db writers
 """
 import re
 import sqlite3
 import sys
 
-# (work, words of the original or None, words of the English in the same book or None)
-PASSAGES = [
-    ("christian.schaff.history-1", None, "Jews of the Dispersion"),
-    ("christian.schaff.history-7", None, "Here I stand"),
-    ("christian.schaff.apostolische-kirche", "Kirchengeschichte", "Church History"),
-    ("christian.murray.abide-in-christ", None, "Abide in me"),
-    ("christian.murray.humility", None, "Humility"),
-    ("christian.murray.tafel", "drinkbeker", "cup"),
-    ("christian.simpson.fourfold-gospel", None, "Christ our Healer"),
-    ("christian.guyon.moyen-court", "oraison", "prayer"),
-    ("christian.guyon.torrens", "torrent", "torrent"),
-    ("christian.penn-lewis.war-on-the-saints", None, "deception"),
-    ("christian.taylor.retrospect", None, "Ningpo"),
-    ("christian.barber.verses", None, "If the path I travel"),
-]
-SEARCHES = [("passage_fts", '"path I travel"', "christian.barber.verses"), ("orig_fts", "oraison", "christian.guyon.moyen-court"),
-            ("orig_fts", "kirchengeschichte", "christian.schaff.apostolische-kirche")]
-AUTHORS = {"Philip Schaff": 15, "A. B. Simpson": 25, "Andrew Murray": 25, "Madame Guyon": 8, "Jessie Penn-Lewis": 6, "T. Austin-Sparks": 20,
-           "Hudson Taylor": 5, "M. E. Barber": 3}
+# Of every pack: works that must be there and words of their (original, English) text; searches that must find a work; how many works an author has at
+# least; how many footnotes there are at least.
+PACKS = {
+    "writers": {
+        "passages": [
+            ("christian.schaff.history-1", None, "Jews of the Dispersion"),
+            ("christian.schaff.history-7", None, "Here I stand"),
+            ("christian.schaff.apostolische-kirche", "Kirchengeschichte", "Church History"),
+            ("christian.murray.abide-in-christ", None, "Abide in me"),
+            ("christian.murray.humility", None, "Humility"),
+            ("christian.murray.tafel", "drinkbeker", "cup"),
+            ("christian.simpson.fourfold-gospel", None, "Christ our Healer"),
+            ("christian.guyon.moyen-court", "oraison", "prayer"),
+            ("christian.guyon.torrens", "torrent", "torrent"),
+            ("christian.penn-lewis.war-on-the-saints", None, "deception"),
+            ("christian.taylor.retrospect", None, "Ningpo"),
+            ("christian.barber.verses", None, "If the path I travel"),
+            ("christian.kempis.imitation", "sequitur me", "follow"),
+            ("christian.fenelon.existence-of-god", "nature", "nature"),
+            ("christian.darby.etudes", "Église", None),
+        ],
+        "searches": [("passage_fts", '"path I travel"', "christian.barber.verses"), ("orig_fts", "oraison", "christian.guyon.moyen-court"),
+                     ("orig_fts", "kirchengeschichte", "christian.schaff.apostolische-kirche")],
+        "authors": {"Philip Schaff": 15, "A. B. Simpson": 25, "Andrew Murray": 25, "Madame Guyon": 8, "Jessie Penn-Lewis": 6, "T. Austin-Sparks": 20,
+                    "Hudson Taylor": 5, "M. E. Barber": 3},
+        "notes": 11000,
+    },
+    "preachers": {
+        "passages": [
+            ("christian.edwards.two-sermons", None, "slide in due time"),
+            ("christian.edwards.freedom-of-the-will", None, "moral necessity"),
+            ("christian.wesley.sermons", None, "By grace are ye saved"),
+            ("christian.wesley.journal", None, "strangely warmed"),
+            ("christian.spurgeon.morning-and-evening", None, "fruit of the land of Canaan"),
+            ("christian.spurgeon.sermons-1", None, "I am the Lord, I change not"),
+            ("christian.meyer.secret-of-guidance", None, "guidance"),
+        ],
+        "searches": [("passage_fts", '"strangely warmed"', "christian.wesley.journal")],
+        "authors": {"Jonathan Edwards": 28, "John Wesley": 8, "C. H. Spurgeon": 60, "F. B. Meyer": 5},
+        "notes": 1500,
+    },
+    "reformers": {
+        "passages": [
+            ("christian.luther.theses", None, "indulgences"),
+            ("christian.luther.bondage-of-the-will", None, "Free-will"),
+            ("christian.luther.hymns-de", "Ein feste Burg", None),
+            ("christian.calvin.institutes", None, "knowledge of ourselves"),
+            ("christian.calvin.commentary-38", None, "Romans"),
+            ("christian.calvin.sermons-job", "craignant Dieu", None),
+        ],
+        "searches": [("orig_fts", "burg", "christian.luther.hymns-de"), ("orig_fts", "iob", "christian.calvin.sermons-job")],
+        "authors": {"Martin Luther": 17, "John Calvin": 50},
+        "notes": 10000,
+    },
+}
 SHARE = "word for word, we ask if you choose to share these messages"
 
 
-def main(path):
+def main(path, pack):
+    expected = PACKS[pack]
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     problems = []
     for (table,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND rootpage > 0").fetchall():
         problems += [f"{table}: {m}" for (m,) in db.execute(f'PRAGMA integrity_check("{table}")') if m != "ok"]
     counts = dict(db.execute("SELECT g.name, count(*) FROM works w JOIN groups g ON g.id = w.group_id GROUP BY g.id"))
-    problems += [f"{a}: {counts.get(a, 0)} works instead of {n} or more" for a, n in AUTHORS.items() if counts.get(a, 0) < n]
-    for index, words, key in SEARCHES:
+    problems += [f"{a}: {counts.get(a, 0)} works instead of {n} or more" for a, n in expected["authors"].items() if counts.get(a, 0) < n]
+    for index, words, key in expected["searches"]:
         if not db.execute(f"SELECT 1 FROM passages p JOIN books b ON b.id = p.book_id JOIN works w ON w.id = b.work_id WHERE w.key = ? "
                           f"AND p.id IN (SELECT docid FROM {index} WHERE {index} MATCH ?)", (key, words)).fetchone():
             problems.append(f"{index}: {words} does not find {key}")
-    for key, original, english in PASSAGES:
+    for key, original, english in expected["passages"]:
         for kind, words in (("original", original), ("english", english)):
             if words and not db.execute("SELECT 1 FROM passages p JOIN books b ON b.id = p.book_id JOIN works w ON w.id = b.work_id JOIN versions v "
                                         "ON v.id = p.version_id WHERE w.key = ? AND v.kind = ? AND p.text LIKE '%' || ? || '%'", (key, kind, words)).fetchone():
@@ -54,7 +91,7 @@ def main(path):
             problems.append(f"{key}: without the statement that must go with it")
     junk = sum(1 for (t,) in db.execute("SELECT text FROM passages") if len(re.findall(r"[\^~|\\{}<>=]", t)) > 5)
     notes = db.execute("SELECT count(*) FROM notes").fetchone()[0]
-    if notes < 11000:
+    if notes < expected["notes"]:
         problems.append(f"only {notes} footnotes")
     print(f"{sum(counts.values())} works, {db.execute('SELECT count(*) FROM passages').fetchone()[0]} passages, {notes} footnotes, {junk} passages with stray signs")
     for p in problems:
@@ -63,4 +100,4 @@ def main(path):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(*sys.argv[1:]))

@@ -30,14 +30,18 @@ CERTAIN = {
     "fr": dict(fe="se", fa="sa", fi="si", fes="ses", fon="son", fans="sans", fous="sous", foit="soit", foient="soient", font="sont", fera="sera", feront="seront", feroit="seroit",
                feroient="seroient", fent="sent", fainte="sainte", faint="saint", fuis="suis", fur="sur", feul="seul", fens="sens", elt="est", elft="est", eft="est", ef="est", ainfi="ainsi", cft="est", fut="fut",
                fût="fût", ferveurs="ferveurs", ferveur="ferveur", aufli="aussi", juites="suites", flle="elle", flles="elles", laifent="laissent", laifant="laissant", déhors="dehors", fueur="sueur"),
-    "de": dict(ih="ich", si="sich", au="an", iu="in", zn="zu", ju="in", jun="in", mih="mich", dih="dich", sih="sich", auh="auch", noh="noch", doh="doch", dur="dur", durh="durch", nah="nach", wax="war", ex="er", fich="sich", uach="nach", vou="von", uud="und", ohue="ohne", niht="nicht", iſt="ist"),
+    "de": dict(ih="ich", si="sich", au="an", iu="in", zn="zu", ju="in", jun="in", mih="mich", dih="dich", sih="sich", auh="auch", noh="noch", doh="doch", dur="dur", durh="durch", nah="nach", wax="war", ex="er", fich="sich", uach="nach", vou="von", uud="und", ohue="ohne", niht="nicht", iſt="ist", find="sind", fih="sich", fi="sich", fie="sie", isck="ist", fo="so", saepe="saepe"),
 }
+
+FRAKTUR = (("[gzypß]", "tz"), (r"(?<!^)(?<![ctps])h", "ch"), ("ô", "ö"), ("â", "ä"), ("ffinn", "fsinn"), ("(?<!f)finn", "sinn"))
+
+MISREAD_TZ = re.compile(r"((?:gegens|grunds)[aä]|(?:zus|aufs)[aä](?=[pyzß]|g$)|(?:(?:ue|ü)ber|voraus|ab|ein|fort|auseinander|entgegen|nieder)(?:ge)?se|\bgese|\ble(?=[pyzß]te|gtere|gtem))[gpyzß](?=$|e|u|t|l)")
 
 
 def ligatures(s):
     """Tesseract's way of writing the ch and ck of Fraktur: "lateiniſ<hen", "griechiſ{", "zurü>"."""
     # the sch and s that open a word: "\\{<on", "\\hnell", "\\o", "\\pät"
-    s = re.sub(r"(?<![^\W\d_])\\?[{<]+h?(?!ri|or|ar)(?=[a-zäöü])|(?<![^\W\d_])\\[{<]*c?h(?=[a-zäöü])|(?<=[^\W\d_])\\c?h?(?=l)|(?<![^\W\d_])\\(?=[wlmnr])", "sch", s)
+    s = re.sub(r"(?<![^\W\d_])\\?[{<]+h?(?!h?(?:ri|or|ar))(?=[a-zäöü])|(?<![^\W\d_])\\[{<]*c?h(?=[a-zäöü])|(?<=[^\W\d_])\\c?h?(?=l)|(?<![^\W\d_])\\(?=[wlmnr])", "sch", s)
     s = re.sub(r"(?<!\S)\\i(?!\w)", "ſich", s)
     s = re.sub(r"(?<![^\W\d_])\\(?=ſ)", "", re.sub(r"(?<![^\W\d_])\\(?=[aeiouäöüpt])", "s", s))
     s = re.sub(r"ſ[<{\\](?:h\b|h(?=[a-zäöüß])|)", "sch", s)
@@ -52,6 +56,22 @@ def ligatures(s):
     return re.sub(r"[ﬀﬄ]+", "", re.sub(r"\bGu(?=oſti|osti|ade)", "Gn", re.sub(r"\bh?riſtli?(?=[ck])", "chriſtli", s)))
 
 
+def ligatures_1520(s):
+    """The same for a reprint in the spelling of Luther's day, where Tesseract leaves the c of ch out: "ih", "eyglih", "gebraht"."""
+    s = re.sub(r"\bwil(?:<|ch)?s\b", "wilchs", re.sub(r"(?<=\w)[<{]h?", "ch", re.sub(r"ſ[{<\\]+(?:<|h)?", "ſch", s)))
+    s = re.sub(r"(?<=\w)>", "ck", s)
+    s = re.sub(r"[ſs]h(?=[a-zäöüúß])|(?<=[a-zäöüúß])ſh\b", "ſch", s)
+    s = re.sub(r"(?<![a-zäöüß])([iIJj]|[mdſs]i|au|do|no|dur|na|eu|wil|ſol|ſul|wel|ettli|etli)h(?=s?(?![a-zäöüß]))", r"\1ch", s)
+    s = re.sub(r"(?<=[ln]i)h(?=(?:s|en|e|er|em|es|enn|ſt|er[ens]?|te?n?|keyt|eyt|ns?)?(?![a-zäöüß]))", "ch", s)
+    s = re.sub(r"(?<=[aeiouúü])h(?=t(?:en|enn|e|er|et|em|ig|igen|is|i?gkeyt|s|fertig\\w*)?(?![a-zäöüß]))(?<!ge(?=h))(?<!ſte(?=h))", "ch", s)
+    s = re.sub(r"(?<![a-zäöüß])([sſ]pr[aeoi]|[mM]a|[bB]u|bre|ma|ſu|[gG]lei|[gG]ley|ley|rei|rey|ſwa|ſchwa|ra|bruſta|wo|bi[ſs]|ge[bm]a|ſto|ſti|[sſ]tri|brau|zei|zey|weiſſa)h(?=(?:en|enn|e|er|et|t|ſt|s|em|es)?(?![a-zäöüß]))", r"\1ch", s)
+    s = re.sub(r"(?<![a-zäöüſß])[\\{<]+h?(?=[a-zäöü])", "ſch", s.replace("ﬀ", "ff"))
+    for old, new in ((r"iſ}", "iſt"), (r"\bi}", "iſt"), (r"(?<=ſchma)<", "ch"), (r"(?<=f)\\(?=r)", ""), (r"\biſ\b", "iſt"), (r"\\hri}t", "ſchrift"), (r"(?<=[vV]rſ)ah|(?<=\bſ)ah\b|(?<=vorſ)ah\b", "ach"), (r"(?<=ere)h(?=t)|(?<=ley)h(?=t)|(?<=[wſ][io]l)h(?=e)|(?<=darna)h\b|(?<=\bho)h\b", "ch"),
+                     (r"\bſtecht\b", "ſteht"), (r"\bgecht\b", "geht"), (r"<riſt", "chriſt"), (r"ſchtr", "ſtr"), (r"(?<=\w)}+", "f"), (r"fff", "ff"), (r"bottſchafff?", "bottſchafft"), (r"[{\\]\|", ""), (r"\bſchtu", "ſtu"), (r"\bfolch", "ſolch")):
+        s = re.sub(old, new, s)
+    return re.sub(r"cch", "ch", re.sub(r"\b([Kk])ne(?:<|h)t", r"\1necht", s))
+
+
 class Mender:
     def __init__(self, language, text, long_s=False):
         self.language = language
@@ -60,15 +80,20 @@ class Mender:
         self.changed = Counter()
 
     @lru_cache(None)
+    def known(self, low):
+        n = zipf_frequency(low, self.language)
+        for pattern, now in OLD.get(self.language, []):
+            if n < 2.5 and re.search(pattern, low):
+                n = max(n, zipf_frequency(re.sub(pattern, now, low), self.language) - 0.5)
+        return n
+
+    @lru_cache(None)
     def use(self, word):
         """How common a word is, from 0 to 8, counting its old spelling and, in German, compounds."""
         if self.language == "lat":
             return min(5.0, self.book[word] ** 0.5)
         low = word.lower()
-        n = zipf_frequency(low, self.language)
-        for pattern, now in OLD.get(self.language, []):
-            if n < 2.5 and re.search(pattern, low):
-                n = max(n, zipf_frequency(re.sub(pattern, now, low), self.language) - 0.5)
+        n = self.known(low)
         if n < 1.5 and self.language in ("de", "nl") and len(low) > 8:
             for i in range(4, len(low) - 3):
                 a, b = low[:i], low[i:]
@@ -114,6 +139,14 @@ class Mender:
                     if self.use(v) > max(have + 2.2, 4.2):
                         self.changed[(word, v)] += 1
                         return v[0].upper() + v[1:] if core[0].isupper() else v
+        if self.language == "de" and (made := MISREAD_TZ.sub(lambda m: m[1] + "tz", low)) != low:
+            self.changed[(word, made)] += 1
+            return made.capitalize() if core[0].isupper() else made
+        if self.language == "de" and have < 2 and len(low) > 3:  # the tz of Fraktur, a ch without its c, an umlaut
+            found = max(((self.known(v), v) for bad, good in FRAKTUR for m in re.finditer(bad, low) for v in [low[:m.start()] + good + low[m.end():]]), default=(0, low))
+            if found[0] >= 2.4:
+                self.changed[(word, found[1])] += 1
+                return found[1].capitalize() if core[0].isupper() else found[1]
         if have >= (1.5 if self.language != "de" else 1.8) and not ("f" in low and self.table[0] == LONG_S[0]) or self.book[word] >= (3 if names else 12) and self.language != "de" and not ("f" in low and self.table[0] == LONG_S[0]):
             return core
         best, score = low, have + (0.6 if have else 0)
@@ -144,6 +177,7 @@ class Mender:
             s = re.sub(r"(?<=[A-Za-z])\\+j|(?<=[a-z])\\+(?=[nk]\b)|(?<=[a-z])\^j?(?=\b|[nk]\b)|(?<=h)\\+i\b", "ij", s)
         if self.language == "de":
             s = ligatures(s)
+            s = re.sub(r"(?i)\b(de[nrms]|die|das|dieser?|diesen|ihren?|seinen?|[iaz]m|zum|zur|beiden|unseren) legte(?=[nr]?\b)", r"\1 letzte", s)
         if self.language == "fr":
             s = re.sub(r"\bfoi[ -]+(?=même)", "soi-", s)
         return re.sub(r"[^\W\d_]+", lambda m: self.word(m[0]) if len(m[0]) > 5 or s[m.end():m.end() + 1] != "." or m[0].lower() in CERTAIN.get(self.language, {}) else m[0].replace("ſ", "s"), s)
@@ -154,8 +188,15 @@ INITIALS = {"HE": "THE", "HEN": "WHEN", "HIS": "THIS", "HERE": "THERE", "HAT": "
             "ET": "LET", "OW": "HOW", "VERY": "EVERY", "HILE": "WHILE", "HESE": "THESE", "HOSE": "THOSE", "OD": "GOD", "UT": "BUT", "UR": "OUR"}
 
 
+# "THE" in small capitals, as it was read
+SMALL_CAPITALS = {**dict.fromkeys(("Tue", "Tre", "Tux", "Tur", "Tne", "Tus"), "The"), "Tuis": "This", "Turs": "This", "Tuere": "There", "Tuat": "That", "Tuey": "They",
+                  "Wuen": "When", "Wuat": "What", "Wuo": "Who", "Wuile": "While", "Tuose": "Those", "Tuese": "These"}
+
+
 def initial(paragraph):
     """The opening of an English chapter with its first word made whole."""
+    if (m := re.match(r"(\w+) (?=[a-z])", paragraph)) and m[1] in SMALL_CAPITALS:
+        return f"{SMALL_CAPITALS[m[1]]} {paragraph[m.end():]}"
     p = re.sub(r"(?:(?<=\s)|^)[\^*=~■|<>\\_©-]+\s", "", paragraph)
     m = re.match(r"\W*(?:[^\W\d_]{0,2}[\W_]*)??([^\W\d_][^\s\w,.;:!?'’]*(?:[^\W\d_][\^*=~]*)*)(?=\s+(\S+))", p) if not re.match(r"[\W_]*[\"“‘'(]", p) else None
     if not m or m.end() > 20:
