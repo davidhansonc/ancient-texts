@@ -77,6 +77,11 @@ class Text:
         """Where fetch.py puts it."""
         return re.sub(r"[^\w.-]+", "_", self.url.split("://")[1].replace("archive.org/download/", ""))
 
+    def reading(self, src):
+        """The new reading of a scan: kept in data/ocr, or fetched from the release where .github/workflows/reread-scans.yml puts it."""
+        kept = HERE / "data" / "ocr" / f"{self.item}.tsv.xz"
+        return kept if kept.exists() else src / kept.name
+
 
 @dataclass
 class Entry:
@@ -184,7 +189,7 @@ def read(text, src):
         found = typed(path, [r[:3] for r in listed(text.chapters)])
     elif text.chapters:
         from repair import Mender, initial, ligatures, ligatures_1520
-        book = scan.reread(HERE / "data" / "ocr" / f"{text.item}.tsv.xz") if text.reread else scan.pages(path)
+        book = scan.reread(text.reading(src)) if text.reread else scan.pages(path)
         if text.numbered:
             scan.take_off_numbers(book)
         for p in book if text.feet else ():

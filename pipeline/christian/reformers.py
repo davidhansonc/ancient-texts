@@ -35,6 +35,7 @@ def luther():
     A = "Martin Luther"
     book = lambda name, edition="CCEL", **more: ccel_text("luther", name, edition, **more)
     web = lambda number, edition, **more: webpage(number, f"{edition}, Project Gutenberg {number}", **more)
+    german = lambda item, chapters, edition, **more: scanned(item, chapters, edition, language="de", reread=True, foot="-", words="luther-words", **more)
     first = lambda part, **more: book("first_prin", "First Principles of the Reformation, London 1883, CCEL", part=part, **more)
     yield Entry(A, "luther.theses", "The Ninety-five Theses", first("First Principles", outer=1))
     yield Entry(A, "luther.theses-lat", "Disputatio pro declaratione virtutis indulgentiarum", gutenberg(274, "1517, Project Gutenberg 274", language="lat"),

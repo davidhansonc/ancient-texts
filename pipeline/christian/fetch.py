@@ -13,6 +13,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+SCANS = "https://github.com/davidhansonc/ancient-texts/releases/download/scans/"
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "fathers"), str(HERE.parent / "packs")]
 
@@ -39,7 +40,10 @@ def get(url, path):
 
 def fetch(pack, src):
     import catalogue
-    texts = {t.local: t for e in catalogue.pack_entries(pack) for t in (e.text, e.english) if t and not t.reread}
+    used = [t for e in catalogue.pack_entries(pack) for t in (e.text, e.english) if t]
+    texts = {t.local: t for t in used if not t.reread}
+    for path in {t.reading(src) for t in used if t.reread}:
+        get(SCANS + path.name, path)
     slow = [t for t in texts.values() if "ccel.org" in t.url or "gutenberg.org" in t.url]
     with ThreadPoolExecutor(3) as pool:
         for done in [pool.submit(get, t.url, src / t.local) for t in texts.values() if t not in slow]:

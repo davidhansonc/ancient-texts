@@ -38,6 +38,9 @@ CERTAIN = {
 
 FRAKTUR = (("[gzypß]", "tz"), (r"(?<!^)(?<![ctps])h", "ch"), ("ô", "ö"), ("â", "ä"), ("ffinn", "fsinn"), ("(?<!f)finn", "sinn"))
 
+MISREAD = (*FRAKTUR, *(("^" + a if a in "nb" else a, b) for a, b in ("nr", "sf", "fs", "fk", "un", "nu", "ce", "ec", "be", "bh", "hb", "ea", "oö", "aä", "uü", "il", "li", "vr", "rv", "xr", "bv", "vb", "tr", "ij", "ri", "do",
+                                                                                           "zt", "qg", "gq", "eo", "td", "mn", "nm", "lt", "ts", "st", "jf", "db", "bd", "íi")),
+           ("ff", "ss"), ("rn", "m"), ("in", "m"), ("ni", "m"), ("m", "in"), ("tt", "t"), ("fi", "si"), ("ii", "i"), ("(?<=[aeiou])ﬁ", "si"))
 MISREAD_TZ = re.compile(r"((?:gegens|grunds)[aä]|(?:zus|aufs)[aä](?=[pyzß]|g$)|(?:(?:ue|ü)ber|voraus|ab|ein|fort|auseinander|entgegen|nieder)(?:ge)?se|\bgese|\ble(?=[pyzß]te|gtere|gtem))[gpyzß](?=$|e|u|t|l)")
 
 
@@ -165,11 +168,19 @@ class Mender:
                     best, score = v, s
         if best == low and have < 1.5 and self.language in ("fr", "de"):          # no such word: at least no f where only a long s can stand
             best = re.sub(r"f(?=[tpqcmngbvd])", "s", re.sub(r"(?<=[aeiouyéèêî])(?:ff|fl|fj)(?=[aeiouyéèê])", "ss", low)) if self.language == "fr" else low
+        if best == low and self.old and have < 1:
+            best = self.near(low)
         if best == low:
             return core
         out = best[0].upper() + best[1:] if core[0].isupper() else best
         self.changed[(word, out)] += 1
         return out
+
+    def near(self, low):
+        """For a book with a list of words of its time: the word that one misread letter hides, though it is a rare one."""
+        found = {v for bad, good in MISREAD for m in re.finditer(bad, low) for v in [low[:m.start()] + good + low[m.end():]]}
+        value = {v: self.known(v) + min(self.book[v], 20) / 10 for v in found if self.known(v) >= 1.5}
+        return max(value, key=value.get, default=low)
 
     @lru_cache(None)
     def torn(self, a, b):
