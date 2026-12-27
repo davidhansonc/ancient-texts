@@ -117,8 +117,8 @@ object Packs {
     )
     val reformers = Pack(
         key = "reformers", index = 9, name = "Reformers",
-        blurb = "Martin Luther and John Calvin: treatises, sermons and Calvin's commentaries in English, with Calvin's Institutes " +
-            "also in his own Latin and French, and Luther's chief Latin works and German hymns.",
+        blurb = "Luther, Calvin, Melanchthon, Arminius and Tyndale: treatises, sermons and commentaries in English, with Luther's " +
+            "German Bible of 1545, Tyndale's Bible, the Augsburg Confession in Latin and German and Calvin's Institutes in Latin and French.",
         dbName = "reformers-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-reformers/manifest.json",
         lexicon = "ane",
@@ -150,7 +150,17 @@ object Packs {
         sources = MEDIEVAL_SOURCES,
     )
 
-    val all = listOf(ane, greek, latin, fathers, aquinas, medieval, writers, reformers, puritans, preachers, evangelists,
+    val orthodox = Pack(
+        key = "orthodox", index = 13, name = "Orthodox writers",
+        blurb = "Theodore the Studite, Photius, Symeon the New Theologian, Theophylact, Gregory Palamas, Cabasilas and others in Greek; the " +
+            "Russian Philokalia, Philaret, Ignatius Brianchaninov, Theophan the Recluse, The Way of a Pilgrim and John of Kronstadt in Russian.",
+        dbName = "orthodox-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-orthodox/manifest.json",
+        lexicon = "ane",
+        sources = ORTHODOX_SOURCES,
+    )
+
+    val all = listOf(ane, greek, latin, fathers, aquinas, medieval, orthodox, writers, reformers, puritans, preachers, evangelists,
         world)
 
     fun byKey(key: String): Pack? = all.firstOrNull { it.key == key }
@@ -267,8 +277,17 @@ private val REFORMERS_SOURCES = listOf(
     "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org), Project Gutenberg and scans on " +
         "archive.org; the edition is named with each text. The Latin and the older French come from scans read by machine and " +
         "corrected by rule, so some misread words remain.",
-    "Originals beside English" to "Calvin's Latin and French Institutes stand beside Beveridge's English section by section.",
+    "Originals beside English" to "Calvin's Latin and French Institutes stand beside Beveridge's English section by section, and the Augsburg " +
+        "Confession's Latin and German beside its English.",
+    "Bibles" to "Luther's in modern spelling from github.com/scrollmapper/bible_databases; Tyndale's in his own from github.com/gratis-bible/bible.",
     "Left out" to "Later translations still under copyright, and modern introductions printed with older texts.",
+)
+
+private val ORTHODOX_SOURCES = listOf(
+    "Greek" to "Migne's Patrologia Graeca, volumes 99 to 160, as read by machine in github.com/Fabio3rs/BibliothecaPatristica (CC0) and corrected " +
+        "by rule, so some misread words remain.",
+    "Russian" to "Books at archive.org, named with each text; most are Theophan the Recluse's own commentaries and translations.",
+    "English" to "Only two could be found that are free: Blackmore's translation of Philaret's catechism (1845) and Goulaeff's of My Life in Christ (1897).",
 )
 
 private val PURITANS_SOURCES = listOf(
