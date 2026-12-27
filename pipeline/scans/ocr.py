@@ -4,13 +4,14 @@ Read a scan of archive.org anew with Tesseract, where the archive's own reading 
 
     python ocr.py ITEM MODEL FIRST LAST OUT.tsv.xz [--tessdata DIR] [--work DIR]
 
-MODEL is a name in github.com/tesseract-ocr/tessdata_best ("fra", "script/Fraktur" saved as Fraktur). Run by hand; the
-readings are kept in data/ocr, one line of print a row: leaf, page width, height, left, top, right, bottom, starts a
+MODEL is a name in github.com/tesseract-ocr/tessdata_best ("fra", "script/Fraktur" saved as Fraktur). LAST 0 is
+the last leaf. The readings are kept in pipeline/christian/data/ocr or in the "scans" release, one line of print a row: leaf, page width, height, left, top, right, bottom, starts a
 paragraph, text.
 """
 import argparse
 import csv
 import io
+import json
 import lzma
 import os
 import subprocess
@@ -21,7 +22,8 @@ from pathlib import Path
 
 
 def fetch(url, path):
-    for wait in (2, 5, 15, 40, None):
+    """archive.org answers 404 now and then for a page it has."""
+    for wait in (2, 5, 15, 40, 90, 180, None):
         try:
             data = urllib.request.urlopen(url, timeout=90).read()
             path.write_bytes(data)
@@ -30,6 +32,12 @@ def fetch(url, path):
             if wait is None:
                 raise
             time.sleep(wait)
+
+
+def leaves(item):
+    """How many leaves a scan has."""
+    with urllib.request.urlopen(f"https://archive.org/metadata/{item}/metadata", timeout=90) as f:
+        return int(json.load(f)["result"]["imagecount"])
 
 
 def leaf(a, n):
@@ -63,6 +71,7 @@ def main():
     p.add_argument("--tessdata", default="tessdata"), p.add_argument("--work", type=Path, default=Path("ocr-work"))
     p.add_argument("--psm", type=int, default=4), p.add_argument("--width", type=int, default=1000)
     a = p.parse_args()
+    a.last = a.last or leaves(a.item)
     a.work.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(5) as pool:
         read = list(pool.map(lambda n: leaf(a, n), range(a.first, a.last + 1)))

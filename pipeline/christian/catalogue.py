@@ -38,7 +38,7 @@ class Text:
     end: str = None
     chapters: str = ""       # for a scan: its list in data/chapters
     verse: bool = False      # poems: lines and stanzas are kept
-    reread: bool = False     # read anew by ocr.py: data/ocr/<item>.tsv.xz
+    reread: bool = False     # read anew by pipeline/scans/ocr.py: data/ocr/<item>.tsv.xz
     skip: str = r"$^"        # for CCEL: divisions left out, by title
     outer: int = 0           # for CCEL: how many outer titles all divisions share
     labels: dict = field(default_factory=dict)     # chapter labels put right by hand: {number in order: label}
@@ -229,6 +229,8 @@ def schaff():
     yield Entry(A, "schaff.apostolische-kirche", "Geschichte der apostolischen Kirche",
                 scanned("geschichtederapo00schauoft", "schaff-apostolische-kirche", "Leipzig 1854", language="de", reread=True),
                 scanned("historyoftheapos00schauoft", "schaff-apostolic-church", "History of the Apostolic Church, tr. E. D. Yeomans, 1853", pick=range(2, 172)))
+    yield Entry(A, "schaff.suende", "Die Sünde wider den heiligen Geist",
+                scanned("diesndewiderden01schagoog", "schaff-suende", "Halle 1841", language="de", reread=True))
     yield Entry(A, "schaff.neander", "August Neander: Erinnerungen",
                 scanned("augustneander00scha", "schaff-neander", "Gotha 1886", language="de", reread=True))
 
@@ -340,7 +342,7 @@ def penn_lewis():
     yield Entry(A, "penn-lewis.conquest-of-canaan", "The Conquest of Canaan", Text("the-conquest-of-canaan", "the conquest of canaan_djvu.xml", edition="1911", chapters="penn-lewis-conquest-of-canaan"))
     yield Entry(A, "penn-lewis.war-on-the-saints", "War on the Saints",
                 Text("war-on-the-saints-1925-fourth-edition", "War On The Saints 1925 Fourth Edition_djvu.xml",
-                     edition="4th edition 1925, the full text", chapters="penn-lewis-war-on-the-saints"),
+                     edition="4th edition 1925, the full text", chapters="penn-lewis-war-on-the-saints", reread=True),
                 info="Written with Evan Roberts.")
     yield Entry(A, "penn-lewis.soul-and-spirit", "Soul and Spirit", Text("SoulAndSpiritByJessiePenn-lewis", "SoulAndSpirit-JessiePenn-lewis.epub", edition="archive.org"))
     yield Entry(A, "penn-lewis.touchstone", "The Cross: The Touchstone of Faith", scanned("crosstouchstoneo00penn", "penn-lewis-touchstone", "archive.org"))

@@ -1,0 +1,65 @@
+# Reads the scans listed in pipeline/scans/rereads.tsv anew with Tesseract and keeps the results in the "scans" release,
+# from where the packs' sources take them. A scan whose result is there already is not read again.
+name: Reread scans
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: [pipeline/scans/**, .github/workflows/reread-scans.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: reread-scans
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  TAG: scans
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      scans: ${{ steps.scans.outputs.scans }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: scans
+        run: |
+          gh release view $TAG >/dev/null 2>&1 || gh release create $TAG --latest=false --title "Scans read anew" \
+            --notes "Public domain books from archive.org's scans, read with Tesseract for the packs (pipeline/scans)."
+          gh release view $TAG --json assets --jq '.assets[].name' > have.txt
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import csv, json
+          have = set(open("have.txt").read().split())
+          rows = [r for r in csv.DictReader(open("pipeline/scans/rereads.tsv"), delimiter="\t") if r["item"] + ".tsv.xz" not in have]
+          print("scans=" + json.dumps(rows))
+          PY
+
+  read:
+    needs: list
+    if: needs.list.outputs.scans != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        scan: ${{ fromJSON(needs.list.outputs.scans) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tesseract and its models
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq tesseract-ocr
+          mkdir tessdata
+          for m in $(echo "${{ matrix.scan.model }}" | tr + ' '); do
+            case $m in [A-Z]*) from=script/$m ;; *) from=$m ;; esac
+            curl -sSfL --retry 5 -o tessdata/$m.traineddata https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/$from.traineddata
+          done
+          cp -r /usr/share/tesseract-ocr/*/tessdata/configs tessdata/
+      - name: Read
+        run: |
+          python3 pipeline/scans/ocr.py ${{ matrix.scan.item }} ${{ matrix.scan.model }} ${{ matrix.scan.first }} ${{ matrix.scan.last }} \
+            ${{ matrix.scan.item }}.tsv.xz --tessdata tessdata --psm ${{ matrix.scan.psm }} --width ${{ matrix.scan.width }}
+          gh release upload $TAG ${{ matrix.scan.item }}.tsv.xz --clobber

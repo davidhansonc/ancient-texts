@@ -24,7 +24,7 @@ PASSAGES = [
 ]
 SEARCHES = [("passage_fts", '"path I travel"', "christian.barber.verses"), ("orig_fts", "oraison", "christian.guyon.moyen-court"),
             ("orig_fts", "kirchengeschichte", "christian.schaff.apostolische-kirche")]
-AUTHORS = {"Philip Schaff": 14, "A. B. Simpson": 25, "Andrew Murray": 25, "Madame Guyon": 8, "Jessie Penn-Lewis": 6, "T. Austin-Sparks": 20,
+AUTHORS = {"Philip Schaff": 15, "A. B. Simpson": 25, "Andrew Murray": 25, "Madame Guyon": 8, "Jessie Penn-Lewis": 6, "T. Austin-Sparks": 20,
            "Hudson Taylor": 5, "M. E. Barber": 3}
 SHARE = "word for word, we ask if you choose to share these messages"
 

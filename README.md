@@ -51,8 +51,9 @@ the scripts in `pipeline/fathers/scans`.
 Schaff, Simpson, Murray, Guyon, Penn-Lewis, Austin-Sparks, Hudson Taylor and M. E. Barber. `catalogue.py` lists every book
 with its source; `fetch.py` downloads them. CCEL's XML is read by `thml.py` (footnotes included), e-books and Project
 Gutenberg by `texts.py`, archive.org's scans by `scan.py`, with the chapter openings kept by hand in `data/chapters`.
-`ocr.py` reads a scan anew with Tesseract where the archive's own reading is poor (Fraktur, the long s): run by hand,
-results in `data/ocr`. `repair.py` mends misread words. T. Austin-Sparks is not in the public domain: his texts must stay
+Where the archive's own reading is poor (Fraktur, the long s), `pipeline/scans/ocr.py` reads a scan anew with Tesseract:
+by hand, results in `data/ocr`, or for the books in `pipeline/scans/rereads.tsv` on GitHub (`reread-scans.yml`, results in
+the `scans` release). `repair.py` mends misread words. T. Austin-Sparks is not in the public domain: his texts must stay
 unchanged and free, with the statement in `catalogue.py`.
 
 Footnotes are an optional table of a pack, `notes` (book, section, language, source, text). The reader puts a mark such as
