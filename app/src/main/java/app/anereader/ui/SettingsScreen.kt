@@ -129,7 +129,7 @@ fun SettingsScreen(
             HorizontalDivider()
             Text("AI translation and help", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Translate a passage or a whole chapter into English or Koine Greek, and select text to " +
+                "Translate a passage or a whole chapter into literal or readable English or Koine Greek, and select text to " +
                     "translate, parse or define it. Translations are saved on this ${Platform.device}. " +
                     "This uses your own Anthropic API key and is billed to your account. " +
                     "Create a key in the Claude Console at platform.claude.com.",

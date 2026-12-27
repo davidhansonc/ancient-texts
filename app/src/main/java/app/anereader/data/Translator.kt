@@ -15,14 +15,17 @@ data class TranslationJob(
     val source: Version,
     val passages: List<Pair<String, String>>,          // ref -> text, in order
     val aids: List<Pair<String, Map<String, String>>>,  // existing translations to help
-    val target: Target,
+    val rendering: Rendering,
 ) {
-    val key: String get() = jobKey(workKey, bookRef, target)
+    val key: String get() = jobKey(workKey, bookRef, rendering)
 }
 
 data class JobState(val done: Int, val total: Int, val error: String? = null, val running: Boolean = true)
 
-fun jobKey(workKey: String, bookRef: String?, target: Target) = "$workKey|${bookRef ?: ""}|${target.code}"
+fun jobKey(workKey: String, bookRef: String?, rendering: Rendering) = jobPrefix(workKey, bookRef) + rendering.code
+
+/** What the keys of all jobs on one chapter start with; the rendering's code follows. */
+fun jobPrefix(workKey: String, bookRef: String?) = "$workKey|${bookRef ?: ""}|"
 
 /**
  * Sends passages to the AI in batches (about 2,500 characters each), saving each batch as it
@@ -37,6 +40,12 @@ class Translator(
     private val jobs = HashMap<String, Job>()
 
     fun isRunning(key: String) = jobs[key]?.isActive == true
+
+    /** The renderings of a chapter being translated now, whose passages may not all be saved yet. */
+    fun running(workKey: String, bookRef: String?): List<Rendering> {
+        val prefix = jobPrefix(workKey, bookRef)
+        return jobs.filter { (k, j) -> j.isActive && k.startsWith(prefix) }.keys.mapNotNull { Rendering.of(it.removePrefix(prefix)) }
+    }
 
     fun start(job: TranslationJob) {
         if (isRunning(job.key) || job.passages.isEmpty()) return
@@ -54,14 +63,15 @@ class Translator(
                             versionLabel = job.source.label,
                             passages = batch,
                             aids = job.aids,
-                            target = job.target,
+                            target = job.rendering.target,
+                            style = job.rendering.style,
                             divineName = settings.divineName,
                         ),
                     )
                     val now = System.currentTimeMillis()
                     val items = batch.mapNotNull { (ref, _) ->
                         val text = result[ref] ?: return@mapNotNull null
-                        SavedTranslation(job.workKey, job.bookRef, ref, job.target, text, job.source.key,
+                        SavedTranslation(job.workKey, job.bookRef, ref, job.rendering, text, job.source.key,
                             settings.model, now, job.workTitle, job.bookLabel)
                     }
                     if (items.isEmpty()) throw AiException("The answer didn't match the passages, so nothing was saved. Try again.")

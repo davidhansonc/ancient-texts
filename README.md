@@ -1,8 +1,9 @@
 # Ancient Texts
 
 One reader app (Android, and Mac via Compose for Desktop) for ancient and sacred texts in their original
-languages, the ancient translations and open English translations, with AI translation into English or
-first-century Koine Greek (your own Anthropic API key), saved translations, bookmarks, AI chat and search,
+languages, the ancient translations and open English translations, with AI translation into English
+(literal or readable) or first-century Koine Greek (your own Anthropic API key), saved translations (several per
+passage if you like), bookmarks, AI chat and search,
 Go to, and open lexicons.
 
 It joins three earlier apps: ANE Reader (`davidhansonc/ane-reader`, whose code this repository continues),

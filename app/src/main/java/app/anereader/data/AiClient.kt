@@ -34,6 +34,7 @@ data class AiRequest(
     val context: String,    // nearby passages, with refs
     val source: String,     // e.g. "Genesis, Chapter 1"
     val language: String,   // e.g. "Hebrew"
+    val style: Style = Style.Readable,   // for Translate
 )
 
 /** A run of passages to translate, with optional existing translations to help (e.g. German for Egyptian). */
@@ -44,6 +45,7 @@ data class TranslateRequest(
     val passages: List<Pair<String, String>>,   // ref -> text
     val aids: List<Pair<String, Map<String, String>>> = emptyList(),  // version label -> ref -> text
     val target: Target,
+    val style: Style?,                  // English only; null = Readable
     val divineName: String,
 )
 
@@ -63,6 +65,11 @@ class AiSettings {
     var divineName: String
         get() = prefs.getString("divine_name", DEFAULT_DIVINE_NAME)?.takeIf { it.isNotBlank() } ?: DEFAULT_DIVINE_NAME
         set(v) = prefs.putString("divine_name", v.trim())
+
+    /** The style last chosen for translating a selection. */
+    var style: Style
+        get() = Style.of(prefs.getString("style", "")) ?: Style.Readable
+        set(v) = prefs.putString("style", v.code)
 
     val hasKey: Boolean get() = apiKey.isNotBlank()
 
@@ -295,14 +302,13 @@ class AiClient(private val apiKey: String, private val model: String) {
         |
         |Selected: ${r.selection}
         |
-        |Task: ${task(r.action, r.language)}
+        |Task: ${task(r.action, r.language, r.style)}
     """.trimMargin()
 
-    private fun task(a: AiAction, lang: String) = when (a) {
+    private fun task(a: AiAction, lang: String, style: Style) = when (a) {
         AiAction.Translate ->
-            "Translate the selected $lang into clear English as it is used in this passage. " +
-                "For a phrase or sentence, give a natural translation, then a more literal one if it differs noticeably. " +
-                "For a single word, give its meaning here in a few words. " + ALTERNATES_EN
+            "Translate the selected $lang into English as it is used in this passage. " + english(style) +
+                " For a single word, give its meaning here in a few words. Give the translation only."
         AiAction.Parse ->
             "Parse each word of the selection in order, one line per word: the form as written, then the lemma " +
                 "(with its usual citation form and, for a transliteration, its normalized form), part of speech and full " +
@@ -320,6 +326,22 @@ class AiClient(private val apiKey: String, private val model: String) {
                 "historical, cultural, literary or textual background that clarifies it (for cuneiform texts, the genre, period " +
                 "and conventions; for biblical and rabbinic texts, the ancient versions and parallels). Point out a notable " +
                 "textual or interpretive question only if it matters. Two or three short paragraphs."
+    }
+
+    private fun english(style: Style) = when (style) {
+        Style.Literal ->
+            "Make it hyper-literal, word for word, as in an interlinear, for a reader who wants to see how the original is " +
+                "built. Keep the original's word order and clause order as far as English can still be understood, even where " +
+                "it sounds foreign. Render every word, particles and conjunctions included, and the same word the same way each " +
+                "time. Keep idioms, figures of speech, repetitions and pleonasms as they stand instead of explaining them, and " +
+                "keep number, person, tense or aspect, participles and construct or genitive chains visible. Add a word only " +
+                "where English cannot do without it. " + ALTERNATES_EN
+        Style.Readable ->
+            "Make it thought for thought: clear, natural modern English that says what the original means, the way a good " +
+                "English writer would put it. Recast word order, sentence breaks and idioms freely, and choose words for the " +
+                "sense in this context, but leave out nothing, add no ideas or comment, and keep the tone and register. " +
+                "Decide on one reading; do not give alternatives in brackets. Any existing translation supplied is a help to " +
+                "the meaning, not a model for the wording."
     }
 
     private fun translatePrompt(r: TranslateRequest): String = buildString {
@@ -340,9 +362,9 @@ class AiClient(private val apiKey: String, private val model: String) {
         appendLine(
             when (r.target) {
                 Target.English ->
-                    "Translate each passage from the ${r.language} into accurate, readable modern English. " +
-                        "Follow the original closely, sentence by sentence; keep proper names in their customary English forms. " +
-                        "Where the text is broken or uncertain, show gaps as […] and mark doubtful words with (?). " + ALTERNATES_EN
+                    "Translate each passage from the ${r.language} into English. " + english(r.style ?: Style.Readable) +
+                        " Keep proper names in their customary English forms. " +
+                        "Where the text is broken or uncertain, show gaps as […] and mark doubtful words with (?)."
                 Target.Koine ->
                     "Translate each passage from the ${r.language} into first-century Koine Greek, the Greek of the Septuagint, " +
                         "the New Testament and the documentary papyri of that time. Write polytonic Unicode with correct accents and " +

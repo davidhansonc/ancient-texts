@@ -3,6 +3,7 @@ package app.anereader.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -37,6 +39,7 @@ import app.anereader.data.AiClient
 import app.anereader.data.AiRequest
 import app.anereader.data.AiSettings
 import app.anereader.data.ChatSeed
+import app.anereader.data.Style
 import kotlinx.coroutines.CancellationException
 
 /** One selection sent to the AI: the action picked first, the text, and its context. */
@@ -62,14 +65,17 @@ fun AiSheet(
     onContinueInChat: ((ChatSeed) -> Unit)? = null,
 ) {
     var action by rememberSaveable(target) { mutableStateOf(target.action) }
-    val results = remember(target) { mutableStateMapOf<AiAction, Result<String>>() }
+    var style by remember { mutableStateOf(settings.style) }
+    // Each style of translation is kept too, to compare them.
+    val results = remember(target) { mutableStateMapOf<Pair<AiAction, Style?>, Result<String>>() }
+    val shown = action to style.takeIf { action == AiAction.Translate }
     var attempt by remember { mutableIntStateOf(0) }
     val hasKey = settings.hasKey
 
-    LaunchedEffect(target, action, attempt) {
-        if (!hasKey || results[action] != null) return@LaunchedEffect
-        val request = AiRequest(action, target.selection, target.context, target.source, target.language)
-        results[action] = try {
+    LaunchedEffect(target, shown, attempt) {
+        if (!hasKey || results[shown] != null) return@LaunchedEffect
+        val request = AiRequest(action, target.selection, target.context, target.source, target.language, style)
+        results[shown] = try {
             Result.success(AiClient(settings.apiKey, settings.model).run(request))
         } catch (e: CancellationException) {
             throw e   // user switched tabs or closed the sheet
@@ -102,7 +108,13 @@ fun AiSheet(
                 }
             }
 
-            val result = results[action]
+            if (action == AiAction.Translate) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Style.entries.forEach { s ->
+                    FilterChip(selected = s == style, onClick = { style = s; settings.style = s }, label = { Text(s.label) })
+                }
+            }
+
+            val result = results[shown]
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -123,7 +135,7 @@ fun AiSheet(
                             result.exceptionOrNull()?.message ?: "Something went wrong.",
                             color = MaterialTheme.colorScheme.error,
                         )
-                        OutlinedButton(onClick = { results.remove(action); attempt++ }) { Text("Try again") }
+                        OutlinedButton(onClick = { results.remove(shown); attempt++ }) { Text("Try again") }
                     }
                     else -> SelectionContainer {
                         Text(
