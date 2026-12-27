@@ -1,3 +1,3 @@
 # The packs that .github/workflows/build-christian.yml builds and publishes when this file changes. All there are:
-# writers preachers reformers evangelists puritans medieval
-orthodox
+# writers preachers reformers evangelists puritans medieval orthodox
+reformers

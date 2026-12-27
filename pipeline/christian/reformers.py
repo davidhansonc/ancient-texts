@@ -91,8 +91,39 @@ def calvin():
     yield Entry(A, "calvin.sermons-job", "Sermons sur le livre de Job", sermons("job"))
     yield Entry(A, "calvin.sermons-ezechias", "Sermons sur le cantique du roi Ézéchias", sermons("ezechias"))
     yield Entry(A, "calvin.sermons-esaie", "Sermons de la prophétie de Christ, Ésaïe 53", sermons("esaie"))
+    yield from calvin_latin()
     for n, name in enumerate(CALCOM, 1):
         yield Entry(A, f"calvin.commentary-{n:02d}", f"Commentary on {name}", ccel_text("calvin", f"calcom{n:02d}", "Calvin Translation Society, 1844-1856, CCEL"))
+
+
+THOLUCK = [                                          # the volume at archive.org, (the book in the list of chapters, its name, in English, CCEL's volumes, the pieces before its first chapter)
+    ("ioanniscalviniin0003calv", "ioannes", [("Ioannes", "in Evangelium Ioannis", "John", (34, 35), (r"Calvin's Epistle", "Argument"))]),
+    ("ioanniscalviniin0004calv", "acta", [("Acta", "in Acta Apostolorum", "Acts", (36, 37), ("Calvin's Dedication", "Argument"))]),
+    ("ioanniscalviniin0005calv", "romanos", [("Romanos", "in Epistolam ad Romanos", "Romans", (38,), ("Dedication to Simon", "Argument")), ("1 Corinthios", "in Epistolam priorem ad Corinthios", "1 Corinthians", (39, 40), ("Second Epistle Ded", "Argument")),
+                                         ("2 Corinthios", "in Epistolam alteram ad Corinthios", "2 Corinthians", (40,), ("Calvin's Dedicatory", "Argument"))]),
+    ("ioanniscalviniin0006calv", "galatas", [("Galatas", "in Epistolam ad Galatas", "Galatians", (41,), ("Calvin's Dedication", "Argument.*Galat")), ("Ephesios", "in Epistolam ad Ephesios", "Ephesians", (41,), ("Argument.*Ephes",)),
+                                         ("Philippenses", "in Epistolam ad Philippenses", "Philippians", (42,), ("Argument.*Philip",)), ("Colossenses", "in Epistolam ad Colossenses", "Colossians", (42,), ("Argument.*Colos",)),
+                                         ("1 Thessalonicenses", "in Epistolam priorem ad Thessalonicenses", "1 Thessalonians", (42,), ("Dedicat.*(?:First|1).*Thess", "Argument.*(?:First|1).*Thess")), ("2 Thessalonicenses", "in Epistolam alteram ad Thessalonicenses", "2 Thessalonians", (42,), ("Dedicat.*(?:Second|2).*Thess", "Argument.*(?:Second|2).*Thess")),
+                                         ("1 Timotheum", "in Epistolam priorem ad Timotheum", "1 Timothy", (43,), ("Dedicat.*(?:First|1).*Tim", "Argument.*(?:First|1).*Tim")), ("2 Timotheum", "in Epistolam alteram ad Timotheum", "2 Timothy", (43,), ("Argument.*(?:Second|2).*Tim",)),
+                                         ("Titum", "in Epistolam ad Titum", "Titus", (43,), ("Titus.*Dedicat", "Titus.*Argument")), ("Philemonem", "in Epistolam ad Philemonem", "Philemon", (43,), ())]),
+    ("ioanniscalviniin0007calv", "hebraeos", [("Hebraeos", "in Epistolam ad Hebraeos", "Hebrews", (44,), ("Calvin's (?:Epistle )?Dedic", "Argument")), ("1 Petri", "in Epistolam priorem Petri", "1 Peter", (45,), ("Calvin's Dedication", "Argument.*First Peter")),
+                                          ("2 Petri", "in Epistolam alteram Petri", "2 Peter", (45,), ("Argument.*Second Peter",)), ("1 Ioannis", "in Epistolam Ioannis", "1 John", (45,), ("Argument.*John",)), ("Iacobi", "in Epistolam Iacobi", "James", (45,), ("James.*Argument",)), ("Iudae", "in Epistolam Iudae", "Jude", (45,), ("Jude.*Argument",))]),
+]
+
+
+def calvin_latin():
+    """The commentaries on the New Testament in Calvin's Latin, with the English verse by verse beside them."""
+    for n, item, psalms, lead in ((1, "ioanniscalvinii03tholgoog", "1-72", 0), (2, "ioanniscalvinii04tholgoog", "73-150", 73)):
+        yield Entry("John Calvin", f"calvin.commentarius-psalms-{n}", f"Commentarius in Librum Psalmorum {n}: Psalmi {psalms} (Commentary on the Psalms)",
+                    scanned(item, f"calvin-psalmi-{n}", "ed. A. Tholuck, Berlin 1836, archive.org", language="lat", reread=True, calm=True, body=r"\W{0,3}1[.,] "),
+                    ccel_text("calvin", "calcom08", "Calvin Translation Society, 1844-1856, CCEL", also=("calcom09", "calcom10", "calcom11", "calcom12"), bible="Psalm", lead=("Author.s Preface",),
+                              pick=tuple(range(1, 74)) if n == 1 else tuple(range(74, 152))),
+                    info="Calvin's summaries before the Psalms, in small italics, could not be read well enough in Latin and stand in the English only.", sections=True)
+    for item, chapters, books in THOLUCK:
+        for label, title, name, volumes, lead in books:
+            beside = ccel_text("calvin", f"calcom{volumes[0]}", "Calvin Translation Society, 1844-1856, CCEL", also=tuple(f"calcom{v}" for v in volumes[1:]), bible=name.replace("Hebrews", "Heb"), lead=lead)
+            yield Entry("John Calvin", f"calvin.commentarius-{name.lower().replace(' ', '-')}", f"Commentarius {title} (Commentary on {name})",
+                        scanned(item, f"calvin-{chapters}", "ed. A. Tholuck, Berlin 1833-1834, archive.org", language="lat", reread=True, calm=True, part=label), beside, sections=True)
 
 
 def melanchthon():

@@ -14,6 +14,7 @@ import html
 import importlib
 import json
 import re
+import unicodedata
 import statistics
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
@@ -67,6 +68,10 @@ class Text:
     drop: str = r"$^"        # for CCEL and web pages: paragraphs left out
     unlabel: str = r"$^"     # what is taken out of the chapter labels
     labels: dict = field(default_factory=dict)     # chapter labels put right by hand: {number in order: label}
+    bible: str = ""          # for a commentary of CCEL: the book of the Bible whose chapters are taken, each with all its parts
+    also: tuple = ()         # with bible: the other volumes of CCEL that belong to it
+    lead: tuple = ()         # with bible: what the labels of the pieces before the first chapter have; None for one that is not there
+    calm: bool = False       # for a scan in Latin: accents and full stops that the reading made of specks are taken out
     pick: object = ()        # the chapters taken and their order, by number, 0 for none that fits, (3, 4) for two in one; empty for all
 
     @property
@@ -281,6 +286,13 @@ def read(text, src):
     if text.umlauts:
         from repair import umlauts
         found = [Chapter(umlauts(c.label), [umlauts(p) for p in c.paragraphs], c.notes) for c in found]
+    if text.bible:
+        for volume in text.also:
+            found += read(dataclasses.replace(text, item=re.sub(r"[^/]+(?=\.xml$)", volume, text.item), also=(), bible="", lead=(), pick=()), src)
+        found = by_book(found, text.bible, text.lead)
+    if text.calm:
+        for c in found:
+            c.paragraphs = [calmed(p) for p in c.paragraphs]
     if text.pick:
         found = [joined([found[n - 1] for n in (i if isinstance(i, tuple) else (i,))]) if i else Chapter("", []) for i in text.pick]
     found = [c for c in found if not text.omit or not re.match(text.omit, c.label or "")]
@@ -295,6 +307,30 @@ def read(text, src):
     if not found:
         raise SystemExit(f"nothing read from {text.local}")
     return found
+
+
+def by_book(chapters, name, lead):
+    """The parts of a commentary, labelled "Chapter 3 · Acts 3:1-8", as the chapters of the book, after those that `lead` asks for."""
+    at = {}
+    for c in chapters:
+        m = re.search(rf"\b{name} (\d+)(?:: ?\d+|$)", c.label) or name in c.label and re.search(r"Chapter (\d+)", c.label) or name in ("Philemon", "Jude") and re.search(rf"{name} \d()", c.label)
+        if m and "Translation" not in c.label:
+            at.setdefault(int(m[1] or 1), []).append(c)
+    first = [next((c for c in chapters if part and re.search(part, c.label)), Chapter("", [])) for part in lead]
+    return first + [Chapter(f"Chapter {n}", (j := joined(cs)).paragraphs, j.notes) for n, cs in sorted(at.items())]
+
+
+SHORT = r"cap|vers|epist|lib|etc|comm|hom|vid|psal|esai|ier|matth|marc|luc|ioan|act|rom|cor|gal|ephes|philip|col|thess|tim|tit|hebr|iac|petr|apoc|gen|exod|levit|num|deut|ios|iud|sam|reg|iob|prov|eccl|ezech|dan|hos|ioel|amos|mich|hab|zach|mal|augustin|hieron"
+
+
+def calmed(p):
+    """Specks of an old page read as accents, quotation marks and full stops."""
+    p = "".join(c for c in unicodedata.normalize("NFD", p) if unicodedata.category(c) != "Mn")
+    p = re.sub(r"[„“”‚‘’`´'<>~^|_\\{}\[\]=*%]+", "", p)
+    p = re.sub(r"\b(\w{2,})\s?[.:]\.?,? (?=[a-z]{2})", lambda m: m[0] if re.fullmatch(SHORT, m[1].lower()) or m[1].isdigit() else m[1] + (": " if ":" in m[0] else " "), p)
+    p = re.sub(r"([.,;:?!])(?:\s?[.,;:])+", r"\1", p)
+    p = re.sub(r"(?<=[a-z])([,;:.])(?=[A-Za-z]{2})", r"\1 ", p)
+    return re.sub(r"\s+([.,;:?!])", r"\1", re.sub(r"\s+", " ", p)).strip()
 
 
 def cut(chapters, cuts):
@@ -509,23 +545,23 @@ def book_of(number, chapter, title, language):
     return Book(str(number), chapter.label or title, number_refs(passages), (number,)), notes
 
 
-def sections_of(items, words):
+def sections_of(items, words, jump=4):
     """{number of the section: the items in it}, where the sections open with "1. ", "2. " ...; of two rows of numbers the second counts."""
-    starts = [(i, int(m[1])) for i, x in enumerate(items) if (m := re.match(r"(\d+)[.,] ", words(x)))]
+    starts = [(i, int(m[1])) for i, x in enumerate(items) if (m := re.match(r"\W{0,2}(\d+)[.,] ", words(x)))]
     ones = [i for i, n in starts if n == 1]
     out, now = {0: []}, 0
     begin = ones[-1] if ones else 0
     at = {i: n for i, n in starts if i >= begin}
     for i, x in enumerate(items[begin:] if ones else items, begin):
-        if now < at.get(i, 0) <= now + 4:
+        if now < at.get(i, 0) <= now + jump:
             now = at[i]
         out.setdefault(now, []).append(x)
     return out
 
 
-def attach_sections(passages, paragraphs):
+def attach_sections(passages, paragraphs, jump=4):
     """English beside an original with the same numbered sections: each beside its own."""
-    left, right = sections_of(passages, lambda p: p.text), sections_of(paragraphs, str)
+    left, right = sections_of(passages, lambda p: p.text, jump), sections_of(paragraphs, str, jump)
     here = sorted(k for k in left if left[k])
     beside = {k: [] for k in here}
     for n in sorted(right):
@@ -556,7 +592,7 @@ def work(entry, src):
         if len(chapters) == len(books):
             for b, c in zip(books, chapters):
                 if entry.sections:
-                    attach_sections(b.passages, c.paragraphs)
+                    attach_sections(b.passages, c.paragraphs, 15 if e.bible else 4)
                     continue
                 attach(b.passages, [((), p) for p in c.paragraphs])
         else:
