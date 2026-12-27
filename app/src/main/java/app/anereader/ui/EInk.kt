@@ -9,12 +9,15 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -26,6 +29,10 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SliderColors
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
@@ -58,7 +65,7 @@ import kotlinx.coroutines.launch
 
 /**
  * E-ink mode (Settings): plain black on white for a black and white e-ink screen. The same rules as Ministry Player's:
- * black outlines instead of shades and shadows, black buttons with white words, solid grey highlights, no animations.
+ * black outlines instead of shades and shadows, dark grey buttons with white words, solid grey highlights, no animations.
  */
 object EInk {
     private val prefs by lazy { Platform.prefs("ui") }
@@ -78,6 +85,8 @@ object EInk {
     /** Selected text: Compose can't turn its letters white, so a darker grey than the highlights. */
     internal val Selection = Color(0xFF909090)
     private val Second = Color(0xFF444444)
+    /** Filled buttons and whatever is chosen, with white words: large areas of black are too heavy. */
+    val Fill = Color(0xFF444444)
 
     internal val Colors = lightColorScheme(
         primary = Color.Black, onPrimary = Color.White,
@@ -151,12 +160,30 @@ fun cardBorder(): BorderStroke = if (EInk.on) BorderStroke(1.dp, Color.Black) el
 @Composable
 fun panelColor(normal: Color): Color = if (EInk.on) Color.White else normal
 
+/** The filled button. */
+@Composable
+fun MainButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) =
+    Button(
+        onClick = onClick, modifier = modifier, enabled = enabled,
+        colors = if (EInk.on) ButtonDefaults.buttonColors(containerColor = EInk.Fill) else ButtonDefaults.buttonColors(),
+        content = content,
+    )
+
+@Composable
+fun switchColors(): SwitchColors =
+    if (EInk.on) SwitchDefaults.colors(checkedTrackColor = EInk.Fill) else SwitchDefaults.colors()
+
+@Composable
+fun sliderColors(): SliderColors =
+    if (EInk.on) SliderDefaults.colors(thumbColor = EInk.Fill, activeTrackColor = EInk.Fill, inactiveTickColor = EInk.Fill)
+    else SliderDefaults.colors()
+
 /** A choice among a few. */
 @Composable
 fun ChoiceChip(selected: Boolean, onClick: () -> Unit, label: String) {
     if (EInk.on) FilterChip(
         selected = selected, onClick = onClick, label = { Text(label) },
-        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.Black, selectedLabelColor = Color.White, labelColor = Color.Black),
+        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = EInk.Fill, selectedLabelColor = Color.White, labelColor = Color.Black),
         border = BorderStroke(1.dp, Color.Black),
     )
     else FilterChip(selected = selected, onClick = onClick, label = { Text(label) })
@@ -168,7 +195,7 @@ fun AppTab(selected: Boolean, onClick: () -> Unit, label: String) {
     Tab(
         selected = selected, onClick = onClick, text = { Text(label) },
         selectedContentColor = if (invert) Color.White else LocalContentColor.current,
-        modifier = if (invert) Modifier.background(Color.Black) else Modifier,
+        modifier = if (invert) Modifier.background(EInk.Fill) else Modifier,
     )
 }
 

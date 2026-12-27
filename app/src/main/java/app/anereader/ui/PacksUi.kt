@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -68,7 +67,7 @@ private fun SlotCard(slot: LibraryViewModel.Slot, title: String, blurb: String) 
                 UpdateState.Idle -> OutlinedButton(onClick = slot::check) { Text("Check") }
                 UpdateState.Checking -> WorkingBar(Modifier.fillMaxWidth())
                 UpdateState.UpToDate -> Text("Up to date.", style = MaterialTheme.typography.bodySmall)
-                is UpdateState.Available -> Button(onClick = { slot.download(u.manifest) }) {
+                is UpdateState.Available -> MainButton(onClick = { slot.download(u.manifest) }) {
                     Text((if (slot.installed) "Update" else "Download") + " (${u.manifest.sizeMb} MB)")
                 }
                 is UpdateState.AppTooOld -> Text("The newest build needs a newer version of the app.", style = MaterialTheme.typography.bodySmall)

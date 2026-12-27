@@ -43,7 +43,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -1524,11 +1523,11 @@ private fun TextSizeDialog(main: Float, second: Float, mainScript: String, secon
             Column {
                 Text("Main text · ${Scripts.scriptLabel(mainScript)}", style = MaterialTheme.typography.labelLarge)
                 Text("Arma virumque cano", fontFamily = TextFont, fontSize = main.sp, lineHeight = (main * 1.3f).sp)
-                androidx.compose.material3.Slider(value = main, onValueChange = { onMain(Math.round(it).toFloat()) }, valueRange = 12f..40f)
+                androidx.compose.material3.Slider(value = main, onValueChange = { onMain(Math.round(it).toFloat()) }, valueRange = 12f..40f, colors = sliderColors())
                 Text("Second text · ${Scripts.scriptLabel(secondScript)} (other version or your translation)", style = MaterialTheme.typography.labelLarge)
                 Text("Arms and the man I sing", fontFamily = TextFont, fontSize = second.sp, lineHeight = (second * 1.3f).sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                androidx.compose.material3.Slider(value = second, onValueChange = { onSecond(Math.round(it).toFloat()) }, valueRange = 10f..40f)
+                androidx.compose.material3.Slider(value = second, onValueChange = { onSecond(Math.round(it).toFloat()) }, valueRange = 10f..40f, colors = sliderColors())
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
@@ -1759,7 +1758,7 @@ private fun PassageSheet(
                     minLines = 3,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(enabled = draft.isNotBlank(), onClick = { onSaveEdit(t, draft.trim()); editing = null }) { Text("Save") }
+                    MainButton(enabled = draft.isNotBlank(), onClick = { onSaveEdit(t, draft.trim()); editing = null }) { Text("Save") }
                     TextButton(onClick = { editing = null }) { Text("Cancel") }
                 }
             }
@@ -1776,7 +1775,7 @@ private fun PassageSheet(
                     style = MaterialTheme.typography.bodySmall)
             } else if (!hasKey) {
                 Text("Add your Anthropic API key in Settings to translate passages.")
-                Button(onClick = onOpenSettings) { Text("Open Settings") }
+                MainButton(onClick = onOpenSettings) { Text("Open Settings") }
             } else {
                 Text("Translate from ${source.label}", style = MaterialTheme.typography.bodySmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1869,7 +1868,7 @@ private fun BookFooter(prevId: Long?, nextId: Long?, onGoToBook: (Long) -> Unit)
     ) {
         if (prevId != null) OutlinedButton(onClick = { onGoToBook(prevId) }) { Text("← Previous") }
         else Spacer(Modifier.width(1.dp))
-        if (nextId != null) Button(onClick = { onGoToBook(nextId) }) { Text("Next →") }
+        if (nextId != null) MainButton(onClick = { onGoToBook(nextId) }) { Text("Next →") }
     }
 }
 

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -108,7 +107,7 @@ fun AiSheet(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text("Add your Anthropic API key in Settings to use Translate, Parse, Define and Explain.")
-                        Button(onClick = onOpenSettings) { Text("Open Settings") }
+                        MainButton(onClick = onOpenSettings) { Text("Open Settings") }
                     }
                     result == null -> Waiting()
                     result.isFailure -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

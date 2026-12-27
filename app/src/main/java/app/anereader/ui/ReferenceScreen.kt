@@ -22,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -169,7 +168,7 @@ fun LexiconContent(vm: LibraryViewModel, req: ReferenceRequest, onOpenChat: () -
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { submitted = query.trim() }),
             )
-            Button(onClick = { submitted = query.trim() }, modifier = Modifier.padding(top = 4.dp)) { Text("Look up") }
+            MainButton(onClick = { submitted = query.trim() }, modifier = Modifier.padding(top = 4.dp)) { Text("Look up") }
         }
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),

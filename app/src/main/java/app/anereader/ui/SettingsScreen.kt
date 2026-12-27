@@ -11,7 +11,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -121,7 +120,7 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                Switch(checked = EInk.on, onCheckedChange = null)
+                Switch(checked = EInk.on, onCheckedChange = null, colors = switchColors())
             }
             // E-ink mode is always black on white, so there is no light or dark to choose.
             if (!EInk.on) androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -188,7 +187,7 @@ fun SettingsScreen(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = { save(); status = "Saved." }) { Text("Save") }
+                MainButton(onClick = { save(); status = "Saved." }) { Text("Save") }
                 OutlinedButton(
                     enabled = key.isNotBlank(),
                     onClick = {
@@ -247,7 +246,7 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = { backupStatus = null; saveFile() }) {
+                MainButton(onClick = { backupStatus = null; saveFile() }) {
                     Text("Save backup file…")
                 }
                 OutlinedButton(onClick = { backupStatus = null; openFile() }) {

@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -91,7 +90,7 @@ fun SearchScreen(
                     maxLines = 4,
                 )
                 if (s.busy != null) OutlinedButton(onClick = { s.stop() }, modifier = Modifier.padding(top = 4.dp)) { Text("Stop") }
-                else Button(onClick = { go() }, modifier = Modifier.padding(top = 4.dp)) { Text("Search") }
+                else MainButton(onClick = { go() }, modifier = Modifier.padding(top = 4.dp)) { Text("Search") }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ChoiceChip(selected = ai, onClick = { mode = "ai" }, label = "AI")

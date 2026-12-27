@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.List
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -132,7 +131,7 @@ fun ChatScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> U
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         if (!vm.ai.hasKey) {
-                            Button(onClick = onOpenSettings, modifier = Modifier.padding(top = 12.dp)) { Text("Add your API key in Settings") }
+                            MainButton(onClick = onOpenSettings, modifier = Modifier.padding(top = 12.dp)) { Text("Add your API key in Settings") }
                         }
                     }
                     val saved = store.chats.filter { it.id != chat?.id && it.turns.isNotEmpty() }
