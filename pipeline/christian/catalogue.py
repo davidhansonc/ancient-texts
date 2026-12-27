@@ -12,12 +12,14 @@ import dataclasses
 import functools
 import html
 import importlib
+import json
 import re
 import statistics
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from pathlib import Path
 
+import latinlibrary
 import scan
 import texts
 import thml
@@ -238,6 +240,11 @@ def read(text, src):
         found = [Chapter(*c) for c in theses.theses(path)]
     elif path.suffix == ".xml":
         found = ccel(path, text)
+    elif path.suffix == ".json":                         # a Bible of github.com/scrollmapper/bible_databases: a verse is a paragraph
+        chosen = next(b for b in json.loads(path.read_text("utf-8"))["books"] if b["name"] == text.part)
+        found = [Chapter(f"Kapitel {c['chapter']}", [v["text"] for v in c["verses"]]) for c in chosen["chapters"]]
+    elif text.item.startswith(latinlibrary.URL):
+        found = [Chapter(*c, []) for c in latinlibrary.chapters(path, text.heads, text.start)]
     elif text.cuts:
         found = cut(web.chapters(path, heads=r"$^"), text.cuts)
     elif path.suffix == ".html":
@@ -544,6 +551,10 @@ def gutenberg(number, edition, **more):
 def webpage(number, edition, **more):
     """A book of Project Gutenberg from its web page, which has headings and footnotes."""
     return Text(f"https://gutenberg.pglaf.org/cache/epub/{number}/pg{number}-images.html", edition=edition, **more)
+
+
+def latin_library(name, heads, **more):
+    return Text(f"{latinlibrary.URL}{name}.txt", edition="The Latin Library", language="lat", heads=heads, **more)
 
 
 def scanned(item, chapters, edition, **more):
@@ -931,7 +942,7 @@ def entries():
 
 
 # The packs besides "writers", each with a file of its own that holds its entries().
-PACKS = ("preachers", "reformers", "evangelists", "puritans")
+PACKS = ("preachers", "reformers", "evangelists", "puritans", "medieval")
 
 
 def pack_entries(pack):

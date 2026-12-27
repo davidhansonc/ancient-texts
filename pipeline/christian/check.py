@@ -74,6 +74,20 @@ PACKS = {
         "authors": {"J. C. Ryle": 6, "Alexander Maclaren": 20, "Charles G. Finney": 5, "D. L. Moody": 16, "R. A. Torrey": 7, "E. M. Bounds": 6},
         "notes": 40,
     },
+    "medieval": {
+        "passages": [
+            ("christian.anselm.proslogion", "quo nihil maius cogitari", "nothing greater can be conceived"),
+            ("christian.hugh.didascalicon-1", "sapientia", None),
+            ("christian.bonaventure.itinerarium", "itinerarium", None),
+            ("christian.bernard.loving-god", None, "love"),
+            ("christian.julian.revelations", None, "all manner of thing shall be well"),
+            ("christian.catherine.dialogo", "misericordia", None),
+            ("christian.teresa.interior-castle", None, "mansion"),
+        ],
+        "searches": [("orig_fts", "misericordia", "christian.catherine.dialogo")],
+        "authors": {"Anselm of Canterbury": 6, "Bernard of Clairvaux": 3, "Hugh of St. Victor": 7, "Teresa of Ávila": 2, "Catherine of Siena": 3},
+        "notes": 2000,
+    },
     "puritans": {
         "passages": [
             ("christian.bunyan.pilgrims-progress", None, "wilderness of this world"),

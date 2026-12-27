@@ -1,0 +1,88 @@
+"""
+Medieval teachers and mystics: Anselm, Bernard of Clairvaux, Hugh of St. Victor, Bonaventure, Meister Eckhart, John Tauler, Julian of Norwich,
+Catherine of Siena, Teresa of Ávila, John of the Cross, John Hus.
+
+Left out as still in copyright: CCEL's Mind's Road to God (tr. Boas), and E. Allison Peers' translations of Teresa and John of the Cross.
+"""
+from catalogue import Entry, ccel_text, latin_library, webpage
+
+
+def anselm():
+    A = "Anselm of Canterbury"
+    deane = lambda first, last, **more: ccel_text("anselm", "basic_works", "tr. S. N. Deane, 1903, CCEL", pick=range(first, last + 1), unlabel=r"^\w+ · (?=\w)|(?<=[IVXL]) · .*", **more)
+    yield Entry(A, "anselm.proslogion", "Proslogion", latin_library("anselmproslogion", r"Prooemium$|\d+ [A-Z]", unlabel=r"(?<=\d)(?= )"), deane(14, 40))
+    yield Entry(A, "anselm.monologion", "Monologion", deane(41, 120))
+    yield Entry(A, "anselm.gaunilo", "In Behalf of the Fool, by Gaunilo; and Anselm's Reply", deane(121, 132), info="Gaunilo of Marmoutiers' answer to the Proslogion, and Anselm's answer to him.")
+    yield Entry(A, "anselm.cur-deus-homo", "Cur Deus Homo", ccel_text("anselm", "basic_works", "tr. S. N. Deane, 1903, CCEL", pick=range(133, 182), unlabel=r" · Anselm's Cur.*"))
+    yield Entry(A, "anselm.meditations", "Meditations", ccel_text("anselm", "meditations", "tr. M. R., 1872, CCEL", skip="Cover|Prefatory", unlabel=r" · Medit.*"),
+                info="Of the 21 meditations long printed under his name, only a few are Anselm's own (among them II, III and XI).")
+    yield Entry(A, "anselm.devotions", "Devotions: Meditations, Prayers and Letters", ccel_text("anselm", "devotions", "tr. C. C. J. Webb, 1903, CCEL", pick=(*range(31, 52), *range(53, 58)), unlabel=" · .*"))
+
+
+def bernard():
+    A = "Bernard of Clairvaux"
+    yield Entry(A, "bernard.loving-god", "On Loving God", ccel_text("bernard", "loving_god", "CCEL"))
+    yield Entry(A, "bernard.letters", "Some Letters", ccel_text("bernard", "letters", "tr. S. J. Eales, 1904, CCEL", skip="To the Reader"))
+    yield Entry(A, "bernard.malachy", "The Life of St. Malachy of Armagh, with Letters and Sermons", webpage(25761, "tr. H. J. Lawlor, 1920, Project Gutenberg 25761", pick=range(6, 17)))
+
+
+def hugh():
+    A = "Hugh of St. Victor"
+    for n in range(1, 7):
+        yield Entry(A, f"hugh.didascalicon-{n}", f"Didascalicon de studio legendi: Liber {n}", latin_library(f"hugo/hugo{n}", r"(?i)praefatio|caput [ivxl]+$"))
+    yield Entry(A, "hugh.soliloquium", "Soliloquium de arrha animae", latin_library("hugo/hugo.solo", r"Prologus|Soliloquium de|Confessio"))
+
+
+def bonaventure():
+    yield Entry("Bonaventure", "bonaventure.itinerarium", "Itinerarium mentis in Deum", latin_library("bonaventura.itinerarium", r"PROLOGUS|CAPUT"))
+
+
+def eckhart():
+    A = "Meister Eckhart"
+    yield Entry(A, "eckhart.mystische-schriften", "Mystische Schriften", ccel_text("eckhart", "mystische", "in modern German by Gustav Landauer, 1903, CCEL", language="de", pick=range(3, 35), labels={3: "1. Vom Schweigen"},
+                                                                               unlabel=r"I+\. (?:Predigten|Traktate) · | · III.*"))
+    yield Entry(A, "eckhart.sermons", "Sermons", ccel_text("eckhart", "sermons", "tr. Claud Field, 1909, CCEL", skip="Preface"))
+
+
+def tauler():
+    A = "John Tauler"
+    yield Entry(A, "tauler.inner-way", "The Inner Way: Thirty-Six Sermons for Festivals", ccel_text("tauler", "inner_way", "tr. A. W. Hutton, 1901, CCEL", skip="Introduction", unlabel=r" · Three thought.*"))
+    yield Entry(A, "tauler.following", "The Following of Christ", ccel_text("tauler", "following", "tr. J. R. Morell, 1886, CCEL", skip="Cover|Prefatory", unlabel="^Part (?:First|Second) · "),
+                info="A German book of the 1300s, The Book of Spiritual Poverty, long believed to be Tauler's.")
+    yield Entry(A, "tauler.meditations", "Meditations on the Life and Passion of Our Lord Jesus Christ", ccel_text("tauler", "meditations", "tr. A. P. J. Cruikshank, 1875, CCEL"),
+                info="From a Latin book printed by Surius under Tauler's name; probably not his.")
+
+
+def julian():
+    yield Entry("Julian of Norwich", "julian.revelations", "Revelations of Divine Love",
+                webpage(52958, "ed. Grace Warrack, 1901, Project Gutenberg 52958", start="REVELATIONS OF DIVINE LOVE|Revelations of Divine Love", unlabel="Revelations of Divine Love · ", omit="Recorded|Glossary"))
+
+
+def catherine():
+    A = "Catherine of Siena"
+    yield Entry(A, "catherine.dialogo", "Libro della divina dottrina (Dialogo della divina provvidenza)",
+                webpage(26961, "ed. Matilde Fiorilli, Bari 1912, Project Gutenberg 26961", language="it", pick=range(1, 169)))
+    yield Entry(A, "catherine.dialogue", "The Dialogue", ccel_text("catherine", "dialog", "tr. Algar Thorold, 1907, CCEL", skip="(?i)introd", unlabel=r" · A Treat.*"), info="Shortened by the translator.")
+    yield Entry(A, "catherine.letters", "Letters", webpage(7403, "tr. Vida D. Scudder, 1905, Project Gutenberg 7403", start="LETTERS OF SAINT|Letters of", unlabel="Letters of Catherine Benincasa.*?(?=To )", omit="$|Table|Letters of Catherine Benincasa$"),
+                info="Notes at the head of the letters are the translator's.")
+
+
+def teresa():
+    A = "Teresa of Ávila"
+    yield Entry(A, "teresa.life", "The Life of St. Teresa of Jesus, Written by Herself, with the Relations", ccel_text("teresa", "life", "tr. David Lewis, 1870, CCEL", pick=range(5, 58), unlabel="The (?:Life|Relations) · "))
+    yield Entry(A, "teresa.interior-castle", "The Interior Castle", ccel_text("teresa", "castle2", "tr. the Benedictines of Stanbrook, 1921, CCEL", skip="Note|Introduction$"))
+
+
+def john_of_the_cross():
+    A = "John of the Cross"
+    yield Entry(A, "john-of-the-cross.spiritual-canticle", "A Spiritual Canticle of the Soul and the Bridegroom Christ", ccel_text("john_cross", "canticle", "tr. David Lewis, 1909, CCEL", skip="Introduction"))
+
+
+def hus():
+    A = "John Hus"
+    yield Entry(A, "hus.letters", "Letters Written during His Exile and Imprisonment", webpage(77359, "ed. Émile de Bonnechose, tr. C. Mackenzie, 1846, Project Gutenberg 77359", pick=range(4, 80), unlabel="Preliminary Notice · |Letters of John Huss · "))
+
+
+def entries():
+    for each in (anselm, bernard, hugh, bonaventure, eckhart, tauler, julian, catherine, teresa, john_of_the_cross, hus):
+        yield from each()

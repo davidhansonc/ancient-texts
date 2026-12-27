@@ -76,6 +76,7 @@ def tidy(label):
         words = re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)?", lambda m: m[0] if re.fullmatch(r"[IVXL]+", m[0]) and len(m[0]) > 1 or m[0] == "I"
                        else m[0].capitalize(), label).split(" ")
         label = " ".join(w.lower() if w in small and i and words[i - 1][-1] not in ".:·–—" else w for i, w in enumerate(words))
+    label = re.sub(r"\b(Psalm|Chap\.|Chapter|Capitolo|Caput|CAPUT) ([IVXLC][ivxlc]+|[IVXLC]+)\b", lambda m: f"{m[1].capitalize()} {m[2].upper()}", label)
     return re.sub(r"\s+", " ", label).strip(" .:–—-")
 
 

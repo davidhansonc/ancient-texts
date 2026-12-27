@@ -1,7 +1,7 @@
 """
 The reformers: Martin Luther and John Calvin.
 """
-from catalogue import Entry, ccel_text, gutenberg, scanned, webpage
+from catalogue import Entry, Text, ccel_text, gutenberg, scanned, webpage
 
 CALCOM = """Genesis 1-23|Genesis 24-50|Harmony of Exodus, Leviticus, Numbers and Deuteronomy 1|Harmony of the Law 2|Harmony of the Law 3|Harmony of the Law 4
 Joshua|Psalms 1-35|Psalms 36-66|Psalms 67-92|Psalms 93-119|Psalms 119-150|Isaiah 1-16|Isaiah 17-32|Isaiah 33-48|Isaiah 49-66
@@ -10,6 +10,17 @@ Hosea|Joel, Amos and Obadiah|Jonah, Micah and Nahum|Habakkuk, Zephaniah and Hagg
 Harmony of Matthew, Mark and Luke 1|Harmony of Matthew, Mark and Luke 2|Harmony of Matthew, Mark and Luke 3|John 1-11|John 12-21|Acts 1-13|Acts 14-28
 Romans|1 Corinthians 1-14|1 Corinthians 15-16 and 2 Corinthians|Galatians and Ephesians|Philippians, Colossians and Thessalonians
 Timothy, Titus and Philemon|Hebrews|1 Peter, 1 John, James, 2 Peter and Jude""".replace("\n", "|").split("|")
+
+
+# The books of the Bible as Luther names them, and as the file does.
+BIBEL = """1. Mose=Genesis|2. Mose=Exodus|3. Mose=Leviticus|4. Mose=Numbers|5. Mose=Deuteronomy|Josua=Joshua|Richter=Judges|Ruth|1. Samuel=I Samuel|2. Samuel=II Samuel
+1. Könige=I Kings|2. Könige=II Kings|1. Chronik=I Chronicles|2. Chronik=II Chronicles|Esra=Ezra|Nehemia=Nehemiah|Esther|Hiob=Job|Der Psalter=Psalms|Sprüche Salomos=Proverbs
+Prediger Salomo=Ecclesiastes|Hohelied Salomos=Song of Solomon|Jesaja=Isaiah|Jeremia=Jeremiah|Klagelieder Jeremias=Lamentations|Hesekiel=Ezekiel|Daniel|Hosea|Joel|Amos
+Obadja=Obadiah|Jona=Jonah|Micha=Micah|Nahum|Habakuk=Habakkuk|Zephanja=Zephaniah|Haggai|Sacharja=Zechariah|Maleachi=Malachi|Matthäus=Matthew|Markus=Mark|Lukas=Luke
+Johannes=John|Apostelgeschichte=Acts|Römer=Romans|1. Korinther=I Corinthians|2. Korinther=II Corinthians|Galater=Galatians|Epheser=Ephesians|Philipper=Philippians
+Kolosser=Colossians|1. Thessalonicher=I Thessalonians|2. Thessalonicher=II Thessalonians|1. Timotheus=I Timothy|2. Timotheus=II Timothy|Titus|Philemon|Hebräer=Hebrews
+Jakobus=James|1. Petrus=I Peter|2. Petrus=II Peter|1. Johannes=I John|2. Johannes=II John|3. Johannes=III John|Judas=Jude
+Offenbarung=Revelation of John""".replace("\n", "|").split("|")
 
 
 SIDE, NOTE = r"(?i)scripture references", r"\[Sidenote:.*\]"
@@ -51,6 +62,11 @@ def luther():
     yield Entry(A, "luther.epistle-sermons-2", "Epistle Sermons 2: Epiphany, Easter and Pentecost", web(28464, "translated by John Nicholas Lenker, 1909", start="First Sunday"))
     yield Entry(A, "luther.epistle-sermons-3", "Epistle Sermons 3: Trinity Sunday to Advent", web(30619, "translated by John Nicholas Lenker, 1909", start="Trinity"))
     yield Entry(A, "luther.hymns-de", "Geistliche Lieder", web(47861, "herausgegeben von Conrad Höfer", language="de", start="Luther's Vorrede", verse=True))
+    for n, names in enumerate(BIBEL, 1):
+        name, _, english = names.partition("=")
+        yield Entry(A, f"luther.bibel-{n:02d}", f"Die Bibel: {name}",
+                    Text("https://raw.githubusercontent.com/scrollmapper/bible_databases/master/formats/json/GerBoLut.json", language="de", part=english or name,
+                         edition="Luther's Bible of 1545, in modern spelling (M. Bolsinger)"))
 
 
 def calvin():
