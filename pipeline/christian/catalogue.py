@@ -183,7 +183,14 @@ def read_once(item, src, text):
 def read(text, src):
     """The chapters of a text."""
     path = src / text.local
-    if text.chapters and text.part:
+    if text.item.startswith("kept:"):                    # "kept:FILE:KEY": in data/FILE.txt.xz
+        import greek
+        _, name, key = text.item.split(":")
+        found = [Chapter(label or "Introduction", ps) for label, ps in greek.read(name)[key][1]]
+        found = [c for c in found if c.label != "Introduction" or len(found) == 1 or sum(map(len, c.paragraphs)) > 200]
+        if len(found) == 1:
+            found[0].label = ""
+    elif text.chapters and text.part:
         whole = read_once(text.item, src, dataclasses.replace(text, part="", pick=(), labels={}))
         found = [Chapter(c.label.partition(" · ")[2] or c.label, [*c.paragraphs], [*c.notes]) for c in whole if c.label.split(" · ")[0] == text.part]
     elif text.chapters and path.suffix == ".txt":
@@ -488,7 +495,7 @@ def ccel(path, text):
     return [c for c in (split_at(out, text.split) if text.split else out) if c.paragraphs]
 
 
-LANGUAGE = {"en": "English", "fr": "French", "de": "German", "nl": "Dutch", "es": "Spanish", "it": "Italian", "lat": "Latin", "zh": "Chinese"}
+LANGUAGE = {"en": "English", "fr": "French", "de": "German", "nl": "Dutch", "es": "Spanish", "it": "Italian", "ru": "Russian", "grc": "Greek", "lat": "Latin", "zh": "Chinese"}
 
 
 def book_of(number, chapter, title, language):
@@ -960,7 +967,7 @@ def entries():
 
 
 # The packs besides "writers", each with a file of its own that holds its entries().
-PACKS = ("preachers", "reformers", "evangelists", "puritans", "medieval")
+PACKS = ("preachers", "reformers", "evangelists", "puritans", "medieval", "orthodox")
 
 
 def pack_entries(pack):

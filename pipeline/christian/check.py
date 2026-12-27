@@ -92,6 +92,21 @@ PACKS = {
         "authors": {"Anselm of Canterbury": 6, "Bernard of Clairvaux": 3, "Hugh of St. Victor": 7, "Teresa of Ávila": 2, "Catherine of Siena": 3, "John Wycliffe": 74},
         "notes": 2000,
     },
+    "orthodox": {
+        "passages": [
+            ("christian.palamas.homilies", "θεοῦ", None),
+            ("christian.cabasilas.life-in-christ", "Χριστ", None),
+            ("christian.theophylact.matthew", "Χριστ", None),
+            ("christian.theophan.romans", "Апостол", None),
+            ("christian.symeon.homilies", "преступление Адамово", None),
+            ("christian.philaret.catechism", "Катихизисъ", "Orthodox Catechism"),
+            ("christian.pilgrim.tales", "непрестанно молитеся", None),
+            ("christian.john.my-life-en", None, "united to God"),
+        ],
+        "searches": [("orig_fts", "катихизис", "christian.philaret.catechism"), ("orig_fts", "молиться", "christian.pilgrim.tales")],
+        "authors": {"Theophylact of Ohrid": 36, "Gregory Palamas": 11, "Photius of Constantinople": 6, "Theodore the Studite": 6, "Theophan the Recluse": 9, "The Philokalia": 5, "John of Kronstadt": 3},
+        "notes": 0,
+    },
     "puritans": {
         "passages": [
             ("christian.bunyan.pilgrims-progress", None, "wilderness of this world"),

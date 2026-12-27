@@ -41,7 +41,7 @@ def get(url, path):
 def fetch(pack, src):
     import catalogue
     used = [t for e in catalogue.pack_entries(pack) for t in (e.text, e.english) if t]
-    texts = {t.local: t for t in used if not t.reread}
+    texts = {t.local: t for t in used if not t.reread and not t.item.startswith("kept:")}
     for path in {t.reading(src) for t in used if t.reread}:
         get(SCANS + path.name, path)
     slow = [t for t in texts.values() if "ccel.org" in t.url or "gutenberg.org" in t.url]

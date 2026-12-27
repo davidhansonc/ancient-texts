@@ -22,6 +22,7 @@ The texts come in packs, each downloaded on its own from Settings (`app/.../data
 | Thomas Aquinas | `aquinas-pack.db` | this repo, release `pack-aquinas` (`pipeline/aquinas`) |
 | Christian writers | `writers-pack.db` | this repo, release `pack-writers` (`pipeline/christian`) |
 | Preachers | `preachers-pack.db` | this repo, release `pack-preachers` (`pipeline/christian`) |
+| Orthodox | `orthodox-pack.db` | this repo, release `pack-orthodox` (`pipeline/christian`) |
 | Medieval | `medieval-pack.db` | this repo, release `pack-medieval` (`pipeline/christian`) |
 | Puritans | `puritans-pack.db` | this repo, release `pack-puritans` (`pipeline/christian`) |
 | Evangelists | `evangelists-pack.db` | this repo, release `pack-evangelists` (`pipeline/christian`) |
