@@ -140,8 +140,17 @@ object Packs {
         lexicon = null,
         sources = EVANGELISTS_SOURCES,
     )
+    val medieval = Pack(
+        key = "medieval", index = 10, name = "Medieval writers",
+        blurb = "Anselm, Bernard of Clairvaux, Hugh of St. Victor, Bonaventure, Meister Eckhart, Tauler, Julian of Norwich, Catherine of " +
+            "Siena, Teresa of Ávila, John of the Cross, Wycliffe's Bible and the letters of John Hus, in English or their own language.",
+        dbName = "medieval-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-medieval/manifest.json",
+        lexicon = "ane",
+        sources = MEDIEVAL_SOURCES,
+    )
 
-    val all = listOf(ane, greek, latin, fathers, aquinas, writers, reformers, puritans, preachers, evangelists,
+    val all = listOf(ane, greek, latin, fathers, aquinas, medieval, writers, reformers, puritans, preachers, evangelists,
         world)
 
     fun byKey(key: String): Pack? = all.firstOrNull { it.key == key }
@@ -271,6 +280,12 @@ private val EVANGELISTS_SOURCES = listOf(
     "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org) and Project Gutenberg; the edition is named " +
         "with each text.",
     "Left out" to "Bounds' The Weapon of Prayer, which is protected until 2027.",
+)
+
+private val MEDIEVAL_SOURCES = listOf(
+    "Texts" to "The Latin Library (thelatinlibrary.com, from github.com/cltk/lat_text_latin_library), the Christian Classics Ethereal Library " +
+        "(ccel.org) and Project Gutenberg; the edition is named with each text. Translations printed by 1930.",
+    "Wycliffe's Bible" to "The later version, about 1395, from github.com/scrollmapper/bible_databases (public domain).",
 )
 
 private val WORLD_SOURCES = listOf(
