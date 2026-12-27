@@ -9,8 +9,8 @@ package app.anereader.data
  * build-ane-*.yml / build-world-*.yml (pipeline/ane, pipeline/world: the pipelines of the former ane-reader and
  * world-religion-reader repositories), "pack-greek" and "pack-latin" by build-packs.yml (pipeline/packs/),
  * "pack-fathers" by build-fathers.yml (pipeline/fathers), "pack-aquinas" by build-aquinas.yml
- * (pipeline/aquinas), "pack-writers", "pack-preachers" and
- * "pack-reformers" by build-christian.yml (pipeline/christian).
+ * (pipeline/aquinas) and "pack-NAME" of the later Christian writers
+ * ("writers", "preachers", "reformers" and those after them) by build-christian.yml (pipeline/christian).
  *
  * Never reorder or reuse [index]: ids handed to the screens carry it (see [Library]).
  */
@@ -124,8 +124,25 @@ object Packs {
         lexicon = "ane",
         sources = REFORMERS_SOURCES,
     )
+    val puritans = Pack(
+        key = "puritans", index = 11, name = "Puritans",
+        blurb = "John Bunyan, John Owen, Richard Baxter and Thomas Watson, and Matthew Henry's commentary on the whole Bible.",
+        dbName = "puritans-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-puritans/manifest.json",
+        lexicon = null,
+        sources = PURITANS_SOURCES,
+    )
+    val evangelists = Pack(
+        key = "evangelists", index = 12, name = "Preachers of the 1800s",
+        blurb = "J. C. Ryle, Alexander Maclaren's expositions of Scripture, Charles Finney, D. L. Moody, R. A. Torrey and E. M. Bounds.",
+        dbName = "evangelists-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-evangelists/manifest.json",
+        lexicon = null,
+        sources = EVANGELISTS_SOURCES,
+    )
 
-    val all = listOf(ane, greek, latin, fathers, aquinas, writers, preachers, reformers, world)
+    val all = listOf(ane, greek, latin, fathers, aquinas, writers, reformers, puritans, preachers, evangelists,
+        world)
 
     fun byKey(key: String): Pack? = all.firstOrNull { it.key == key }
     fun byIndex(index: Int): Pack? = all.firstOrNull { it.index == index }
@@ -243,6 +260,17 @@ private val REFORMERS_SOURCES = listOf(
         "corrected by rule, so some misread words remain.",
     "Originals beside English" to "Calvin's Latin and French Institutes stand beside Beveridge's English section by section.",
     "Left out" to "Later translations still under copyright, and modern introductions printed with older texts.",
+)
+
+private val PURITANS_SOURCES = listOf(
+    "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org) and Project Gutenberg, among them George " +
+        "Offor's edition of Bunyan's works; the edition is named with each text.",
+)
+
+private val EVANGELISTS_SOURCES = listOf(
+    "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org) and Project Gutenberg; the edition is named " +
+        "with each text.",
+    "Left out" to "Bounds' The Weapon of Prayer, which is protected until 2027.",
 )
 
 private val WORLD_SOURCES = listOf(
