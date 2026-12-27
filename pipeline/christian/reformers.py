@@ -75,6 +75,11 @@ def luther():
     yield Entry(A, "luther.petrus-1", "Epistel S. Petri gepredigt und ausgelegt", weimar("dmartinlutherswe112luth", "luther-petrus-1", "Wittenberg 1523"), peter(*range(2, 8)))
     yield Entry(A, "luther.petrus-2", "Die ander Epistel S. Petri und eine S. Judas gepredigt und ausgelegt", weimar("dmartinlutherswe114luth", "luther-petrus-2", "Wittenberg 1524", critical="below"),
                 peter(*range(8, 13)))
+    sources = (r"\W{0,3}\(?(?:[AÀ4]|CA|AS?)[.,(]{0,2}\s?[\d°S][^()]{0,90}?\d[^()\s]{0,4}(?: ?V[ge]l[^()]{0,60})?\)+", r"(?<=[\w,.;:“]) ?[®©$#§Ü!?*°»«]{1,2}\)")       # where other editions have a piece: "(A. 371. — St. 379. — S. 347.)"
+    for n, item in (1, "dmartinluthersti0102luth"), (2, "dmartinluthersti0304luth"):
+        yield Entry(A, f"luther.tischreden-{n}", f"Tischreden oder Colloquia {n}",
+                    german(item, f"luther-tischreden-{n}", "after Johannes Aurifaber 1566, edited by K. E. Förstemann, Leipzig 1844-1848", clean=sources),
+                    info="The English Table Talk is a selection from this, about a third of it, and stands by itself.")
     yield Entry(A, "luther.hymns-de", "Geistliche Lieder", web(47861, "herausgegeben von Conrad Höfer", language="de", start="Luther's Vorrede", verse=True))
     for n, names in enumerate(BIBEL, 1):
         name, _, english = names.partition("=")

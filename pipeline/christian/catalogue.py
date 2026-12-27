@@ -75,6 +75,7 @@ class Text:
     also: tuple = ()         # the other volumes of CCEL that belong to it
     lead: tuple = ()         # with bible: what the labels of the pieces before the first chapter have; None for one that is not there
     calm: bool = False       # for a scan in Latin: accents and full stops that the reading made of specks are taken out
+    clean: tuple = ()        # for a scan: patterns taken out of the paragraphs, which go when nothing is left
     whole: bool = False      # all chapters under one outer title are one: "Title · First", "Title · Second"
     less: dict = field(default_factory=dict)       # after `pick`: {chapter: the slice of its paragraphs left out}
     pick: object = ()        # the chapters taken and their order, by number, 0 for none that fits, (3, 4) for two in one; empty for all
@@ -256,6 +257,8 @@ def read(text, src):
             found = [(label, section_numbers(ps) if "·" in label else ps) for label, ps in found]
         if text.critical:                                # the editors' word on where a sermon comes from
             found = [(label, [weimar.tidy(p) for p in ps if len(p) > 900 or not re.search(r"\bUn[sf]re Aus\S{0,3}\. Bd|nachstehend verzeichneten Abw", p)]) for label, ps in found]
+        for pattern in text.clean:
+            found = [(label, [q for p in ps if (q := re.sub(pattern, "", p).strip())]) for label, ps in found]
         mender = weimar.Reader() if text.critical and text.language == "de" else None if text.language == "lat" or text.early else Mender(text.language, " ".join(p for _, ps in found for p in ps), words=text.words)
         right = {(label, n): new for n, (_, label, _, new) in enumerate((r for r in rows if r[1] != "-")) if new}
         for n, (label, ps) in enumerate(found):          # the chapter's first word, by hand or by rule
