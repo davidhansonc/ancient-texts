@@ -44,7 +44,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 15
       matrix:
         scan: ${{ fromJSON(needs.list.outputs.scans) }}
     steps:
