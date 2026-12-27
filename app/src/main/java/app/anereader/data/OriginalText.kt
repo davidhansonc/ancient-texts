@@ -2,13 +2,15 @@ package app.anereader.data
 
 import java.text.Normalizer
 
-// Word search in the original-language texts (Greek, Latin, Hebrew, Aramaic): the packs' orig_fts index
+// Word search in the original-language texts (Greek, Latin, Hebrew, Aramaic, and the French, German, Dutch and Spanish of
+// later Christian writers): the packs' orig_fts index
 // (pipeline/packs/index_originals.py) finds the passages, the parsing download gives every form of a word.
 
 /** Words of a text or query as the index spells them. Same as fold_table in index_originals.py. */
 object OriginalText {
     /** Language code -> script indexed. */
-    val SCRIPTS = mapOf("grc" to "grc", "lat" to "lat", "hbo" to "heb", "arc" to "heb")
+    val SCRIPTS = mapOf("grc" to "grc", "lat" to "lat", "hbo" to "heb", "arc" to "heb",
+        "fr" to "lat", "de" to "lat", "nl" to "lat", "es" to "lat", "it" to "lat")
 
     private const val IN_WORD = "[]⟦⟧⟨⟩<>{}⸢⸣〈〉†\u00ad\u200c\u200d\u200e\u200f\u2060׳״"
     private val SPECIAL = mapOf('ך' to "כ", 'ם' to "מ", 'ן' to "נ", 'ף' to "פ", 'ץ' to "צ", 'ς' to "σ", 'ϲ' to "σ", 'Ϲ' to "σ",

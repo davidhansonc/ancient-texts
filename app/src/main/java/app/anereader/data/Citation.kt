@@ -32,7 +32,8 @@ object Citation {
         else -> v.shortLabel.replace(" (", ", ").replace("(", "").replace(")", "")
     }
 
-    private fun isClassical(work: Work) = work.key.startsWith("urn:cts:") || work.key.startsWith("fathers.")
+    private fun isClassical(work: Work) = work.key.startsWith("urn:cts:") || work.key.startsWith("fathers.") ||
+        work.key.startsWith("christian.")
 
     /** " 1.1–7", " 1:31–2:3", ", Tablet I obv. 1–5"; empty without places. */
     private fun span(work: Work, places: List<Place>): String {

@@ -8,7 +8,7 @@ package app.anereader.data
  * All are published on this repository's releases: "pack-ane" and "pack-world" (with their lexicons) by
  * build-ane-*.yml / build-world-*.yml (pipeline/ane, pipeline/world: the pipelines of the former ane-reader and
  * world-religion-reader repositories), "pack-greek" and "pack-latin" by build-packs.yml (pipeline/packs/),
- * "pack-fathers" by build-fathers.yml (pipeline/fathers).
+ * "pack-fathers" by build-fathers.yml (pipeline/fathers), "pack-writers" by build-christian.yml (pipeline/christian).
  *
  * Never reorder or reuse [index]: ids handed to the screens carry it (see [Library]).
  */
@@ -85,7 +85,18 @@ object Packs {
         sources = FATHERS_SOURCES,
     )
 
-    val all = listOf(ane, greek, latin, fathers, world)
+    // Index 6 is kept for Thomas Aquinas.
+    val writers = Pack(
+        key = "writers", index = 7, name = "Christian writers",
+        blurb = "Philip Schaff, A. B. Simpson, Andrew Murray, Madame Guyon, Jessie Penn-Lewis, T. Austin-Sparks, " +
+            "Hudson Taylor and others, in English and, where it could be found, in the French, German or Dutch they wrote.",
+        dbName = "writers-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-writers/manifest.json",
+        lexicon = null,
+        sources = WRITERS_SOURCES,
+    )
+
+    val all = listOf(ane, greek, latin, fathers, writers, world)
 
     fun byKey(key: String): Pack? = all.firstOrNull { it.key == key }
     fun byIndex(index: Int): Pack? = all.firstOrNull { it.index == index }
@@ -168,6 +179,18 @@ private val FATHERS_SOURCES = listOf(
         "19th and early 20th centuries (public domain), from the River Study Tools Church Fathers database " +
         "(github.com/riverstudytools/fathers-lookup). They are lined up with the original by chapter and section " +
         "numbers where both have them, and by length where they do not.",
+)
+
+private val WRITERS_SOURCES = listOf(
+    "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org), Project Gutenberg and scans on " +
+        "archive.org; the edition is named with each text. The scans were read by machine and corrected by rule, so some " +
+        "misread words remain. The long s of old French and German books is written s; their spelling is kept.",
+    "T. Austin-Sparks" to "Not in the public domain, but shared freely: his publishers claim no copyright and ask that his words " +
+        "be passed on unchanged and free of charge, with the statement that closes each of his books here. From archive.org.",
+    "M. E. Barber" to "Poems and letters printed by 1930, collected by the M. E. Barber Project (heritage.asweetsavor.org).",
+    "Left out" to "Later reprints whose wording was modernized or that are still under copyright, among them several of Simpson's " +
+        "books, and Schaff's Creeds of Christendom, whose last edition is protected until 2027.",
+    "Originals beside English" to "Paired chapter by chapter; inside a chapter, paragraphs are matched by length.",
 )
 
 private val WORLD_SOURCES = listOf(

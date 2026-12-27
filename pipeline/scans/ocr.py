@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""
+Read a scan of archive.org anew with Tesseract, where the archive's own reading is poor (Fraktur, the long s).
+
+    python ocr.py ITEM MODEL FIRST LAST OUT.tsv.xz [--tessdata DIR] [--work DIR]
+
+MODEL is a name in github.com/tesseract-ocr/tessdata_best ("fra", "script/Fraktur" saved as Fraktur). LAST 0 is
+the last leaf. The readings are kept in pipeline/christian/data/ocr or in the "scans" release, one line of print a row: leaf, page width, height, left, top, right, bottom, starts a
+paragraph, text.
+"""
+import argparse
+import csv
+import io
+import json
+import lzma
+import os
+import subprocess
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+
+def fetch(url, path):
+    """archive.org answers 404 now and then for a page it has."""
+    for wait in (2, 5, 15, 40, 90, 180, None):
+        try:
+            data = urllib.request.urlopen(url, timeout=90).read()
+            path.write_bytes(data)
+            return
+        except OSError:
+            if wait is None:
+                raise
+            time.sleep(wait)
+
+
+def leaves(item):
+    """How many leaves a scan has."""
+    with urllib.request.urlopen(f"https://archive.org/metadata/{item}/metadata", timeout=90) as f:
+        return int(json.load(f)["result"]["imagecount"])
+
+
+def leaf(a, n):
+    kept = a.work / f"{a.item}_{n:04d}.tsv"
+    if not kept.exists():
+        image = a.work / f"{a.item}_{n:04d}.jpg"
+        fetch(f"https://archive.org/download/{a.item}/page/n{n - 1}_w{a.width}.jpg", image)
+        raw = subprocess.run(["tesseract", str(image), "-", "--tessdata-dir", a.tessdata, "-l", a.model, "--psm", str(a.psm), "-c", "tessedit_create_tsv=1"],
+                             capture_output=True, text=True, env={**os.environ, "OMP_THREAD_LIMIT": "1"}, timeout=300).stdout
+        image.unlink()
+        rows, w, h, seen = {}, 1, 1, set()
+        for r in csv.DictReader(io.StringIO(raw), delimiter="\t", quoting=csv.QUOTE_NONE):
+            if r["level"] == "1":
+                w, h = r["width"], r["height"]
+            elif r["level"] == "5" and r["text"].strip() and float(r["conf"]) >= 0:
+                key = (int(r["block_num"]), int(r["par_num"]), int(r["line_num"]))
+                left, top = int(r["left"]), int(r["top"])
+                rows.setdefault(key, []).append((left, top, left + int(r["width"]), top + int(r["height"]), r["text"].strip()))
+        out = []
+        for key, words in rows.items():
+            out.append("\t".join(map(str, (n, w, h, min(x[0] for x in words), sorted(x[1] for x in words)[len(words) // 2], max(x[2] for x in words),
+                                           sorted(x[3] for x in words)[len(words) // 2], int(key[:2] not in seen), " ".join(x[4] for x in words)))))
+            seen.add(key[:2])
+        kept.write_text("\n".join(out), "utf-8")
+    return kept.read_text("utf-8")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("item"), p.add_argument("model"), p.add_argument("first", type=int), p.add_argument("last", type=int), p.add_argument("out", type=Path)
+    p.add_argument("--tessdata", default="tessdata"), p.add_argument("--work", type=Path, default=Path("ocr-work"))
+    p.add_argument("--psm", type=int, default=4), p.add_argument("--width", type=int, default=1000)
+    a = p.parse_args()
+    a.last = a.last or leaves(a.item)
+    a.work.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(5) as pool:
+        read = list(pool.map(lambda n: leaf(a, n), range(a.first, a.last + 1)))
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    with lzma.open(a.out, "wt", encoding="utf-8") as f:
+        f.write("\n".join(r for r in read if r) + "\n")
+
+
+if __name__ == "__main__":
+    main()

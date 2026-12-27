@@ -401,8 +401,9 @@ class AiClient(private val apiKey: String, private val model: String) {
             Biblical Hebrew and Aramaic, Syriac, rabbinic Hebrew, Sumerian, Akkadian, Elamite, Hittite, Ugaritic, Egyptian
             and Coptic; ancient Greek of every period from Homer to the Church Fathers, and Latin from Plautus to the
             late empire; Classical and Quranic Arabic, Vedic and Classical Sanskrit, Pali, Classical Chinese, Avestan and
-            Middle Persian, Gurmukhi (Old Punjabi, Braj, Sant Bhasha), Awadhi, Prakrit, Tibetan and Japanese; and the
-            English of the older translations. You also write excellent first-century Koine Greek.
+            Middle Persian, Gurmukhi (Old Punjabi, Braj, Sant Bhasha), Awadhi, Prakrit, Tibetan and Japanese; the
+            French, German and Dutch of Christian writers from the seventeenth century on; and the English of the older
+            translations. You also write excellent first-century Koine Greek.
             Cuneiform texts are given in standard Assyriological transliteration: {d} and other braces mark determinatives,
             [...] marks broken text, # damaged signs, ? uncertain readings, and line refs like "obv. ii 3" give the
             surface, column and line. The current text is in $language.

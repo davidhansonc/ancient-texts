@@ -250,8 +250,10 @@ fun BooksScreen(library: Library, workId: Long, onBack: () -> Unit, onBook: (Lon
     val books = rememberQuery(library, workId) { library.books(workId) }
     ScreenScaffold(title = work?.title ?: "", subtitle = work?.titleNative, onBack = onBack) { padding ->
         if (books == null) return@ScreenScaffold Loading(padding)
-        // Numbered chapters as a grid of buttons; anything else as a list.
-        val numbered = books.all { (it.ref ?: "").length in 1..4 }
+        // Numbered chapters as a grid of buttons; anything else as a list, also the later Christian writers' chapters,
+        // which have titles.
+        val titled = work?.key?.startsWith("christian.") == true
+        val numbered = !titled && books.all { (it.ref ?: "").length in 1..4 }
         if (numbered) {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(64.dp),
