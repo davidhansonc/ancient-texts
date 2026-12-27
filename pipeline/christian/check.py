@@ -61,9 +61,12 @@ PACKS = {
             ("christian.melanchthon.confessio-augustana", "Ecclesiae magno consensu", "Churches"),
             ("christian.melanchthon.augsburger-konfession", "Erbsünde", None),
             ("christian.tyndale.bible-10", None, "worde"),
+            ("christian.tyndale.obedience", None, "ghostly"),
+            ("christian.zwingli.works-3", None, "religion"),
+            ("christian.bullinger.decades-1", None, "Dearly beloved"),
         ],
         "searches": [("orig_fts", "burg", "christian.luther.hymns-de"), ("orig_fts", "iob", "christian.calvin.sermons-job")],
-        "authors": {"Martin Luther": 83, "John Calvin": 72, "Philip Melanchthon": 6, "Jacobus Arminius": 3, "William Tyndale": 34},
+        "authors": {"Martin Luther": 83, "John Calvin": 72, "Philip Melanchthon": 6, "Jacobus Arminius": 3, "William Tyndale": 46, "Huldrych Zwingli": 4, "Heinrich Bullinger": 4},
         "notes": 10000,
     },
     "evangelists": {

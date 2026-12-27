@@ -4,7 +4,7 @@ Catherine of Siena, Teresa of Ávila, John of the Cross, John Wycliffe, John Hus
 
 Left out as still in copyright: CCEL's Mind's Road to God (tr. Boas), and E. Allison Peers' translations of Teresa and John of the Cross.
 """
-from catalogue import Entry, Text, ccel_text, latin_library, webpage
+from catalogue import Entry, Text, ccel_text, latin_library, scanned, webpage
 
 
 def anselm():
@@ -80,6 +80,7 @@ def john_of_the_cross():
 
 def hus():
     A = "John Hus"
+    yield Entry(A, "hus.church", "The Church (De ecclesia)", scanned("deecclesiachurch00husjuoft", "hus-church", "translated by David S. Schaff, New York 1915, archive.org", aside="*"))
     yield Entry(A, "hus.letters", "Letters Written during His Exile and Imprisonment", webpage(77359, "ed. Émile de Bonnechose, tr. C. Mackenzie, 1846, Project Gutenberg 77359", pick=range(4, 80), unlabel="Preliminary Notice · |Letters of John Huss · "))
 
 

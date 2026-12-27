@@ -1,5 +1,6 @@
 """
-The reformers: Martin Luther, John Calvin, Philip Melanchthon, Jacobus Arminius, William Tyndale.
+The reformers: Martin Luther, John Calvin, Philip Melanchthon, Huldrych Zwingli, Heinrich Bullinger,
+Jacobus Arminius, William Tyndale.
 """
 from catalogue import Entry, Text, ccel_text, gutenberg, latin_library, scanned, webpage
 
@@ -171,8 +172,38 @@ def tyndale():
         yield Entry("William Tyndale", f"tyndale.bible-{n:02d}", f"The Bible: {name}",
                     Text("https://raw.githubusercontent.com/gratis-bible/bible/master/en/tyndale.xml", part=part, edition="Tyndale's own spelling, 1525-1534 (github.com/gratis-bible/bible)"))
     yield Entry("William Tyndale", "tyndale.jonas", "The Prophete Jonas, with an Introduction", webpage(24890, "1531, Project Gutenberg 24890"))
+    parker = lambda item, chapters, year, part: scanned(item, chapters, f"edited by Henry Walter for the Parker Society, Cambridge {year}, archive.org", aside=True, part=part)
+    treatises = [("The Obedience of a Christian Man", "obedience"), ("The Parable of the Wicked Mammon", "mammon"), ("A Pathway into the Holy Scripture", "pathway"),
+                 ("A Brief Declaration of the Sacraments", "sacraments"), ("Prologues and Addresses", "prologues")]
+    for title, key in treatises:
+        yield Entry("William Tyndale", f"tyndale.{key}", title, parker("doctrinaltreatis00tynduoft", "tyndale-treatises", 1848, title))
+    for title, key in (("Exposition of Matthew V, VI, VII", "matthew"), ("Exposition of the First Epistle of St John", "john"), ("Notes on St Matthew's Gospel", "matthew-notes"), ("The Practice of Prelates", "prelates")):
+        yield Entry("William Tyndale", f"tyndale.{key}", title, parker("expositionsnotes00tynduoft", "tyndale-expositions", 1849, title))
+    for title, key in (("An Answer unto Sir Thomas More's Dialogue", "answer"), ("The Supper of the Lord", "supper"), ("The Testament of William Tracy Expounded", "tracy")):
+        yield Entry("William Tyndale", f"tyndale.{key}", title, parker("ananswertosirtho00tynduoft", "tyndale-answer", 1850, title),
+                    info="Printed without a name in 1533; the Parker Society's editor doubted that it is Tyndale's, and some give it to George Joye." if key == "supper" else "")
+
+
+def zwingli():
+    A = "Huldrych Zwingli"
+    for n, key, title, item, year in [
+        (1, "works-1", "Works 1: 1510-1522", "latinworkscorres01zwin", "New York 1912"),
+        (2, "works-2", "Works 2: Original Sin, Providence, and the Christian Faith", "latinworkscorres02zwin", "Philadelphia 1922"),
+        (3, "works-3", "Works 3: Commentary on True and False Religion", "latinworkscorres03zwin", "Philadelphia 1929"),
+    ]:
+        yield Entry(A, f"zwingli.{key}", title, scanned(item, f"zwingli-{key}", f"The Latin Works and the Correspondence of Huldreich Zwingli, edited by Samuel Macauley Jackson and others, {year}, archive.org", aside="*"))
+    yield Entry(A, "zwingli.selected", "The First Zurich Disputation and the Refutation of the Baptists",
+                scanned("selectedworksofh00zwin", "zwingli-selected", "Selected Works, edited by Samuel Macauley Jackson, Philadelphia 1901, archive.org", aside="*"))
+
+
+def bullinger():
+    A = "Heinrich Bullinger"
+    for n, title, item in [(1, "Decades 1 and 2", "decadesofbulling01bulluoft"), (3, "Decade 3", "decadesofhenrybu02bulluoft"),
+                           (4, "Decade 4", "decadesofhenrybu04bulluoft"), (5, "Decade 5", "decadesofbulling05bulluoft")]:
+        yield Entry(A, f"bullinger.decades-{n}", f"The Decades: Fifty Sermons: {title}",
+                    scanned(item, f"bullinger-decades-{n}", "translated by H. I., 1577; edited by Thomas Harding for the Parker Society, Cambridge 1849-1852, archive.org", aside=True))
 
 
 def entries():
-    for each in (luther, calvin, melanchthon, arminius, tyndale):
+    for each in (luther, calvin, melanchthon, zwingli, bullinger, arminius, tyndale):
         yield from each()

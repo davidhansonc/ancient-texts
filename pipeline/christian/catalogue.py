@@ -50,6 +50,7 @@ class Text:
     reread: bool = False     # read anew by pipeline/scans/ocr.py: data/ocr/<item>.tsv.xz
     numbered: bool = False   # a scan with line numbers in the margin
     bands: bool = False      # a scan with two columns a page and headings across both
+    aside: bool | str = False # a scan with notes in the margin and an editor's "[1 ...]" at the foot, both left out; "*" when those notes have other marks
     columns: bool = False    # a scan with two columns a page: leaf n is counted as 2n-1 and 2n
     feet: str = ""           # for a scan: what may stand below the last line of a page (signatures, numbers)
     early: bool = False      # for a scan in German: printed in the spelling of 1520, which is kept
@@ -203,6 +204,8 @@ def read(text, src):
     elif text.chapters:
         from repair import Mender, initial, ligatures, ligatures_1520
         book = scan.reread(text.reading(src)) if text.reread else scan.pages(path)
+        if text.aside:
+            scan.without_asides(book, text.aside != "*")
         if text.numbered:
             scan.take_off_numbers(book)
         for p in book if text.feet else ():

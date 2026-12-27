@@ -11,6 +11,7 @@ import lzma
 import re
 import statistics
 import sys
+from collections import Counter
 from dataclasses import dataclass
 
 OBJECT = re.compile(r'<OBJECT\b[^>]*?(?:height="(\d+)"[^>]*width="(\d+)"|width="(\d+)"[^>]*height="(\d+)")', re.S)
@@ -131,6 +132,62 @@ def bands(book):
                 if side:
                     out.append((p.leaf, Page(p.leaf, p.width // 2, p.height, side)))
     return out
+
+
+def without_asides(book, brackets=True):
+    """The Parker Society's page: the notes in the margin and the editor's notes "[1 ...]" at the foot off, and their calls out of the text.
+    Without `brackets` the notes have other marks, and "[" may open anything."""
+    for p in book:
+        full = [l for l in p.lines if l.right - l.left > 0.55 * p.width]
+        if len(full) < 5:
+            continue
+        slack = 0.012 * p.width
+        left = statistics.median(l.left for l in full)
+        right = statistics.mode(round(l.right / slack) for l in full) * slack
+        pitch = statistics.median(b.top - a.top for a, b in zip(full, full[1:]) if b.top > a.top)
+        size = statistics.median(l.bottom - l.top for l in full)
+        kept = []
+        for l in p.lines:
+            words = [w for w in l.words or () if (w[1] + w[3]) / 2 > left - 2 * slack and w[1] < right + 0.5 * slack]
+            if l.words is None or len(words) == len(l.words):
+                kept.append(l)
+            elif words:
+                close(kept, words, l.starts)
+        kept = [l for l in kept if not ((l.bottom - l.top < 0.86 * size or len(l.text) < 8) and l.left > right - 0.3 * (right - left))]
+        closeness = lambda ls: statistics.median(len(l.text) / max(l.right - l.left, 1) for l in ls)
+        usual = closeness([l for l in full if len(re.findall("[A-Z]", l.text)) < 0.3 * len(l.text)][:12] or full)
+        for n, l in enumerate(kept):
+            if n > 1 and l.top > 0.3 * p.height and brackets and re.match(r"[\[{][\dl][ '’]", l.text) or n > 1 and l.top > 0.3 * p.height and l.top - kept[n - 1].top > 1.12 * pitch and not re.match(r"\[ ?CHAP", l.text) and (
+                    brackets and re.match(r"[\[({]", l.text) or not l.text.isupper() and l.bottom - l.top < 0.92 * size and re.match(r"[<£CLtIf1]{1,2}[\W\dlISsiCo]{0,3} ?\S", l.text)
+                    or closeness(kept[n:]) > 1.12 * usual and closeness([l]) > 1.06 * usual and not l.text.isupper()):
+                kept = kept[:n]
+                break
+        if kept and re.search(r"\]\W{0,2}$", kept[-1].text):  # the end of a note whose beginning was not seen
+            tail = next((n for n in range(len(kept) - 1, max(len(kept) - 15, 1), -1) if kept[n].top - kept[n - 1].top > 1.12 * pitch), None)
+            if tail and not any("[" in l.text for l in kept[tail:]):
+                kept = kept[:tail]
+        kept = [l for l in kept if re.search(r"[A-Za-z]{3}|^\W*\w{1,2}\W*$", l.text) and not re.fullmatch(r"\W*\w?\W*", l.text) or re.search(r"[a-z0-9][.,;:?!]\W*$", l.text)]
+        for l in kept[:4]:                               # running heads: "390 THE SECOND DECADE. [SERM.", "X.] THE SEVENTH PRECEPT"
+            if l.top < 0.15 * p.height and re.match(r"(?i)(?:\W*\w{1,4}\W+)?the \w+ decade\b.*|\W*[IVXL]+[.,]? ?\] ?[A-Z' ]{5}|\W*\[ ?(?:s\W?erm|chap)\W*$", l.text):
+                kept.remove(l)
+        number = re.search(r"^\d{1,3}(?= \D)|(?<=\D )\d{1,3}$", kept[0].text) if len(kept) > 3 else None
+        if number and 0 <= p.leaf - int(number[0]) < 60 and kept[1].top - kept[0].top > 1.2 * pitch:
+            kept = kept[1:]
+        if kept and re.match(r"\d+\W+(?!.*[a-z]{3})[A-Z].{8,}$|(?!.*[a-z]{3})[A-Z].{8,}\W\w{2,3}\W?$", kept[0].text) and re.search(r"\d|G1$|gJ$", kept[0].text):
+            kept = kept[1:]
+        while kept and re.fullmatch(r"\W*L?(?:BULLINGER|T[A-Z]*DALE)\W*\w{0,3}\W*J?\W*|\W*\w{1,3}\W*\d?\W*", kept[-1].text):
+            kept.pop()
+        for l in kept:
+            l.text = re.sub(r"(?<=[A-Za-z][A-Za-z.,;:?!'’\"”)])[\d*°®™©]{1,2}(?=\W|$)|(?<=[a-z]{2})[\d*°®™©]{1,2}(?=\W|$)", "", re.sub(r"(?<=[a-z])[‘’](?=[;,.:]|$)|(?<=[a-rt-z])[‘’](?= )", "", l.text))
+        p.lines = kept
+    lines = [l for p in book for l in p.lines]           # words broken at the end of a line whose hyphen was not read
+    known = Counter(w for l in lines for w in re.findall(r"[a-z]+", l.text.lower()))
+    pairs = {(x, y) for l in lines for t in [re.findall(r"[a-z]+", l.text.lower())] for x, y in zip(t, t[1:])}
+    for a, b in zip(lines, lines[1:]):
+        x, y = re.search(r"(?<![\w-])([A-Za-z]+)$", a.text), re.match(r"([a-z]+)", b.text)
+        if x and y and len(y[1]) > 1 and (whole := known[(x[1] + y[1]).lower()]) > 1 \
+                and (min(known[x[1].lower()], known[y[1]]) < 3 or whole > 5 and (x[1].lower(), y[1]) not in pairs):
+            a.text += "-"
 
 
 def rejoined(columns, leaves):
