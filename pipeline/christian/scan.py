@@ -4,6 +4,7 @@ Where each chapter begins is kept by hand in data/chapters/<key>.tsv, one line
 a chapter: leaf, label and, where the chapter does not open the page, the words
 it opens with. `python3 scan.py draft <file>` proposes such a list.
 """
+import dataclasses
 import difflib
 import html
 import lzma
@@ -26,6 +27,7 @@ class Line:
     right: int
     bottom: int
     starts: bool             # first line of a paragraph as the OCR saw it
+    words: list = None       # (word, left, top, right, bottom)
 
 
 @dataclass
@@ -89,11 +91,62 @@ def halves(p):
     return [Page(2 * p.leaf - 1 + i, p.width // 2, p.height, side) for i, side in enumerate(sides)]
 
 
+def bands(book):
+    """The columns of a book in two columns whose headings run across both: (leaf, page) for each column of each
+    stretch between headings, in reading order; the headings stay as one-line pages, the first line of each only."""
+    out = []
+    for p in book:
+        middle = min(range(int(p.width * 0.35), int(p.width * 0.65), 4), default=0,
+                     key=lambda x: (sum(l.left < x < l.right for l in p.lines), abs(x - p.width / 2)))
+        if sum(l.left < middle < l.right for l in p.lines) > len(p.lines) / 2:      # one column, in a preface
+            out.append((p.leaf, p))
+            continue
+        across = lambda l: l.left < middle - 0.02 * p.width and l.right > middle + 0.02 * p.width
+        heads, edges, rest, last = [], [0], [], None
+        for l in sorted(p.lines, key=lambda l: l.top):
+            if across(l) and re.match(r"(?i)\W*chapitre\W+[\w.]+\W*$", l.text):
+                heads.append(l)
+                edges.append(l.top)
+                last = None
+            elif across(l) and heads and l.top - (last or edges[-1]) < (0.02 if last else 0.06) * p.height:
+                edges[-1] = last = l.top    # the title below "CHAPITRE IV."
+            elif across(l) and l.top < 0.08 * p.height and not re.search(r"[a-zà-ÿ]{4}", l.text):
+                continue                    # a running head
+            elif across(l):                 # the lines of the two columns read as one, sometimes with the rule between them
+                words = [w for w in l.words if not (len(w[0]) == 1 and w[0] in "1Ijl|!" and abs(w[1] - middle) < 0.02 * p.width)]
+                for side in [w for w in words if w[1] + w[3] < 2 * middle], [w for w in words if w[1] + w[3] >= 2 * middle]:
+                    close(rest, side, l.starts)
+            else:
+                rest.append(l)
+        for n, top in enumerate(edges):
+            end = edges[n + 1] if n + 1 < len(edges) else p.height
+            if n:
+                out.append((p.leaf, Page(p.leaf, p.width // 2, p.height, [heads[n - 1]])))
+            for right in (False, True):
+                side = [l for l in rest if ((l.left + l.right) / 2 > middle) == right and top <= (l.top + l.bottom) / 2 < end]
+                side.sort(key=lambda l: l.top)
+                shift = statistics.median(l.left for l in side) if side else 0
+                for l in side:
+                    l.left, l.right = int(l.left - shift + 100), int(l.right - shift + 100)
+                if side:
+                    out.append((p.leaf, Page(p.leaf, p.width // 2, p.height, side)))
+    return out
+
+
+def rejoined(columns, leaves):
+    """The columns of `bands` put together again, one page a leaf."""
+    book = [Page(n, 1, 1, []) for n in range(1, leaves + 1)]
+    for leaf, column in columns:
+        book[leaf - 1].width, book[leaf - 1].height = column.width, column.height
+        book[leaf - 1].lines += column.lines
+    return book
+
+
 def close(lines, words, first):
     if words:
         lines.append(Line(re.sub(r" ([,.;:!?])", r"\1", " ".join(w[0] for w in words)), min(w[1] for w in words),
                           int(statistics.median(w[2] for w in words)), max(w[3] for w in words),
-                          int(statistics.median(w[4] for w in words)), first))
+                          int(statistics.median(w[4] for w in words)), first, words))
 
 
 def letters(s):
@@ -130,6 +183,21 @@ def take_off_heads(book):
                 p.head = True
                 continue
             break
+
+
+def take_off_numbers(book):
+    """The numbers of the lines, 5, 10, 15, that critical editions print in the margin."""
+    for p in book:
+        full = [x for x in p.lines if x.right - x.left > 0.55 * p.width]
+        if len(full) < 5:
+            continue
+        left, right = statistics.median(x.left for x in full), statistics.median(x.right for x in full)
+        for x in p.lines:
+            if x.left < left - 0.015 * p.width:
+                x.text = re.sub(r"^\W*(?:[\dioIlSO]{1,2}(?=\s|[a-z]{3})|\d+)\W*", "", x.text)
+            if x.right > right + 0.015 * p.width:
+                x.text = re.sub(r"\s[\W\dioIlSO]{1,3}$|(?<=[a-z.,:;?-])\W?\d+$|(?<=[a-z][a-z])(?:i?o|5)$", "", x.text)
+        p.lines = [x for x in p.lines if re.search(r"[^\W\d_]", x.text)]
 
 
 def body_width(book):
@@ -256,7 +324,10 @@ def chapters(book, listed, verse=False):
         at = 0
         if words and lines:
             key = letters(words)
-            at = max(range(len(lines)), key=lambda i: difflib.SequenceMatcher(None, letters(lines[i].text)[:len(key) + 4], key).ratio())
+            ratio = lambda i: difflib.SequenceMatcher(None, letters(lines[i].text)[:len(key) + 4], key).ratio()
+            at = max(range(len(lines)), key=ratio)
+            if ratio(at) < 0.85:
+                at = opened(lines, key, at)
         starts.append((leaf, at, label))
     out = []
     for n, (leaf, at, label) in enumerate(starts):
@@ -271,19 +342,37 @@ def chapters(book, listed, verse=False):
     return out
 
 
+def opened(lines, key, otherwise):
+    """The line that begins with the letters `key`; a line that has them inside is made into two."""
+    found = "".join(letters(x.text) for x in lines).find(key)
+    if found < 0:
+        return otherwise
+    for i, x in enumerate(lines):
+        size = len(letters(x.text))
+        if found < size:
+            break
+        found -= size
+    if found:
+        cut = next(n for n in range(len(x.text)) if len(letters(x.text[:n + 1])) > found)
+        lines[i:i + 1] = [dataclasses.replace(x, text=x.text[:cut].rstrip()), dataclasses.replace(x, text=x.text[cut:], starts=True)]
+        i += 1
+    return i
+
+
 def without_heading(chunk, label, width):
     """The heading is shown as the chapter's label, so its lines come off the text."""
     if chunk and chunk[0]:
         key, lines, off = letters(label), chunk[0], 0
         for n, line in enumerate(lines[:min(7, len(lines) - 1)], 1):
             text = re.sub(r"^\W{0,3}(?:[$§&8S]\W{1,4})?[\dIVXlk]{1,5}[.,:]\W*", "", line.text)
-            numbered = n == 1 and label.startswith("§") and text != line.text and letters(text)[:6] == key.lstrip("0123456789")[:6]
+            numbered = n == 1 and label.startswith("§") and text != line.text and (
+                letters(text)[:6] == key.lstrip("0123456789")[:6] or difflib.SequenceMatcher(None, letters(text), key.lstrip("0123456789")[:len(letters(text)) + 2]).ratio() > 0.8)
             if not is_heading(line, width) and not numbered:
                 break
             t = letters(text) or letters(line.text)
             caps = sum(c.isupper() for c in line.text) > 0.7 * max(1, sum(c.isalpha() for c in line.text))
             alike = max((difflib.SequenceMatcher(None, t, key[i:i + len(t)]).ratio() for i in range(0, max(1, len(key) - len(t) + 1))), default=0)
-            if len(t) <= 3 or alike >= (0.55 if caps else 0.7) or re.match(rf"(?i)\W*(?:chapter|{NUMERAL})\b", line.text) and n == off + 1:
+            if len(t) <= 3 or alike >= (0.55 if caps else 0.7) or re.match(rf"(?i)\W*(?:chapter|cap[iu]t[uv]l[uv]m|{NUMERAL})\b", line.text) and n == off + 1:
                 off = n
         chunk = [lines[off:]] + chunk[1:]
     return chunk

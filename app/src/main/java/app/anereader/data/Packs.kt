@@ -8,7 +8,9 @@ package app.anereader.data
  * All are published on this repository's releases: "pack-ane" and "pack-world" (with their lexicons) by
  * build-ane-*.yml / build-world-*.yml (pipeline/ane, pipeline/world: the pipelines of the former ane-reader and
  * world-religion-reader repositories), "pack-greek" and "pack-latin" by build-packs.yml (pipeline/packs/),
- * "pack-fathers" by build-fathers.yml (pipeline/fathers), "pack-writers" by build-christian.yml (pipeline/christian).
+ * "pack-fathers" by build-fathers.yml (pipeline/fathers), "pack-aquinas" by build-aquinas.yml
+ * (pipeline/aquinas), "pack-writers", "pack-preachers" and
+ * "pack-reformers" by build-christian.yml (pipeline/christian).
  *
  * Never reorder or reuse [index]: ids handed to the screens carry it (see [Library]).
  */
@@ -85,18 +87,45 @@ object Packs {
         sources = FATHERS_SOURCES,
     )
 
-    // Index 6 is kept for Thomas Aquinas.
+    val aquinas = Pack(
+        key = "aquinas", index = 6, name = "Thomas Aquinas",
+        blurb = "His works in Latin, 87 titles, with English beside the Summa theologiae, the Summa contra Gentiles " +
+            "and the Catena aurea.",
+        dbName = "aquinas-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-aquinas/manifest.json",
+        lexicon = "ane",
+        sources = AQUINAS_SOURCES,
+    )
     val writers = Pack(
         key = "writers", index = 7, name = "Christian writers",
         blurb = "Philip Schaff, A. B. Simpson, Andrew Murray, Madame Guyon, Jessie Penn-Lewis, T. Austin-Sparks, " +
-            "Hudson Taylor and others, in English and, where it could be found, in the French, German or Dutch they wrote.",
+            "Hudson Taylor, Fénelon, Brother Lawrence, Molinos, Thomas à Kempis, William Law, Darby, C. H. Mackintosh, George " +
+            "Müller and others, in English and, where it could be found, in the language they wrote.",
         dbName = "writers-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-writers/manifest.json",
         lexicon = null,
         sources = WRITERS_SOURCES,
     )
 
-    val all = listOf(ane, greek, latin, fathers, writers, world)
+    val preachers = Pack(
+        key = "preachers", index = 8, name = "Preachers",
+        blurb = "Charles Spurgeon, John Wesley, Jonathan Edwards and F. B. Meyer: sermons, journals, treatises and commentaries.",
+        dbName = "preachers-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-preachers/manifest.json",
+        lexicon = null,
+        sources = PREACHERS_SOURCES,
+    )
+    val reformers = Pack(
+        key = "reformers", index = 9, name = "Reformers",
+        blurb = "Martin Luther and John Calvin: treatises, sermons and Calvin's commentaries in English, with Calvin's Institutes " +
+            "also in his own Latin and French, and Luther's chief Latin works and German hymns.",
+        dbName = "reformers-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-reformers/manifest.json",
+        lexicon = "ane",
+        sources = REFORMERS_SOURCES,
+    )
+
+    val all = listOf(ane, greek, latin, fathers, aquinas, writers, preachers, reformers, world)
 
     fun byKey(key: String): Pack? = all.firstOrNull { it.key == key }
     fun byIndex(index: Int): Pack? = all.firstOrNull { it.index == index }
@@ -191,6 +220,29 @@ private val WRITERS_SOURCES = listOf(
     "Left out" to "Later reprints whose wording was modernized or that are still under copyright, among them several of Simpson's " +
         "books, and Schaff's Creeds of Christendom, whose last edition is protected until 2027.",
     "Originals beside English" to "Paired chapter by chapter; inside a chapter, paragraphs are matched by length.",
+)
+
+private val AQUINAS_SOURCES = listOf(
+    "Latin" to "Doctoris angelici divi Thomae Aquinatis opera omnia, ed. S. E. Fretté and P. Maré (Paris: Vivès, 1871–1880), read by " +
+        "machine from the scans at archive.org and corrected by rule, so some misread letters remain.",
+    "English" to "Summa theologiae (1920) and Summa contra Gentiles (1923–29) by the Fathers of the English Dominican Province; " +
+        "Catena aurea, Oxford 1841–45; from github.com/pantaleonfassbender-coder/Aquinas-summa, " +
+        "github.com/ajmc/aquinas-summa-contra-gentiles (corrected by Andrew McAlorum, CC BY 4.0) and github.com/Geremia/AquinasOperaOmnia.",
+    "Left out" to "Works of the edition that are not his, and what others added to his unfinished works. Most translations of his other " +
+        "works are still under copyright.",
+)
+
+private val PREACHERS_SOURCES = listOf(
+    "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org), Project Gutenberg and scans on " +
+        "archive.org; the edition is named with each text.",
+)
+
+private val REFORMERS_SOURCES = listOf(
+    "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org), Project Gutenberg and scans on " +
+        "archive.org; the edition is named with each text. The Latin and the older French come from scans read by machine and " +
+        "corrected by rule, so some misread words remain.",
+    "Originals beside English" to "Calvin's Latin and French Institutes stand beside Beveridge's English section by section.",
+    "Left out" to "Later translations still under copyright, and modern introductions printed with older texts.",
 )
 
 private val WORLD_SOURCES = listOf(

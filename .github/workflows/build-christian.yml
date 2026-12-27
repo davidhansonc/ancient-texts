@@ -1,6 +1,6 @@
-# Builds the Christian writers pack (pipeline/christian) and publishes writers-pack.db.gz + manifest.json to the
-# "pack-writers" release, where the app looks (app/.../data/Packs.kt).
-name: Build Christian writers pack
+# Builds the packs of later Christian authors (pipeline/christian): writers, preachers and reformers. Each is published as
+# NAME-pack.db.gz + manifest.json to the "pack-NAME" release, where the app looks (app/.../data/Packs.kt).
+name: Build Christian writers packs
 
 on:
   push:
@@ -16,10 +16,16 @@ concurrency: build-christian
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 1          # the libraries the sources come from ask for few requests at a time
+      matrix:
+        pack: [writers, preachers, reformers]
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: pack-writers
+      PACK: ${{ matrix.pack }}
+      TAG: pack-${{ matrix.pack }}
     steps:
       - uses: actions/checkout@v4
 
@@ -30,29 +36,29 @@ jobs:
       - name: Download the sources
         run: |
           pip install wordfreq==3.1.1
-          python3 pipeline/christian/fetch.py writers src
+          python3 pipeline/christian/fetch.py "$PACK" src
 
       - name: Build and check
         run: |
-          python3 pipeline/christian/build_db.py writers --sources src --out dist/writers-pack.db --report dist/pack_report.json
-          python3 pipeline/christian/check.py dist/writers-pack.db
+          python3 pipeline/christian/build_db.py "$PACK" --sources src --out "dist/$PACK-pack.db" --report dist/pack_report.json
+          python3 pipeline/christian/check.py "dist/$PACK-pack.db" "$PACK"
 
       - name: Compress and write the manifest
         run: |
           cd dist
-          gzip -k -9 writers-pack.db
-          python3 ../pipeline/packs/make_manifest.py writers-pack.db writers-pack.db.gz \
-            --url "https://github.com/${{ github.repository }}/releases/download/$TAG/writers-pack.db.gz" \
+          gzip -k -9 "$PACK-pack.db"
+          python3 ../pipeline/packs/make_manifest.py "$PACK-pack.db" "$PACK-pack.db.gz" \
+            --url "https://github.com/${{ github.repository }}/releases/download/$TAG/$PACK-pack.db.gz" \
             --out manifest.json
 
       - name: Publish
         run: |
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "Christian writers pack" --latest=false --target "${{ github.sha }}" \
-              --notes "The Christian writers library pack for the app (built by .github/workflows/build-christian.yml)."
+            gh release create "$TAG" --title "Christian $PACK pack" --latest=false --target "${{ github.sha }}" \
+              --notes "The $PACK library pack for the app (built by .github/workflows/build-christian.yml)."
           fi
           cd dist
           # The database first, the manifest last: the app never sees a manifest for a file not yet uploaded.
-          gh release upload "$TAG" writers-pack.db.gz --clobber
+          gh release upload "$TAG" "$PACK-pack.db.gz" --clobber
           gh release upload "$TAG" pack_report.json --clobber
           gh release upload "$TAG" manifest.json --clobber

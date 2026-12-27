@@ -37,9 +37,9 @@ def get(url, path):
             time.sleep(wait)
 
 
-def writers(src):
+def fetch(pack, src):
     import catalogue
-    texts = {t.local: t for e in catalogue.entries() for t in (e.text, e.english) if t and not t.reread}
+    texts = {t.local: t for e in (catalogue if pack == "writers" else catalogue.PACKS[pack]()).entries() for t in (e.text, e.english) if t and not t.reread}
     slow = [t for t in texts.values() if "ccel.org" in t.url or "gutenberg.org" in t.url]
     with ThreadPoolExecutor(3) as pool:
         for done in [pool.submit(get, t.url, src / t.local) for t in texts.values() if t not in slow]:
@@ -51,4 +51,4 @@ def writers(src):
 
 
 if __name__ == "__main__":
-    {"writers": writers}[sys.argv[1]](Path(sys.argv[2]))
+    fetch(sys.argv[1], Path(sys.argv[2]))

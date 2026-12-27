@@ -1,0 +1,58 @@
+# Builds the Thomas Aquinas pack (pipeline/aquinas) from the scans that reread-scans.yml has read, and publishes it as aquinas-pack.db.gz +
+# manifest.json to the "pack-aquinas" release, where the app looks (app/.../data/Packs.kt).
+name: Build Aquinas pack
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: [pipeline/aquinas/**, .github/workflows/build-aquinas.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: build-aquinas
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: pack-aquinas
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download the sources
+        run: |
+          pip install wordfreq==3.1.1
+          python3 pipeline/aquinas/sources.py src
+
+      - name: Build and check
+        run: |
+          python3 pipeline/aquinas/build_pack.py --sources src --out dist/aquinas-pack.db --report dist/pack_report.json
+          python3 pipeline/aquinas/check.py dist/aquinas-pack.db
+
+      - name: Compress and write the manifest
+        run: |
+          cd dist
+          gzip -k -9 aquinas-pack.db
+          python3 ../pipeline/packs/make_manifest.py aquinas-pack.db aquinas-pack.db.gz \
+            --url "https://github.com/${{ github.repository }}/releases/download/$TAG/aquinas-pack.db.gz" \
+            --out manifest.json
+
+      - name: Publish
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "Thomas Aquinas pack" --latest=false --target "${{ github.sha }}" \
+              --notes "The Thomas Aquinas library pack for the app (built by .github/workflows/build-aquinas.yml)."
+          fi
+          cd dist
+          # The database first, the manifest last: the app never sees a manifest for a file not yet uploaded.
+          gh release upload "$TAG" aquinas-pack.db.gz --clobber
+          gh release upload "$TAG" pack_report.json --clobber
+          gh release upload "$TAG" manifest.json --clobber
