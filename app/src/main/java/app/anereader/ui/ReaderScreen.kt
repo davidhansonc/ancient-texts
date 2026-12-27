@@ -43,11 +43,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -55,14 +52,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -232,9 +227,10 @@ private class NextToWord(val word: androidx.compose.ui.geometry.Rect, val gapPx:
 /** The quick gloss beside the tapped word: dictionary form, short meaning and parsing. */
 @Composable
 private fun GlossCard(word: String, gloss: WordGloss?, hasLexicon: Boolean, onMore: () -> Unit, onAnki: (() -> Unit)?, onClose: () -> Unit) {
-    androidx.compose.material3.Surface(tonalElevation = 3.dp, shadowElevation = 8.dp,
+    androidx.compose.material3.Surface(tonalElevation = 3.dp, shadowElevation = if (EInk.on) 0.dp else 8.dp,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = if (EInk.on) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.outline)
+            else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.widthIn(min = 220.dp, max = 340.dp)) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -247,7 +243,7 @@ private fun GlossCard(word: String, gloss: WordGloss?, hasLexicon: Boolean, onMo
             when {
                 !hasLexicon -> Text("Download the lexicons (Lexicon tab) for quick glosses.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                gloss == null -> LinearProgressIndicator(Modifier.fillMaxWidth().padding(end = 12.dp, top = 4.dp))
+                gloss == null -> WorkingBar(Modifier.fillMaxWidth().padding(end = 12.dp, top = 4.dp))
                 gloss.lines.isEmpty() -> Text("Not found as written. Lexicon looks further (and can ask the AI).",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else -> Column(Modifier.heightIn(max = 260.dp).padding(end = 12.dp).verticalScroll(rememberScrollState()),
@@ -479,7 +475,7 @@ private fun ReaderMenu(
     onScrollMarks: (Boolean) -> Unit,
 ) {
     var pick by remember { mutableStateOf<String?>(null) }   // "translate" | "delete": which language?
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    AppMenu(expanded = expanded, onDismissRequest = onDismiss) {
         @Composable
         fun Header(t: String) = Text(t, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp))
@@ -535,7 +531,7 @@ private fun ReaderMenu(
         }
     }
     pick?.let { action ->
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { pick = null },
             title = { Text(if (action == "translate") "Translate into" else "Delete my translation in") },
             text = {
@@ -1168,7 +1164,7 @@ private fun ReaderBody(
     ask?.let { a ->
         val src = chapterSource.orEmpty()
         val chars = src.sumOf { it.text.length }
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { ask = null },
             title = { Text("Translate into ${a.target.label}?") },
             text = {
@@ -1209,7 +1205,7 @@ private fun ReaderBody(
 
     deleteAsk?.let { t ->
         val n = cur.mine.count { it.target == t }
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { deleteAsk = null },
             title = { Text("Delete your ${t.label} translation?") },
             text = { Text(if (n == 0) "There is no saved ${t.label} translation here." else "$n saved passages will be deleted.") },
@@ -1503,7 +1499,7 @@ private suspend fun follow(
 @Composable
 private fun SplitHandle(vertical: Boolean, onDrag: (Float) -> Unit, onDragEnd: () -> Unit) {
     val size = if (vertical) Modifier.fillMaxHeight().width(14.dp) else Modifier.fillMaxWidth().height(14.dp)
-    Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = size
+    Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = size.einkBorder(androidx.compose.ui.graphics.RectangleShape)
         .draggable(
             orientation = if (vertical) androidx.compose.foundation.gestures.Orientation.Horizontal
                 else androidx.compose.foundation.gestures.Orientation.Vertical,
@@ -1521,7 +1517,7 @@ private fun SplitHandle(vertical: Boolean, onDrag: (Float) -> Unit, onDragEnd: (
 /** Two sliders: the main text's size and the second text's (another version or your translation). */
 @Composable
 private fun TextSizeDialog(main: Float, second: Float, mainScript: String, secondScript: String, onMain: (Float) -> Unit, onSecond: (Float) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         title = { Text("Text size") },
         text = {
@@ -1588,7 +1584,7 @@ private fun JobBar(
     onStop: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(color = panelColor(MaterialTheme.colorScheme.secondaryContainer), modifier = Modifier.fillMaxWidth().einkBorder(androidx.compose.ui.graphics.RectangleShape)) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -1613,7 +1609,7 @@ private fun LayersSheet(
     onChange: (ReadingPrefs.Layers) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    AppSheet(onDismiss) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -1713,7 +1709,7 @@ private fun PassageSheet(
     var error by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<Target?>(null) }
     var draft by remember { mutableStateOf("") }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    AppSheet(onDismiss) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -1804,7 +1800,7 @@ private fun PassageSheet(
                             },
                         ) { Text(if (mine[t] == null) t.label else "${t.label} again") }
                     }
-                    if (busy != null) CircularProgressIndicator(Modifier.size(24.dp))
+                    if (busy != null) Waiting(if (EInk.on) Modifier else Modifier.size(24.dp))
                 }
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

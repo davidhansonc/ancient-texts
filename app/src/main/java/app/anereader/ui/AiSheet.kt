@@ -10,15 +10,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -78,10 +74,7 @@ fun AiSheet(
         }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) {
+    AppSheet(onDismiss) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -98,7 +91,7 @@ fun AiSheet(
             )
             TabRow(selectedTabIndex = action.ordinal) {
                 AiAction.entries.forEach { a ->
-                    Tab(selected = a == action, onClick = { action = a }, text = { Text(a.label) })
+                    AppTab(selected = a == action, onClick = { action = a }, label = a.label)
                 }
             }
 
@@ -117,7 +110,7 @@ fun AiSheet(
                         Text("Add your Anthropic API key in Settings to use Translate, Parse, Define and Explain.")
                         Button(onClick = onOpenSettings) { Text("Open Settings") }
                     }
-                    result == null -> CircularProgressIndicator()
+                    result == null -> Waiting()
                     result.isFailure -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
                             result.exceptionOrNull()?.message ?: "Something went wrong.",
