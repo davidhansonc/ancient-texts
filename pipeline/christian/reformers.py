@@ -238,9 +238,25 @@ def melanchthon():
 
 def arminius():
     A = "Jacobus Arminius"
-    for n, title, unlabel in ((1, "Orations, Declaration of Sentiments, Apology, Public Disputations", r"^Vol\.? \S+(?: Section \d+)? · "), (2, "Private Disputations, Romans 7, Letter to Hippolytus, Articles", r"$^"),
-                              (3, "Conference with Junius, Examination of Perkins, Romans 9", r"$^")):
-        yield Entry(A, f"arminius.works-{n}", f"Works {n}: {title}", ccel_text("arminius", f"works{n}", f"translated by {'W. R. Bagnall' if n == 3 else 'James Nichols'}, CCEL", unlabel=unlabel))
+    latin = lambda key: Text(f"kept:arminius-latin:{key}", edition="Opera theologica, Frankfurt 1631, archive.org", language="lat")
+
+    def works(n, *pick):
+        return ccel_text("arminius", f"works{n}", f"translated by {'W. R. Bagnall' if n == 3 else 'James Nichols'}, CCEL", pick=pick)
+
+    span = lambda first, last: tuple(range(first, last + 1))
+    yield Entry(A, "arminius.orationes", "Orations", latin("orationes"), works(1, 14, 1, (2, 3), span(4, 13), 15))
+    yield Entry(A, "arminius.declaratio", "Declaration of Sentiments", latin("declaratio"), works(1, span(16, 42)))
+    yield Entry(A, "arminius.apologia", "Apology against Thirty-one Defamatory Articles", latin("apologia"), works(1, 43, 44, (45, 46, 47), *span(48, 72), (73, 74)))
+    yield Entry(A, "arminius.questions", "Nine Questions; Dedication of the Disputations", works(1, *span(75, 87)))
+    yield Entry(A, "arminius.publicae", "Public Disputations", latin("publicae"), works(1, *span(88, 112)))
+    yield Entry(A, "arminius.privatae", "Private Disputations", latin("privatae"), works(2, *span(1, 78), (79, 80)))
+    yield Entry(A, "arminius.romanos-7", "Dissertation on the Seventh Chapter of Romans", latin("romanos-7"), works(2, (81, 82), span(83, 99), span(100, 104), (105, 106), 107, (108, 109), 110))
+    yield Entry(A, "arminius.hippolytus", "Letter to Hippolytus a Collibus", latin("hippolytus"), works(2, span(111, 117)))
+    yield Entry(A, "arminius.articuli", "Certain Articles to Be Diligently Examined and Weighed", latin("articuli"), works(2, span(118, 147)))
+    yield Entry(A, "arminius.uytenbogard", "Letter to Uytenbogard on the Sin against the Holy Ghost", works(2, 148))
+    yield Entry(A, "arminius.junius", "Friendly Conference with Francis Junius on Predestination", latin("junius"), works(3, (1, 2, 3), 4, *span(5, 30), span(31, 51)))
+    yield Entry(A, "arminius.perkins", "Examination of Perkins on Predestination", latin("perkins"), works(3, (52, 53, 54), (55, 56), 57, (58, 59), 60, 61))
+    yield Entry(A, "arminius.romanos-9", "Analysis of the Ninth Chapter of Romans", latin("romanos-9"))
 
 
 TYNDALE = ("Gen=Genesis;Exod=Exodus;Lev=Leviticus;Num=Numbers;Deut=Deuteronomy;Jonah=Jonah;Matt=Matthew;Mark=Mark;Luke=Luke;John=John;Acts=Acts;Rom=Romans;1Cor=1 Corinthians;2Cor=2 Corinthians;Gal=Galatians;"
