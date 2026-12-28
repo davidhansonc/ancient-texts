@@ -54,7 +54,6 @@ def luther():
                 scanned("sendbriefpapstle03luthuoft", "luther-freiheit", "Wittenberg 1520, in the reprint of J. K. F. Knaake, Halle 1879, archive.org", language="de", early=True, reread=True))
     yield Entry(A, "luther.good-works", "A Treatise on Good Works", book("good_works", "translated by A. T. W. Steinhaeuser, 1915, CCEL"))
     yield Entry(A, "luther.large-catechism", "The Large Catechism", book("largecatechism", "translated by F. Bente and W. H. T. Dau, 1921, CCEL", outer=1))
-    yield Entry(A, "luther.smalcald-articles", "The Smalcald Articles", book("smalcald", "Concordia Triglotta, 1921, CCEL"))
     yield Entry(A, "luther.table-talk", "Table Talk", book("tabletalk", "translated by William Hazlitt, 1848, CCEL", unlabel="Luther’s Table-Talk · "))
     yield Entry(A, "luther.genesis", "Commentary on Genesis 1: The Creation", web(48193, "translated by John Nicholas Lenker, 1904", start="Chapter I"))
     yield Entry(A, "luther.genesis-2", "Commentary on Genesis 2: Sin and the Flood", web(27978, "translated by John Nicholas Lenker, 1910", start="Commentary", unlabel="Commentary on Genesis · "))
@@ -73,6 +72,10 @@ def luther():
                 web(30619, "translated by John Nicholas Lenker, 1909", start="Trinity", whole=True, pick=(2, 3, 4, *range(6, 28)), less={15: slice(25, None)}), info=summer)
     yield Entry(A, "luther.katechismus", "Deudsch Catechismus (Der große Katechismus)", weimar("dmartinlutherswe1301luth", "luther-katechismus", "Wittenberg 1529"),
                 book("largecatechism", "translated by F. Bente and W. H. T. Dau, 1921, CCEL", outer=1, pick=(0, *range(1, 25), 0, 25, 26, 0)))
+    concordia = lambda key: Text(f"kept:luther-konkordie:{key}", edition="in the Concordienbuch, St. Louis 1881, archive.org concordienbuchda00luthuoft", language="de")
+    yield Entry(A, "luther.schmalkalden", "Die Schmalkaldischen Artikel", concordia("schmalkalden"), book("smalcald", "Concordia Triglotta, 1921, CCEL"),
+                info="Of those who signed after Luther, the German gives the first six; the English has them all.")
+    yield Entry(A, "luther.kleiner-katechismus", "Der kleine Katechismus", concordia("kleiner-katechismus"))
     peter = lambda *chapters: book("stpeter_stjude", "translated by E. H. Gillett, 1859, CCEL", pick=chapters)
     yield Entry(A, "luther.petrus-1", "Epistel S. Petri gepredigt und ausgelegt", weimar("dmartinlutherswe112luth", "luther-petrus-1", "Wittenberg 1523"), peter(*range(2, 8)))
     yield Entry(A, "luther.petrus-2", "Die ander Epistel S. Petri und eine S. Judas gepredigt und ausgelegt", weimar("dmartinlutherswe114luth", "luther-petrus-2", "Wittenberg 1524", critical="below"),
