@@ -164,7 +164,10 @@ def pietists():
 
 
 def arndt():
-    yield Entry("Johann Arndt", "arndt.true-christianity", "True Christianity", webpage(34736, "translated by A. W. Boehm, revised by Charles F. Schaeffer, 1868, Project Gutenberg 34736", pick=range(3, 191)))
+    # Chapter 58 of the second book, on the influence of the stars, is not in the English.
+    yield Entry("Johann Arndt", "arndt.true-christianity", "True Christianity",
+                scanned("11554513bsb", "arndt-christenthum", "Berlin 1888, archive.org", **GERMAN),
+                webpage(34736, "translated by A. W. Boehm, revised by Charles F. Schaeffer, 1868, Project Gutenberg 34736", pick=[*range(3, 118), 0, *range(118, 191)]))
 
 
 def pascal():

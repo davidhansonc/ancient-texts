@@ -478,7 +478,8 @@ def chapters(book, listed, verse=False):
         if words and lines:
             key = letters(words)
             ratio = lambda i: difflib.SequenceMatcher(None, letters(lines[i].text)[:len(key) + 4], key).ratio()
-            at = max(range(len(lines)), key=ratio)
+            after = starts[-1][1] if starts and starts[-1][0] == leaf else 0       # of two headings that read alike, the later
+            at = max(range(len(lines)), key=lambda i: (ratio(i), i >= after))
             if ratio(at) < 0.85:
                 at = opened(lines, key, at)
         starts.append((leaf, at, label))
