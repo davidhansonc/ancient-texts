@@ -4,26 +4,50 @@ Catherine of Siena, Teresa of Ávila, John of the Cross, John Wycliffe, John Hus
 
 Left out as still in copyright: CCEL's Mind's Road to God (tr. Boas), and E. Allison Peers' translations of Teresa and John of the Cross.
 """
+import dataclasses
+
 from catalogue import Entry, Text, ccel_text, latin_library, scanned, webpage
+
+
+def migne(key, volume):
+    return Text(f"kept:medieval-latin:{key}", edition=f"Patrologia Latina {volume}, ed. J.-P. Migne", language="la")
 
 
 def anselm():
     A = "Anselm of Canterbury"
     deane = lambda first, last, **more: ccel_text("anselm", "basic_works", "tr. S. N. Deane, 1903, CCEL", pick=range(first, last + 1), unlabel=r"^\w+ · (?=\w)|(?<=[IVXL]) · .*", **more)
+    latin = lambda key: migne(f"anselm.{key}", 158)
     yield Entry(A, "anselm.proslogion", "Proslogion", latin_library("anselmproslogion", r"Prooemium$|\d+ [A-Z]", unlabel=r"(?<=\d)(?= )"), deane(14, 40))
-    yield Entry(A, "anselm.monologion", "Monologion", deane(41, 120))
-    yield Entry(A, "anselm.gaunilo", "In Behalf of the Fool, by Gaunilo; and Anselm's Reply", deane(121, 132), info="Gaunilo of Marmoutiers' answer to the Proslogion, and Anselm's answer to him.")
-    yield Entry(A, "anselm.cur-deus-homo", "Cur Deus Homo", ccel_text("anselm", "basic_works", "tr. S. N. Deane, 1903, CCEL", pick=range(133, 182), unlabel=r" · Anselm's Cur.*"))
-    yield Entry(A, "anselm.meditations", "Meditations", ccel_text("anselm", "meditations", "tr. M. R., 1872, CCEL", skip="Cover|Prefatory", unlabel=r" · Medit.*"),
+    yield Entry(A, "anselm.monologion", "Monologion", latin("monologion"), deane(41, 120))
+    yield Entry(A, "anselm.gaunilo", "In Behalf of the Fool, by Gaunilo; and Anselm's Reply", latin("gaunilo"),
+                ccel_text("anselm", "basic_works", "tr. S. N. Deane, 1903, CCEL", pick=range(121, 133)), info="Gaunilo of Marmoutiers' answer to the Proslogion, and Anselm's answer to him.")
+    yield Entry(A, "anselm.cur-deus-homo", "Cur Deus Homo", latin("cur-deus-homo"), ccel_text("anselm", "basic_works", "tr. S. N. Deane, 1903, CCEL", pick=(*range(133, 175), (175, 176), *range(177, 182))))
+    for key, title in [("grammatico", "De grammatico"), ("veritate", "De veritate"), ("arbitrio", "De libertate arbitrii"), ("casu", "De casu diaboli"), ("trinitate", "De fide Trinitatis et de incarnatione Verbi"),
+                       ("conceptu", "De conceptu virginali et originali peccato"), ("processione", "De processione Spiritus Sancti"),
+                       ("concordia", "De concordia praescientiae et praedestinationis et gratiae Dei cum libero arbitrio")]:
+        yield Entry(A, f"anselm.{key}", title, latin(key))
+    yield Entry(A, "anselm.meditations", "Meditations", latin("meditations"), ccel_text("anselm", "meditations", "tr. M. R., 1872, CCEL", skip="Cover|Prefatory", unlabel=r" · Medit.*"),
                 info="Of the 21 meditations long printed under his name, only a few are Anselm's own (among them II, III and XI).")
     yield Entry(A, "anselm.devotions", "Devotions: Meditations, Prayers and Letters", ccel_text("anselm", "devotions", "tr. C. C. J. Webb, 1903, CCEL", pick=(*range(31, 52), *range(53, 58)), unlabel=" · .*"))
 
 
 def bernard():
     A = "Bernard of Clairvaux"
-    yield Entry(A, "bernard.loving-god", "On Loving God", ccel_text("bernard", "loving_god", "CCEL"))
+    latin = lambda key: migne(f"bernard.{key}", 183 if key in ("cantica", "diversis", "sermones") else 182)
+    yield Entry(A, "bernard.loving-god", "On Loving God", latin("diligendo"), ccel_text("bernard", "loving_god", "CCEL", pick=((1, 2), 3, 4, 5, (6, 7), (8, 9), *range(10, 17))))
+    yield Entry(A, "bernard.consideration", "On Consideration", latin("consideratione"), scanned("bernarddeclirvau00bernuoft", "bernard-consideration", "tr. George Lewis, Oxford 1908, archive.org", foot="small"), info="Written for Pope Eugenius III, who had been his monk.")
+    yield Entry(A, "bernard.grace", "On Grace and Free Will", latin("gratia"), scanned("treatiseofstbern00bern", "bernard-grace", "tr. Watkin W. Williams, London 1920, archive.org", critical=True, clean=(r"\s?'?\^",)))
+    melleray = lambda n: scanned(f"stbernardssermon0{n}bern", f"bernard-canticle-{n}", "tr. by a priest of Mount Melleray, Dublin 1920, archive.org", foot="small")
+    yield Entry(A, "bernard.canticle-1", "Sermons on the Song of Songs I-XLIII", dataclasses.replace(latin("cantica"), pick=range(2, 45)), melleray(1))
+    yield Entry(A, "bernard.canticle-2", "Sermons on the Song of Songs XLIV-LXXXVI", dataclasses.replace(latin("cantica"), pick=range(45, 88)), melleray(2))
+    for key, title in [("sermones", "Sermones de tempore et de sanctis"), ("diversis", "Sermones de diversis"), ("epistolae", "Epistolae"), ("gradibus", "De gradibus humilitatis et superbiae"),
+                       ("apologia", "Apologia ad Guillelmum"), ("praecepto", "De praecepto et dispensatione"), ("laude", "De laude novae militiae"), ("clericos", "De conversione ad clericos"),
+                       ("moribus", "De moribus et officio episcoporum"), ("baptismo", "De baptismo aliisque quaestionibus"), ("abaelardi", "Contra quaedam capitula errorum Abaelardi")]:
+        yield Entry(A, f"bernard.{key}", title, latin(key))
     yield Entry(A, "bernard.letters", "Some Letters", ccel_text("bernard", "letters", "tr. S. J. Eales, 1904, CCEL", skip="To the Reader"))
-    yield Entry(A, "bernard.malachy", "The Life of St. Malachy of Armagh, with Letters and Sermons", webpage(25761, "tr. H. J. Lawlor, 1920, Project Gutenberg 25761", pick=range(6, 17)))
+    lawlor = lambda *pick: webpage(25761, "tr. H. J. Lawlor, 1920, Project Gutenberg 25761", pick=pick)
+    yield Entry(A, "bernard.malachy", "The Life of St. Malachy of Armagh", latin("malachias"), lawlor(*range(6, 15)))
+    yield Entry(A, "bernard.malachy-letters", "Letters and Sermons on St. Malachy", lawlor(15, 16))
 
 
 def hugh():
@@ -31,6 +55,10 @@ def hugh():
     for n in range(1, 7):
         yield Entry(A, f"hugh.didascalicon-{n}", f"Didascalicon de studio legendi: Liber {n}", latin_library(f"hugo/hugo{n}", r"(?i)praefatio|caput [ivxl]+$"))
     yield Entry(A, "hugh.soliloquium", "Soliloquium de arrha animae", latin_library("hugo/hugo.solo", r"Prologus|Soliloquium de|Confessio"))
+    for key, title in [("sacramentis", "De sacramentis Christianae fidei"), ("arca-morali", "De arca Noe morali"), ("arca-mystica", "De arca Noe mystica"), ("vanitate", "De vanitate mundi"),
+                       ("ecclesiasten", "In Salomonis Ecclesiasten homiliae XIX"), ("novitiorum", "De institutione novitiorum"), ("modo-orandi", "De modo orandi"), ("laude-charitatis", "De laude charitatis"),
+                       ("amore-sponsi", "De amore sponsi ad sponsam"), ("dicendi", "De modo dicendi et meditandi"), ("virginitate", "De beatae Mariae virginitate")]:
+        yield Entry(A, f"hugh.{key}", title, migne(f"hugh.{key}", 175 if key == "ecclesiasten" else 176))
 
 
 def bonaventure():
