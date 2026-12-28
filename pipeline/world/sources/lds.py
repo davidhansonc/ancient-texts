@@ -11,11 +11,15 @@ LICENSE = "Public domain (text of the 2013 edition, without copyrighted introduc
 SOURCE = "github.com/bcbooks/scriptures-json"
 
 
-def _version(w, work):
-    return w.version(work, "en", "English (original)", "en", ORIGINAL, license=LICENSE, source=SOURCE)
+FRONT = "bom.front"       # title page and testimonies; mormon_early.py adds the 1830 and manuscript texts
+PREFACE = "bom.preface"   # copyright entry and preface, only in those two
 
 
-def _slug(name: str) -> str:
+def _version(w, work, label="English (original)"):
+    return w.version(work, "en", label, "en", ORIGINAL, license=LICENSE, source=SOURCE)
+
+
+def slug(name: str) -> str:
     return "".join(c if c.isalnum() else "-" for c in name.lower()).strip("-")
 
 
@@ -25,9 +29,20 @@ def load(w: Writer, corpora: Path):
 
     bom = json.loads((d / "book-of-mormon.json").read_text())
     gid = w.group((TOP, "Book of Mormon"))
+    current = "English · Current edition (2013)"
+    front = w.work(gid, FRONT, "Title Page and Testimonies", citation="part.paragraph")
+    vid = _version(w, front, current)
+    for n, text in enumerate(bom["title_page"]["text"], 1):
+        w.passage(front, vid, "title", "Title page", str(n), text, "lds")
+    w.work(gid, PREFACE, "Copyright Entry and Preface", citation="part.paragraph",
+           info="Printed only in the first edition (1830); they are in the printer's manuscript too.")
+    for ref, t in zip(("three", "eight"), bom["testimonies"]):
+        w.passage(front, vid, ref, f"Testimony of {ref.title()} Witnesses", "1",
+                  t["text"] + "\n" + "\n".join(t.get("witnesses", [])), "lds")
     for b in bom["books"]:
-        work = w.work(gid, f"bom.{_slug(b['book'])}", b["book"], info=b.get("full_title"), citation="chapter.verse")
-        vid = _version(w, work)
+        # The 1830 and manuscript texts (mormon_early.py) join these works.
+        work = w.work(gid, f"bom.{slug(b['book'])}", b["book"], info=b.get("full_title"), citation="chapter.verse")
+        vid = _version(w, work, current)
         for c in b["chapters"]:
             ch = str(c["chapter"])
             for v in c["verses"]:
@@ -45,7 +60,7 @@ def load(w: Writer, corpora: Path):
     pgp = json.loads((d / "pearl-of-great-price.json").read_text())
     gid = w.group((TOP, "Pearl of Great Price"))
     for b in pgp["books"]:
-        work = w.work(gid, f"pgp.{_slug(b['book'])}", b["book"], info=b.get("full_title"), citation="chapter.verse")
+        work = w.work(gid, f"pgp.{slug(b['book'])}", b["book"], info=b.get("full_title"), citation="chapter.verse")
         vid = _version(w, work)
         for c in b["chapters"]:
             ch = str(c["chapter"])
