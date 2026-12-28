@@ -1321,12 +1321,13 @@ private fun ReaderBody(
 /**
  * Default: the first (original-language) version, with the first English one beside it.
  * Generated scripts (Avestan, cuneiform) also show the romanized text they are generated from.
+ * A text written in English (the Book of Mormon) stands alone: its early texts are there to choose.
  */
 internal fun defaultLayers(versions: List<Version>): ReadingPrefs.Layers {
     val primary = versions.firstOrNull()
     val translit = if (primary != null && primary.key in app.anereader.data.Scripts.GENERATED_KEYS)
         versions.firstOrNull { it != primary && it.kind == "original" && it.key !in app.anereader.data.Scripts.GENERATED_KEYS } else null
-    val english = versions.firstOrNull { it.isEnglish && it != primary }
+    val english = if (primary?.kind == "original" && primary.isEnglish) null else versions.firstOrNull { it.isEnglish && it != primary }
     val second = english ?: translit
     return ReadingPrefs.Layers(primary?.key ?: "", listOfNotNull(second?.key), showMine = second == null)
 }

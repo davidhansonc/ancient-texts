@@ -21,6 +21,11 @@ sparse() {  # repo dir path...
 # Latter-day Saint scriptures (Book of Mormon, Doctrine and Covenants, Pearl of Great Price)
 sparse bcbooks/scriptures-json lds '/book-of-mormon.json' '/doctrine-and-covenants.json' '/pearl-of-great-price.json'
 
+# Its first edition (1830) and the printer's manuscript (1829-30), transcribed by Latter-day Saint Restoration Documents (MIT)
+sparse lds-restoration-documents/1830-grandin-palmyra-book-of-mormon bom1830 '/book-of-mormon-1830.md' '/LICENSE'
+sparse lds-restoration-documents/1829-cowdery-smith-book-of-mormon-printers-manuscript bomms \
+  '/book-of-mormon-printers-manuscript-pages/' '/LICENSE'
+
 # Pali Canon and Chinese Agamas with English (SuttaCentral, CC0)
 sparse suttacentral/bilara-data bilara '/root/pli/ms/' '/root/lzh/' '/html/pli/ms/' \
   '/translation/en/sujato/' '/translation/en/brahmali/'

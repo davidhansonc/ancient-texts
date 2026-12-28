@@ -21,7 +21,7 @@ sys.path.insert(0, str(HERE))
 import net  # noqa: E402
 from db import Writer  # noqa: E402
 
-SOURCES = ["quran", "hadith", "lds", "buddhism", "hinduism", "sikhism", "chinese", "avesta", "gutenberg"]
+SOURCES = ["quran", "hadith", "lds", "lds_early", "buddhism", "hinduism", "sikhism", "chinese", "avesta", "gutenberg"]
 
 
 def main():
@@ -61,11 +61,12 @@ def main():
             timings[name] = round(time.time() - t)
             print(f"   {name}: {timings[name]}s, {sum(w.counts.values())} passages so far", flush=True)
 
-    from sources import avesta, buddhism, chinese, gutenberg, hinduism, islam, lds, sikhism
+    from sources import avesta, buddhism, chinese, gutenberg, hinduism, islam, lds, mormon_early, sikhism
 
     step("quran", lambda: islam.load_quran(w))
     step("hadith", lambda: islam.load_hadith(w))
     step("lds", lambda: lds.load(w, corpora))
+    step("lds_early", lambda: mormon_early.load(w, corpora))   # adds to the works of "lds"
     step("buddhism", lambda: buddhism.load(w, corpora, a.limit))
     step("hinduism", lambda: hinduism.load(w, corpora))
     step("sikhism", lambda: sikhism.load(w, corpora, a.limit))

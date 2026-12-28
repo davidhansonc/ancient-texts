@@ -66,6 +66,13 @@ unchanged and free, with the statement in `catalogue.py`.
 Footnotes are an optional table of a pack, `notes` (book, section, language, source, text). The reader puts a mark such as
 [Gr], or [n] for an author's own notes, after the section, and a tap opens the note (`ui/NotesUi.kt`). Packs without the table work as before.
 
+## Early texts of the Book of Mormon
+
+`pipeline/world/sources/mormon_early.py` puts the first edition (1830) and the printer's manuscript (1829-30) beside the
+current text in the world-religions pack. Neither has verses, so they are lined up with it word by word during the build;
+`notes.lds_early` in `build_report.json` says how much matched and which verses a text lacks. The original manuscript is
+not included: its only transcripts are under the terms of the Joseph Smith Papers site and in books under copyright.
+
 ## Dead Sea Scrolls beside the Hebrew Bible
 
 `app/src/main/assets/scrolls.db` comes with the app, so it works offline: every verse of the Hebrew Bible that survives

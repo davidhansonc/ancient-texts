@@ -317,7 +317,9 @@ private val WORLD_SOURCES = listOf(
     "Hadith" to "Arabic and English of Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah, the Muwatta and three " +
         "forty-hadith collections, from github.com/fawazahmed0/hadith-api (sunnah.com texts).",
     "Latter-day Saint scriptures" to "Book of Mormon, Doctrine and Covenants and Pearl of Great Price, from " +
-        "github.com/bcbooks/scriptures-json (public domain text, without the copyrighted introductions).",
+        "github.com/bcbooks/scriptures-json (public domain text, without the copyrighted introductions). Beside it, the Book of " +
+        "Mormon's first edition (1830) and the printer's manuscript (1829-30) as its scribes left it, transcribed by Latter-day " +
+        "Saint Restoration Documents (github.com/lds-restoration-documents, MIT) with AI from photographs of the pages; not fully proofread.",
     "Buddhism" to "The Pali Canon (Mahāsaṅgīti edition) with the English of Bhikkhu Sujato and Bhikkhu Brahmali, and the " +
         "Chinese Āgamas, from SuttaCentral's bilara-data (CC0).",
     "Hinduism" to "Rigveda from VedaWeb (University of Cologne; Sanskrit CC BY 4.0, Griffith and Müller public domain). " +
