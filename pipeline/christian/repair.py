@@ -4,12 +4,15 @@ A word that is in use as it stands is never changed, nor is one the book itself 
 "the", "bave" "have"; "Kybele" and "Simeon Stylites" stay.
 """
 import itertools
+import lzma
 import re
 from collections import Counter
 from functools import lru_cache
+from pathlib import Path
 
 from wordfreq import zipf_frequency
 
+DATA = Path(__file__).resolve().parent / "data"
 COMMON = [("rn", "m"), ("m", "rn"), ("li", "h"), ("tb", "th"), ("tli", "th"), ("ii", "n"), ("ii", "u"), ("vv", "w"), ("cl", "d"), ("c", "e"), ("e", "c"),
           ("b", "h"), ("h", "b"), ("u", "n"), ("n", "u"), ("l", "i"), ("i", "l"), ("l", "t"), ("t", "l"), ("o", "e"), ("ri", "n"), ("in", "m"), ("m", "in"), ("nn", "m"),
           ("iu", "in"), ("o", "c"), ("f", "t"), ("a", "s"), ("ni", "m"), ("1", "l"), ("v", "y"), ("j", "i")]
@@ -27,6 +30,17 @@ OLD = {
 }
 # What the frequencies cannot tell: both readings are words, but in these books it is nearly always the one with s.
 CERTAIN = {
+    "it": dict(erocifisso="crocifisso", crocitisso="crocifisso", eroce="croce", serivo="scrivo", serive="scrive", seriva="scriva", serissi="scrissi", serivere="scrivere",
+               serittura="scrittura", dolee="dolce", eristiano="cristiano", eristiani="cristiani", ereatura="creatura", ereature="creature", ereatore="creatore", ereò="creò",
+               erudeltà="crudeltà", peroechè="perocchè", siechè="sicchè", aneo="anco", oechio="occhio", eosì="così", cognoseimento="cognoscimento", eagione="cagione", aeciò="acciò",
+               eoscienzia="coscienzia", easa="casa", eura="cura", aeciocchè="acciocchè", cognosee="cognosce", eognoscimento="cognoscimento", acciocehè="acciocchè",
+               perocehè="perocchè", nutriea="nutrica", eognosciamo="cognosciamo", eonsolazioni="consolazioni", eonfitto="confitto", eognosce="cognosce", convienei="convienci",
+               cerea="cerca", euore="cuore", inearnati="incarnati", eotali="cotali", eolpa="colpa", eognoscere="cognoscere", earitativamente="caritativamente", sieurtà="sicurtà",
+               dolei="dolci", cognoseere="cognoscere", cognosea="cognosca", seala="scala", giudieio="giudicio", sollieito="sollicito", cognoseiamo="cognosciamo",
+               affoeato="affocato", raequistare="racquistare", paeificare="pacificare", eecellenzia="eccellenzia", eognosciuti="cognosciuti", peecato="peccato", eavelle="cavelle",
+               eostà="costà", aequisteremo="acquisteremo", eostanzia="costanzia", eognoscerete="cognoscerete", coneeputo="conceputo", cognoseiate="cognosciate", eagioni="cagioni",
+               eognosciuto="cognosciuto", uecidere="uccidere", cognoseendo="cognoscendo", eognoscete="cognoscete", cerocifisso="crocifisso", accioechè="acciocchè", aleuna="alcuna",
+               aleuno="alcuno", aleuni="alcuni", aleune="alcune", ciaseuno="ciascuno"),
     "fr": dict(fe="se", fa="sa", fi="si", fes="ses", fon="son", fans="sans", fous="sous", foit="soit", foient="soient", font="sont", fera="sera", feront="seront", feroit="seroit",
                feroient="seroient", fent="sent", fainte="sainte", faint="saint", fuis="suis", fur="sur", feul="seul", fens="sens", elt="est", elft="est", eft="est", ef="est", ainfi="ainsi", cft="est", fut="fut",
                fût="fût", ferveurs="ferveurs", ferveur="ferveur", aufli="aussi", juites="suites", flle="elle", flles="elles", laifent="laissent", laifant="laissant", déhors="dehors", fueur="sueur"),
@@ -35,6 +49,9 @@ CERTAIN = {
 
 FRAKTUR = (("[gzypß]", "tz"), (r"(?<!^)(?<![ctps])h", "ch"), ("ô", "ö"), ("â", "ä"), ("ffinn", "fsinn"), ("(?<!f)finn", "sinn"))
 
+MISREAD = (*FRAKTUR, *(("^" + a if a in "nb" else a, b) for a, b in ("nr", "sf", "fs", "fk", "un", "nu", "ce", "ec", "be", "bh", "hb", "ea", "oö", "aä", "uü", "il", "li", "vr", "rv", "xr", "bv", "vb", "tr", "ij", "ri", "do",
+                                                                                           "zt", "qg", "gq", "eo", "td", "mn", "nm", "lt", "ts", "st", "jf", "db", "bd", "íi")),
+           ("ff", "ss"), ("rn", "m"), ("in", "m"), ("ni", "m"), ("m", "in"), ("tt", "t"), ("fi", "si"), ("ii", "i"), ("(?<=[aeiou])ﬁ", "si"))
 MISREAD_TZ = re.compile(r"((?:gegens|grunds)[aä]|(?:zus|aufs)[aä](?=[pyzß]|g$)|(?:(?:ue|ü)ber|voraus|ab|ein|fort|auseinander|entgegen|nieder)(?:ge)?se|\bgese|\ble(?=[pyzß]te|gtere|gtem))[gpyzß](?=$|e|u|t|l)")
 
 
@@ -72,8 +89,12 @@ def ligatures_1520(s):
     return re.sub(r"cch", "ch", re.sub(r"\b([Kk])ne(?:<|h)t", r"\1necht", s))
 
 
+FOREIGN = str.maketrans("íìîïéèêëàáãôòóûùúŸÿ", "iiiieeeeaaaöooüuuÜü")
+
+
 class Mender:
-    def __init__(self, language, text, long_s=False):
+    def __init__(self, language, text, long_s=False, words=""):
+        self.old = set(lzma.open(DATA / f"{words}.txt.xz", "rt", encoding="utf-8").read().split()) if words else ()
         self.language = language
         self.table = TABLES[language] + (LONG_S if long_s and LONG_S[0] not in TABLES[language] else [])
         self.book = Counter(re.findall(r"[^\W\d_]+", text))
@@ -81,7 +102,7 @@ class Mender:
 
     @lru_cache(None)
     def known(self, low):
-        n = zipf_frequency(low, self.language)
+        n = max(zipf_frequency(low, self.language), 3.3 if low in self.old else 0)
         for pattern, now in OLD.get(self.language, []):
             if n < 2.5 and re.search(pattern, low):
                 n = max(n, zipf_frequency(re.sub(pattern, now, low), self.language) - 0.5)
@@ -158,11 +179,19 @@ class Mender:
                     best, score = v, s
         if best == low and have < 1.5 and self.language in ("fr", "de"):          # no such word: at least no f where only a long s can stand
             best = re.sub(r"f(?=[tpqcmngbvd])", "s", re.sub(r"(?<=[aeiouyéèêî])(?:ff|fl|fj)(?=[aeiouyéèê])", "ss", low)) if self.language == "fr" else low
+        if best == low and self.old and have < 1:
+            best = self.near(low)
         if best == low:
             return core
         out = best[0].upper() + best[1:] if core[0].isupper() else best
         self.changed[(word, out)] += 1
         return out
+
+    def near(self, low):
+        """For a book with a list of words of its time: the word that one misread letter hides, though it is a rare one."""
+        found = {v for bad, good in MISREAD for m in re.finditer(bad, low) for v in [low[:m.start()] + good + low[m.end():]]}
+        value = {v: self.known(v) + min(self.book[v], 20) / 10 for v in found if self.known(v) >= 1.5}
+        return max(value, key=value.get, default=low)
 
     @lru_cache(None)
     def torn(self, a, b):
@@ -177,10 +206,23 @@ class Mender:
             s = re.sub(r"(?<=[A-Za-z])\\+j|(?<=[a-z])\\+(?=[nk]\b)|(?<=[a-z])\^j?(?=\b|[nk]\b)|(?<=h)\\+i\b", "ij", s)
         if self.language == "de":
             s = ligatures(s)
+            if self.old:
+                s = s.translate(FOREIGN)
             s = re.sub(r"(?i)\b(de[nrms]|die|das|dieser?|diesen|ihren?|seinen?|[iaz]m|zum|zur|beiden|unseren) legte(?=[nr]?\b)", r"\1 letzte", s)
         if self.language == "fr":
             s = re.sub(r"\bfoi[ -]+(?=même)", "soi-", s)
         return re.sub(r"[^\W\d_]+", lambda m: self.word(m[0]) if len(m[0]) > 5 or s[m.end():m.end() + 1] != "." or m[0].lower() in CERTAIN.get(self.language, {}) else m[0].replace("ſ", "s"), s)
+
+
+def umlauts(text):
+    """German typed with ae, oe and ue, as it is written."""
+    def word(m):
+        w = made = m[0]
+        for a, b in (("ae", "ä"), ("oe", "ö"), ("ue", "ü"), ("Ae", "Ä"), ("Oe", "Ö"), ("Ue", "Ü")):
+            for _ in range(made.count(a)):
+                made = re.sub(rf"(?<![qQ{'aeäAE' if b in 'üÜ' else ''}]){a}", b, made)
+        return made if zipf_frequency(made, "de") >= zipf_frequency(w, "de") else w
+    return re.sub(r"\b\w*[aouAOU]e\w*", word, text)
 
 
 # The large first letter of a chapter is often lost or misread: what the rest of the word most likely belonged to.

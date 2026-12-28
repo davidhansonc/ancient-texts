@@ -2,7 +2,7 @@ package app.anereader.data
 
 import java.text.Normalizer
 
-// Word search in the original-language texts (Greek, Latin, Hebrew, Aramaic, and the French, German, Dutch and Spanish of
+// Word search in the original-language texts (Greek, Latin, Hebrew, Aramaic, and the French, German, Dutch, Spanish and Russian of
 // later Christian writers): the packs' orig_fts index
 // (pipeline/packs/index_originals.py) finds the passages, the parsing download gives every form of a word.
 
@@ -10,17 +10,19 @@ import java.text.Normalizer
 object OriginalText {
     /** Language code -> script indexed. */
     val SCRIPTS = mapOf("grc" to "grc", "lat" to "lat", "hbo" to "heb", "arc" to "heb",
-        "fr" to "lat", "de" to "lat", "nl" to "lat", "es" to "lat", "it" to "lat")
+        "fr" to "lat", "de" to "lat", "nl" to "lat", "da" to "lat", "es" to "lat", "it" to "lat", "ru" to "cyr")
 
-    private const val IN_WORD = "[]⟦⟧⟨⟩<>{}⸢⸣〈〉†\u00ad\u200c\u200d\u200e\u200f\u2060׳״"
+    private const val IN_WORD = "[]⟦⟧⟨⟩<>{}⸢⸣〈〉†\u00ad\u200c\u200d\u200e\u200f\u2060׳״ъЪ"
     private val SPECIAL = mapOf('ך' to "כ", 'ם' to "מ", 'ן' to "נ", 'ף' to "פ", 'ץ' to "צ", 'ς' to "σ", 'ϲ' to "σ", 'Ϲ' to "σ",
-        'v' to "u", 'V' to "u", 'j' to "i", 'J' to "i", 'æ' to "ae", 'Æ' to "ae", 'œ' to "oe", 'Œ' to "oe")
+        'v' to "u", 'V' to "u", 'j' to "i", 'J' to "i", 'æ' to "ae", 'Æ' to "ae", 'œ' to "oe", 'Œ' to "oe",
+        'ѣ' to "е", 'ѳ' to "ф", 'і' to "и", 'ѵ' to "и")          // the Russian spelling before 1918
 
     private fun isMark(c: Char) = Character.getType(c) == Character.NON_SPACING_MARK.toInt()
 
     private fun inScript(c: Char, script: String) = when (script) {
         "grc" -> c in 'α'..'ω'
         "heb" -> c in 'א'..'ת'
+        "cyr" -> c in 'а'..'я'
         else -> c in 'a'..'z'
     }
 
@@ -37,7 +39,7 @@ object OriginalText {
         return out.toString().ifEmpty { null }
     }
 
-    private val cache = mapOf("grc" to HashMap<Char, String?>(), "lat" to HashMap(), "heb" to HashMap())
+    private val cache = mapOf("grc" to HashMap<Char, String?>(), "lat" to HashMap(), "heb" to HashMap(), "cyr" to HashMap())
 
     /** A word of a text: its place there and its folded spelling. */
     data class Token(val start: Int, val end: Int, val folded: String)
@@ -124,8 +126,10 @@ data class OriginalHits(
 )
 
 object OriginalSearch {
-    /** Whether [q] is written in Greek or Hebrew letters, so it can only be meant for the original texts. */
-    fun isOriginal(q: String) = q.any { Parsing.isGreek(it) || Parsing.isHebrew(it) }
+    /** Whether [q] is written in Greek, Hebrew or Russian letters, so it can only be meant for the original texts. */
+    fun isOriginal(q: String) = q.any { Parsing.isGreek(it) || Parsing.isHebrew(it) || isRussian(it) }
+
+    private fun isRussian(c: Char) = c in '\u0400'..'\u04FF'
 
     /**
      * Passages with every part of [q]: a word (in all its forms where the parsing download knows it, unless [exact]),
@@ -139,14 +143,14 @@ object OriginalSearch {
         val terms = Regex("[\"“”]([^\"“”]+)[\"“”]|\\S+").findAll(q).mapNotNull { m ->
             val quoted = m.groupValues[1]
             val raw = quoted.ifEmpty { m.value }
-            val script = Parsing.langOf(raw) ?: return@mapNotNull null
+            val script = Parsing.langOf(raw) ?: if (raw.any(::isRussian)) "cyr" else return@mapNotNull null
             val words = OriginalText.tokens(raw, script).map { it.folded }
             if (words.isEmpty()) return@mapNotNull null
             val prefix = quoted.isEmpty() && raw.trimEnd().endsWith("*") && words.size == 1
             val single = quoted.isEmpty() && !prefix && words.size == 1
             val word = raw.trim { !it.isLetter() && Character.getType(it) != Character.NON_SPACING_MARK.toInt() && it != '’' && it != '᾽' }
             val forms = if (single && !exact) lexicon?.wordForms(word) else null
-            if (single && !exact && forms == null) unknown.add(word)
+            if (single && !exact && forms == null && script != "cyr") unknown.add(word)
             OriginalTerm(script, words, prefix, forms)
         }.toList()
         if (terms.isEmpty()) return OriginalHits(emptyList(), true, notIndexed = lib.originalsNotIndexed())

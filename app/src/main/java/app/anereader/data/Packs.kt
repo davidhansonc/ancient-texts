@@ -9,8 +9,8 @@ package app.anereader.data
  * build-ane-*.yml / build-world-*.yml (pipeline/ane, pipeline/world: the pipelines of the former ane-reader and
  * world-religion-reader repositories), "pack-greek" and "pack-latin" by build-packs.yml (pipeline/packs/),
  * "pack-fathers" by build-fathers.yml (pipeline/fathers), "pack-aquinas" by build-aquinas.yml
- * (pipeline/aquinas), "pack-writers", "pack-preachers" and
- * "pack-reformers" by build-christian.yml (pipeline/christian).
+ * (pipeline/aquinas) and "pack-NAME" of the later Christian writers
+ * ("writers", "preachers", "reformers" and those after them) by build-christian.yml (pipeline/christian).
  *
  * Never reorder or reuse [index]: ids handed to the screens carry it (see [Library]).
  */
@@ -117,15 +117,55 @@ object Packs {
     )
     val reformers = Pack(
         key = "reformers", index = 9, name = "Reformers",
-        blurb = "Martin Luther and John Calvin: treatises, sermons and Calvin's commentaries in English, with Calvin's Institutes " +
-            "also in his own Latin and French, and Luther's chief Latin works and German hymns.",
+        blurb = "Luther, Calvin, Melanchthon, Zwingli, Bullinger, Arminius, Menno Simons and Tyndale: treatises, sermons and " +
+            "commentaries in English, and where they could be found in the authors' own German and Latin; Luther's German Bible of " +
+            "1545 and Tyndale's Bible.",
         dbName = "reformers-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-reformers/manifest.json",
         lexicon = "ane",
         sources = REFORMERS_SOURCES,
     )
+    val puritans = Pack(
+        key = "puritans", index = 11, name = "Puritans",
+        blurb = "John Bunyan, John Owen, Richard Baxter and Thomas Watson, and Matthew Henry's commentary on the whole Bible; Arndt, " +
+            "Spener, Francke, Tersteegen and Pascal in English and in their own German and French.",
+        dbName = "puritans-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-puritans/manifest.json",
+        lexicon = null,
+        sources = PURITANS_SOURCES,
+    )
+    val evangelists = Pack(
+        key = "evangelists", index = 12, name = "Preachers of the 1800s",
+        blurb = "J. C. Ryle, Alexander Maclaren's expositions of Scripture, Charles Finney, D. L. Moody, R. A. Torrey and E. M. Bounds; " +
+            "Kierkegaard in Danish and English, Abraham Kuyper in Dutch and English.",
+        dbName = "evangelists-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-evangelists/manifest.json",
+        lexicon = null,
+        sources = EVANGELISTS_SOURCES,
+    )
+    val medieval = Pack(
+        key = "medieval", index = 10, name = "Medieval writers",
+        blurb = "Anselm, Bernard of Clairvaux, Hugh of St. Victor, Bonaventure, Meister Eckhart, Tauler, Julian of Norwich, Catherine " +
+            "of Siena, Teresa of Ávila, John of the Cross, Wycliffe's Bible and John Hus, in English and in their own Latin, " +
+            "German, Italian, Spanish and Czech.",
+        dbName = "medieval-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-medieval/manifest.json",
+        lexicon = "ane",
+        sources = MEDIEVAL_SOURCES,
+    )
 
-    val all = listOf(ane, greek, latin, fathers, aquinas, writers, preachers, reformers, world)
+    val orthodox = Pack(
+        key = "orthodox", index = 13, name = "Orthodox writers",
+        blurb = "Theodore the Studite, Photius, Symeon the New Theologian, Theophylact, Gregory Palamas, Cabasilas and others in Greek; the " +
+            "Russian Philokalia, Philaret, Ignatius Brianchaninov, Theophan the Recluse, The Way of a Pilgrim and John of Kronstadt in Russian.",
+        dbName = "orthodox-pack.db",
+        manifestUrl = "$GH/ancient-texts/releases/download/pack-orthodox/manifest.json",
+        lexicon = "ane",
+        sources = ORTHODOX_SOURCES,
+    )
+
+    val all = listOf(ane, greek, latin, fathers, aquinas, medieval, orthodox, writers, reformers, puritans, preachers, evangelists,
+        world)
 
     fun byKey(key: String): Pack? = all.firstOrNull { it.key == key }
     fun byIndex(index: Int): Pack? = all.firstOrNull { it.index == index }
@@ -241,8 +281,38 @@ private val REFORMERS_SOURCES = listOf(
     "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org), Project Gutenberg and scans on " +
         "archive.org; the edition is named with each text. The Latin and the older French come from scans read by machine and " +
         "corrected by rule, so some misread words remain.",
-    "Originals beside English" to "Calvin's Latin and French Institutes stand beside Beveridge's English section by section.",
+    "Originals beside English" to "Calvin's Latin and French Institutes stand beside Beveridge's English section by section, his Latin commentaries " +
+        "beside the Calvin Translation Society's, and the Augsburg Confession's Latin and German beside its English. The Latin commentaries are " +
+        "from Tholuck's New Testament (1833-1834) and the Calvini opera (Brunswick 1882-1891).",
+    "Bibles" to "Luther's in modern spelling from github.com/scrollmapper/bible_databases; Tyndale's in his own from github.com/gratis-bible/bible.",
     "Left out" to "Later translations still under copyright, and modern introductions printed with older texts.",
+)
+
+private val ORTHODOX_SOURCES = listOf(
+    "Greek" to "Migne's Patrologia Graeca, volumes 99 to 160, as read by machine in github.com/Fabio3rs/BibliothecaPatristica (CC0) and corrected " +
+        "by rule, so some misread words remain.",
+    "Russian" to "Books at archive.org, named with each text; most are Theophan the Recluse's own commentaries and translations.",
+    "English" to "Only two could be found that are free: Blackmore's translation of Philaret's catechism (1845) and Goulaeff's of My Life in Christ (1897).",
+)
+
+private val PURITANS_SOURCES = listOf(
+    "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org) and Project Gutenberg, among them George " +
+        "Offor's edition of Bunyan's works; the edition is named with each text.",
+    "Originals" to "Scans on archive.org read by machine and corrected by rule, so some misread words remain.",
+)
+
+private val EVANGELISTS_SOURCES = listOf(
+    "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org) and Project Gutenberg; the edition is named " +
+        "with each text.",
+    "Originals" to "Scans on archive.org read by machine and corrected by rule, so some misread words remain.",
+    "Left out" to "Bounds' The Weapon of Prayer, which is protected until 2027.",
+)
+
+private val MEDIEVAL_SOURCES = listOf(
+    "Texts" to "The Latin Library (thelatinlibrary.com, from github.com/cltk/lat_text_latin_library), the Christian Classics Ethereal Library " +
+        "(ccel.org) and Project Gutenberg; the edition is named with each text. Translations printed by 1930.",
+    "Originals" to "Scans on archive.org read by machine and corrected by rule, so some misread words remain. The Latin of Anselm, Bernard and Hugh is Migne's, partly from github.com/Fabio3rs/BibliothecaPatristica.",
+    "Wycliffe's Bible" to "The later version, about 1395, from github.com/scrollmapper/bible_databases (public domain).",
 )
 
 private val WORLD_SOURCES = listOf(

@@ -1,0 +1,4 @@
+# The packs that .github/workflows/build-christian.yml builds and publishes when this file changes. All there are:
+# writers preachers reformers evangelists puritans medieval orthodox
+# 2026-12-28: Kuyper's Calvinism and De gemeene gratie
+evangelists
