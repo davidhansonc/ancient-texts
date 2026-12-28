@@ -30,6 +30,17 @@ OLD = {
 }
 # What the frequencies cannot tell: both readings are words, but in these books it is nearly always the one with s.
 CERTAIN = {
+    "it": dict(erocifisso="crocifisso", crocitisso="crocifisso", eroce="croce", serivo="scrivo", serive="scrive", seriva="scriva", serissi="scrissi", serivere="scrivere",
+               serittura="scrittura", dolee="dolce", eristiano="cristiano", eristiani="cristiani", ereatura="creatura", ereature="creature", ereatore="creatore", ereò="creò",
+               erudeltà="crudeltà", peroechè="perocchè", siechè="sicchè", aneo="anco", oechio="occhio", eosì="così", cognoseimento="cognoscimento", eagione="cagione", aeciò="acciò",
+               eoscienzia="coscienzia", easa="casa", eura="cura", aeciocchè="acciocchè", cognosee="cognosce", eognoscimento="cognoscimento", acciocehè="acciocchè",
+               perocehè="perocchè", nutriea="nutrica", eognosciamo="cognosciamo", eonsolazioni="consolazioni", eonfitto="confitto", eognosce="cognosce", convienei="convienci",
+               cerea="cerca", euore="cuore", inearnati="incarnati", eotali="cotali", eolpa="colpa", eognoscere="cognoscere", earitativamente="caritativamente", sieurtà="sicurtà",
+               dolei="dolci", cognoseere="cognoscere", cognosea="cognosca", seala="scala", giudieio="giudicio", sollieito="sollicito", cognoseiamo="cognosciamo",
+               affoeato="affocato", raequistare="racquistare", paeificare="pacificare", eecellenzia="eccellenzia", eognosciuti="cognosciuti", peecato="peccato", eavelle="cavelle",
+               eostà="costà", aequisteremo="acquisteremo", eostanzia="costanzia", eognoscerete="cognoscerete", coneeputo="conceputo", cognoseiate="cognosciate", eagioni="cagioni",
+               eognosciuto="cognosciuto", uecidere="uccidere", cognoseendo="cognoscendo", eognoscete="cognoscete", cerocifisso="crocifisso", accioechè="acciocchè", aleuna="alcuna",
+               aleuno="alcuno", aleuni="alcuni", aleune="alcune", ciaseuno="ciascuno"),
     "fr": dict(fe="se", fa="sa", fi="si", fes="ses", fon="son", fans="sans", fous="sous", foit="soit", foient="soient", font="sont", fera="sera", feront="seront", feroit="seroit",
                feroient="seroient", fent="sent", fainte="sainte", faint="saint", fuis="suis", fur="sur", feul="seul", fens="sens", elt="est", elft="est", eft="est", ef="est", ainfi="ainsi", cft="est", fut="fut",
                fût="fût", ferveurs="ferveurs", ferveur="ferveur", aufli="aussi", juites="suites", flle="elle", flles="elles", laifent="laissent", laifant="laissant", déhors="dehors", fueur="sueur"),

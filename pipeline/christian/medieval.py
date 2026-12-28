@@ -63,6 +63,9 @@ def catherine():
     yield Entry(A, "catherine.dialogo", "Libro della divina dottrina (Dialogo della divina provvidenza)",
                 webpage(26961, "ed. Matilde Fiorilli, Bari 1912, Project Gutenberg 26961", language="it", pick=range(1, 169)))
     yield Entry(A, "catherine.dialogue", "The Dialogue", ccel_text("catherine", "dialog", "tr. Algar Thorold, 1907, CCEL", skip="(?i)introd", unlabel=r" · A Treat.*"), info="Shortened by the translator.")
+    for n, numbers in enumerate(("I-LXXI", "LXXII-CLII", "CLIII-CCXXXI", "CCXXXII-CCCX", "CCCXI-CCCLXXIII"), 1):
+        yield Entry(A, f"catherine.lettere-{n}", f"Lettere {numbers}", scanned(f"lelettere0{n}cath", f"catherine-lettere-{n}", "ed. Niccolò Tommaseo and Piero Misciattelli, Siena 1913-1921", language="it", reread=True, foot="small",
+                                                                             clean=(r" [*°®!](?= [a-zà-ÿ])", r"(?<=[a-zà-ÿ,;.]) ?[*°®]"), tops="LETTERE DI SANTA"))
     yield Entry(A, "catherine.letters", "Letters", webpage(7403, "tr. Vida D. Scudder, 1905, Project Gutenberg 7403", start="LETTERS OF SAINT|Letters of", unlabel="Letters of Catherine Benincasa.*?(?=To )", omit="$|Table|Letters of Catherine Benincasa$"),
                 info="Notes at the head of the letters are the translator's.")
 
