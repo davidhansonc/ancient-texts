@@ -134,6 +134,35 @@ def bands(book):
     return out
 
 
+def without_margins(book):
+    """Notes in the margin off a page whose lines have no places for their words: what stands beyond the usual edge is cut by its share of the line."""
+    for p in book:
+        full = [l for l in p.lines if l.right - l.left > 0.5 * p.width]
+        if len(full) < 8:
+            continue
+        slack = 0.01 * p.width
+        edge = lambda of: Counter(round(of(l) / slack) for l in full)
+        usual = lambda c: max(c, key=lambda k: c[k - 1] + c[k] + c[k + 1]) * slack
+        left, right = usual(edge(lambda l: l.left)), usual(edge(lambda l: l.right))
+        kept = []
+        for l in p.lines:
+            if l.left > right - 2 * slack or l.right < left + 2 * slack:
+                continue
+            share = max(l.right - l.left, 1) / max(len(l.text), 1)
+            if l.right > right + 2.5 * slack:
+                at = int((right - l.left) / share)
+                near = [m.start() for m in re.finditer(r"\[|(?<= )", l.text) if abs(m.start() - at) < 9]
+                cut = min(near, key=lambda i: abs(i - at) - 20 * (l.text[i] == "["), default=at)
+                l.text, l.right = l.text[:cut].rstrip(), int(right)
+            if l.left < left - 4 * slack:
+                at = int((left - l.left) / share)
+                near = [m.end() for m in re.finditer(r"\]\s*| ", l.text) if abs(m.end() - at) < 9]
+                l.text, l.left = l.text[min(near, key=lambda i: abs(i - at), default=at):], int(left)
+            if l.text.strip():
+                kept.append(l)
+        p.lines = kept
+
+
 def without_asides(book, brackets=True):
     """The Parker Society's page: the notes in the margin and the editor's notes "[1 ...]" at the foot off, and their calls out of the text.
     Without `brackets` the notes have other marks, and "[" may open anything."""

@@ -148,6 +148,21 @@ def owen():
                                                        unlabel=rf"(?i) · (?:{repeated[0] if repeated else title[:9]}).*"))
 
 
+GERMAN = dict(language="de", reread=True, foot="-", calm=True)
+
+
+def pietists():
+    A = "Philipp Jakob Spener"
+    yield Entry(A, "spener.pia-desideria", "Pia desideria", scanned("bub_gb_p9crAAAAYAAJ", "spener-pia-desideria", "Frankfurt 1675, in the edition of Leipzig 1841, archive.org", **GERMAN))
+    A = "August Hermann Francke"
+    yield Entry(A, "francke.nicodemus", "Nicodemus: A Treatise against the Fear of Man", scanned("nicodemusortreat00fran", "francke-nicodemus", "London 1831, archive.org"))
+    yield Entry(A, "francke.guide", "A Guide to the Reading and Study of the Holy Scriptures", scanned("guidetoreadingst01fran_0", "francke-guide", "translated by William Jaques, Philadelphia 1823, archive.org"))
+    yield Entry(A, "francke.paedagogische-schriften", "Pädagogische Schriften", scanned("pdagogischesch00franuoft", "francke-paedagogisch", "Langensalza 1876, archive.org", aside=True, **GERMAN))
+    A = "Gerhard Tersteegen"
+    yield Entry(A, "tersteegen.weg-der-wahrheit", "Weg der Wahrheit", scanned("wegderwarheitdie00ters", "tersteegen-weg-der-wahrheit", "Harrisburg 1850, archive.org", **GERMAN | {"foot": ""}))
+    yield Entry(A, "tersteegen.spiritual-crumbs", "Spiritual Crumbs from the Master's Table", scanned("spiritualcrumbs00tersgoog", "tersteegen-crumbs", "translated by Samuel Jackson, London 1837, archive.org"))
+
+
 def arndt():
     yield Entry("Johann Arndt", "arndt.true-christianity", "True Christianity", webpage(34736, "translated by A. W. Boehm, revised by Charles F. Schaeffer, 1868, Project Gutenberg 34736", pick=range(3, 191)))
 
@@ -168,5 +183,5 @@ def pascal():
 
 
 def entries():
-    for each in (bunyan, baxter, watson, henry, owen, arndt, pascal):
+    for each in (bunyan, baxter, watson, henry, owen, arndt, pietists, pascal):
         yield from each()

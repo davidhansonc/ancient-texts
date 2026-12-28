@@ -211,7 +211,9 @@ def read(text, src):
     elif text.chapters:
         from repair import Mender, initial, ligatures, ligatures_1520
         book = scan.reread(text.reading(src)) if text.reread else scan.pages(path)
-        if text.aside:
+        if text.aside and text.reread:
+            scan.without_margins(book)
+        elif text.aside:
             scan.without_asides(book, text.aside != "*")
         for p in book if text.witness else ():
             if (here := next((i for i, x in enumerate(p.lines) if re.match(text.witness, x.text)), None)) is not None:
@@ -381,7 +383,7 @@ def calmed(p):
 def calmed_german(p):
     """The raised numbers of an edition's glosses, which are read as all kinds of signs."""
     p = re.sub(r"[|_\\{}\[\]^~=*%#<>+¡$„“”\"®©°»«]+|(?<=\w)!(?=\s?[a-zäöü])", " ", p)
-    p = re.sub(r"\s+([.,;:?!])", r"\1", re.sub(r"(?<=\w)\s?[-—'‘’`]+(?=[\s,.;:]|$)", "", p))
+    p = re.sub(r"\s+([.,;:?!])", r"\1", re.sub(r"(?<=\w)\s?['‘’`]+(?=[\s,.;:]|$)|(?<=\w)\s-(?=\s)", "", p))
     p = re.sub(r"([.,;:?!])(?:\s?[.,;:-])+(?=\s|$)", r"\1", p)
     return re.sub(r"\s+", " ", re.sub(r"(?<=[a-zäöüß])([,;:.])(?=[A-Za-zäöü]{2})", r"\1 ", p)).strip()
 
