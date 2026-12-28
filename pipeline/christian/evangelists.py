@@ -127,6 +127,12 @@ def kuyper():
         yield Entry(A, f"kuyper.holy-spirit-{n}", f"The Work of the Holy Spirit {n}: {title}",
                     scanned(f"hetwerkvandenhei{item}kuyp", f"kuyper-geest-{n}", f"Het werk van den Heiligen Geest {n}, Amsterdam 1888-1889", language="nl", reread=True, foot=True),
                     dataclasses.replace(english, pick=tuple(chapters)))
+    yield Entry(A, "kuyper.calvinism", "Calvinism: Six Stone Lectures",
+                scanned("hetcalvinismezes00kuyp", "kuyper-calvinisme", "Het Calvinisme, Amsterdam 1899, archive.org hetcalvinismezes00kuyp", language="nl", reread=True, foot=True),
+                scanned("calvinismsixst00kuyp", "kuyper-calvinism", "Stone Lectures at Princeton, 1898, archive.org calvinismsixst00kuyp"))
+    for n, title in ((1, "Het geschiedkundig gedeelte"), (3, "Het practisch gedeelte")):
+        yield Entry(A, f"kuyper.gemeene-gratie-{n}", f"De gemeene gratie {n}: {title}",
+                    scanned(f"degemeenegratie0{n}kuyp", f"kuyper-gratie-{n}", f"De gemeene gratie {n}, archive.org degemeenegratie0{n}kuyp", language="nl", reread=True, foot=True))
     yield Entry(A, "kuyper.near-unto-god", "To Be Near unto God", ccel_text("kuyper", "near", "translated by John Hendrik de Vries, 1918, CCEL"))
     yield Entry(A, "kuyper.gomer", "Gomer voor den Sabbath", web(37014, "1889", language="nl", pick=range(2, 62), unlabel=r"^.* · "))
 

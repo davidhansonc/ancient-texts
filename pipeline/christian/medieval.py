@@ -175,6 +175,8 @@ def hus():
     A = "John Hus"
     yield Entry(A, "hus.church", "The Church (De ecclesia)", scanned("deecclesiachurch00husjuoft", "hus-church", "translated by David S. Schaff, New York 1915, archive.org", aside="*"))
     yield Entry(A, "hus.letters", "Letters Written during His Exile and Imprisonment", webpage(77359, "ed. Émile de Bonnechose, tr. C. Mackenzie, 1846, Project Gutenberg 77359", pick=range(4, 80), unlabel="Preliminary Notice · |Letters of John Huss · "))
+    yield Entry(A, "hus.epistolae", "Epistolae", Text("kept:hus-epistolae:epistolae", language="lat", edition="Documenta Mag. Joannis Hus, ed. František Palacký, Prague 1869, archive.org documentamagjoa00palagoog"),
+                info="The letters Hus wrote in Czech stand in Czech, each followed by Palacký's Latin translation.")
 
 
 WYCLIFFE = ("Genesis;Exodus;Leviticus;Numbers;Deuteronomy;Joshua;Judges;Ruth;I Samuel=1 Samuel (1 Kings);II Samuel=2 Samuel (2 Kings);I Kings=1 Kings (3 Kings);"
