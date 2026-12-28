@@ -955,6 +955,8 @@ def guyon():
     yield Entry(A, "guyon.opuscules-2", "Opuscules spirituels: Purification de l'âme, Réunion de l'âme à Dieu, Enfance de Jésus, Instruction chrétienne",
                 scanned("lesopusculesspir02guyo", "guyon-opuscules-2", "Les Opuscules spirituels, 1790", **opuscules))
     yield Entry(A, "guyon.autobiography", "Autobiography", ccel_text("guyon", "auto", "CCEL"))
+    for n, part, item, info in ((2, "Seconde partie", "laviedemadamejm01guyogoog", "The scan lacks two pages, with the beginning of chapter XXII."), (3, "Troisième partie", "laviedemadamejm00guyogoog", "")):
+        yield Entry(A, f"guyon.vie-{n}", f"La Vie de Madame Guyon, écrite par elle-même: {part}", scanned(item, f"guyon-vie-{n}", "Paris 1791", **opuscules), info=info)
     yield Entry(A, "guyon.song", "The Song of Songs of Solomon, with Explanations and Reflections", ccel_text("guyon", "song", "tr. James W. Metcalf 1865, CCEL"))
     yield Entry(A, "guyon.letters", "Letters", gutenberg(30083, "tr. P. L. Upham 1858, Project Gutenberg", start=r"LETTERS OF MADAM GUYON\.$",
                                                         heads=r"!(?-i:[A-Z][A-Z’' ,.;-]{5,}$)"))
