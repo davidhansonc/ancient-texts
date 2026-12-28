@@ -499,6 +499,7 @@ def lift_feet(book, call=r" ?{}\)(?![\w)])", first=r"\W?[1l]\) ", above=0.4, sta
 def lift_small_feet(book):
     """Footnotes in smaller print, "1 ...", each opening a line, called by "word (1)" or "word1" on the page; returns them by mark."""
     kept = {}
+    usual = statistics.median([statistics.quantiles([x.bottom - x.top for x in p.lines], n=10)[5] for p in book if len(p.lines) > 5] or [0])
     for p in book:
         for x in p.lines:                                # specks of the margin
             x.text = re.sub(r"^(?:[—|\[\];:,!'‘_“»*“]{1,2} )+(?=[a-zà-ÿ])", "", x.text)
@@ -506,10 +507,12 @@ def lift_small_feet(book):
         if len(sizes) < 6:
             continue
         size = statistics.quantiles(sizes, n=10)[5]
+        size = usual if size < 0.9 * usual else size     # a page that is mostly notes
         start = next((i for i in range(2, len(sizes)) if re.match(r"\W?\d{1,2}[*.]?\)? \W?\w|[*†‡] ?\w", p.lines[i].text)
                       and statistics.mean(sizes[i:]) < 0.88 * size and statistics.median(sizes[i:]) < 0.88 * size), None)
         start = len(sizes) if start is None else start
-        while start > 2 and sizes[start - 1] < 0.8 * size and len(p.lines[start - 1].text) > 20:       # the end of a note from the page before
+        small = lambda i: sizes[i] < 0.8 * size and len(p.lines[i].text) > 20
+        while start > 2 and (small(start - 1) or start > 4 and sizes[start - 1] < 0.9 * size and small(start - 2) and small(start - 3)):   # the end of a note from the page before
             start -= 1
         notes, last = [], None
         for x in p.lines[start:]:

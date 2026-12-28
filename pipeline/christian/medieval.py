@@ -67,13 +67,27 @@ def catherine():
                 info="Notes at the head of the letters are the translator's.")
 
 
+def silverio(item, chapters, tops):
+    """A work of Teresa in the edition of Silverio de Santa Teresa, without its running heads."""
+    return scanned(item, chapters, "ed. Silverio de Santa Teresa, Burgos 1915-1919", language="es", reread=True, foot="small", clean=(r" [-.*‘|—](?= [a-zà-ÿ])", r"(?<=[A-ZÑÁÉÍÓÚ])- (?=[A-ZÑÁÉÍÓÚ])", r" ?\(53\)"),
+                   tops=tops + r"|^\W{0,3}\w?\W{0,2}CAP[IÍ]TUL\S* \S+ \S?\S?\s?\d\d+")
+
+
 def teresa():
     A = "Teresa of Ávila"
-    yield Entry(A, "teresa.life", "The Life of St. Teresa of Jesus, Written by Herself, with the Relations", ccel_text("teresa", "life", "tr. David Lewis, 1870, CCEL", pick=range(5, 58), unlabel="The (?:Life|Relations) · "))
-    yield Entry(A, "teresa.interior-castle", "The Interior Castle", ccel_text("teresa", "castle2", "tr. the Benedictines of Stanbrook, 1921, CCEL", skip="Note|Introduction$"))
-
-    yield Entry(A, "teresa.camino", "Camino de perfección", scanned("obrasdesantatere03tere", "teresa-camino", "ed. Silverio de Santa Teresa, Burgos 1916", language="es", reread=True, foot="small", tops=r"CAMINO DE PERFEC|^\W{0,3}\w?\W{0,2}CAP[IÍ]TUL\S* \S+ \S?\S?\s?\d\d+", clean=(r" [-.*‘|—](?= [a-zà-ÿ])",)),
+    volume_4 = "obrasdestateresa04tere", "minorworksofstte00tere", "tr. the Benedictines of Stanbrook, London 1913, archive.org"
+    minor = lambda chapters: scanned(volume_4[1], chapters, volume_4[2], foot="small", tops=r"MINOR WORKS|^\W*(?:CONCEPTIONS|EXCLAMATIONS)[^a-z]*$|OF THE LOVE OF GOD")
+    yield Entry(A, "teresa.life", "Libro de la vida (Life)", silverio("obrasdestateresa01tere", "teresa-vida", r"VIDA DE SANTA TERESA|LIBRO DE LA VIDA"),
+                ccel_text("teresa", "life", "tr. David Lewis, 1870, CCEL", pick=range(5, 46), unlabel="The (?:Life|Relations) · "))
+    yield Entry(A, "teresa.relations", "Relations", ccel_text("teresa", "life", "tr. David Lewis, 1870, CCEL", pick=range(46, 58), unlabel="The (?:Life|Relations) · "))
+    yield Entry(A, "teresa.camino", "Camino de perfección (The Way of Perfection)", silverio("obrasdesantatere03tere", "teresa-camino", "CAMINO DE PERFEC"),
                 scanned("wayofperfection00tereuoft", "teresa-way", "tr. the Benedictines of Stanbrook, London 1919, archive.org", foot="small", tops=r"^\W*\w?.?[ch]h?a[pfi].{1,12}\]|THE WAY OF PERFECTION"))
+    yield Entry(A, "teresa.interior-castle", "Moradas del castillo interior (The Interior Castle)", silverio(volume_4[0], "teresa-moradas", r"MORADAS [A-Z]+\W*\w*$|CASTILLO INTERIOR"),
+                ccel_text("teresa", "castle2", "tr. the Benedictines of Stanbrook, 1921, CCEL", skip="Note|.*Introductory Note|Introduction$"))
+    yield Entry(A, "teresa.fundaciones", "Libro de las fundaciones (The Foundations)", silverio("obrasdestateresa05tere", "teresa-fundaciones", "LAS FUNDACIONES"),
+                scanned("bookoffoundation00tereuoft", "teresa-foundations", "tr. David Lewis, London 1913, archive.org", foot="small", tops=r"OF S\. TERESA|^\W*C[hH]\. [XVI]+"))
+    yield Entry(A, "teresa.conceptos", "Conceptos del amor de Dios (Conceptions of the Love of God)", silverio(volume_4[0], "teresa-conceptos", "CONCEPTOS DEL AMOR"), minor("teresa-conceptions"))
+    yield Entry(A, "teresa.exclamaciones", "Exclamaciones del alma a Dios (Exclamations of the Soul to God)", silverio(volume_4[0], "teresa-exclamaciones", "EXCLAMACIONES"), minor("teresa-exclamations"))
 
 
 def john_of_the_cross():
