@@ -54,6 +54,8 @@ fun versionTag(v: Version): String = when {
     v.key == "jps1917" -> "JPS"
     v.key == "brenton" -> "Brenton"
     v.key == "douay" -> "D-R"
+    v.key == "en-1830" -> "1830"
+    v.key == "en-ms1829" -> "MS"
     v.key == "onkelos-en" -> "Etheridge"
     v.key.endsWith("-en") -> "Eng"
     v.key.startsWith("dss.") -> v.label.substringAfter(" · ").substringBefore(" (Dead Sea").ifBlank { v.key.removePrefix("dss.") }
