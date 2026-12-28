@@ -227,6 +227,8 @@ def melanchthon():
     yield Entry(A, "melanchthon.augsburger-konfession", "Die Augsburgische Konfession",
                 augsburg("de", ("Vorrede", "Vorrede"), *((rf"Der {n}\. Artikel", f"{n}. {name}") for n, name in zip([*numbers, "XXII", "XXIII", "XXIV", "XXV", "XXVI", "XXVII", "XXVIII"], german)),
                          ("Schluss", "Schluß"), umlauts=True), english)
+    yield Entry(A, "melanchthon.loci", "Loci communes rerum theologicarum (1521)",
+                scanned("dielocicommunesi00mela", "melanchthon-loci", "ed. G. L. Plitt and Th. Kolde, Erlangen and Leipzig 1900, archive.org", language="lat", reread=True, foot="close", calm=True, tops=r"\W{0,3}(?:\d{2,3} )?(?:De|Loc|Vis|Quid|Epist|Leg)[\w ,.]{4,50}?\W{0,2}(?: \d{2,3})?\W?$|\W{0,3}\w[\w ]{5,40}\. \d{2,3}$", clean=(r"\s?[^\w\s,;.(]{0,2}(?<![\w.])\)(?=[\s,.;:?]|$)", r"(?<=[a-z])[*°?]{1,2}(?=\W)")))
     yield Entry(A, "melanchthon.apology", "Apology of the Augsburg Confession", ccel_text("melanchthon", "apology", "translated by F. Bente and W. H. T. Dau, 1921, CCEL"))
     library = lambda name, heads, **more: latin_library(f"melanchthon/{name}", heads, **more)
     yield Entry(A, "melanchthon.vita-lutheri", "Historia de vita et actis Lutheri", library("hist", "HISTORIA DE VITA"))

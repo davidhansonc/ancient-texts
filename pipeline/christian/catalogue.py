@@ -256,7 +256,9 @@ def read(text, src):
         else:
             if text.foot == "*":
                 erlangen(book)
-            if text.foot == "-":
+            if text.foot == "close":
+                close_feet(book)
+            if text.foot in ("-", "close"):
                 without_notes(book)
             feet = lift_feet(book, first=r"\W{0,3}[\dl]\)\W{0,2}(?=[A-Z1-3])|In ed\. ", stars=True) if text.foot == "*" else lift_small_feet(book) if text.foot == "small" else lift_feet(book) if text.foot and text.foot != "-" else {}
         if text.verse:                                   # where the original of a poem stands
@@ -466,6 +468,18 @@ def erlangen(book):
             s = re.sub(r"( ?)(\*{1,3})\s?\)", lambda m: (m[1] if not m.start() else "") + f"{6 + len(m[2])})", s)
             s = re.sub(r"\s*[\^|•»«]\s*", " ", s).strip()
             line.text = re.sub(r"(?<=\w)[- .]*-[ -]*$", "-" if re.search(r"\w-|\.-$|- -$", s[-4:]) else "", re.sub(r"^\W*[-—]\W*(?=[a-z])", "", s))
+
+
+def close_feet(book):
+    """Takes the notes off the feet of the pages where only their closer lines tell them, with those carried over from the page before."""
+    steps = lambda p: [(b.top - a.top) / p.height for a, b in zip(p.lines, p.lines[1:])]
+    usual = statistics.median(x for p in book if len(p.lines) > 8 for x in steps(p)[:4])
+    for p in book:
+        s, at = steps(p), len(p.lines)
+        while at > 2 and (s[at - 2] < 0.9 * usual or at < len(p.lines) and s[at - 2] < 1.25 * usual and statistics.median(s[max(0, at - 4):at - 1]) < 0.9 * usual):
+            at -= 1
+        if len(p.lines) - at > 1:
+            p.lines = p.lines[:at - 1] if s[at - 2] < 0.9 * usual else p.lines[:at]
 
 
 def without_notes(book):
