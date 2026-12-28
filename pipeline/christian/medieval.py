@@ -85,6 +85,13 @@ def bonaventure():
 
 def eckhart():
     A = "Meister Eckhart"
+    german = lambda key, **more: Text(f"kept:eckhart-german:{key}", edition="ed. Franz Pfeiffer, Leipzig 1857", language="de", **more)
+    evans = lambda pick: scanned("bwb_S0-BSM-411", "eckhart-evans", "tr. C. de B. Evans, London 1924, archive.org", reread=True, foot="small", pick=pick)
+    yield Entry(A, "eckhart.predigten", "Sermons (Predigten)", german("predigten"), evans(range(1, 105)), info="In Middle High German. Not all that Pfeiffer printed is now held to be Eckhart's own.")
+    yield Entry(A, "eckhart.traktate", "Tractates (Traktate)", german("traktate", pick=(*range(1, 17), 18)), evans((0, *range(106, 121), 122)))
+    yield Entry(A, "eckhart.rede", "Die rede der underscheidunge", german("traktate", pick=(17,)))
+    yield Entry(A, "eckhart.sprueche", "Sayings (Sprüche) and Liber positionum", german("traktate", pick=(19, 20)), evans((124, 125)))
+    yield Entry(A, "eckhart.twofold-way", "The Kingdom of God; The Twofold Way; The Beatific Vision", evans((105, 121, 123)))
     yield Entry(A, "eckhart.mystische-schriften", "Mystische Schriften", ccel_text("eckhart", "mystische", "in modern German by Gustav Landauer, 1903, CCEL", language="de", pick=range(3, 35), labels={3: "1. Vom Schweigen"},
                                                                                unlabel=r"I+\. (?:Predigten|Traktate) · | · III.*"))
     yield Entry(A, "eckhart.sermons", "Sermons", ccel_text("eckhart", "sermons", "tr. Claud Field, 1909, CCEL", skip="Preface"))
