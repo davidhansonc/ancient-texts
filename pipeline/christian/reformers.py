@@ -266,14 +266,40 @@ def tyndale():
 
 def zwingli():
     A = "Huldrych Zwingli"
-    for n, key, title, item, year in [
-        (1, "works-1", "Works 1: 1510-1522", "latinworkscorres01zwin", "New York 1912"),
-        (2, "works-2", "Works 2: Original Sin, Providence, and the Christian Faith", "latinworkscorres02zwin", "Philadelphia 1922"),
-        (3, "works-3", "Works 3: Commentary on True and False Religion", "latinworkscorres03zwin", "Philadelphia 1929"),
+    jackson = lambda n, **more: scanned(f"latinworkscorres0{n}zwin", f"zwingli-works-{n}", f"The Latin Works and the Correspondence of Huldreich Zwingli, edited by Samuel Macauley Jackson and others, {('New York 1912', 'Philadelphia 1922', 'Philadelphia 1929')[n - 1]}, archive.org", aside="*", **more)
+    selected = lambda **more: scanned("selectedworksofh00zwin", "zwingli-selected", "Selected Works, edited by Samuel Macauley Jackson, Philadelphia 1901, archive.org", aside="*", **more)
+    latin = lambda n, part, year: scanned(f"opera0{n}zwin", f"zwingli-latin-{n}", f"{year}, in Huldrici Zuinglii opera, ed. Schuler and Schulthess, Zürich 1832-1841, archive.org", language="lat", reread=True, foot="*", part=part)
+    for n, key, title in [(1, "works-1", "Works 1: 1510-1522"), (2, "works-2", "Works 2: Original Sin, Providence, and the Christian Faith"), (3, "works-3", "Works 3: Commentary on True and False Religion")]:
+        yield Entry(A, f"zwingli.{key}", title, jackson(n))
+    yield Entry(A, "zwingli.selected", "The First Zurich Disputation and the Refutation of the Baptists", selected())
+    for n, key, title, year, english in [
+        (4, "fabula-bovis", "Bovis fabulosum centimetrum", "1510", jackson(1, pick=(2,))),
+        (4, "gesta", "De gestis inter Gallos et Helvetios", "1512", jackson(1, pick=(3,))),
+        (3, "consilium", "Consilium cuiusdam", "1520", jackson(1, pick=(6,))),
+        (3, "legatio", "Epistola ad Erasmum Fabricium de actis legationis", "1522", jackson(1, pick=(9,))),
+        (3, "supplicatio", "Supplicatio ad Hugonem episcopum Constantiensem", "1522", jackson(1, pick=(11,))),
+        (3, "archeteles", "Apologeticus Archeteles", "1522", jackson(1, pick=(0, 0, 13))),
+        (3, "suggestio", "Suggestio deliberandi super propositione Hadriani pontificis", "1522", None),
+        (3, "canon-missae", "De canone missae", "1523", None),
+        (3, "emser", "Adversus Hieronymum Emserum antibolon", "1524", jackson(3, pick=(32, 33, 34, 35, 37, 36))),
+        (3, "alber", "Ad Matthaeum Alberum de coena dominica epistola", "1524", None),
+        (3, "lambert", "Ad Franciscum Lambertum et fratres Argentorati", "1524", None),
+        (3, "vera-religio", "De vera et falsa religione commentarius", "1525", jackson(3, pick=range(1, 32))),
+        (3, "subsidium", "Subsidium sive coronis de eucharistia", "1525", None),
+        (3, "bugenhagen", "Ad Ioannis Bugenhagii epistolam responsio", "1525", None),
+        (3, "responsio-brevis", "Responsio brevis ad epistolam amici", "1526", None),
+        (3, "billicanus", "Ad Theobaldi Billicani et Urbani Rhegii epistolas responsio", "1526", None),
+        (3, "peccatum-originale", "De peccato originali declaratio", "1526", jackson(2, pick=(1,))),
+        (3, "amica-exegesis", "Amica exegesis ad Martinum Lutherum", "1527", None),
+        (3, "catabaptistae", "In catabaptistarum strophas elenchus", "1527", selected(pick=range(4, 10))),
+        (4, "fidei-ratio", "Fidei ratio ad Carolum imperatorem", "1530", jackson(2, pick=(2,))),
+        (4, "ad-principes", "Ad illustrissimos Germaniae principes epistola", "1530", jackson(2, pick=(4,))),
+        (4, "providentia", "De providentia dei", "1530", jackson(2, pick=range(5, 14))),
+        (3, "baptismus", "De sacramento baptismi quaestiones et responsio", "1530", None),
+        (4, "expositio-fidei", "Christianae fidei expositio", "1531", jackson(2, pick=(14, *range(15, 26), 0))),
+        (4, "adolescentes", "Quo pacto ingenui adolescentes formandi sint", "1523", None),
     ]:
-        yield Entry(A, f"zwingli.{key}", title, scanned(item, f"zwingli-{key}", f"The Latin Works and the Correspondence of Huldreich Zwingli, edited by Samuel Macauley Jackson and others, {year}, archive.org", aside="*"))
-    yield Entry(A, "zwingli.selected", "The First Zurich Disputation and the Refutation of the Baptists",
-                scanned("selectedworksofh00zwin", "zwingli-selected", "Selected Works, edited by Samuel Macauley Jackson, Philadelphia 1901, archive.org", aside="*"))
+        yield Entry(A, f"zwingli.{key}", title, latin(n, title, year), english)
 
 
 def bullinger():
