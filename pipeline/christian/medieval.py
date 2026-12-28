@@ -54,8 +54,8 @@ def tauler():
 
 
 def julian():
-    yield Entry("Julian of Norwich", "julian.revelations", "Revelations of Divine Love",
-                webpage(52958, "ed. Grace Warrack, 1901, Project Gutenberg 52958", start="REVELATIONS OF DIVINE LOVE|Revelations of Divine Love", unlabel="Revelations of Divine Love · ", omit="Recorded|Glossary"))
+    yield Entry("Julian of Norwich", "julian.revelations", "Revelations of Divine Love", scanned("sixteenrevelatio00juli", "julian-1670", "in her own English, as Serenus Cressy printed it in 1670; London 1864, archive.org"),
+                webpage(52958, "ed. Grace Warrack, 1901, Project Gutenberg 52958", start="REVELATIONS OF DIVINE LOVE|Revelations of Divine Love", unlabel="Revelations of Divine Love · ", omit="Recorded|Glossary", pick=(*range(1, 67), (67, 68), 69, 70, (71, 72), *range(73, 87))))
 
 
 def catherine():

@@ -1,7 +1,9 @@
 """
 Puritans and pietists: John Bunyan, Richard Baxter, Thomas Watson, Matthew Henry, John Owen, Johann Arndt, Blaise Pascal.
 """
-from catalogue import Entry, ccel_text, webpage
+import dataclasses
+
+from catalogue import Entry, Text, ccel_text, scanned, webpage
 
 LAST = r"^.* · \[?|^\[|\.?\]$|(?:Hackney.{,20}?(?=Geo)|Geo\w*\W+Offor\W+|John Bunyan\. |J\.B\. )+(?=.)"     # leaves the innermost heading of a label
 
@@ -152,8 +154,17 @@ def arndt():
 
 def pascal():
     A = "Blaise Pascal"
-    yield Entry(A, "pascal.pensees", "Thoughts (Pensées)", ccel_text("pascal", "pensees", "translated by W. F. Trotter, CCEL"))
-    yield Entry(A, "pascal.provincial-letters", "The Provincial Letters", webpage(73959, "translated by Thomas M'Crie, Project Gutenberg 73959", start="Letter I$"))
+    yield Entry(A, "pascal.pensees", "Thoughts (Pensées)",
+                Text("kept:pascal-french:pascal.pensees", edition="ed. Léon Brunschvicg, Paris 1904", language="fr"),
+                ccel_text("pascal", "pensees", "translated by W. F. Trotter, CCEL"), sections="within",
+                info="The fragments are numbered as in Brunschvicg's edition, in the French and in Trotter's translation. "
+                     "Fragments 925 and after are Pascal's notes for the Provincial Letters, which Trotter left out.")
+    english = webpage(73959, "translated by Thomas M'Crie, Project Gutenberg 73959", start="Letter I$")
+    yield Entry(A, "pascal.provincial-letters", "The Provincial Letters",
+                scanned("lesprovincialesod00mpasc", "pascal-provinciales", "Paris 1875", language="fr", reread=True, foot="small",
+                        tops=r"^\W*\w{0,4}\W{0,3}LETTRES? PROVINC"),
+                dataclasses.replace(english, pick=tuple(range(1, 20))))
+    yield Entry(A, "pascal.provincial-letter-19", "Fragment of a Nineteenth Provincial Letter", dataclasses.replace(english, pick=(20,), until="THE END$"))
 
 
 def entries():

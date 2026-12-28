@@ -105,7 +105,7 @@ class Entry:
     english: Text = None
     info: str = ""
     license: str = "Public domain"
-    sections: bool = False   # the original and the English have the same numbered sections
+    sections: bool | str = False # the original and the English have the same numbered sections; "within" where a chapter does not begin with the first
     closing: str = ""        # a statement that goes with the text
 
 
@@ -765,7 +765,7 @@ def work(entry, src):
         elif len(chapters) == len(books):
             for b, c in zip(books, chapters):
                 if entry.sections:
-                    attach_sections(b.passages, c.paragraphs, 15 if e.bible else 4)
+                    attach_sections(b.passages, c.paragraphs, 15 if e.bible else 4, within=entry.sections == "within")
                     continue
                 attach(b.passages, [((), p) for p in c.paragraphs])
         else:
