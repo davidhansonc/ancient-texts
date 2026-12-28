@@ -198,6 +198,8 @@ def main(root, words, only=""):
     page[at] = "CAPUT LXX."
     # a page of which half was left out in the typing, from the scan
     volumes[183][504] = (Path(__file__).parent / "pl183-504.txt").read_text("utf-8").splitlines()
+    for page, words in re.findall(r"@(\d+)\n(.*)", (Path(__file__).parent / "pl158.txt").read_text("utf-8")):      # and the heads of two pages
+        volumes[158][int(page)][:0] = [words, ""]
     for page in volumes[183].values():
         page[:] = [x for x in page if x != "SERMONES IN CANTICA"]
     proper = names(t for v in texts.values() for t in v)

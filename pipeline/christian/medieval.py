@@ -10,7 +10,7 @@ from catalogue import Entry, Text, ccel_text, latin_library, scanned, webpage
 
 
 def migne(key, volume):
-    return Text(f"kept:medieval-latin:{key}", edition=f"Patrologia Latina {volume}, ed. J.-P. Migne", language="la")
+    return Text(f"kept:medieval-latin:{key}", edition=f"Patrologia Latina {volume}, ed. J.-P. Migne", language="lat")
 
 
 def anselm():
@@ -62,7 +62,25 @@ def hugh():
 
 
 def bonaventure():
-    yield Entry("Bonaventure", "bonaventure.itinerarium", "Itinerarium mentis in Deum", latin_library("bonaventura.itinerarium", r"PROLOGUS|CAPUT"))
+    A = "Bonaventure"
+    latin = lambda key: Text(f"kept:bonaventure-latin:{key}", edition="Opera omnia, Quaracchi 1882-1902", language="lat")
+    yield Entry(A, "bonaventure.itinerarium", "Itinerarium mentis in Deum", latin_library("bonaventura.itinerarium", r"PROLOGUS|CAPUT"))
+    yield Entry(A, "bonaventure.breviloquium", "Breviloquium", latin("breviloquium"))
+    yield Entry(A, "bonaventure.reductione", "De reductione artium ad theologiam", latin("reductione"))
+    yield Entry(A, "bonaventure.triplici-via", "De triplici via (Incendium amoris)", latin("triplici-via"))
+    yield Entry(A, "bonaventure.soliloquium", "Soliloquium de quatuor mentalibus exercitiis", latin("soliloquium"))
+    yield Entry(A, "bonaventure.lignum-vitae", "Lignum vitae", latin("lignum-vitae"))
+    yield Entry(A, "bonaventure.vitis-mystica", "Vitis mystica", latin("vitis-mystica"))
+    yield Entry(A, "bonaventure.festivitatibus", "De quinque festivitatibus pueri Iesu", latin("quinque-festivitatibus"))
+    yield Entry(A, "bonaventure.missam", "De praeparatione ad missam", latin("missam"))
+    yield Entry(A, "bonaventure.perfectione", "Holiness of Life (De perfectione vitae ad sorores)", latin("perfectione-vitae"),
+                scanned("holinessoflifebe00bona", "bonaventure-holiness", "tr. Laurence Costello, St. Louis 1923, archive.org", foot="small"))
+    yield Entry(A, "bonaventure.regimine", "De regimine animae", latin("regimine-animae"))
+    yield Entry(A, "bonaventure.sex-alis", "De sex alis Seraphim", latin("sex-alis"))
+    yield Entry(A, "bonaventure.imitatione", "Epistola de imitatione Christi", latin("imitatione"))
+    yield Entry(A, "bonaventure.apologia", "Apologia pauperum", latin("apologia-pauperum"))
+    yield Entry(A, "bonaventure.legenda-maior", "The Life of Saint Francis (Legenda maior)", latin("legenda-maior"))
+    yield Entry(A, "bonaventure.legenda-minor", "Legenda minor sancti Francisci", latin("legenda-minor"))
 
 
 def eckhart():
