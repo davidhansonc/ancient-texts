@@ -101,6 +101,14 @@ def eckhart():
 def tauler():
     A = "John Tauler"
     yield Entry(A, "tauler.inner-way", "The Inner Way: Thirty-Six Sermons for Festivals", ccel_text("tauler", "inner_way", "tr. A. W. Hutton, 1901, CCEL", skip="Introduction", unlabel=r" · Three thought.*"))
+    # Elliott leaves some sermons out and has the feasts of the saints in another order: his numbers, 0 where he has none.
+    elliott = lambda pick: scanned("sermonsconferenc00tauluoft", "tauler-elliott", "tr. Walter Elliott, Washington 1910, archive.org", pick=pick)
+    for n, title, pick in (
+            (1, "Sermons, Advent to Easter (Predigten)", (1, 0, 0, 0, 2, 0, 3, 4, 5, 0, 0, *range(6, 24), 0, *range(24, 36), 0)),
+            (2, "Sermons, Easter to Advent (Predigten)", (0, 36, 37, 0, 38, 39, 40, 41, 0, 42, 0, 0, 43, 44, 0, *range(45, 58), 0, *range(58, 64), 0, *range(64, 74), 0, 74, 75, 0, *range(76, 89), 0, *range(89, 95), 0, 95, 96)),
+            (3, "Sermons, Feasts of the Saints (Predigten)", (97, 98, 99, 100, 0, 103, 0, 104, 105, 106, 107, 108, 0, 102, 109, 110, 0, 111, 101, *range(112, 118), 0, *range(118, 129)))):
+        yield Entry(A, f"tauler.predigten-{n}", title,
+                    scanned(f"johanntaulerspre0{n}taul", f"tauler-predigten-{n}", "Frankfurt 1826, archive.org", language="de", reread=True, foot="-", calm=True), elliott(pick))
     yield Entry(A, "tauler.following", "The Following of Christ (Das Buch von geistlicher Armuth)",
                 Text("kept:geistliche-armuth:armuth", edition="ed. H. S. Denifle, Munich 1877", language="de"),
                 ccel_text("tauler", "following", "tr. J. R. Morell, 1886, CCEL", skip="Cover|Prefatory", unlabel="^Part (?:First|Second) · ", pick=((1, 2), *range(3, 20))),
