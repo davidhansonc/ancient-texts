@@ -363,6 +363,19 @@ def bullinger():
                     scanned(item, f"bullinger-decades-{n}", "translated by H. I., 1577; edited by Thomas Harding for the Parker Society, Cambridge 1849-1852, archive.org", aside=True, **({"pick": (11, *range(1, 11))} if n == 5 else {})))
 
 
+def menno():
+    A = "Menno Simons"
+    for key, title in [("conversion", "Conversion, and Renunciation of the Church of Rome"), ("foundation", "A Foundation and Plain Instruction of the Saving Doctrine of Christ"), ("faith", "The True Christian Faith"),
+                       ("new-birth", "A Fundamental Doctrine from the Word of the Lord, of the New Birth"), ("cross", "The Cross of Christ"), ("psalm-25", "A Pleasing Meditation on the Twenty-Fifth Psalm"),
+                       ("resurrection", "The Spiritual Resurrection"), ("excommunication", "Explanation of the True Apostolic Separation or Excommunication"), ("children", "The Education of Children"), ("letters", "Letters"),
+                       ("faber", "Reply to Gellius Faber"), ("supplication", "A Very Humble Supplication of the Poor, Despised Christians"), ("complaint", "A Brief Complaint or Apology of the Despised Christians"),
+                       ("excommunication-2", "A Treatise on Excommunication"), ("lasco", "Confession and Demonstration of the Incarnation, to John A'Lasco"), ("triune", "A Confession of the Triune God"), ("baptism", "Explanation of Christian Baptism"),
+                       ("reason", "The Reason Why Menno Simon Does Not Cease Teaching and Writing"), ("confession", "Confession of the Poor and Distressed Christians"), ("questions", "Questions and Answers on Church Discipline"),
+                       ("sylis", "Thorough Answer to Zylis and Lemmekes"), ("defense", "A Humble and Christian Defense"), ("incarnation", "Brief and Clear Confession of the Incarnation"), ("micron", "Reply to Martin Micron"),
+                       ("micron-epistle", "A Very Sincere Epistle to Martin Micron"), ("leyden", "Testimony Against John van Leyden"), ("admonition", "A Kind Admonition or Instruction")]:
+        yield Entry(A, f"menno.{key}", title, Text(f"kept:menno:{key}", edition="The Complete Works of Menno Simon, translated from the Dutch, Elkhart 1871, archive.org completeworksofm00menn"))
+
+
 def entries():
-    for each in (luther, calvin, melanchthon, zwingli, bullinger, arminius, tyndale):
+    for each in (luther, calvin, melanchthon, zwingli, bullinger, arminius, menno, tyndale):
         yield from each()
