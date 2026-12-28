@@ -353,10 +353,11 @@ def zwingli():
 
 def bullinger():
     A = "Heinrich Bullinger"
+    E = "Sermonum decades quinque, Zurich 1567, archive.org bim_early-english-books-1641-1700_sermonum-decades-quinque_1567"
     for n, title, item in [(1, "Decades 1 and 2", "decadesofbulling01bulluoft"), (3, "Decade 3", "decadesofhenrybu02bulluoft"),
                            (4, "Decade 4", "decadesofhenrybu04bulluoft"), (5, "Decade 5", "decadesofbulling05bulluoft")]:
-        yield Entry(A, f"bullinger.decades-{n}", f"The Decades: Fifty Sermons: {title}",
-                    scanned(item, f"bullinger-decades-{n}", "translated by H. I., 1577; edited by Thomas Harding for the Parker Society, Cambridge 1849-1852, archive.org", aside=True))
+        yield Entry(A, f"bullinger.decades-{n}", f"The Decades: Fifty Sermons: {title}", Text(f"kept:bullinger-latin:decas-{n}", edition=E, language="lat"),
+                    scanned(item, f"bullinger-decades-{n}", "translated by H. I., 1577; edited by Thomas Harding for the Parker Society, Cambridge 1849-1852, archive.org", aside=True, **({"pick": (11, *range(1, 11))} if n == 5 else {})))
 
 
 def entries():
