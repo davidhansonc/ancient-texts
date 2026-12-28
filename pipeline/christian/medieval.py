@@ -92,7 +92,16 @@ def teresa():
 
 def john_of_the_cross():
     A = "John of the Cross"
-    yield Entry(A, "john-of-the-cross.spiritual-canticle", "A Spiritual Canticle of the Soul and the Bridegroom Christ", ccel_text("john_cross", "canticle", "tr. David Lewis, 1909, CCEL", skip="Introduction"))
+    juan = lambda volume, chapters, tops: scanned(f"obrasdelmisticod0{volume}john", chapters, "ed. Gerardo de San Juan de la Cruz, Toledo 1912", language="es", reread=True, foot="small",
+                                                  clean=(r" [-.*‘|—](?= [a-zà-ÿ])", r"(?<=[A-ZÑÁÉÍÓÚ])- (?=[A-ZÑÁÉÍÓÚ])"), tops=tops)
+    lewis = lambda chapters, tops: scanned("darknightofsouls00sain", chapters, "tr. David Lewis, London 1891, archive.org", foot="small", tops=tops)
+    yield Entry(A, "john-of-the-cross.ascent", "Subida del Monte Carmelo (The Ascent of Mount Carmel)", juan(1, "juan-subida", r"SUBIDA DEL MONTE|LIBRO [I1L]+, ?CAP|PR[ÓO]LOGO +\d"),
+                scanned("ascentofmount00johnuoft", "john-ascent", "tr. David Lewis, London 1906, archive.org", foot="small", tops=r"OF MOUNT CARMEL|^\W*\w?\W?[BRn]OOK .{1,5}$|THE ASCENT"),
+                info="The scan of the English lacks its second and third pages, with most of the stanzas and the beginning of the prologue.")
+    yield Entry(A, "john-of-the-cross.dark-night", "Noche oscura (The Dark Night of the Soul)", juan(2, "juan-noche", r"NOCHE OSCURA|CANCIÓN \w+, VERSO"), lewis("john-dark-night", r"THE DARK NIGHT|^\W*\[?(?:BOOK|CHAP)\b.{1,9}\]"))
+    yield Entry(A, "john-of-the-cross.spiritual-canticle", "Cántico espiritual (A Spiritual Canticle)", juan(2, "juan-cantico", r"CÁNTICO ESPIRITUAL|CANCIÓN [A-ZÉÁ]{6,} \d"),
+                ccel_text("john_cross", "canticle", "tr. David Lewis, 1909, CCEL", skip="Introduction"))
+    yield Entry(A, "john-of-the-cross.living-flame", "Llama de amor viva (The Living Flame of Love)", juan(2, "juan-llama", r"LLAMA DE AMOR VIVA|CANCIÓN [A-ZÉÁ]{6,} \d"), lewis("john-flame", r"THE LIVING FLAME|^\W*\[?STANZA\b.{1,9}\]"))
 
 
 def hus():

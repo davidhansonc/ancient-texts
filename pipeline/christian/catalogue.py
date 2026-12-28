@@ -509,7 +509,7 @@ def lift_small_feet(book):
         size = statistics.quantiles(sizes, n=10)[5]
         size = usual if size < 0.9 * usual else size     # a page that is mostly notes
         start = next((i for i in range(2, len(sizes)) if re.match(r"\W?\d{1,2}[*.]?\)? \W?\w|[*†‡] ?\w", p.lines[i].text)
-                      and statistics.mean(sizes[i:]) < 0.88 * size and statistics.median(sizes[i:]) < 0.88 * size), None)
+                      and max(statistics.mean(sizes[i:]), statistics.median(sizes[i:])) < (0.95 if p.lines[i].text.startswith("(1) ") else 0.88) * size), None)
         start = len(sizes) if start is None else start
         small = lambda i: sizes[i] < 0.8 * size and len(p.lines[i].text) > 20
         while start > 2 and (small(start - 1) or start > 4 and sizes[start - 1] < 0.9 * size and small(start - 2) and small(start - 3)):   # the end of a note from the page before

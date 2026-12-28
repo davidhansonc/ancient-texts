@@ -1,4 +1,5 @@
 # The packs that .github/workflows/build-christian.yml builds and publishes when this file changes. All there are:
 # writers preachers reformers evangelists puritans medieval orthodox
-# 2026-12-27: Luther in German from the Weimar edition
+# 2026-12-28: Teresa and John of the Cross in Spanish; Luther's Leiden Christi
+medieval
 reformers
