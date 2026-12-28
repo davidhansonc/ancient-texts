@@ -65,6 +65,8 @@ def luther():
     yield Entry(A, "luther.epistle-sermons-3", "Epistle Sermons 3: Trinity Sunday to Advent", web(30619, "translated by John Nicholas Lenker, 1909", start="Trinity"))
     weimar = lambda item, chapters, edition, language="de", **more: scanned(item, chapters, f"{edition}, in the Weimar edition", language=language, **{"reread": True, "critical": True, **more})
     summer = "Luther's church postil in the last form he approved, edited by Caspar Cruciger. Sermons for which the edition refers to another volume are left out."
+    yield Entry(A, "luther.fastenpostille", "Fastenpostille: Episteln und Evangelien von Epiphanias bis Palmsonntag", weimar("werkekritischege0017luth_e0l5", "luther-fastenpostille", "Wittenberg 1525"),
+                web(28464, "translated by John Nicholas Lenker, 1909", start="First Sunday", whole=True, pick=[n for k in range(1, 15) for n in (k, 0)][:27]))
     yield Entry(A, "luther.epistel-ostern", "Kirchenpostille: Episteln von Ostern bis Pfingsten", weimar("werkekritischege21luthuoft", "luther-epistel-2", "Wittenberg 1544"),
                 web(28464, "translated by John Nicholas Lenker, 1909", start="First Sunday", whole=True, pick=(*range(15, 22), *range(23, 28)), less={3: slice(5, None), 10: slice(3, 32)}), info=summer)
     yield Entry(A, "luther.epistel-trinitatis", "Kirchenpostille: Episteln von Trinitatis bis Advent", weimar("2werkekritischeg22luthuoft", "luther-epistel-3", "Wittenberg 1544"),
