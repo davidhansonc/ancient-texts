@@ -244,6 +244,9 @@ def read(text, src):
         elif text.language == "de":
             for line in (x for p in book for x in p.lines):
                 line.text = ligatures_1520(line.text) if text.early else ligatures(line.text)
+        elif text.language == "nl":                      # one letter read as two or three
+            for line in (x for p in book for x in p.lines):
+                line.text = re.sub("i?ĳj?", "ij", line.text)
         rows = [r for r in listed(text.chapters) if r[1] != "="]
         fixes = [(old, new) for _, mark, old, new in listed(text.chapters) if mark == "="]     # misread anywhere in the book
         for line in (x for p in book for x in p.lines if fixes):
