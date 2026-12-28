@@ -35,9 +35,17 @@ def fetch(url, path):
 
 
 def leaves(item):
-    """How many leaves a scan has."""
+    """How many leaves a scan has. The count includes up to a few at the end, color cards mostly, that are not shown."""
     with urllib.request.urlopen(f"https://archive.org/metadata/{item}/metadata", timeout=90) as f:
-        return int(json.load(f)["result"]["imagecount"])
+        count = int(json.load(f)["result"]["imagecount"])
+    for last in range(count, count - 8, -1):
+        for wait in (3, 10, 0):
+            try:
+                urllib.request.urlopen(f"https://archive.org/download/{item}/page/n{last - 1}_w200.jpg", timeout=90).read()
+                return last
+            except OSError:
+                time.sleep(wait)
+    return count
 
 
 def leaf(a, n):
