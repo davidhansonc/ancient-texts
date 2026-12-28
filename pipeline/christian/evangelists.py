@@ -4,7 +4,9 @@ Abraham Kuyper.
 
 Left out: Bounds' "The Weapon of Prayer" (first printed 1931).
 """
-from catalogue import Entry, ccel_text, webpage
+import dataclasses
+
+from catalogue import Entry, Text, ccel_text, scanned, webpage
 
 
 MONTHS = {"January": 31, "February": 28, "March": 31, "April": 30, "May": 31, "June": 30, "July": 31, "August": 31, "September": 30, "October": 31, "November": 30, "December": 31}
@@ -113,7 +115,12 @@ def kierkegaard():
 
 def kuyper():
     A = "Abraham Kuyper"
-    yield Entry(A, "kuyper.holy-spirit", "The Work of the Holy Spirit", ccel_text("kuyper", "holy_spirit", "translated by Henri De Vries, 1900, CCEL", skip="Explanatory notes|Introductory Note"))
+    english = ccel_text("kuyper", "holy_spirit", "translated by Henri De Vries, 1900, CCEL", skip="Explanatory notes|Introductory Note")
+    for n, item, title, chapters in ((1, "00", "The Work for the Church as a Whole", range(3, 42)), (2, "02", "The Work for the Individual", range(42, 83)),
+                                     (3, "03", "The Work for the Individual, Continued", range(83, 126))):
+        yield Entry(A, f"kuyper.holy-spirit-{n}", f"The Work of the Holy Spirit {n}: {title}",
+                    scanned(f"hetwerkvandenhei{item}kuyp", f"kuyper-geest-{n}", f"Het werk van den Heiligen Geest {n}, Amsterdam 1888-1889", language="nl", reread=True, foot=True),
+                    dataclasses.replace(english, pick=tuple(chapters)))
     yield Entry(A, "kuyper.near-unto-god", "To Be Near unto God", ccel_text("kuyper", "near", "translated by John Hendrik de Vries, 1918, CCEL"))
     yield Entry(A, "kuyper.gomer", "Gomer voor den Sabbath", web(37014, "1889", language="nl", pick=range(2, 62), unlabel=r"^.* · "))
 
