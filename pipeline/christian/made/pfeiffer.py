@@ -6,15 +6,15 @@ Writes data/eckhart-german.txt.xz: Meister Eckhart in Middle High German, out of
 SCANS: the folder with deutschemystiker02pfei.tsv.xz. The reading takes the circumflex of the edition for one of a dozen other signs, and the
 numbers of the lines get in between the words.
 """
-import collections
 import lzma
 import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parent)]
+sys.path[:0] = [str(HERE.parent), str(HERE)]
 import catalogue  # noqa: E402
+from frequent import Frequent  # noqa: E402
 
 LONG = {"â": "âåàáãāă", "ê": "êèéëēĕ", "î": "îìíïīĩıĭ", "ô": "ôòóõðōŏ", "û": "ûùúůūŭũ"}
 SIGNS = {c: k for k, cs in LONG.items() for c in cs} | {c.upper(): k.upper() for k, cs in LONG.items() for c in cs if c != "ı"}
@@ -34,38 +34,16 @@ def signs(t):
 
 
 def main(root):
-    out, count = {}, collections.Counter()
+    out = {}
     for key, chapters in (("predigten", "eckhart-predigten"), ("traktate", "eckhart-traktate")):
         text = catalogue.Text("deutschemystiker02pfei", chapters=chapters, language="lat", reread=True, numbered=True, file="x")
         out[key] = [(c.label, [signs(p) for p in c.paragraphs]) for c in catalogue.read(text, Path(root))]
-        count.update(w for _, ps in out[key] for p in ps for w in re.findall(r"[^\W\d_]+", p))
-    bare = collections.defaultdict(collections.Counter)                       # the spellings that differ in their signs only
-    plain = str.maketrans("âêîôû", "aeiou")
-    for w, n in count.items():
-        bare[w.translate(plain)][w] += n
-
     # letters that are taken for each other, and how a rare word becomes a common one
     pairs = [("y", "v"), ("y", "u"), ("bb", "hh"), ("scb", "sch"), ("si", "st"), ("eu", "en"), ("rt", "ri"), ("ti", "tt"), ("jn", "in"), ("cb", "ch"), ("zz", "zz"), ("j", "i"), ("rc", "re"), ("fl", "ft"), ("li", "ti"), ("yv", "v"), ("ce", "œ"), ("æœ", "œ"), ("ææ", "æ"), ("hœh", "hœh"), ("ii", "u"), ("f", "t"), ("i", "t"), ("t", "l"), ("l", "t"), ("il", "ll"), ("n", "u"), ("u", "n"), ("e", "c"), ("c", "e"), ("ò", "ô"), ("h", "b"), ("b", "h"), ("uů", "u"), ("ì", "î"), ("i", "l"), ("hħ", "h"), ("m", "in"), ("d", "cl"),
              ("yy", "w"), ("w", "vv"), ("hæœ", "hœ"), ("œæ", "œ"), ("ft", "ff"), ("rn", "m"), ("bh", "h"), ("bh", "b"), ("ei", "et"), ("ai", "al"), ("k", "h"), ("s", "f"), ("f", "s"), ("ui", "ni"), ("ü", "ii"), ("miü", "mü"), ("ą", "a"), ("ł", "ì")]
 
-    def word(m):
-        w = m[0]
-        best = bare[w.translate(plain)].most_common(1)
-        if best and best[0][1] > 8 * count[w] and best[0][1] > 4:
-            return best[0][0]
-        if len(w) < 3 or count[w] > 60:
-            return w
-        found = []
-        for a, b in pairs:
-            for i in (x.start() for x in re.finditer(re.escape(a), w)):
-                n = w[:i] + b + w[i + len(a):]
-                if count[n] >= (12 if count[w] < 3 and len(w) > 3 else 30 * count[w]) and count[n] >= 6:
-                    found.append((count[n], n))
-        if not found and not w.isupper() and re.search("[a-z][A-Z]", w) and count[w.lower()] > 5:
-            return w.lower()
-        return max(found)[1] if found else w
-
-    lines, changed = [], 0
+    own = Frequent([p for cs in out.values() for _, ps in cs for p in ps], pairs, str.maketrans("âêîôû", "aeiou"))
+    lines = []
     for key, chapters in out.items():
         lines.append(f"## {key}\ted. Franz Pfeiffer, Leipzig 1857")
         for label, ps in chapters:
@@ -77,11 +55,9 @@ def main(root):
                     for a, b in LATIN:
                         p = re.sub(a, b, p)
                 p = re.sub(r"^\W+(?=[A-ZÂÊÎÔÛ])| [*|\\~](?= )", "", p)
-                q = re.sub(r"[^\W\d_]+", word, p)
-                changed += sum(a != b for a, b in zip(p.split(), q.split()))
-                lines.append(q)
+                lines.append(own.text(p))
         print(key, len(chapters), sum(len(p) for _, ps in chapters for p in ps))
-    print("words put right:", changed)
+    print("words put right:", own.changed)
     (HERE.parent / "data/eckhart-german.txt.xz").write_bytes(lzma.compress("\n".join(lines).encode() + b"\n", preset=9))
 
 

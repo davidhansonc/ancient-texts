@@ -100,7 +100,9 @@ def eckhart():
 def tauler():
     A = "John Tauler"
     yield Entry(A, "tauler.inner-way", "The Inner Way: Thirty-Six Sermons for Festivals", ccel_text("tauler", "inner_way", "tr. A. W. Hutton, 1901, CCEL", skip="Introduction", unlabel=r" · Three thought.*"))
-    yield Entry(A, "tauler.following", "The Following of Christ", ccel_text("tauler", "following", "tr. J. R. Morell, 1886, CCEL", skip="Cover|Prefatory", unlabel="^Part (?:First|Second) · "),
+    yield Entry(A, "tauler.following", "The Following of Christ (Das Buch von geistlicher Armuth)",
+                Text("kept:geistliche-armuth:armuth", edition="ed. H. S. Denifle, Munich 1877", language="de"),
+                ccel_text("tauler", "following", "tr. J. R. Morell, 1886, CCEL", skip="Cover|Prefatory", unlabel="^Part (?:First|Second) · ", pick=((1, 2), *range(3, 20))),
                 info="A German book of the 1300s, The Book of Spiritual Poverty, long believed to be Tauler's.")
     yield Entry(A, "tauler.meditations", "Meditations on the Life and Passion of Our Lord Jesus Christ", ccel_text("tauler", "meditations", "tr. A. P. J. Cruikshank, 1875, CCEL"),
                 info="From a Latin book printed by Surius under Tauler's name; probably not his.")
