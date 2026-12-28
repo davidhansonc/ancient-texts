@@ -1,6 +1,4 @@
 # The packs that .github/workflows/build-christian.yml builds and publishes when this file changes. All there are:
 # writers preachers reformers evangelists puritans medieval orthodox
-# 2026-12-28: Catherine in Italian, Julian in her English; Pascal in French; Kierkegaard in Danish, Kuyper in Dutch
-medieval
-puritans
-evangelists
+# 2026-12-28: Luther's Psalms, Genesis, Lent Postil and more from the Weimar edition; Zwingli in Latin and German
+reformers
