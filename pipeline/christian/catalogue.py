@@ -618,7 +618,7 @@ def ccel(path, text):
     return [c for c in (split_at(out, text.split) if text.split else out) if c.paragraphs]
 
 
-LANGUAGE = {"en": "English", "fr": "French", "de": "German", "nl": "Dutch", "es": "Spanish", "it": "Italian", "ru": "Russian", "grc": "Greek", "lat": "Latin", "zh": "Chinese"}
+LANGUAGE = {"en": "English", "fr": "French", "de": "German", "nl": "Dutch", "da": "Danish", "es": "Spanish", "it": "Italian", "ru": "Russian", "grc": "Greek", "lat": "Latin", "zh": "Chinese"}
 
 
 def book_of(number, chapter, title, language):

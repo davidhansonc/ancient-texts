@@ -106,11 +106,17 @@ def bounds():
 def kierkegaard():
     A = "Søren Kierkegaard"
     hollander = lambda first, last, **more: web(60333, "translated by L. M. Hollander, 1923", pick=range(first, last + 1), unlabel=r"^.*HOLLANDER · ", **more)
-    yield Entry(A, "kierkegaard.diapsalmata", "Diapsalmata", hollander(3, 3), info="A selection from Either/Or, 1843.")
-    yield Entry(A, "kierkegaard.banquet", "The Banquet (In Vino Veritas)", hollander(4, 9), info="From Stages on Life's Way, 1845.")
-    yield Entry(A, "kierkegaard.fear-and-trembling", "Fear and Trembling", hollander(11, 17), info="The first half of the book of 1843.")
-    yield Entry(A, "kierkegaard.preparation", "Preparation for a Christian Life", hollander(19, 34), info="From Practice in Christianity, 1850.")
-    yield Entry(A, "kierkegaard.present-moment", "The Present Moment", hollander(35, 47), info="From the papers he published in 1855.")
+    danish = lambda key, volume: Text(f"kept:kierkegaard-danish:kierkegaard.{key}", edition=f"Samlede Værker {volume}, 2nd ed., Copenhagen 1920-1931", language="da")
+    english = lambda *pick: web(60333, "translated by L. M. Hollander, 1923", pick=pick, unlabel=r"^.*HOLLANDER · ")
+    yield Entry(A, "kierkegaard.diapsalmata", "Diapsalmata", hollander(3, 3), info="A selection from Either/Or, 1843; the Danish has all of them.")
+    yield Entry(A, "kierkegaard.diapsalmata-danish", "Diapsalmata, complete", danish("diapsalmata", 1), info="From Either/Or (Enten — Eller), 1843.")
+    yield Entry(A, "kierkegaard.banquet", "The Banquet (In Vino Veritas)", danish("in-vino-veritas", 6), english(0, *range(4, 10)), info="From Stages on Life's Way (Stadier paa Livets Vei), 1845.")
+    yield Entry(A, "kierkegaard.fear-and-trembling", "Fear and Trembling", danish("frygt-og-baeven", 3), english(0, *range(11, 18), 0, 0, 0, 0),
+                info="Frygt og Bæven, 1843. The English has the first half, the Preliminary Expectoration shortened.")
+    yield Entry(A, "kierkegaard.preparation", "Practice in Christianity (Preparation for a Christian Life)", danish("indovelse", 12), english(0, 0, *range(19, 35), *[0] * 13),
+                info="Indøvelse i Christendom, 1850. The English has the first of the three parts.")
+    yield Entry(A, "kierkegaard.present-moment", "The Moment (The Present Moment)", danish("oieblikket", 14),
+                english(35, 0, 0, 0, 0, 0, 0, 0, 36, 0, 0, 37, 0, 0, 0, 0, 0, 0, 0, 0, (38, 39, 40), 0, 0, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 42, 0, 0, 0, 0, 0, 43, 0, 0, 0, 0, 0, 0, 44, 45, 0, 0, 0, 0, 0, 46, 0, 0, 0, 0, 0, 0, 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), info="Øieblikket, 1855, the ten numbers. The English has eleven of the pieces.")
 
 
 def kuyper():
