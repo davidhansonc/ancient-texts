@@ -1,5 +1,6 @@
 # The packs that .github/workflows/build-christian.yml builds and publishes when this file changes. All there are:
 # writers preachers reformers evangelists puritans medieval orthodox
-# 2026-12-28: Teresa and John of the Cross in Spanish; Luther's Leiden Christi
+# 2026-12-28: Catherine in Italian, Julian in her English; Pascal in French; Kierkegaard in Danish, Kuyper in Dutch
 medieval
-reformers
+puritans
+evangelists
