@@ -272,6 +272,37 @@ def zwingli():
     for n, key, title in [(1, "works-1", "Works 1: 1510-1522"), (2, "works-2", "Works 2: Original Sin, Providence, and the Christian Faith"), (3, "works-3", "Works 3: Commentary on True and False Religion")]:
         yield Entry(A, f"zwingli.{key}", title, jackson(n))
     yield Entry(A, "zwingli.selected", "The First Zurich Disputation and the Refutation of the Baptists", selected())
+    german = lambda n, part, year: scanned(("huldreichzwingli00zwin", "opera02zwin")[n - 1], f"zwingli-deutsch-{n}", f"{year}, in Huldreich Zwinglis Werke, herausgegeben von Schuler und Schulthess, Zürich 1828-1832, archive.org",
+                                           language="de", reread=True, foot="-", words="zwingli-words", part=part, calm=True, clean=(r"Zwing\w+ s[aäâ]m\w*\W{1,2}S\w+ \w{1,4}\W{1,3}Bd\W{0,3}\d{0,2}",))
+    for n, key, title, year, english in [
+        (1, "speisen", "Von Erkiesen und Freiheit der Speisen", "1522", jackson(1, pick=(8,))),
+        (1, "freundliche-bitte", "Eine freundliche Bitte und Ermahnung an die Eidgenossen", "1522", jackson(1, pick=(12,))),
+        (2, "schwyz", "Eine göttliche Vermahnung an die Eidgenossen zu Schwyz", "1522", jackson(1, pick=(10,))),
+        (1, "klarheit", "Von Klarheit und Gewissheit des Wortes Gottes", "1522", None),
+        (1, "maria", "Eine Predigt von der ewig reinen Magd Maria", "1522", None),
+        (1, "erste-disputation", "Handlung der Versammlung zu Zürich", "1523", selected(pick=(1,))),
+        (1, "schlussreden", "Auslegen und Gründe der Schlussreden", "1523", None),
+        (1, "gerechtigkeit", "Von göttlicher und menschlicher Gerechtigkeit", "1523", None),
+        (1, "zweite-disputation", "Akten der zweiten Disputation zu Zürich", "1523", None),
+        (1, "einleitung", "Eine kurze christliche Einleitung", "1523", None),
+        (1, "bilder", "Ratschlag von den Bildern und der Messe", "1524", None),
+        (1, "antwort-hugo", "Christliche Antwort dem Bischof Hugo", "1524", None),
+        (1, "hirt", "Der Hirt", "1524", None),
+        (2, "aufruhr", "Welche Ursache gebe zu Aufruhr", "1524", None),
+        (2, "compar", "Antwort an Valentin Compar", "1525", None),
+        (2, "taufe", "Von der Taufe, von der Wiedertaufe und von der Kindertaufe", "1525", None),
+        (2, "predigtamt", "Von dem Predigtamt", "1525", None),
+        (2, "balthasar", "Antwort über Doktor Balthasars Taufbüchlein", "1525", None),
+        (2, "ordnung", "Ordnung der Taufe und des Nachtmahls", "1525", None),
+        (2, "nachtmahl", "Eine klare Unterrichtung vom Nachtmahl Christi", "1526", None),
+        (2, "entschuldigung", "Entschuldigung etlicher Zwingli zugelegter Artikel", "1524", None),
+        (2, "strauss", "Antwort über Doktor Strauss' Büchlein", "1527", None),
+        (2, "verglimpfung", "Freundliche Verglimpfung und Ableinung über die Predigt Luthers", "1527", None),
+        (2, "diese-worte", "Dass diese Worte: Das ist mein Leib, ewig den alten Sinn haben", "1527", None),
+        (2, "luthers-bekenntnis", "Über Doktor Martin Luthers Buch, Bekenntnis genannt", "1528", None),
+        (2, "bern", "Zwei Predigten zu Bern", "1528", None),
+    ]:
+        yield Entry(A, f"zwingli.{key}", title, german(n, title, year), english)
     for n, key, title, year, english in [
         (4, "fabula-bovis", "Bovis fabulosum centimetrum", "1510", jackson(1, pick=(2,))),
         (4, "gesta", "De gestis inter Gallos et Helvetios", "1512", jackson(1, pick=(3,))),

@@ -76,7 +76,7 @@ class Text:
     bible: str = ""          # for a commentary of CCEL: the book of the Bible whose chapters are taken, each with all its parts
     also: tuple = ()         # the other volumes of CCEL that belong to it
     lead: tuple = ()         # with bible: what the labels of the pieces before the first chapter have; None for one that is not there
-    calm: bool = False       # for a scan in Latin: accents and full stops that the reading made of specks are taken out
+    calm: bool = False       # for a scan in Latin: accents and full stops that the reading made of specks are taken out; in German the signs of its glosses
     clean: tuple = ()        # for a scan: patterns taken out of the paragraphs, which go when nothing is left
     whole: bool = False      # all chapters under one outer title are one: "Title · First", "Title · Second"
     less: dict = field(default_factory=dict)       # after `pick`: {chapter: the slice of its paragraphs left out}
@@ -328,7 +328,7 @@ def read(text, src):
             found = by_book(found, text.bible, text.lead)
     if text.calm:
         for c in found:
-            c.paragraphs = [calmed(p) for p in c.paragraphs]
+            c.paragraphs = [(calmed_german if text.language == "de" else calmed)(p) for p in c.paragraphs]
     if text.whole:
         found = [joined(list(cs)) for _, cs in itertools.groupby(found, key=lambda c: c.label.split(" · ")[0])]
     if text.pick:
@@ -376,6 +376,14 @@ def calmed(p):
     p = re.sub(r"([.,;:?!])(?:\s?[.,;:])+", r"\1", p)
     p = re.sub(r"(?<=[a-z])([,;:.])(?=[A-Za-z]{2})", r"\1 ", p)
     return re.sub(r"\s+([.,;:?!])", r"\1", re.sub(r"\s+", " ", p)).strip()
+
+
+def calmed_german(p):
+    """The raised numbers of an edition's glosses, which are read as all kinds of signs."""
+    p = re.sub(r"[|_\\{}\[\]^~=*%#<>+¡$„“”\"®©°»«]+|(?<=\w)!(?=\s?[a-zäöü])", " ", p)
+    p = re.sub(r"\s+([.,;:?!])", r"\1", re.sub(r"(?<=\w)\s?[-—'‘’`]+(?=[\s,.;:]|$)", "", p))
+    p = re.sub(r"([.,;:?!])(?:\s?[.,;:-])+(?=\s|$)", r"\1", p)
+    return re.sub(r"\s+", " ", re.sub(r"(?<=[a-zäöüß])([,;:.])(?=[A-Za-zäöü]{2})", r"\1 ", p)).strip()
 
 
 def cut(chapters, cuts):
