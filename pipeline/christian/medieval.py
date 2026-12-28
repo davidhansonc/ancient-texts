@@ -79,7 +79,8 @@ def bonaventure():
     yield Entry(A, "bonaventure.sex-alis", "De sex alis Seraphim", latin("sex-alis"))
     yield Entry(A, "bonaventure.imitatione", "Epistola de imitatione Christi", latin("imitatione"))
     yield Entry(A, "bonaventure.apologia", "Apologia pauperum", latin("apologia-pauperum"))
-    yield Entry(A, "bonaventure.legenda-maior", "The Life of Saint Francis (Legenda maior)", latin("legenda-maior"))
+    yield Entry(A, "bonaventure.legenda-maior", "The Life of Saint Francis (Legenda maior)", latin("legenda-maior"),
+                scanned("TheLifeOfSaintFrancis", "bonaventure-francis", "tr. E. Gurney Salter, London 1904, archive.org", reread=True, aside=True))
     yield Entry(A, "bonaventure.legenda-minor", "Legenda minor sancti Francisci", latin("legenda-minor"))
 
 
