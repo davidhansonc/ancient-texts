@@ -58,7 +58,7 @@ def luther():
     yield Entry(A, "luther.table-talk", "Table Talk", book("tabletalk", "translated by William Hazlitt, 1848, CCEL", unlabel="Luther’s Table-Talk · "))
     yield Entry(A, "luther.genesis", "Commentary on Genesis 1: The Creation", web(48193, "translated by John Nicholas Lenker, 1904", start="Chapter I"))
     yield Entry(A, "luther.genesis-2", "Commentary on Genesis 2: Sin and the Flood", web(27978, "translated by John Nicholas Lenker, 1910", start="Commentary", unlabel="Commentary on Genesis · "))
-    yield Entry(A, "luther.psalms", "Commentary on the First Twenty-two Psalms", web(75892, "translated by Henry Cole, 1837", start=r"By Martin Luther · Martin Luther to", unlabel=r"By Martin Luther · |The Book of Psalms · "))
+    yield Entry(A, "luther.psalms", "A Manual of the Book of Psalms", web(75892, "translated by Henry Cole, 1837", start=r"By Martin Luther · Martin Luther to", unlabel=r"By Martin Luther · |The Book of Psalms · "))
     yield Entry(A, "luther.peter-and-jude", "The Epistles of St. Peter and St. Jude", book("stpeter_stjude", "translated by John Nicholas Lenker, 1904, CCEL"))
     yield Entry(A, "luther.selected-sermons", "Selected Sermons", book("sermons", "translated by John Nicholas Lenker and others, 1904-1909, CCEL"))
     yield Entry(A, "luther.epistle-sermons-2", "Epistle Sermons 2: Epiphany, Easter and Pentecost", web(28464, "translated by John Nicholas Lenker, 1909", start="First Sunday"))
@@ -85,6 +85,25 @@ def luther():
     yield Entry(A, "luther.kurze-form", "Eine kurze Form der zehn Gebote, des Glaubens und des Vaterunsers", weimar("dmartinlutherswe17luth", "luther-kurze-form", "Wittenberg 1520"), works_2(*range(25, 32)))
     yield Entry(A, "luther.invocavit", "Acht Sermone, gepredigt zu Wittenberg in der Fasten (Invocavitpredigten)", weimar("dmartinlutherswe1103luth", "luther-invocavit", "printed 1523", critical="above"),
                 works_2(*range(34, 42)), info="The first page, with the opening sentences of the first sermon, is missing from the scan of the German.")
+    six = lambda chapters, year="Wittenberg 1520", **more: weimar("werkekritischege06luthuoft", chapters, year, **more)
+    yield Entry(A, "luther.gute-werke", "Von den guten Werken", six("luther-gute-werke"),
+                book("good_works", "translated by A. T. W. Steinhaeuser, 1915, CCEL", pick=range(2, 11)))
+    yield Entry(A, "luther.bann", "Ein Sermon von dem Bann", six("luther-bann"), works_2(5))
+    yield Entry(A, "luther.neues-testament", "Ein Sermon von dem neuen Testament, das ist von der heiligen Messe", six("luther-neues-testament"), works_1(49))
+    yield Entry(A, "luther.papsttum", "Von dem Papsttum zu Rom wider den hochberühmten Romanisten zu Leipzig", six("luther-papsttum"), works_1(51, 52))
+    yield Entry(A, "luther.adel", "An den christlichen Adel deutscher Nation von des christlichen Standes Besserung", six("luther-adel"), works_2(7, 0, 8, 9, 10))
+    yield Entry(A, "luther.tessaradecas", "Tessaradecas consolatoria pro laborantibus et oneratis", six("luther-tessaradecas", language="lat", calm=True),
+                works_1(27, 28, *range(29, 45)))
+    yield Entry(A, "luther.confitendi-ratio", "Confitendi ratio", six("luther-confitendi-ratio", language="lat", calm=True), works_1(0, 13, 14, 15, 0, *range(16, 25)))
+    yield Entry(A, "luther.psalmen", "Summarien über die Psalmen und Ursachen des Dolmetschens", weimar("dmartinlutherswe138luth", "luther-psalmen", "Wittenberg 1531-1533"),
+                web(75892, "translated by Henry Cole, 1837", start=r"By Martin Luther · Martin Luther to", unlabel=r"By Martin Luther · |The Book of Psalms · ",
+                    pick=(0, *range(3, 34), (34, 35), *range(36, 154), (154, 155), 0)))
+    genesis = lambda chapters: weimar("werkekritischege42luthuoft", chapters, "lectures of 1535-1538, Wittenberg 1544", language="lat", calm=True, clean=(r"^[\d.]{1,5}(?:-\d+)? ?(?=[A-ZÀ])",), witness=r"(?:.{0,6}\s)?Dr\] ?|s (?=habitatione|sed .ab ante)")
+    yield Entry(A, "luther.genesis-lat-1", "In primum librum Mose enarrationes 1: Genesis 1-4", genesis("luther-genesis-1"),
+                web(48193, "translated by John Nicholas Lenker, 1904", start="Chapter I", pick=range(1, 22)))
+    yield Entry(A, "luther.genesis-lat-2", "In primum librum Mose enarrationes 2: Genesis 4-17", genesis("luther-genesis-2"),
+                web(27978, "translated by John Nicholas Lenker, 1910", start="Commentary", unlabel="Commentary on Genesis · ",
+                    pick=(*range(2, 8), 10, 11, 12, 13, 15, (16, 17), 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 30, 31, 32, 33, 34, 36, 37, 38, (39, 40), 41, 42, 43, 44, 45, *[0] * 8)))
     yield Entry(A, "luther.menschenlehre", "Von Menschenlehre zu meiden und Antwort auf Sprüche", weimar("dmartinlutherswe1102luth", "luther-menschenlehre", "Wittenberg 1522"), works_2(*range(43, 55)))
     sources = (r"\W{0,3}\(?(?:[AÀ4]|CA|AS?)[.,(]{0,2}\s?[\d°S][^()]{0,90}?\d[^()\s]{0,4}(?: ?V[ge]l[^()]{0,60})?\)+", r"(?<=[\w,.;:“]) ?[®©$#§Ü!?*°»«]{1,2}\)")       # where other editions have a piece: "(A. 371. — St. 379. — S. 347.)"
     for n, item in (1, "dmartinluthersti0102luth"), (2, "dmartinluthersti0304luth"):

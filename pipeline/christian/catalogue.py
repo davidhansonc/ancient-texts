@@ -52,6 +52,7 @@ class Text:
     critical: object = False # for a scan: a critical edition, with readings at the foot and places of the Bible in the margin; "below": and with notes in Latin over the German; "above": and with a second printing under the first
     numbered: bool = False   # a scan with line numbers in the margin
     bands: bool = False      # a scan with two columns a page and headings across both
+    witness: str = ""        # for a scan: what opens the text wanted, on pages that have another witness of it above; what stands over it is left out
     aside: bool | str = False # a scan with notes in the margin and an editor's "[1 ...]" at the foot, both left out; "*" when those notes have other marks
     columns: bool = False    # a scan with two columns a page: leaf n is counted as 2n-1 and 2n
     feet: str = ""           # for a scan: what may stand below the last line of a page (signatures, numbers)
@@ -212,6 +213,10 @@ def read(text, src):
         book = scan.reread(text.reading(src)) if text.reread else scan.pages(path)
         if text.aside:
             scan.without_asides(book, text.aside != "*")
+        for p in book if text.witness else ():
+            if (here := next((i for i, x in enumerate(p.lines) if re.match(text.witness, x.text)), None)) is not None:
+                p.lines = p.lines[here:]
+                p.lines[0].text = re.sub(text.witness, "", p.lines[0].text)
         if text.critical:
             scan.take_off_apparatus(book, two=text.critical == "above")
         if text.numbered or text.critical:
