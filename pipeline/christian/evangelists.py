@@ -130,9 +130,10 @@ def kuyper():
     yield Entry(A, "kuyper.calvinism", "Calvinism: Six Stone Lectures",
                 scanned("hetcalvinismezes00kuyp", "kuyper-calvinisme", "Het Calvinisme, Amsterdam 1899, archive.org hetcalvinismezes00kuyp", language="nl", reread=True, foot=True),
                 scanned("calvinismsixst00kuyp", "kuyper-calvinism", "Stone Lectures at Princeton, 1898, archive.org calvinismsixst00kuyp"))
-    for n, title in ((1, "Het geschiedkundig gedeelte"), (3, "Het practisch gedeelte")):
+    for n, title, item in ((1, "Het geschiedkundig gedeelte", "degemeenegratie01kuyp"), (2, "Het leerstellig gedeelte", "degemeenegra02kuyp"), (3, "Het practisch gedeelte", "degemeenegratie03kuyp")):
         yield Entry(A, f"kuyper.gemeene-gratie-{n}", f"De gemeene gratie {n}: {title}",
-                    scanned(f"degemeenegratie0{n}kuyp", f"kuyper-gratie-{n}", f"De gemeene gratie {n}, archive.org degemeenegratie0{n}kuyp", language="nl", reread=True, foot=True))
+                    scanned(item, f"kuyper-gratie-{n}", f"De gemeene gratie {n}, archive.org {item}", language="nl", reread=True, foot=True, exact=True,
+                            clean=(r"\s[_—|.,:;-]*(?:_|——|\.\.\.\.|…)[^A-Za-z]*(?:\S{1,4}[^A-Za-z]*){0,3}$", r"\s[^\w\s]*(?:_|——)[\W_\d]*(?=\s)")))
     yield Entry(A, "kuyper.near-unto-god", "To Be Near unto God", ccel_text("kuyper", "near", "translated by John Hendrik de Vries, 1918, CCEL"))
     yield Entry(A, "kuyper.gomer", "Gomer voor den Sabbath", web(37014, "1889", language="nl", pick=range(2, 62), unlabel=r"^.* · "))
 

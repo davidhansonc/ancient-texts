@@ -469,8 +469,9 @@ def stanzas(lines_by_page, width):
     return ["\n".join(s) for s in out]
 
 
-def chapters(book, listed, verse=False):
-    """[(label, [paragraph])] for the hand-kept list [(leaf, label, opening words)]; "-" as label skips a stretch."""
+def chapters(book, listed, verse=False, exact=False):
+    """[(label, [paragraph])] for the hand-kept list [(leaf, label, opening words)]; "-" as label skips a stretch.
+    `exact`: the opening words come after the heading, which has a "-" of its own."""
     width, starts = body_width(book), []
     for leaf, label, words in listed:
         lines = book[leaf - 1].lines if leaf <= len(book) else []
@@ -492,7 +493,7 @@ def chapters(book, listed, verse=False):
         if verse:            # the heading is always one line, however it was read
             out.append((label, stanzas([chunk[0][1:]] + chunk[1:], width)))
         else:
-            out.append((label, paragraphs(without_heading(chunk, label, width), width)))
+            out.append((label, paragraphs(chunk if exact else without_heading(chunk, label, width), width)))
     return out
 
 

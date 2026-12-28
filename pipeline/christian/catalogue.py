@@ -77,6 +77,7 @@ class Text:
     also: tuple = ()         # the other volumes of CCEL that belong to it
     lead: tuple = ()         # with bible: what the labels of the pieces before the first chapter have; None for one that is not there
     calm: bool = False       # for a scan in Latin: accents and full stops that the reading made of specks are taken out; in German the signs of its glosses
+    exact: bool = False      # for a scan: its list skips the headings, so no line of a chapter is taken for one
     clean: tuple = ()        # for a scan: patterns taken out of the paragraphs, which go when nothing is left
     whole: bool = False      # all chapters under one outer title are one: "Title · First", "Title · Second"
     less: dict = field(default_factory=dict)       # after `pick`: {chapter: the slice of its paragraphs left out}
@@ -244,7 +245,9 @@ def read(text, src):
         elif text.language == "de":
             for line in (x for p in book for x in p.lines):
                 line.text = ligatures_1520(line.text) if text.early else ligatures(line.text)
-        elif text.language == "nl":                      # one letter read as two or three
+        elif text.language == "nl":                      # rules and dirt read as signs; one letter read as two or three
+            for p in book:
+                p.lines = [x for x in p.lines if not re.search(r"__|—_|_—|\.{5}|…\.|\W{6}", x.text) or len(re.findall(r"[a-z]{3,}", x.text)) > 3]
             for line in (x for p in book for x in p.lines):
                 line.text = re.sub("i?ĳj?", "ij", line.text)
         rows = [r for r in listed(text.chapters) if r[1] != "="]
@@ -267,7 +270,7 @@ def read(text, src):
         if text.verse:                                   # where the original of a poem stands
             for p in book:
                 p.lines = [x for x in p.lines if not re.match(r"\((?:Vo|VoL)\S* ", x.text)]
-        found = scan.chapters(book, [r[:3] for r in rows], text.verse)
+        found = scan.chapters(book, [r[:3] for r in rows], text.verse, text.exact)
         if text.body:
             found = [(label, from_body(ps, text.body)) for label, ps in found]
         if text.bands:

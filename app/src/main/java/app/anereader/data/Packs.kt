@@ -117,9 +117,9 @@ object Packs {
     )
     val reformers = Pack(
         key = "reformers", index = 9, name = "Reformers",
-        blurb = "Luther, Calvin, Melanchthon, Zwingli, Bullinger, Arminius and Tyndale: treatises, sermons and commentaries in English, with " +
-            "Luther's German Bible of 1545, Tyndale's Bible, the Augsburg Confession in Latin and German, and Calvin's Institutes and Bible " +
-            "commentaries in his own Latin.",
+        blurb = "Luther, Calvin, Melanchthon, Zwingli, Bullinger, Arminius, Menno Simons and Tyndale: treatises, sermons and " +
+            "commentaries in English, and where they could be found in the authors' own German and Latin; Luther's German Bible of " +
+            "1545 and Tyndale's Bible.",
         dbName = "reformers-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-reformers/manifest.json",
         lexicon = "ane",
@@ -127,8 +127,8 @@ object Packs {
     )
     val puritans = Pack(
         key = "puritans", index = 11, name = "Puritans",
-        blurb = "John Bunyan, John Owen, Richard Baxter and Thomas Watson, and Matthew Henry's commentary on the whole Bible; " +
-            "Johann Arndt and Blaise Pascal in English.",
+        blurb = "John Bunyan, John Owen, Richard Baxter and Thomas Watson, and Matthew Henry's commentary on the whole Bible; Arndt, " +
+            "Spener, Francke, Tersteegen and Pascal in English and in their own German and French.",
         dbName = "puritans-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-puritans/manifest.json",
         lexicon = null,
@@ -137,7 +137,7 @@ object Packs {
     val evangelists = Pack(
         key = "evangelists", index = 12, name = "Preachers of the 1800s",
         blurb = "J. C. Ryle, Alexander Maclaren's expositions of Scripture, Charles Finney, D. L. Moody, R. A. Torrey and E. M. Bounds; " +
-            "Kierkegaard and Abraham Kuyper in English.",
+            "Kierkegaard in Danish and English, Abraham Kuyper in Dutch and English.",
         dbName = "evangelists-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-evangelists/manifest.json",
         lexicon = null,
@@ -145,8 +145,9 @@ object Packs {
     )
     val medieval = Pack(
         key = "medieval", index = 10, name = "Medieval writers",
-        blurb = "Anselm, Bernard of Clairvaux, Hugh of St. Victor, Bonaventure, Meister Eckhart, Tauler, Julian of Norwich, Catherine of " +
-            "Siena, Teresa of Ávila, John of the Cross, Wycliffe's Bible and John Hus, in English or their own language.",
+        blurb = "Anselm, Bernard of Clairvaux, Hugh of St. Victor, Bonaventure, Meister Eckhart, Tauler, Julian of Norwich, Catherine " +
+            "of Siena, Teresa of Ávila, John of the Cross, Wycliffe's Bible and John Hus, in English and in their own Latin, " +
+            "German, Italian, Spanish and Czech.",
         dbName = "medieval-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-medieval/manifest.json",
         lexicon = "ane",
@@ -297,17 +298,20 @@ private val ORTHODOX_SOURCES = listOf(
 private val PURITANS_SOURCES = listOf(
     "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org) and Project Gutenberg, among them George " +
         "Offor's edition of Bunyan's works; the edition is named with each text.",
+    "Originals" to "Scans on archive.org read by machine and corrected by rule, so some misread words remain.",
 )
 
 private val EVANGELISTS_SOURCES = listOf(
     "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org) and Project Gutenberg; the edition is named " +
         "with each text.",
+    "Originals" to "Scans on archive.org read by machine and corrected by rule, so some misread words remain.",
     "Left out" to "Bounds' The Weapon of Prayer, which is protected until 2027.",
 )
 
 private val MEDIEVAL_SOURCES = listOf(
     "Texts" to "The Latin Library (thelatinlibrary.com, from github.com/cltk/lat_text_latin_library), the Christian Classics Ethereal Library " +
         "(ccel.org) and Project Gutenberg; the edition is named with each text. Translations printed by 1930.",
+    "Originals" to "Scans on archive.org read by machine and corrected by rule, so some misread words remain. The Latin of Anselm, Bernard and Hugh is Migne's, partly from github.com/Fabio3rs/BibliothecaPatristica.",
     "Wycliffe's Bible" to "The later version, about 1395, from github.com/scrollmapper/bible_databases (public domain).",
 )
 
