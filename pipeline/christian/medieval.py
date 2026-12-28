@@ -185,6 +185,16 @@ def wycliffe():
                     info="Translated from the Latin by Wycliffe and his followers.")
 
 
+def wyclif_english():
+    A = "John Wycliffe"
+    kept = lambda key, edition: Text(f"kept:wyclif-english:{key}", edition=edition)
+    arnold = "Select English Works, ed. Thomas Arnold, Oxford 1869-1871"
+    yield Entry(A, "wycliffe.sermons-1", "English Sermons 1-123, on the Gospels", kept("sermons-1", arnold), info="In Middle English. How much of the English writing under Wycliffe's name is his own is disputed.")
+    yield Entry(A, "wycliffe.sermons-2", "English Sermons 124-239, and Sermons on the Epistles", kept("sermons-2", arnold))
+    yield Entry(A, "wycliffe.tracts-1", "English Tracts", kept("tracts-1", arnold), info="In Middle English. Not all of these tracts are now held to be Wycliffe's own.")
+    yield Entry(A, "wycliffe.tracts-2", "English Works Hitherto Unprinted", kept("tracts-2", "ed. F. D. Matthew, Early English Text Society, London 1880"), info="In Middle English. Not all of these tracts are now held to be Wycliffe's own.")
+
+
 def entries():
-    for each in (anselm, bernard, hugh, bonaventure, eckhart, tauler, julian, catherine, teresa, john_of_the_cross, wycliffe, hus):
+    for each in (anselm, bernard, hugh, bonaventure, eckhart, tauler, julian, catherine, teresa, john_of_the_cross, wyclif_english, wycliffe, hus):
         yield from each()
