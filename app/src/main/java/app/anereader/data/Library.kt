@@ -57,14 +57,20 @@ data class Passage(
     val text: String,
 )
 
-/** A footnote to the section [ref] of a book, such as the Greek of a text that is complete only in Latin (see Library.notes). */
+/**
+ * A footnote to the section [ref] of a book, such as the Greek of a text that is complete only in Latin (see Library.notes).
+ * Language "var-<code>" is a list of manuscript readings of a text in that language, from the edition [source]:
+ * a line each, "words of the text] reading WITNESSES".
+ */
 data class Note(
     val ref: String,
     val language: String,
     val source: String,
     val text: String,
 ) {
-    val languageName: String get() = LANGUAGES[language] ?: language
+    val isReadings: Boolean get() = language.startsWith("var-")
+    val textLanguage: String get() = language.removePrefix("var-")
+    val languageName: String get() = LANGUAGES[textLanguage] ?: textLanguage
 }
 
 /** A passage found by [Library.searchText] or [OriginalSearch]; [snippet] has the matched words between [OPEN] and [CLOSE]. */

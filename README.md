@@ -42,6 +42,9 @@ the French, German and Dutch of the Christian writers, without accents and point
 way in `data/OriginalText.kt` and takes a word's other forms from the parsing download.
 
 `.github/workflows/build-packs.yml` builds the Greek and Latin packs (push to `pipeline/packs/**`, monthly, or by hand).
+Text that the manuscripts have and an editor marked as a later addition (TEI `<del>`) is kept in [square brackets]. Footnotes
+come from `pipeline/packs/notes/*.tsv` (columns: `read_notes` in `convert_cts.py`): manuscript readings, shown behind a `[v]`,
+and ancient quotations and versions of a section.
 The ANE and world-religion pipelines stay in their own repositories.
 
 `.github/workflows/build-fathers.yml` builds the Church Fathers pack (push to `pipeline/fathers/**`, or by hand) from

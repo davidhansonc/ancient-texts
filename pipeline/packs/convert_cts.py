@@ -16,6 +16,7 @@ Mapping
                anchor ref, so the reader lines it up beside the passage where it starts
   passages  -> ref, or "ref (n)" for the paragraphs of a long passage (para n > 0); the app's OldAppImport.ctsRef
                does the same for Greek Reader bookmarks. Keep the two in step.
+  notes/*.tsv -> footnotes (table notes): manuscript readings and ancient versions of a section, see read_notes
 Also builds passage_fts (FTS4) over the English, for the app's word and AI search.
 """
 from __future__ import annotations
@@ -42,6 +43,8 @@ CREATE TABLE books (id INTEGER PRIMARY KEY, work_id INTEGER NOT NULL REFERENCES 
     label TEXT NOT NULL, ord INTEGER NOT NULL);
 CREATE TABLE passages (id INTEGER PRIMARY KEY, book_id INTEGER NOT NULL REFERENCES books(id),
     version_id INTEGER NOT NULL REFERENCES versions(id), ref TEXT NOT NULL, ord INTEGER NOT NULL, text TEXT NOT NULL);
+CREATE TABLE notes (id INTEGER PRIMARY KEY, book_id INTEGER NOT NULL REFERENCES books(id), ref TEXT NOT NULL,
+    ord INTEGER NOT NULL, language TEXT NOT NULL, source TEXT NOT NULL, text TEXT NOT NULL);
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
 """
 
@@ -51,6 +54,7 @@ CREATE INDEX works_group ON works(group_id, sort_key);
 CREATE INDEX versions_work ON versions(work_id, ord);
 CREATE INDEX books_work ON books(work_id, ord);
 CREATE INDEX passages_book ON passages(book_id, version_id, ord);
+CREATE INDEX notes_book ON notes(book_id, ord);
 """
 
 LANG_NAME = {"grc": "Greek", "lat": "Latin"}
@@ -60,6 +64,7 @@ SOURCE_LONG = {
     "first1k": {"grc": "Open Greek and Latin, First1KGreek", "lat": "Open Greek and Latin"},
 }
 LICENSE = "CC BY-SA 4.0"
+NOTES = Path(__file__).resolve().parent / "notes"
 
 
 def fold(s: str) -> str:
@@ -79,6 +84,27 @@ def work_urn(edition_urn: str) -> str:
     return f"{head}:{'.'.join(ids.split('.')[:2])}"
 
 
+def read_notes(folder: Path) -> dict[str, list[tuple]]:
+    """
+    The footnotes in notes/*.tsv, by work key: (book, ref, language, source, text). Columns: work key (the edition's
+    URN), book ('' in a work without books), ref of the section, language, source, text, with \\n for a new line.
+    Language "var-<code>" is a list of manuscript readings, one "words of the text] reading WITNESSES" to a line, and
+    source the edition it is from; any other is a text that quotes or translates the section, and source says whose.
+    Lines that start with # are comments. A section's notes are shown in the order of the file.
+    """
+    out: dict[str, list[tuple]] = {}
+    for f in sorted(folder.glob("*.tsv")):
+        for n, line in enumerate(f.read_text(encoding="utf-8").split("\n"), 1):
+            if not line.strip() or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if len(cols) != 6 or not all(cols[i].strip() for i in (0, 2, 3, 4, 5)):
+                raise ValueError(f"{f.name}:{n}: {len(cols)} columns, or an empty one")
+            work, book, ref, lang, source, text = cols
+            out.setdefault(work, []).append((book, ref, lang, source, unicodedata.normalize("NFC", text.replace("\\n", "\n"))))
+    return out
+
+
 def convert(src: Path, english: Path | None, lang: str, out: Path) -> dict:
     t0 = time.time()
     if out.exists():
@@ -90,7 +116,8 @@ def convert(src: Path, english: Path | None, lang: str, out: Path) -> dict:
     con.executescript(SCHEMA)
     e = sqlite3.connect(english) if english and english.exists() else None
     stats = {"groups": 0, "works": 0, "books": 0, "passages": 0, "english_versions": 0, "english_passages": 0,
-             "english_unanchored": 0}
+             "english_unanchored": 0, "notes": 0, "notes_unplaced": []}
+    notes = read_notes(NOTES)
 
     # English translations by work (without edition)
     eng_by_work: dict[str, list] = {}
@@ -142,6 +169,16 @@ def convert(src: Path, english: Path | None, lang: str, out: Path) -> dict:
             con.executemany("INSERT INTO passages(book_id, version_id, ref, ord, text) VALUES (?,?,?,?,?)", rows)
             stats["passages"] += len(rows)
 
+            nrows = []
+            for bref, ref, nlang, nsource, text in notes.pop(urn, []):
+                # a long section split into paragraphs: the app puts the mark after the last
+                if ref in refs_in_book.get(bref, ()) or f"{ref} (1)" in refs_in_book.get(bref, ()):
+                    nrows.append((book_ids[bref], ref, len(nrows), nlang, nsource, text))
+                else:
+                    stats["notes_unplaced"].append(f"{urn} {bref}.{ref}")
+            con.executemany("INSERT INTO notes(book_id, ref, ord, language, source, text) VALUES (?,?,?,?,?,?)", nrows)
+            stats["notes"] += len(nrows)
+
             for v_ord, (tid, _, turn, translator, ttitle, year, tdesc, tlicense, tsource) in enumerate(
                     eng_by_work.get(work_urn(urn), []), start=1):
                 tail = turn.rsplit(".", 1)[-1]
@@ -170,6 +207,11 @@ def convert(src: Path, english: Path | None, lang: str, out: Path) -> dict:
         if a_ord % 100 == 0:
             con.commit()
             print(f"  {a_ord}/{len(authors)} authors", file=sys.stderr)
+
+    space = {"grc": ":greekLit:", "lat": ":latinLit:"}[lang]
+    stats["notes_unplaced"] += [f"{urn} (no such work)" for urn in notes if space in urn]
+    if stats["notes_unplaced"]:
+        print(f"warning: {len(stats['notes_unplaced'])} footnotes without a section: {stats['notes_unplaced'][:10]}", file=sys.stderr)
 
     gmeta = dict(g.execute("SELECT key, value FROM meta"))
     con.executescript(INDEXES)

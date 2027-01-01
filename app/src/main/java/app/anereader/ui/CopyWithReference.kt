@@ -42,9 +42,10 @@ internal object CopyMarks {
     /** The reader's own mark for how many Dead Sea Scrolls have a verse. */
     private val SCROLL_COUNT = Regex("""\s?◆ ?\d+""")
 
-    /** The reader's own mark for a footnote in [language], "[Gr]", or "[n]" for the author's own notes in English; the thin space tells it from brackets in a text. */
+    /** The reader's own mark for a footnote in [language], "[Gr]", or "[n]" for the author's own notes in English, [READINGS_MARK] for manuscript readings; the thin space tells it from brackets in a text. */
     fun noteMark(language: String): String = if (language == "English") "\u2009[n]" else "\u2009[${language.take(2)}]"
-    private val NOTE_MARK = Regex("\u2009\\[(?:\\p{Lu}\\p{Ll}|n)\\]")
+    const val READINGS_MARK = "\u2009[v]"
+    private val NOTE_MARK = Regex("\u2009\\[(?:\\p{Lu}\\p{Ll}|n|v)\\]")
 }
 
 /** [text] marked as a text of its own that is wholly the passage [mark]. */

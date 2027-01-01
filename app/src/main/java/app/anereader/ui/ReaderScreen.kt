@@ -701,7 +701,7 @@ private fun ReaderBody(
     var openNotes by remember { mutableStateOf<OpenNotes?>(null) }
     val noteLayer by produceState<NoteLayer?>(null, secs, primary.id) {
         val notes = withContext(Dispatchers.IO) {
-            secs.map { s -> placeNotes(library.notes(s.ctx.book.id), s.rows, primary.id) }.fold(emptyMap<Long, List<Note>>()) { a, b -> a + b }
+            secs.map { s -> placeNotes(library.notes(s.ctx.book.id), s.rows, primary) }.fold(emptyMap<Long, List<Note>>()) { a, b -> a + b }
         }
         value = if (notes.isEmpty()) null else NoteLayer(notes) { r, ns ->
             secs.firstOrNull { s -> s.rows.any { it === r } }?.let { s -> openNotes = OpenNotes(r, notePlace(s, ns.first()), ns) }
