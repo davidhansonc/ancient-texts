@@ -220,22 +220,12 @@ def english_only(english):
                           for b, p in books.items()])
 
 
-# Footnotes to a section ("10.2") of a book. Only this pack has the table so far; the app does without it.
-NOTES = """
-CREATE TABLE notes (
-    id INTEGER PRIMARY KEY, book_id INTEGER NOT NULL REFERENCES books(id), ref TEXT NOT NULL, ord INTEGER NOT NULL,
-    language TEXT NOT NULL, source TEXT NOT NULL, text TEXT NOT NULL);
-CREATE INDEX notes_book ON notes(book_id, ord);
-"""
-
-
 def write(works, out, versions):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)
     con = sqlite3.connect(out)
     con.executescript("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;")
     con.executescript(SCHEMA)
-    con.executescript(NOTES)
     by_author = {}
     for w in works:
         by_author.setdefault(w.author, []).append(w)
