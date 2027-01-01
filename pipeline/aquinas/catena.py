@@ -8,12 +8,16 @@ import bisect
 import html
 import re
 from collections import Counter, defaultdict
+from difflib import SequenceMatcher
 
 from mend import mended
-from model import Book, Passage, number_refs, split_long
+from model import ABBREVIATIONS, Book, Passage, number_refs, split_long
 from vives import ended, join
 
 GRAM = 9
+CAPUT = re.compile(r"\W*CAPUT(?: [A-ZÆŒ]{3,})+\W*$")
+FATHERS = ("augustinus chrysostomus hieronymus ambrosius gregorius origenes hilarius beda theophylactus remigius rabanus glossa cyrillus basilius "
+           "titus eusebius athanasius maximus leo isidorus dionysius damascenus severianus alcuinus theodoretus theophilus bernardus nyssenus").split()
 
 
 def plain(s):
@@ -102,12 +106,44 @@ def places(text, wanted):
     return [at.get(n) for n in range(len(wanted))]
 
 
+def short(before):
+    """Whether the text stops at an abbreviation, "AUGUSTINUS, De cons. evang. lib.", and so goes on."""
+    m = re.search(r"([^\s(\[«.]+)\.\s*$", before[-30:])
+    return bool(m) and (m[1] in ABBREVIATIONS or m[1].lower() in ("circ", "cir", "fin", "com", "comm", "comment", "commen", "par", "serm", "aliq", "evang"))
+
+
+def father(after):
+    """Whether one of the Fathers is named here, as the print does in capitals, often misread: "AuGus- TINUS, De cons.", "CHRYsosTOMUS in hom."."""
+    m = re.match(r"[\W\d]{0,3}([^\W\d_]{2,}(?:- ?[^\W\d_]+)?)", after)
+    word = re.sub(r"\W", "", m[1]) if m else ""
+    if len(word) < 4 or re.fullmatch("[IVXLC]+", word):
+        return False
+    alike = max(SequenceMatcher(None, word.lower(), f).ratio() for f in FATHERS)
+    return alike > (.55 if sum(c.isupper() for c in word) > 2 else .85)
+
+
+def opening(text, x, marks, after):
+    """Where the paragraph that was found to begin near x begins in truth: at the name of the Father it is taken from, which stands before the
+    place cited, at a paragraph of the print, or at the end of a sentence. after: where the one before it begins."""
+    lo = max(0, after + 1, x - 170)
+    stops = [lo + m.end() for m in re.finditer(r"[.?!»:)]\s+(?=[A-ZÆ«(])", text[lo:x + 60]) if not short(text[max(0, lo + m.end() - 40):lo + m.end()])]
+    near = [m for m in marks if x - 40 <= m <= x + 40]
+    named = [s for s in {*stops, *(m for m in marks if lo <= m)} if s <= x + 15 and father(text[s:s + 40])]
+    if named:
+        return max(named)
+    if near:
+        return min(near, key=lambda m: abs(m - x))
+    if close := [s for s in stops if s > x - 60] or stops:
+        return min(close, key=lambda s: abs(s - x))
+    return text.rfind(" ", 0, x + 1) + 1                         # never within a word
+
+
 def books(rows, start, end, pairs, log=print, name=""):
     """[Book], one for each chapter of the Gospel, from the leaves of the volume and the pairs of `english`."""
     printed = []
     for r in rows:
         if start <= r.leaf <= end and r.kind != "small":
-            if r.kind in ("para", "head") or not printed:
+            if not printed or r.kind in ("para", "head") and not short(printed[-1]):
                 printed.append(r.text)
             else:
                 printed[-1] = join(printed[-1], r.text)
@@ -125,15 +161,13 @@ def books(rows, start, end, pairs, log=print, name=""):
             continue
         x = where[min(a, len(where) - 1)]
         first = i == 0 or pairs[i - 1][:2] != p[:2]
-        near = [m for m in marks if x - 40 <= m <= x + 40]
-        stops = [m.end() for m in re.finditer(r"[.?!»:)]\s+(?=[A-ZÆ«])", text[max(0, x - 60):x + 60])]
-        if near:
-            x = min(near, key=lambda m: abs(m - x))
-        elif stops:
-            x = max(0, x - 60) + min(stops, key=lambda s: abs(s - 60))
+        x = opening(text, x, marks, starts[-1][0] if starts else -1)
         if first:                                                # with the verses of the Gospel, printed before the comments
             lemma = [m for m in marks if x - 1500 < m < x and re.match(rf"\W{{0,3}}{p[1]}[.,] ", text[m:m + 9])]
             x = lemma[0] if lemma else x
+        if i and pairs[i - 1][0] != p[0]:                        # a chapter begins below its heading
+            below = [b for a, b, t in zip(marks, marks[1:], printed) if CAPUT.match(t) and abs(a - x) < 4000]
+            x = min(below, key=lambda m: abs(m - x)) if below else x
         starts.append((x, i))
     clean = []
     for x, i in starts:
@@ -148,7 +182,7 @@ def books(rows, start, end, pairs, log=print, name=""):
         last = clean[k + 1][1] if k + 1 < len(clean) else len(pairs)
         b = out.setdefault(chapter, Book(str(chapter), f"Caput {chapter}", []))
         inside = [m for m in marks if x < m < stop]
-        parts = [ended(text[a:z].strip()) for a, z in zip([x, *inside], [*inside, stop])]
+        parts = [ended(t) for a, z in zip([x, *inside], [*inside, stop]) if not CAPUT.match(t := text[a:z].strip())]
         pieces = [q for part in parts if part for q in split_long(mended(part))]
         eng = [y for j in range(0 if k == 0 else i, last) for y in pairs[j][3:] if y]
         for n, q in enumerate(pieces):
