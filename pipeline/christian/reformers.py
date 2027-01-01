@@ -163,6 +163,30 @@ THOLUCK = [                                          # the volume at archive.org
                                           ("2 Petri", "in Epistolam alteram Petri", "2 Peter", (45,), ("Argument.*Second Peter",)), ("1 Ioannis", "in Epistolam Ioannis", "1 John", (45,), ("Argument.*John",)), ("Iacobi", "in Epistolam Iacobi", "James", (45,), ("James.*Argument",)), ("Iudae", "in Epistolam Iudae", "Jude", (45,), ("Jude.*Argument",))]),
 ]
 
+COMMENTAIRES = [                                     # the key in data/calvin-commentaires, the title, in English, CCEL's volumes, the pieces before its first chapter
+    ("jean", "sur l'Évangile selon sainct Jehan", "John", (34, 35), ()),
+    ("actes", "sur les Actes des Apostres", "Acts", (36, 37), ("Calvin's Dedication", "Argument")),
+    ("romains", "sur l'Épistre aux Romains", "Romans", (38,), ("Dedication to Simon", "Argument")),
+    ("1-corinthiens", "sur la première Épistre aux Corinthiens", "1 Corinthians", (39, 40), ("Second Epistle Ded", "Argument")),
+    ("2-corinthiens", "sur la seconde Épistre aux Corinthiens", "2 Corinthians", (40,), ("Calvin's Dedicatory", "Argument")),
+    ("galatiens", "sur l'Épistre aux Galatiens", "Galatians", (41,), ("Calvin's Dedication", "Argument.*Galat")),
+    ("ephesiens", "sur l'Épistre aux Éphésiens", "Ephesians", (41,), ("Argument.*Ephes",)),
+    ("philippiens", "sur l'Épistre aux Philippiens", "Philippians", (42,), ("Argument.*Philip",)),
+    ("colossiens", "sur l'Épistre aux Colossiens", "Colossians", (42,), ("Argument.*Colos",)),
+    ("1-thessaloniciens", "sur la première Épistre aux Thessaloniciens", "1 Thessalonians", (42,), ("Argument.*(?:First|1).*Thess",)),
+    ("2-thessaloniciens", "sur la seconde Épistre aux Thessaloniciens", "2 Thessalonians", (42,), ("Argument.*(?:Second|2).*Thess",)),
+    ("1-timothee", "sur la première Épistre à Timothée", "1 Timothy", (43,), ("Dedicat.*(?:First|1).*Tim", "Argument.*(?:First|1).*Tim")),
+    ("2-timothee", "sur la seconde Épistre à Timothée", "2 Timothy", (43,), ("Argument.*(?:Second|2).*Tim",)),
+    ("tite", "sur l'Épistre à Tite", "Titus", (43,), ("Titus.*Dedicat", "Titus.*Argument")),
+    ("philemon", "sur l'Épistre à Philémon", "Philemon", (43,), ("Philemon.*Argument",)),
+    ("hebrieux", "sur l'Épistre aux Hébrieux", "Hebrews", (44,), ("Argument",)),
+    ("1-pierre", "sur la première Épistre de sainct Pierre", "1 Peter", (45,), ("Argument.*First Peter",)),
+    ("2-pierre", "sur la seconde Épistre de sainct Pierre", "2 Peter", (45,), ("Argument.*Second Peter",)),
+    ("1-jehan", "sur la première Épistre de sainct Jehan", "1 John", (45,), ("Argument.*John",)),
+    ("jaques", "sur l'Épistre de sainct Jaques", "James", (45,), ("James.*Argument",)),
+    ("jude", "sur l'Épistre de sainct Jude", "Jude", (45,), ("Jude.*Argument",)),
+]
+
 
 # the English name, the key in calvini.py, the Latin title, the volumes of the Calvini opera, those of the English, what comes before the first chapter, whether lectures
 OPERA = [
@@ -208,6 +232,12 @@ def calvin_latin():
             beside = ccel_text("calvin", f"calcom{volumes[0]}", "Calvin Translation Society, 1844-1856, CCEL", also=tuple(f"calcom{v}" for v in volumes[1:]), bible=name.replace("Hebrews", "Heb"), lead=lead)
             yield Entry("John Calvin", f"calvin.commentarius-{name.lower().replace(' ', '-')}", f"Commentarius {title} (Commentary on {name})",
                         scanned(item, f"calvin-{chapters}", "ed. A. Tholuck, Berlin 1833-1834, archive.org", language="lat", reread=True, calm=True, part=label), beside, sections=True)
+    french = lambda key: Text(f"kept:calvin-commentaires:{key}", edition="Commentaires de Jehan Calvin sur le Nouveau Testament, Paris 1854-1855, archive.org", language="fr")
+    yield Entry("John Calvin", "calvin.commentaires-gospels", "Commentaires sur l'Harmonie évangélique (Harmony of Matthew, Mark and Luke)", french("harmonie"),
+                english((31, 32, 33), skip=r"Translator|Paget|Harmony of|John Calvin's Epistle"), sections="places", info="Calvin's commentary in the French of his own day.")
+    for key, title, name, volumes, lead in COMMENTAIRES:
+        beside = ccel_text("calvin", f"calcom{volumes[0]}", "Calvin Translation Society, 1844-1856, CCEL", also=tuple(f"calcom{v}" for v in volumes[1:]), bible=name.replace("Hebrews", "Heb"), lead=lead)
+        yield Entry("John Calvin", f"calvin.commentaires-{name.lower().replace(' ', '-')}", f"Commentaires {title} (Commentary on {name})", french(key), beside, sections=True, info="Calvin's commentary in the French of his own day.")
 
 
 def melanchthon():
@@ -232,7 +262,12 @@ def melanchthon():
                          ("Schluss", "Schluß"), umlauts=True), english)
     yield Entry(A, "melanchthon.loci", "Loci communes rerum theologicarum (1521)",
                 scanned("dielocicommunesi00mela", "melanchthon-loci", "ed. G. L. Plitt and Th. Kolde, Erlangen and Leipzig 1900, archive.org", language="lat", reread=True, foot="close", calm=True, tops=r"\W{0,3}(?:\d{2,3} )?(?:De|Loc|Vis|Quid|Epist|Leg)[\w ,.]{4,50}?\W{0,2}(?: \d{2,3})?\W?$|\W{0,3}\w[\w ]{5,40}\. \d{2,3}$", clean=(r"\s?[^\w\s,;.(]{0,2}(?<![\w.])\)(?=[\s,.;:?]|$)", r"(?<=[a-z])[*°?]{1,2}(?=\W)")))
-    yield Entry(A, "melanchthon.apology", "Apology of the Augsburg Confession", ccel_text("melanchthon", "apology", "translated by F. Bente and W. H. T. Dau, 1921, CCEL"))
+    apology = lambda **more: ccel_text("melanchthon", "apology", "translated by F. Bente and W. H. T. Dau, 1921, CCEL", **more)
+    yield Entry(A, "melanchthon.apologia", "Apologia Confessionis Augustanae",
+                Text("kept:melanchthon-apologia:apologia", language="lat", edition="Concordia Triglotta, 1921, archive.org ConcordiaTriglotta_Latin"),
+                apology(pick=(*range(1, 8), (8, 9, 10, 11), *range(12, 17), (17, 18), *range(19, 37), (37, 38))),
+                info="Melanchthon's defence of the Augsburg Confession, in the text of 1531.")
+    yield Entry(A, "melanchthon.apology", "Apology of the Augsburg Confession", apology())
     library = lambda name, heads, **more: latin_library(f"melanchthon/{name}", heads, **more)
     yield Entry(A, "melanchthon.vita-lutheri", "Historia de vita et actis Lutheri", library("hist", "HISTORIA DE VITA"))
     yield Entry(A, "melanchthon.laus-vitae-scholasticae", "De laude vitae scholasticae oratio", library("laude", "MELANCHTHON"))
