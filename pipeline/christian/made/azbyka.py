@@ -3,7 +3,10 @@ Russian writers from the reading pages of azbyka.ru, whose robots.txt and terms 
 before 1918 (some in the modern spelling of a reprint). Editors' notes and introductions are left out; notes that only name a place
 in Scripture go into the text in brackets.
 
-    python made/azbyka.py PAGES      (PAGES has the saved pages, AUTHOR~WORK.html and AUTHOR~WORK~PART.html)
+    python made/azbyka.py PAGES [AUTHOR~WORK]      (PAGES has the saved pages, AUTHOR~WORK.html and AUTHOR~WORK~PART.html;
+                                                   with a work it only prints that work's chapters)
+
+The works are listed in data/azbyka-works.tsv.
 """
 import lzma
 import re
@@ -105,13 +108,39 @@ def chapters(blocks):
     return out
 
 
-def read(pages, work):
+def read(pages, work, skip=""):
+    """[(title, paragraphs)] of a work."""
     found = []
     for _, blocks in parts(pages, work):
-        found += chapters(blocks)
+        for titles, paragraphs in chapters(blocks):
+            titles = [t for t in titles if not re.fullmatch(r"[\W_]*", t)]
+            paragraphs = [p for p in paragraphs if re.search(r"\w", p)]
+            if len(paragraphs) < 2 and len("".join(paragraphs)) < 20 or skip and re.match(skip, titles[0] if titles else paragraphs[0], re.I):
+                continue
+            years = [t for t in titles if re.fullmatch(r"1[78]\d\d( год.?)?", t)]
+            aside = [t for t in titles[1:] if t[0] == "(" and t not in years]            # where a sermon was given
+            title = " · ".join(t.rstrip(".") for t in titles if t not in years and t not in aside) + (f" ({years[0][:4]})" if years else "")
+            found.append((title, aside + paragraphs))
     return found
 
 
-if __name__ == "__main__" and len(sys.argv) > 2:
-    for title, paragraphs in read(Path(sys.argv[1]), sys.argv[2]):
-        print(len(" ".join(paragraphs)), " | ".join(title), "::", paragraphs[0][:60])
+def works():
+    for row in (HERE / "data/azbyka-works.tsv").read_text("utf-8").splitlines():
+        if not row.startswith("#"):
+            yield row.split("\t")
+
+
+if __name__ == "__main__":
+    pages = Path(sys.argv[1])
+    if len(sys.argv) > 2:
+        skip = next((w[6] for w in works() if w[2].replace("/", "~") == sys.argv[2]), "")
+        for title, paragraphs in read(pages, sys.argv[2], skip):
+            print(len(" ".join(paragraphs)), title, "::", paragraphs[0][:60])
+    else:
+        with lzma.open(HERE / "data/orthodox-azbyka.txt.xz", "wt", encoding="utf-8") as f:
+            for author, key, work, title, edition, info, skip in works():
+                f.write(f"## {key}\t{edition}\n")
+                found = read(pages, work.replace("/", "~"), skip)
+                for n, (name, paragraphs) in enumerate(found, 1):
+                    f.write(f"# {name or ('Введение' if n == 1 and len(found) > 1 else title.split(' (')[0])}\n" + "".join(p + "\n" for p in paragraphs))
+                print(key, len(found), sum(len(p) for _, ps in found for p in ps))

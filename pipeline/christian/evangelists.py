@@ -1,8 +1,6 @@
 """
 Preachers and thinkers of the 1800s: J. C. Ryle, Alexander Maclaren, Charles G. Finney, D. L. Moody, R. A. Torrey, E. M. Bounds, Søren Kierkegaard,
 Abraham Kuyper.
-
-Left out: Bounds' "The Weapon of Prayer" (first printed 1931).
 """
 import dataclasses
 
@@ -101,6 +99,7 @@ def bounds():
     yield Entry(A, "bounds.reality-of-prayer", "The Reality of Prayer", web(73032, "1924", until="Printed in the United", start="Foreword"))
     yield Entry(A, "bounds.essentials-of-prayer", "The Essentials of Prayer", web(73271, "1925", start="The Essentials of Prayer · Foreword", unlabel="The Essentials of Prayer · "))
     yield Entry(A, "bounds.necessity-of-prayer", "The Necessity of Prayer", ccel_text("bounds", "necessity", "1929, CCEL"))
+    yield Entry(A, "bounds.weapon-of-prayer", "The Weapon of Prayer", ccel_text("bounds", "weapon", "1931, CCEL"))
 
 
 def kierkegaard():

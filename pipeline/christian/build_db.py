@@ -102,7 +102,7 @@ def main(argv=None):
     t0, works = time.time(), list(catalogue.works(a.sources, a.pack))
     write(works, a.out, a.pack, catalogue.VERSIONS)
     # The word index of the originals, here also for the modern languages (as in the app's data/OriginalText.kt).
-    index_originals.SCRIPT.update({"fr": "lat", "de": "lat", "nl": "lat", "da": "lat", "es": "lat", "it": "lat", "ru": "cyr"})
+    index_originals.SCRIPT.update({"fr": "lat", "de": "lat", "nl": "lat", "da": "lat", "es": "lat", "it": "lat", "cs": "lat", "ru": "cyr"})
     index_originals.SPECIAL.update({ord(a): b for a, b in {"ѣ": "е", "ѳ": "ф", "і": "и", "ѵ": "и"}.items()})     # the spelling before 1918
     index_originals.IN_WORD.update(map(ord, "ъЪ"))
     latin = index_originals.in_script
