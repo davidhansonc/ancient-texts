@@ -85,6 +85,10 @@ jobs:
         if: inputs.only == '' || inputs.only == null
         run: python pipeline/check_report.py prev/build_report.json pipeline/build_report.json
 
+      - name: Manuscript readings as footnotes
+        if: inputs.only == '' || inputs.only == null
+        run: bash ../pipeline/packs/readings.sh world dist/wrr.db readings
+
       - name: Compress and write manifest
         run: |
           gzip -6 -k dist/wrr.db

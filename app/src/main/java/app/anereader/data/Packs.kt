@@ -220,6 +220,9 @@ private val ANE_SOURCES = listOf(
     "Go to and cross-references" to "Verse-number maps between the Hebrew, English, Septuagint and Vulgate numberings: " +
         "STEPBible TVTMS (STEPBible.org, CC BY 4.0). Cross-references between Bible verses: OpenBible.info (CC BY). " +
         "Links between the Bible and the rabbinic texts: Sefaria, where its export provides them.",
+    "Manuscript readings" to "Hebrew Bible: the margin's readings from the Open Scriptures Hebrew Bible (CC BY 4.0) and the Samaritan " +
+        "Pentateuch of the University of Copenhagen (github.com/DT-UCPH/sp, CC BY-NC 4.0). Septuagint: H. B. Swete's edition, read by " +
+        "machine in First1KGreek (CC BY-SA 4.0). Sumerian literature: ETCSL.",
 )
 
 private val GREEK_SOURCES = listOf(
@@ -227,12 +230,15 @@ private val GREEK_SOURCES = listOf(
         "Latin), CC BY-SA 4.0, as built for the Greek Reader app (with its text corrections).",
     "English translations" to "The English translations in the same two corpora (CC BY-SA 4.0), each anchored to the " +
         "Greek passage where it starts.",
+    "Manuscript readings" to "The notes of the printed editions in the same two corpora, mostly read by machine, so some are garbled. " +
+        "New Testament: transcriptions of the early manuscripts by the Center for New Testament Restoration (greekcntr.org, CC BY-SA 4.0).",
 )
 
 private val LATIN_SOURCES = listOf(
     "Latin texts" to "Perseus Digital Library canonical-latinLit (Tufts University), CC BY-SA 4.0.",
     "English translations" to "The English translations in canonical-latinLit (CC BY-SA 4.0), each anchored to the " +
         "Latin passage where it starts.",
+    "Manuscript readings" to "The notes of the printed editions in canonical-latinLit (CC BY-SA 4.0).",
 )
 
 private val FATHERS_SOURCES = listOf(
@@ -250,6 +256,8 @@ private val FATHERS_SOURCES = listOf(
         "19th and early 20th centuries (public domain), from the River Study Tools Church Fathers database " +
         "(github.com/riverstudytools/fathers-lookup). They are lined up with the original by chapter and section " +
         "numbers where both have them, and by length where they do not.",
+    "Manuscript readings" to "The notes of the editions in the Corpus Scriptorum Ecclesiasticorum Latinorum, the Patristic Text Archive and " +
+        "First1KGreek, partly read by machine, so some are garbled.",
 )
 
 private val WRITERS_SOURCES = listOf(
@@ -343,4 +351,6 @@ private val WORLD_SOURCES = listOf(
         "the Daodejing from openbilly/daodejing_json with Legge's English (Project Gutenberg).",
     "Original scripts" to "Pali in Brahmi, Sinhala and Devanagari, and the Avesta in Avestan script, are generated in the app " +
         "from the romanized texts (fonts: Noto Sans Brahmi and Noto Sans Avestan, SIL OFL). AI translation always works from the romanized text.",
+    "Manuscript readings" to "Pali Canon and Chinese Āgamas: the variant notes of SuttaCentral (CC0). Qur'an: the readings of six other " +
+        "transmitters (github.com/quran-ws/quran-text, CC BY 4.0). Book of Mormon: the manuscript of 1829 and the edition of 1830 compared with today's text.",
 )

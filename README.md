@@ -69,6 +69,23 @@ unchanged and free, with the statement in `catalogue.py`.
 Footnotes are an optional table of a pack, `notes` (book, section, language, source, text). The reader puts a mark such as
 [Gr], or [n] for an author's own notes, after the section, and a tap opens the note (`ui/NotesUi.kt`). Packs without the table work as before.
 
+## Manuscript readings
+
+Notes whose language is `var-` and the text's language list the other readings of a section, one on each line
+("words of the text] reading WITNESSES"). `pipeline/packs/readings.sh` puts them into a finished pack, as the last step but
+one of the Greek, Latin, Fathers, Ancient Near East and world builds, and fetches its sources itself:
+
+* `apparatus.py`: the critical notes of the editions in Perseus, First1KGreek, CSEL and the Patristic Text Archive. A note
+  is placed by the words around it, not by section numbers, which differ between file and pack. Swete's notes stand
+  beside the Septuagint in the Ancient Near East pack. Josephus has his own, in `pipeline/packs/notes`.
+* `nt_readings.py`: early manuscripts, the Byzantine text and the Textus Receptus against Westcott and Hort (CNTR).
+* `hebrew_readings.py`: ketiv and qere, the Samaritan Pentateuch, and the other manuscripts of Sumerian texts.
+* `world_readings.py`: SuttaCentral's variants (Pali, Chinese), the other readings of the Qur'an, and the 1829 manuscript
+  and 1830 edition of the Book of Mormon.
+
+Many of the editions were read by machine, so some readings are garbled, and most files do not say what the letters for the
+manuscripts stand for. `readings.sh` fails if a reading has no passage to stand at, or if there are fewer than 1,000.
+
 ## Early texts of the Book of Mormon
 
 `pipeline/world/sources/mormon_early.py` puts the first edition (1830) and the printer's manuscript (1829-30) beside the

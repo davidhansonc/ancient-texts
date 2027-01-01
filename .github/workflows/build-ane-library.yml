@@ -88,6 +88,10 @@ jobs:
       - name: Index the Hebrew, Aramaic, Greek and Latin texts for word search
         run: python ../pipeline/packs/index_originals.py dist/ane.db
 
+      - name: Manuscript readings as footnotes
+        if: inputs.only == '' || inputs.only == null
+        run: bash ../pipeline/packs/readings.sh ane dist/ane.db readings
+
       - name: Compress and write manifest
         run: |
           gzip -6 -k dist/ane.db
