@@ -47,7 +47,7 @@ The ANE and world-religion pipelines stay in their own repositories.
 `.github/workflows/build-fathers.yml` builds the Church Fathers pack (push to `pipeline/fathers/**`, or by hand) from
 sources at fixed commits (`fetch.sh`): Irenaeus' *Against Heresies* in the old Latin (`data/irenaeus-lat.tsv`, cut out of
 page transcriptions of Migne by `irenaeus.py`) with the Greek that others quote as footnotes (`data/irenaeus-grc.tsv`),
-the Vienna edition (CSEL), Migne's Latin Fathers from Corpus Corporum,
+Nestorius in Syriac, Greek and Latin (`nestorius.py`), the Vienna edition (CSEL), Migne's Latin Fathers from Corpus Corporum,
 the Patristic Text Archive, Migne's Greek Fathers (OCR) and the ANF/NPNF English. `catalogue.py` says which source is
 used where two have the same work, `english_map.py` which translation belongs to which work, and which works are borrowed
 from the Greek and Latin packs to stand beside their English. `data/greek-corrections.tsv.xz` mends the Greek OCR and

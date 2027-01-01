@@ -36,3 +36,23 @@ Against Heresies survives whole only in Latin. This file holds the Greek of 212 
 * The rest was corrected word by word against other scans of Migne, Harvey and Stieren, and then by hand. No source is
   named where Migne names none.
 * Left out: the letters (to Florinus and others), and the paraphrases of 1.29-30 in Theodoret and Epiphanius.
+
+## Nestorius (`../data/nestorius-*`)
+
+Three files, read by `../nestorius.py`. In the two with Syriac, "¶" divides paragraphs and "#" begins a heading. The
+scripts that made them were not kept: correct the files by hand.
+
+* `nestorius-bazaar.tsv.xz`: part (0 = preface and Book I part I, to 4 = Book II part II), page of Bedjan, Syriac, English.
+  * Syriac: Bedjan 1910, scan `dokumen.pub_the-book-of-heraclides-of-damascus-the-theological-apologia-of-mar-n` on
+    archive.org, read by a line reader trained on this typeface. Pages 1-5 and the headings of page 10 were typed by
+    hand. In a last sample of 14 lines the running text had no mistake. Bedjan's notes and his few vowels are left out.
+  * Pages 420 and 421 are missing from the scan (English only), and pages 6-9, the list of titles, are left out because
+    the titles stand again in the text. Pages 137-146, misplaced in the manuscript, stand after page 270 as in Nau and
+    in the English; so 137, 146, 193 and 459 are divided between two places.
+  * English: Driver and Hodgson 1925, Roger Pearse's transcription at ccel.org; its footnotes are left out.
+* `nestorius-syriac-fragments.tsv`: number of the fragment in the appendix of Driver and Hodgson (pages of Loofs), label,
+  Syriac (Loofs 1905), English.
+* `nestorius-works.tsv`: group, number in Loofs (L letter, S sermon, SF fragment, O other writings), label, section, text,
+  English. Loofs, Nestoriana, archive.org `nestorianadiefra00nest`, compared between several readings and then corrected
+  from the page images. Words that Loofs adds in brackets are kept without a mark; his German versions are left out.
+  English: letters 3 and 6 by Mark DelCogliano (public domain), the counter-anathemas from NPNF II 14.

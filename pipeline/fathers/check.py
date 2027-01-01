@@ -21,6 +21,13 @@ PASSAGES = [
     ("fathers.pl.leo-the-great-epistolae", "28", "", None),
     ("fathers.edited.eusebius-historia-ecclesiastica", None, "", "Constantine"),
     ("fathers.edited.tertullian-apologeticum", None, "semen est sanguis", "blood of Christians is seed"),
+    ("fathers.nestorius.bazaar", "1.1", "ܬܐܓܘܪܬܐ ܕܗܪܩܠܝܕܘܣ", "heathen"),
+    ("fathers.nestorius.bazaar", "2.1", "ܐܦܣܩܘܦܐ ܕܐܠܟܣܢܕܪܝܐ", "the living bread which came down from Heaven"),
+    ("fathers.nestorius.syriac-fragments", "209", "", ""),
+    ("fathers.nestorius.letters-greek", "5", "", None),
+    ("fathers.nestorius.letters-latin", "1", "Fraternas nobis invicem", None),
+    ("fathers.nestorius.sermons-latin", "O4", "", "Emmanuel"),
+    ("fathers.nestorius.sermons-greek", "17", "", None),
     ("fathers.scan.apophthegmata-patrum", "1", "ἀββᾶς Ἀντώνιος", None),
     ("fathers.scan.palladius-historia-lausiaca", "4", "Δίδυμος", None),
 ]
