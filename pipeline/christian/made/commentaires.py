@@ -34,8 +34,8 @@ BOOKS = [
     ("2-corinthiens", 3, 662, [(527, "Préface"), (528, "Argument")], 13, 531), ("galatiens", 3, 760, [(663, "Épistre dédicatoire"), (665, "Argument")], 6, 669), ("ephesiens", 3, 848, [(761, "Argument")], 6, 763),
     ("philippiens", 4, 64, [(9, "Argument")], 4, 11), ("colossiens", 4, 117, [(65, "Argument")], 4, 67), ("1-thessaloniciens", 4, 159, [(118, "Argument")], 5, 119),
     ("2-thessaloniciens", 4, 188, [(160, "Argument")], 3, 161), ("1-timothee", 4, 272, [(189, "Épistre dédicatoire"), (191, "Argument")], 6, 193), ("2-timothee", 4, 320, [(273, "Argument")], 4, 275),
-    ("tite", 4, 355, [(321, "Épistre dédicatoire"), (322, "Argument")], 3, 323), ("philemon", 4, 369, [(356, "Argument")], 1, 357), ("hebrieux", 4, 542, [(370, "Argument")], 13, 373),
-    ("1-pierre", 4, 629, [(551, "Argument")], 5, 553), ("1-jehan", 4, 701, [(630, "Argument")], 5, 631), ("jaques", 4, 750, [(702, "Argument")], 5, 703),
+    ("tite", 4, 355, [(321, "Épistre dédicatoire"), (322, "Argument")], 3, 323), ("philemon", 4, 364, [(356, "Argument")], 1, 357), ("hebrieux", 4, 542, [(365, "Épistre dédicatoire"), (370, "Argument")], 13, 373),
+    ("1-pierre", 4, 629, [(545, "Épistre dédicatoire"), (551, "Argument")], 5, 553), ("1-jehan", 4, 701, [(630, "Argument")], 5, 631), ("jaques", 4, 750, [(702, "Argument")], 5, 703),
     ("2-pierre", 4, 787, [(751, "Argument")], 3, 753), ("jude", 4, 801, [(788, "Argument")], 1, 789),
 ]
 HEADING = re.compile(r"\W{0,3}(?:CHAP[TI]+RE\b|CHAP\b)")
@@ -138,7 +138,8 @@ def read(pages, leaves, lines=False, kinds=None):
                 continue
             near = [x.left for x, k in rows if k == kind and abs(x.top - r.top) < 420]
             indent = r.left - (statistics.median_low(near) if len(near) > 2 else min(near))
-            if kind == "head" or not found or last != kind.split()[0] or (not (lines and kind == "band") and 30 < indent < 130 and not (found[-1][2].endswith("-") and text[:1].islower())):
+            capital = not re.search(r"[a-zéè]{2}", text) and re.search(r"[A-ZÉ]{6}", text)
+            if capital or kind == "head" or not found or not re.search(r"[a-zéè]{2}", found[-1][2]) and re.search(r"[A-ZÉ]{6}", found[-1][2]) or last != kind.split()[0] or (not (lines and kind == "band") and 30 < indent < 130 and not (found[-1][2].endswith("-") and text[:1].islower())):
                 found.append([leaf, kind.split()[0], text])
             elif lines and kind == "band":
                 found[-1][2] += "\n" + text
