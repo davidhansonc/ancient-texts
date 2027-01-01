@@ -28,12 +28,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.runtime.CompositionLocalProvider
@@ -93,11 +91,19 @@ internal class ScrollLayer(
 internal val LocalScrollLayer = compositionLocalOf<ScrollLayer?> { null }
 
 /** The colors of the comparison, from the theme. */
-internal data class ScrollColors(val text: Color, val spelling: Color, val different: Color, val differentBack: Color, val lost: Color)
+internal data class ScrollColors(
+    val text: Color, val spelling: Color, val different: Color, val differentBack: Color, val lost: Color,
+    /** Without colors (e-ink): a different word is highlighted in the running text too, and a different spelling underlined. */
+    val plain: Boolean = false,
+) {
+    val spellingLine: TextDecoration? get() = if (plain) TextDecoration.Underline else null
+    val differentStyle: SpanStyle get() = SpanStyle(color = different, background = if (plain) differentBack else Color.Unspecified)
+}
 
 @Composable
 internal fun scrollColors(): ScrollColors {
     val c = MaterialTheme.colorScheme
+    if (EInk.on) return ScrollColors(c.onSurface, c.onSurface, c.onSurface, EInk.Highlight, EInk.Pale, plain = true)
     return ScrollColors(c.onSurface, c.onSurface.copy(alpha = 0.55f), c.primary, c.primary.copy(alpha = 0.14f), c.onSurface.copy(alpha = 0.38f))
 }
 
@@ -127,7 +133,7 @@ internal fun readingText(v: ScrollVerse, masoretic: List<String>, marks: HebrewM
             Reading.Gap -> Unit
             Reading.Omitted -> {
                 gap()
-                withStyle(SpanStyle(color = colors.different)) { append("—") }
+                withStyle(colors.differentStyle) { append("—") }
             }
             Reading.Lost -> masoretic.drop(w.at).take(w.count).forEach { m ->
                 gap()
@@ -136,8 +142,10 @@ internal fun readingText(v: ScrollVerse, masoretic: List<String>, marks: HebrewM
             }
             else -> {
                 gap()
-                appendWord(w, if (w.reading == Reading.Different || w.reading == Reading.Extra) colors.different else colors.text,
-                    colors.lost, brackets = false)
+                val differs = w.reading == Reading.Different || w.reading == Reading.Extra
+                withStyle(if (differs) colors.differentStyle else SpanStyle()) {
+                    appendWord(w, if (differs) colors.different else colors.text, colors.lost, brackets = false)
+                }
             }
         }
     }
@@ -179,7 +187,8 @@ private fun CompareTable(masoretic: List<String>, verses: List<ScrollVerse>, siz
             when (w.reading) {
                 Reading.Omitted -> withStyle(SpanStyle(color = colors.different, fontWeight = FontWeight.Bold)) { append("—") }
                 Reading.Lost -> withStyle(SpanStyle(color = colors.lost)) { append("…") }
-                else -> withStyle(SpanStyle(fontWeight = if (w.reading.differs) FontWeight.Bold else null)) {
+                else -> withStyle(SpanStyle(fontWeight = if (w.reading.differs) FontWeight.Bold else null,
+                    textDecoration = if (w.reading == Reading.Spelling) colors.spellingLine else null)) {
                     appendWord(w, when {
                         w.reading.differs || w.reading == Reading.Unsure -> colors.different
                         w.reading == Reading.Spelling -> colors.spelling
@@ -266,7 +275,7 @@ private fun Legend() {
         append(" left out  ")
         withStyle(SpanStyle(color = colors.different)) { append("word?") }
         append(" differs only in damaged letters  ")
-        withStyle(SpanStyle(color = colors.spelling)) { append("spelling only") }
+        withStyle(SpanStyle(color = colors.spelling, textDecoration = colors.spellingLine)) { append("spelling only") }
         append("  ")
         withStyle(SpanStyle(color = colors.lost)) { append("[restored by the editors]  … lost") }
     }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -312,7 +321,7 @@ internal fun ScrollCompareSheet(
     val attested = rememberQuery(book, chapter) { db.counts(book, chapter).keys.sorted() }.orEmpty()
     val data = rememberQuery(book, chapter, verse) { Triple(verse, db.masoretic(book, chapter, verse), db.verse(book, chapter, verse)) }
     val greek = rememberQuery(book, chapter, verse) { verse to septuagint(library, book, chapter, verse) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    AppSheet(onDismiss) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -381,7 +390,7 @@ internal fun ScrollChapterSheet(
     onDismiss: () -> Unit,
 ) {
     val list = rememberQuery(book, chapter) { db.chapter(book, chapter) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    AppSheet(onDismiss) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -410,7 +419,7 @@ internal fun ScrollChapterSheet(
                     Text(s.siglum, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary, maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.width(label).clickable { onScroll(s) }.padding(vertical = 8.dp).padding(end = 6.dp))
-                    Canvas(Modifier.weight(1f).height(24.dp).clip(RoundedCornerShape(3.dp)).background(back).pointerInput(vs, n) {
+                    Canvas(Modifier.weight(1f).height(24.dp).clip(RoundedCornerShape(3.dp)).background(back).einkBorder(RoundedCornerShape(3.dp)).pointerInput(vs, n) {
                         detectTapGestures { pos ->
                             val at = (pos.x / this.size.width * n).toInt() + 1
                             vs.minByOrNull { kotlin.math.abs(it.verse - at) }?.let { onVerse(it.verse) }
@@ -451,7 +460,7 @@ internal fun ScrollCard(
     val chapters = rememberQuery(scroll.id) {
         db.chapters(scroll.id).groupBy { it.first }.map { (b, l) -> (library.workByKey("bible.$b")?.title ?: b) to l }
     }.orEmpty()
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    AppSheet(onDismiss) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -500,11 +509,11 @@ internal fun ScrollCard(
 /** Above the text while one scroll is being read. */
 @Composable
 internal fun ScrollBanner(scroll: Scroll, onCard: () -> Unit, onClose: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(color = panelColor(MaterialTheme.colorScheme.secondaryContainer), modifier = Modifier.fillMaxWidth().einkBorder(androidx.compose.ui.graphics.RectangleShape)) {
         Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).clickable(onClick = onCard).padding(vertical = 8.dp)) {
                 Text("Reading ${scroll.siglum}", style = MaterialTheme.typography.labelLarge)
-                Text("Pale: not preserved (Masoretic text or restored). Colored: differs from the Masoretic text (— leaves words out).",
+                Text("Pale: not preserved (Masoretic text or restored). ${if (EInk.on) "Grey background" else "Colored"}: differs from the Masoretic text (— leaves words out).",
                     style = MaterialTheme.typography.bodySmall)
             }
             IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Back to the Masoretic text") }

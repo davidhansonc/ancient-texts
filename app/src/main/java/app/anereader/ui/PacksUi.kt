@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -58,7 +56,7 @@ fun LexiconPackList(vm: LibraryViewModel, onlyNeeded: Boolean, only: String? = n
 @Composable
 private fun SlotCard(slot: LibraryViewModel.Slot, title: String, blurb: String) {
     var confirmRemove by remember { mutableStateOf(false) }
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    OutlinedCard(Modifier.fillMaxWidth(), border = cardBorder()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -67,9 +65,9 @@ private fun SlotCard(slot: LibraryViewModel.Slot, title: String, blurb: String) 
             Text(blurb, style = MaterialTheme.typography.bodySmall)
             when (val u = slot.update) {
                 UpdateState.Idle -> OutlinedButton(onClick = slot::check) { Text("Check") }
-                UpdateState.Checking -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                UpdateState.Checking -> WorkingBar(Modifier.fillMaxWidth())
                 UpdateState.UpToDate -> Text("Up to date.", style = MaterialTheme.typography.bodySmall)
-                is UpdateState.Available -> Button(onClick = { slot.download(u.manifest) }) {
+                is UpdateState.Available -> MainButton(onClick = { slot.download(u.manifest) }) {
                     Text((if (slot.installed) "Update" else "Download") + " (${u.manifest.sizeMb} MB)")
                 }
                 is UpdateState.AppTooOld -> Text("The newest build needs a newer version of the app.", style = MaterialTheme.typography.bodySmall)
@@ -93,7 +91,7 @@ private fun SlotCard(slot: LibraryViewModel.Slot, title: String, blurb: String) 
         }
     }
     if (confirmRemove) {
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { confirmRemove = false },
             title = { Text("Remove $title?") },
             text = { Text("Frees its space. Your saved translations and bookmarks stay; you can download it again any time.") },

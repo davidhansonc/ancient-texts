@@ -5,23 +5,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -86,10 +79,7 @@ fun AiSheet(
         }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) {
+    AppSheet(onDismiss) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -108,16 +98,13 @@ fun AiSheet(
             val actions = remember(target) { AiAction.entries.filter { it == target.action || it.suits(target.selection) } }
             TabRow(selectedTabIndex = actions.indexOf(action).coerceAtLeast(0)) {
                 actions.forEach { a ->
-                    // Smaller and without the usual side padding, so that five fit side by side on a phone.
-                    Tab(selected = a == action, onClick = { action = a }, modifier = Modifier.height(48.dp)) {
-                        Text(a.label, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
-                    }
+                    AppTab(selected = a == action, onClick = { action = a }, label = a.label, compact = true)
                 }
             }
 
             if (action == AiAction.Translate) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Style.entries.forEach { s ->
-                    FilterChip(selected = s == style, onClick = { style = s; settings.style = s }, label = { Text(s.label) })
+                    ChoiceChip(selected = s == style, onClick = { style = s; settings.style = s }, label = s.label)
                 }
             }
 
@@ -135,9 +122,9 @@ fun AiSheet(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text("Add your Anthropic API key in Settings to use Translate, Simplify, Parse, Define and Explain.")
-                        Button(onClick = onOpenSettings) { Text("Open Settings") }
+                        MainButton(onClick = onOpenSettings) { Text("Open Settings") }
                     }
-                    result == null -> CircularProgressIndicator()
+                    result == null -> Waiting()
                     result.isFailure -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
                             result.exceptionOrNull()?.message ?: "Something went wrong.",

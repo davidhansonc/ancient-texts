@@ -22,13 +22,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.List
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -79,7 +76,7 @@ fun ChatScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> U
 
     LaunchedEffect(chat?.id, turns.size, status) {
         val n = turns.size + (if (status != null) 1 else 0)
-        if (n > 0) listState.animateScrollToItem(n - 1)
+        if (n > 0) { if (EInk.on) listState.scrollToItem(n - 1) else listState.animateScrollToItem(n - 1) }
     }
 
     ScreenScaffold(
@@ -90,7 +87,7 @@ fun ChatScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> U
             IconButton(onClick = { store.newChat(); input = "" }) { Icon(Icons.Filled.Add, contentDescription = "New chat") }
             Box {
                 IconButton(onClick = { showList = true }) { Icon(Icons.Filled.List, contentDescription = "Chats") }
-                DropdownMenu(expanded = showList, onDismissRequest = { showList = false }) {
+                AppMenu(expanded = showList, onDismissRequest = { showList = false }) {
                     if (store.chats.isEmpty()) DropdownMenuItem(text = { Text("No chats yet") }, onClick = { showList = false })
                     store.chats.forEach { c ->
                         DropdownMenuItem(
@@ -134,7 +131,7 @@ fun ChatScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> U
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         if (!vm.ai.hasKey) {
-                            Button(onClick = onOpenSettings, modifier = Modifier.padding(top = 12.dp)) { Text("Add your API key in Settings") }
+                            MainButton(onClick = onOpenSettings, modifier = Modifier.padding(top = 12.dp)) { Text("Add your API key in Settings") }
                         }
                     }
                     val saved = store.chats.filter { it.id != chat?.id && it.turns.isNotEmpty() }
@@ -161,7 +158,7 @@ fun ChatScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> U
                         val onLink = { l: DeepLink -> vm.pendingLink = l }
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(remember(status) { richText(status, linkColor, onLink) }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                            WorkingBar(Modifier.fillMaxWidth())
                             TextButton(onClick = { store.stop() }) { Text("Stop") }
                         }
                     }
@@ -194,8 +191,8 @@ private fun TurnView(t: ChatTurn, onRetry: () -> Unit, last: Boolean, onLink: (D
     when {
         seed != null -> Surface(
             shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            modifier = Modifier.fillMaxWidth(),
+            color = panelColor(MaterialTheme.colorScheme.secondaryContainer),
+            modifier = Modifier.fillMaxWidth().einkBorder(RoundedCornerShape(12.dp)),
         ) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(seed.label + if (seed.ref.isNotBlank()) " · ${seed.ref}" else "", style = MaterialTheme.typography.labelMedium)
@@ -203,7 +200,8 @@ private fun TurnView(t: ChatTurn, onRetry: () -> Unit, last: Boolean, onLink: (D
             }
         }
         t.role == "user" -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+            Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.einkBorder(RoundedCornerShape(12.dp))) {
                 SelectionContainer { Text(withGreekFont(t.text), Modifier.padding(12.dp)) }
             }
         }
@@ -229,6 +227,7 @@ private fun Steps(steps: List<String>, onLink: (DeepLink) -> Unit) {
         Modifier
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
+            .einkBorder(RoundedCornerShape(8.dp))
             .clickable { open = !open }
             .padding(horizontal = 10.dp, vertical = 6.dp),
     ) {

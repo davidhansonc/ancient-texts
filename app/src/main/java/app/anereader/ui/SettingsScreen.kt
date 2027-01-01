@@ -8,14 +8,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -107,10 +108,25 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("Appearance", style = MaterialTheme.typography.titleMedium)
-            androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                Modifier.fillMaxWidth().toggleable(value = EInk.on, onValueChange = { EInk.set(it) }, role = Role.Switch),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text("E-ink mode")
+                    Text(
+                        "Plain black on white, with stronger outlines and no animations, for a black and white e-ink screen. " +
+                            "This device only.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                Switch(checked = EInk.on, onCheckedChange = null, colors = switchColors())
+            }
+            // E-ink mode is always black on white, so there is no light or dark to choose.
+            if (!EInk.on) androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("system" to "Like the ${Platform.device}", "light" to "Light", "dark" to "Dark").forEach { (m, label) ->
-                    androidx.compose.material3.FilterChip(selected = ThemeMode.mode == m, onClick = { ThemeMode.set(m) },
-                        label = { Text(label) })
+                    ChoiceChip(selected = ThemeMode.mode == m, onClick = { ThemeMode.set(m) },
+                        label = label)
                 }
             }
             HorizontalDivider()
@@ -171,7 +187,7 @@ fun SettingsScreen(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = { save(); status = "Saved." }) { Text("Save") }
+                MainButton(onClick = { save(); status = "Saved." }) { Text("Save") }
                 OutlinedButton(
                     enabled = key.isNotBlank(),
                     onClick = {
@@ -230,7 +246,7 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = { backupStatus = null; saveFile() }) {
+                MainButton(onClick = { backupStatus = null; saveFile() }) {
                     Text("Save backup file…")
                 }
                 OutlinedButton(onClick = { backupStatus = null; openFile() }) {

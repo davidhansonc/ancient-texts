@@ -7,10 +7,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.compositionContext
+import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
 import kotlinx.coroutines.CompletableDeferred
+import app.anereader.platform.AppMotion
 import app.anereader.platform.Platform
 import app.anereader.ui.AppRoot
 
+@OptIn(ExperimentalComposeUiApi::class)
 class MainActivity : ComponentActivity() {
     private val vm: LibraryViewModel by viewModels()
 
@@ -33,6 +38,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) takeLink(intent)
         enableEdgeToEdge()
+        // The composition runs with this app's own animation speed, so that e-ink mode can turn animations off.
+        window.decorView.run { compositionContext = createLifecycleAwareWindowRecomposer(AppMotion(applicationContext), lifecycle) }
         setContent { AppRoot(vm) }
     }
 
