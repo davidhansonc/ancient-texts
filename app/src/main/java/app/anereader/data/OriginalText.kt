@@ -2,7 +2,7 @@ package app.anereader.data
 
 import java.text.Normalizer
 
-// Word search in the original-language texts (Greek, Latin, Hebrew, Aramaic, and the French, German, Dutch, Spanish and Russian of
+// Word search in the original-language texts (Greek, Latin, Hebrew, Aramaic, and the French, German, Dutch, Spanish, Czech and Russian of
 // later Christian writers): the packs' orig_fts index
 // (pipeline/packs/index_originals.py) finds the passages, the parsing download gives every form of a word.
 
@@ -10,7 +10,7 @@ import java.text.Normalizer
 object OriginalText {
     /** Language code -> script indexed. */
     val SCRIPTS = mapOf("grc" to "grc", "lat" to "lat", "hbo" to "heb", "arc" to "heb",
-        "fr" to "lat", "de" to "lat", "nl" to "lat", "da" to "lat", "es" to "lat", "it" to "lat", "ru" to "cyr")
+        "fr" to "lat", "de" to "lat", "nl" to "lat", "da" to "lat", "es" to "lat", "it" to "lat", "cs" to "lat", "ru" to "cyr")
 
     private const val IN_WORD = "[]⟦⟧⟨⟩<>{}⸢⸣〈〉†\u00ad\u200c\u200d\u200e\u200f\u2060׳״ъЪ"
     private val SPECIAL = mapOf('ך' to "כ", 'ם' to "מ", 'ן' to "נ", 'ף' to "פ", 'ץ' to "צ", 'ς' to "σ", 'ϲ' to "σ", 'Ϲ' to "σ",

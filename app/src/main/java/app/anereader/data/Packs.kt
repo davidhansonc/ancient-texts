@@ -109,7 +109,8 @@ object Packs {
 
     val preachers = Pack(
         key = "preachers", index = 8, name = "Preachers",
-        blurb = "Charles Spurgeon, John Wesley, Jonathan Edwards and F. B. Meyer: sermons, journals, treatises and commentaries.",
+        blurb = "Charles Spurgeon, John Wesley, Jonathan Edwards, F. B. Meyer and two early books of Fulton Sheen: sermons, journals, " +
+            "treatises and commentaries.",
         dbName = "preachers-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-preachers/manifest.json",
         lexicon = null,
@@ -157,7 +158,7 @@ object Packs {
     val orthodox = Pack(
         key = "orthodox", index = 13, name = "Orthodox writers",
         blurb = "Theodore the Studite, Photius, Symeon the New Theologian, Theophylact, Gregory Palamas, Cabasilas and others in Greek; the " +
-            "Russian Philokalia, Philaret, Ignatius Brianchaninov, Theophan the Recluse, The Way of a Pilgrim and John of Kronstadt in Russian.",
+            "Russian Philokalia, Nil Sorsky, Tikhon of Zadonsk, Philaret, Ignatius Brianchaninov, Theophan the Recluse, The Way of a Pilgrim and John of Kronstadt in Russian.",
         dbName = "orthodox-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-orthodox/manifest.json",
         lexicon = "ane",
@@ -291,7 +292,9 @@ private val REFORMERS_SOURCES = listOf(
 private val ORTHODOX_SOURCES = listOf(
     "Greek" to "Migne's Patrologia Graeca, volumes 99 to 160, as read by machine in github.com/Fabio3rs/BibliothecaPatristica (CC0) and corrected " +
         "by rule, so some misread words remain.",
-    "Russian" to "Books at archive.org, named with each text; most are Theophan the Recluse's own commentaries and translations.",
+    "Russian" to "Books at archive.org and at azbyka.ru, named with each text. Nil Sorsky is from the edition of 1912, Tikhon's On True " +
+        "Christianity from that of 1889.",
+    "Left out" to "Tikhon's other works, which could only be found rewritten in modern Russian.",
     "English" to "Only two could be found that are free: Blackmore's translation of Philaret's catechism (1845) and Goulaeff's of My Life in Christ (1897).",
 )
 

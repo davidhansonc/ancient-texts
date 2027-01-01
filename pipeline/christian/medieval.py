@@ -177,6 +177,13 @@ def hus():
     yield Entry(A, "hus.letters", "Letters Written during His Exile and Imprisonment", webpage(77359, "ed. Émile de Bonnechose, tr. C. Mackenzie, 1846, Project Gutenberg 77359", pick=range(4, 80), unlabel="Preliminary Notice · |Letters of John Huss · "))
     yield Entry(A, "hus.epistolae", "Epistolae", Text("kept:hus-epistolae:epistolae", language="lat", edition="Documenta Mag. Joannis Hus, ed. František Palacký, Prague 1869, archive.org documentamagjoa00palagoog"),
                 info="The letters Hus wrote in Czech stand in Czech, each followed by Palacký's Latin translation.")
+    czech = lambda key, volume: Text(f"kept:hus-czech:{key}", language="cs", edition=f"Sebrané spisy české, ed. K. J. Erben, vol. {volume}, Prague 1865-1868, archive.org")
+    yield Entry(A, "hus.viera", "Výklad viery, desatera a páteře (Exposition of the Faith, the Ten Commandments and the Lord's Prayer)", czech("viera", 1), info="In Old Czech, 1412. The edition has no chapter 31.")
+    yield Entry(A, "hus.svatokupectvi", "Knížky o svatokupectví (On Simony)", czech("svatokupectvi", 1), info="In Old Czech, 1413.")
+    yield Entry(A, "hus.postilla", "Postilla: Vyloženie svatých čtení nedělních (Sermons on the Sunday Gospels)", czech("postilla", 2), info="In Old Czech, 1413. The short glosses printed under the Gospel readings are left out.")
+    yield Entry(A, "hus.piesnicky", "Výklad piesniček Šalamúnových (Exposition of the Song of Songs)", czech("piesnicky", 3), info="In Old Czech; printed among Hus's works by Erben.")
+    yield Entry(A, "hus.dcerka", "Dcerka: O poznání cěsty pravé k spasení (The Daughter: On Knowing the True Way to Salvation)", czech("dcerka", 3), info="In Old Czech, 1412.")
+    yield Entry(A, "hus.mensi", "Menší spisy české (Shorter Czech Writings)", czech("mensi", 3), info="In Old Czech: The Mirror of a Sinner, The Cord of Three Strands, On Six Errors, Against the Priest-Kitchenmaster, hymns and others. The two sermons on Antichrist and the admonition to the priests are old translations from his Latin.")
 
 
 WYCLIFFE = ("Genesis;Exodus;Leviticus;Numbers;Deuteronomy;Joshua;Judges;Ruth;I Samuel=1 Samuel (1 Kings);II Samuel=2 Samuel (2 Kings);I Kings=1 Kings (3 Kings);"
@@ -206,6 +213,17 @@ def wyclif_english():
     yield Entry(A, "wycliffe.tracts-2", "English Works Hitherto Unprinted", kept("tracts-2", "ed. F. D. Matthew, Early English Text Society, London 1880"), info="In Middle English. Not all of these tracts are now held to be Wycliffe's own.")
 
 
+def wyclif_latin():
+    A = "John Wycliffe"
+    for key, title, edition, info in (
+            ("trialogus", "Trialogus cum Supplemento Trialogi", "ed. Gotthard Lechler, Oxford 1869", "Truth, Falsehood and Wisdom converse; his last summary of his teaching, 1382."),
+            ("ecclesia", "De ecclesia", "ed. Johann Loserth, Wyclif Society, London 1886", "1378."),
+            ("officio", "De officio regis", "ed. A. W. Pollard and Charles Sayle, Wyclif Society, London 1887", "1379."),
+            ("eucharistia", "De eucharistia tractatus maior", "ed. Johann Loserth, Wyclif Society, London 1892", "1379."),
+            ("confessione", "De eucharistia et poenitentia, sive De confessione", "ed. Johann Loserth, Wyclif Society, London 1892", "")):
+        yield Entry(A, f"wycliffe.{key}", title, Text(f"kept:wyclif-latin:{key}", language="lat", edition=f"{edition}, archive.org"), info=info)
+
+
 def entries():
-    for each in (anselm, bernard, hugh, bonaventure, eckhart, tauler, julian, catherine, teresa, john_of_the_cross, wyclif_english, wycliffe, hus):
+    for each in (anselm, bernard, hugh, bonaventure, eckhart, tauler, julian, catherine, teresa, john_of_the_cross, wyclif_latin, wyclif_english, wycliffe, hus):
         yield from each()
