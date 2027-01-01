@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +46,10 @@ fun platformColorScheme(dark: Boolean): ColorScheme? = null
 @Suppress("UNUSED_PARAMETER")
 @Composable
 fun PlatformLook(dark: Boolean, eink: Boolean, content: @Composable () -> Unit) = content()
+
+/** A PNG or JPEG file as a picture. */
+fun decodeImage(bytes: ByteArray): androidx.compose.ui.graphics.ImageBitmap? =
+    org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap()
 
 /** In a dialog, for e-ink: nothing on desktop (see the Android one). */
 @Composable

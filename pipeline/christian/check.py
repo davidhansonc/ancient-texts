@@ -28,6 +28,7 @@ PACKS = {
             ("christian.kempis.imitation", "sequitur me", "follow"),
             ("christian.fenelon.existence-of-god", "nature", "nature"),
             ("christian.darby.etudes", "Église", None),
+            ("christian.mcdonough.plan-of-redemption", None, "call for Psalm 90:2"),
             ("christian.schaff.creeds-1", None, "Consensus and Dissensus"),
             ("christian.creeds.heidelberg", "einiger Trost", "only comfort"),
             ("christian.creeds.dositheus-greek", "Πιστεύομεν εἰς ἕνα Θεὸν", None),
@@ -35,8 +36,9 @@ PACKS = {
         "searches": [("passage_fts", '"path I travel"', "christian.barber.verses"), ("orig_fts", "oraison", "christian.guyon.moyen-court"),
                      ("orig_fts", "kirchengeschichte", "christian.schaff.apostolische-kirche")],
         "authors": {"Philip Schaff": 18, "Creeds and Confessions": 38, "A. B. Simpson": 25, "Andrew Murray": 25, "Madame Guyon": 8, "Jessie Penn-Lewis": 6, "T. Austin-Sparks": 20,
-                    "Hudson Taylor": 5, "M. E. Barber": 3},
+                    "Hudson Taylor": 5, "M. E. Barber": 3, "Mary E. McDonough": 1},
         "notes": 11000,
+        "figures": 12,               # McDonough's
     },
     "preachers": {
         "passages": [
@@ -152,6 +154,9 @@ def main(path, pack):
                 problems.append(f"{key}: no {kind} with “{words}”")
     for key, label in db.execute("SELECT w.key, b.label FROM books b JOIN works w ON w.id = b.work_id WHERE NOT EXISTS (SELECT 1 FROM passages p WHERE p.book_id = b.id)"):
         problems.append(f"{key}, {label}: no text")
+    n = db.execute("SELECT count(*) FROM figures").fetchone()[0]
+    if n != expected.get("figures", 0):
+        problems.append(f"{n} figures instead of {expected.get('figures', 0)}")
     # T. Austin-Sparks may only be passed on with this statement.
     for (key,) in db.execute("SELECT key FROM works WHERE key LIKE 'christian.austin-sparks.%'"):
         if not db.execute("SELECT 1 FROM works w JOIN books b ON b.work_id = w.id JOIN passages p ON p.book_id = b.id WHERE w.key = ? "
