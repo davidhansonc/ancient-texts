@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -127,7 +126,7 @@ fun BookmarksScreen(store: BookmarkStore, onBack: () -> Unit, onOpen: (Bookmark)
 
     editing?.let { b ->
         var draft by remember(b) { mutableStateOf(b.note) }
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { editing = null },
             title = { Text("Note") },
             text = {
@@ -142,7 +141,7 @@ fun BookmarksScreen(store: BookmarkStore, onBack: () -> Unit, onOpen: (Bookmark)
     }
 
     deleting?.let { b ->
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { deleting = null },
             title = { Text("Delete this bookmark?") },
             text = { Text("${b.workTitle} ${b.bookLabel} ${b.ref}") },

@@ -25,7 +25,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -135,7 +135,7 @@ fun HomeScreen(
             Box {
                 var menu by remember { mutableStateOf(false) }
                 IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                AppMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text("AI search") }, leadingIcon = { Icon(Icons.Filled.Search, null) },
                         onClick = { menu = false; onSearch() })
                     DropdownMenuItem(text = { Text("Saved translations") }, leadingIcon = { Icon(Icons.Filled.Star, null) },
@@ -172,6 +172,7 @@ fun HomeScreen(
                             Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .einkBorder(CardDefaults.shape)
                                 .clickable { onContinue(continueId) },
                         ) {
                             ListItem(
@@ -269,6 +270,7 @@ fun BooksScreen(library: Library, workId: Long, onBack: () -> Unit, onBook: (Lon
                     OutlinedCard(
                         onClick = { onBook(b.id) },
                         shape = RoundedCornerShape(10.dp),
+                        border = cardBorder(),
                         modifier = Modifier.aspectRatio(1f),
                     ) {
                         Box(Modifier.fillMaxSize(), Alignment.Center) {
