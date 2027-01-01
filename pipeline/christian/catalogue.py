@@ -81,6 +81,7 @@ class Text:
     clean: tuple = ()        # for a scan: patterns taken out of the paragraphs, which go when nothing is left
     whole: bool = False      # all chapters under one outer title are one: "Title · First", "Title · Second"
     less: dict = field(default_factory=dict)       # after `pick`: {chapter: the slice of its paragraphs left out}
+    creed: str = ""          # for Schaff's Creeds: the one wanted, as creeds.py calls it; "volume" for all in English; the language tells its side
     pick: object = ()        # the chapters taken and their order, by number, 0 for none that fits, (3, 4) for two in one; empty for all
 
     @property
@@ -315,6 +316,10 @@ def read(text, src):
             if verse := html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", verse))).strip():
                 verses.setdefault(chapter, []).append(verse)
         found = [Chapter(f"Chapter {n}", ps) for n, ps in verses.items()]
+    elif text.creed and text.creed != "volume":
+        import creeds
+        found = [Chapter(label, english if text.language == "en" else ours, [] if text.language == "en" else notes)
+                 for label, ours, english, notes in creeds.creed(path, text.creed)]
     elif path.suffix == ".xml":
         found = ccel(path, text)
     elif path.suffix == ".json":                         # a Bible of github.com/scrollmapper/bible_databases: a verse is a paragraph
@@ -640,7 +645,9 @@ def divisions(path, skip):
 
 def ccel(path, text):
     out = []
-    for c in divisions(path, text.skip):
+    if text.creed:
+        import creeds
+    for c in creeds.volume(path, text.skip) if text.creed else divisions(path, text.skip):
         if not re.match(text.part, c.titles[0]):
             continue
         titles = [t for t in (c.titles[text.outer:] or c.titles[-1:]) if t]
@@ -807,6 +814,10 @@ def work(entry, src):
                         books[ours[0]].label = heading
         elif len(chapters) == len(books):
             for b, c in zip(books, chapters):
+                if entry.sections == "rows":             # paragraph n beside paragraph n
+                    even = b.passages and b.passages[-1].nums == (len(c.paragraphs),)
+                    attach(b.passages, [((n,) if even else (), p) for n, p in enumerate(c.paragraphs, 1) if p])
+                    continue
                 if entry.sections:
                     attach_sections(b.passages, c.paragraphs, 15 if e.bible else 4, within=entry.sections == "within")
                     continue
@@ -851,6 +862,14 @@ def schaff():
         (8, "Modern Christianity: The Swiss Reformation", "1892", 1, ""),
     ]:
         yield Entry(A, f"schaff.history-{n}", f"History of the Christian Church {n}: {title}", ccel_text("schaff", f"hcc{n}", f"{year}, CCEL", outer=max(outer, 1)), info=by)
+    for n, title, skip, info in [
+        (1, "The History of Creeds", r"(?i)\W*original\W*table", ""),
+        (2, "The Greek and Latin Creeds", r"The Orthodox Confession of the Eastern Church\.$|The Confession of Dositheus",
+         "Of the texts printed in two columns this has the English; the originals, with the English beside them, stand under Creeds and Confessions."),
+        (3, "The Evangelical Protestant Creeds", r"(?i)\W*original\W*table|The Second Helvetic Confession\.$",
+         "Of the texts printed in two columns this has the English; the originals, with the English beside them, stand under Creeds and Confessions."),
+    ]:
+        yield Entry(A, f"schaff.creeds-{n}", f"The Creeds of Christendom {n}: {title}", ccel_text("schaff", f"creeds{n}", "6th edition 1931, CCEL", outer=1, creed="volume", skip=skip), info=info)
     yield Entry(A, "schaff.person-of-christ", "The Person of Christ", ccel_text("schaff", "person", "CCEL", outer=1))
     yield Entry(A, "schaff.christ-of-the-gospels", "The Christ of the Gospels",
                 ccel_text("schaff", "romance", "from The Romance of M. Renan, and the Christ of the Gospels, 1868, CCEL", skip=r"(?!The Christ of the Gospels)"))
@@ -875,6 +894,56 @@ def schaff():
 
 
 TITLES = r"!(?-i:\d+\.\s+(?=[A-Z' ]{6}|\"[A-Z' ]{6}))"
+
+
+def creeds_and_confessions():
+    """The creeds that Schaff prints in their own languages, with the English beside them."""
+    import creeds
+    edition = lambda key: f"in Philip Schaff, The Creeds of Christendom {creeds.CREEDS[key][0]}, 6th edition 1931, CCEL"
+    for key, language, title, info in [
+        ("trent", "lat", "Canones et Decreta Dogmatica Concilii Tridentini (Canons and Dogmatic Decrees of the Council of Trent, 1546-1563)", ""),
+        ("tridentine-profession", "lat", "Professio Fidei Tridentinae (Profession of the Tridentine Faith, 1564)", ""),
+        ("immaculate-conception", "lat", "Ineffabilis Deus (Decree on the Immaculate Conception, 1854)", "The definition only."),
+        ("syllabus", "lat", "Syllabus Errorum (The Papal Syllabus of Errors, 1864)", ""),
+        ("vatican", "lat", "Constitutiones Dogmaticae Concilii Vaticani (Dogmatic Decrees of the Vatican Council, 1870)", ""),
+        ("immortale-dei", "lat", "Immortale Dei (Encyclical on the Christian Constitution of States, 1885)", ""),
+        ("bonn", "de", "Vierzehn Thesen der Bonner Unions-Conferenz (Fourteen Theses of the Old Catholic Union Conference, 1874)", ""),
+        ("mogila-greek", "grc", "Ὀρθόδοξος ὁμολογία (The Orthodox Confession of Peter Mogila, 1643)", "Schaff prints no English translation."),
+        ("mogila-latin", "lat", "Orthodoxa Confessio (The Orthodox Confession of Peter Mogila, 1643; Latin)", "Schaff prints no English translation."),
+        ("dositheus-greek", "grc", "Ὁμολογία Δοσιθέου (The Confession of Dositheus, Synod of Jerusalem, 1672)", "Schaff prints no English translation."),
+        ("dositheus-latin", "lat", "Confessio Dosithei (The Confession of Dositheus, 1672; Latin)", "Schaff prints no English translation."),
+        ("luther-catechism", "de", "Der Kleine Katechismus (Luther's Small Catechism, 1529)", ""),
+        ("concord", "lat", "Epitome Formulae Concordiae (The Formula of Concord, 1576)", "The Epitome."),
+        ("saxon-german", "de", "Christliche Visitations-Artikel (The Saxon Visitation Articles, 1592)", ""),
+        ("saxon-latin", "lat", "Articuli Visitatorii (The Saxon Visitation Articles, 1592; Latin)", ""),
+        ("zwingli-german", "de", "Die siebenundsechzig Artikel (Zwingli's Sixty-seven Articles, 1523)", "Schaff prints no English translation."),
+        ("zwingli-latin", "lat", "Articuli LXVII (Zwingli's Sixty-seven Articles, 1523; Latin)", "Schaff prints no English translation."),
+        ("berne-german", "de", "Die zehn Schlussreden von Bern (The Ten Theses of Berne, 1528)", "Schaff prints no English translation."),
+        ("berne-latin", "lat", "Theses Bernenses (The Ten Theses of Berne, 1528; Latin)", "Schaff prints no English translation."),
+        ("helvetic-1-german", "de", "Die erste helvetische Confession (The First Helvetic Confession, 1536)", "Schaff prints no English translation."),
+        ("helvetic-1-latin", "lat", "Confessio Helvetica Prior (The First Helvetic Confession, 1536; Latin)", "Schaff prints no English translation."),
+        ("helvetic-2", "lat", "Confessio Helvetica Posterior (The Second Helvetic Confession, 1566)", "By Heinrich Bullinger."),
+        ("heidelberg", "de", "Der Heidelberger Katechismus (The Heidelberg Catechism, 1563)", ""),
+        ("french", "fr", "Confession de foy (The French Confession of Faith, 1559)", ""),
+        ("belgic", "fr", "La Confession de foi (The Belgic Confession, 1561)", ""),
+        ("scotch-latin", "lat", "Confessio Scoticana (The Scotch Confession of Faith, 1560)", "The Latin version, beside the Scots original."),
+        ("national-covenant", "lat", "Confessio Fidei Ecclesiae Scoticanae (The National Covenant, 1580)", "The Latin version, beside the Scots original."),
+        ("thirty-nine-latin", "lat", "Articuli XXXIX (The Thirty-Nine Articles, 1563)", "Beside the Latin stands the English edition of 1571, in its own spelling."),
+        ("lambeth", "lat", "Articuli Lambethani (The Lambeth Articles, 1595)", ""),
+        ("remonstrance-dutch", "nl", "De vijf artikelen der Remonstranten (The Five Arminian Articles, 1610)", ""),
+        ("remonstrance-latin", "lat", "Articuli Arminiani (The Five Arminian Articles, 1610; Latin)", ""),
+        ("dort", "lat", "Canones Synodi Dordrechtanae (The Canons of the Synod of Dort, 1619)", "The English has the articles and the conclusion, without the preface and the rejections of errors."),
+        ("westminster-latin", "lat", "Confessio Fidei Westmonasteriensis (The Westminster Confession, 1647)", "The Latin version of 1656, beside the English original."),
+        ("westminster-catechism-latin", "lat", "Catechismus Minor (The Westminster Shorter Catechism, 1647)", "The Latin version of 1656, beside the English original."),
+        ("waldenses", "fr", "Briève confession de foy (The Confession of the Waldenses, 1655)", ""),
+        ("moravian", "de", "Litanei am Ostermorgen (Easter Litany of the Moravian Church, 1749)", ""),
+        ("geneva", "fr", "Profession de foi (Confession of the Evangelical Free Church of Geneva, 1848)", ""),
+        ("italy", "it", "Dichiarazione di principii (Creed of the Free Christian Church in Italy, 1870)", ""),
+    ]:
+        volume = f"creeds{creeds.CREEDS[key][0]}"
+        bare = info.startswith("Schaff prints no")
+        yield Entry("Creeds and Confessions", f"creeds.{key}", title, ccel_text("schaff", volume, edition(key), language=language, creed=key),
+                    None if bare else ccel_text("schaff", volume, edition(key), creed=key), info=info, sections="rows")
 
 
 def simpson():
@@ -1216,7 +1285,7 @@ AUTHORS = {"T. Austin-Sparks": SHARE}
 
 
 def entries():
-    for each in (schaff, simpson, murray, guyon, penn_lewis, austin_sparks, taylor, fenelon, lawrence, molinos, kempis, law, darby, mackintosh, muller, govett, pember):
+    for each in (schaff, creeds_and_confessions, simpson, murray, guyon, penn_lewis, austin_sparks, taylor, fenelon, lawrence, molinos, kempis, law, darby, mackintosh, muller, govett, pember):
         yield from each()
 
 

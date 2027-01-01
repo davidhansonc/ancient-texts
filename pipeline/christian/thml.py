@@ -44,8 +44,9 @@ def text_of(e, notes):
     return "".join(out)
 
 
-def chapters(path, skip=r"$^"):
-    """[Chapter], one for every division that has text of its own; titles run from the outermost division inwards."""
+def chapters(path, skip=r"$^", rows=None):
+    """[Chapter], one for every division that has text of its own; titles run from the outermost division inwards.
+    `rows` reads a table another way: [(cells, notes, whether each cell is a paragraph)]."""
     out = []
 
     def add(chapter, e, notes=None):
@@ -77,6 +78,12 @@ def chapters(path, skip=r"$^"):
                     if lines:
                         chapter.paragraphs.append("\n".join(x for x in lines if x))
                         chapter.notes += [(len(chapter.paragraphs), n, w) for n, w in notes]
+                elif c.tag == "table" and rows:
+                    for cells, notes, apart in rows(c):
+                        cells = [x for x in cells if x]
+                        if cells:
+                            chapter.paragraphs += cells if apart else [" | ".join(cells)]
+                            chapter.notes += [(len(chapter.paragraphs), n, w) for n, w in notes]
                 else:
                     walk(c, chapter)
             elif c.tag == "tr":
