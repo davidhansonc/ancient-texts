@@ -103,6 +103,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.anereader.DeepLink
@@ -111,6 +113,8 @@ import app.anereader.ReferenceRequest
 import app.anereader.data.ReadingSpot
 import app.anereader.data.AiClient
 import app.anereader.data.AlignedRow
+import app.anereader.data.continuedRows
+import app.anereader.data.rangeLabel
 import app.anereader.data.BookContext
 import app.anereader.data.AiAction
 import app.anereader.platform.ReaderSelectionMenu
@@ -281,6 +285,8 @@ private class Section(
     val marked: Set<String>,
     /** Verse refs after which a paragraph ends (Hebrew Bible marks), or null: no data for this work. */
     val paraEnds: Set<String>?,
+    /** Rows that stay with the row before them: a passage of one of the shown versions is still running. */
+    val continued: Set<AlignedRow>,
 ) {
     val mineByRef: Map<String, Map<Rendering, SavedTranslation>> =
         mine.sortedBy { it.rendering }.groupBy { it.ref }.mapValues { (_, l) -> l.associateBy { it.rendering } }
@@ -624,7 +630,9 @@ private fun ReaderBody(
                 ?: return@mapNotNull null
             val bv = withContext(Dispatchers.IO) { library.passages(id, loadIds) }
             val ends = withContext(Dispatchers.IO) { runCatching { vm.lexicon?.paraEnds(workKey, c.book.ref) }.getOrNull() }
-            Section(c, bv, align(shownIds, bv), store.forBook(workKey, c.book.ref), bookmarks.refs(workKey, c.book.ref), ends)
+            val rows = align(shownIds, bv)
+            val continued = withContext(Dispatchers.Default) { continuedRows(rows, shownIds) }
+            Section(c, bv, rows, store.forBook(workKey, c.book.ref), bookmarks.refs(workKey, c.book.ref), ends, continued)
         }
     }
     val secs = sections
@@ -642,6 +650,7 @@ private fun ReaderBody(
             paragraphsOf(all, primary.id,
                 ends = { r -> owner[r]?.paraEnds?.let { r.ref in it } },
                 boundary = { a, b -> owner[a] !== owner[b] },
+                continued = { r -> owner[r]?.continued?.contains(r) == true },
             ).forEach { u ->
                 val s = owner[u.rows.first()]!!
                 out.add(ReaderItem(s, ReadUnit(u.rows, s.rows.indexOfFirst { it === u.rows.first() }), owner))
@@ -650,8 +659,9 @@ private fun ReaderBody(
         }
         secs.forEach { s ->
             if (breaks && s.ctx.work.bookCount > 1) out.add(ReaderItem(s, null))
-            val units = if (paragraphs) paragraphsOf(s.rows, primary.id, ends = s.paraEnds?.let { e -> { r: AlignedRow -> r.ref in e } })
-                else s.rows.mapIndexed { i, r -> ReadUnit(listOf(r), i) }
+            val units = if (paragraphs) paragraphsOf(s.rows, primary.id, ends = s.paraEnds?.let { e -> { r: AlignedRow -> r.ref in e } },
+                    continued = { it in s.continued })
+                else versesOf(s.rows) { it in s.continued }
             units.forEach { out.add(ReaderItem(s, it)) }
         }
         out
@@ -724,8 +734,7 @@ private fun ReaderBody(
             .takeIf { it > 0 } ?: rows.indexOfFirst { r -> list[i].sectionOf(r).ctx.book.id == book }
         if (k <= 0) return
         androidx.compose.runtime.withFrameNanos { }
-        val size = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: return
-        listState.scrollToItem(i, (size.toLong() * k / rows.size).toInt())
+        listState.scrollToItem(i, list[i].unit!!.offsetOf(k))
     }
     LaunchedEffect(items, layoutKey) {
         if (placedFor == layoutKey) return@LaunchedEffect
@@ -739,17 +748,15 @@ private fun ReaderBody(
         val i = listState.firstVisibleItemIndex
         return itemsNow.getOrNull(i)?.takeIf { it.unit != null } ?: itemsNow.getOrNull(i + 1)
     }
-    // The passage at the top of the screen: inside a long paragraph (which may run across chapters), estimated
-    // from how far the paragraph has scrolled.
-    fun rowAtTop(): Pair<Section, AlignedRow>? {
+    // The passage at the top of the screen, also inside a long paragraph (which may run across chapters).
+    // Until the paragraph is laid out: its first passage, or null if [measured] asks for the real one only.
+    fun rowAtTop(measured: Boolean = false): Pair<Section, AlignedRow>? {
         val i = listState.firstVisibleItemIndex
         val item = itemsNow.getOrNull(i)?.takeIf { it.unit != null } ?: return itemsNow.getOrNull(i + 1)?.let { n ->
             n.unit?.rows?.firstOrNull()?.let { n.sectionOf(it) to it } }
-        val rows = item.unit!!.rows
-        val size = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: 0
-        val k = if (rows.size > 1 && size > 0) (rows.size.toLong() * listState.firstVisibleItemScrollOffset / size).toInt()
-            .coerceIn(0, rows.size - 1) else 0
-        return item.sectionOf(rows[k]) to rows[k]
+        val unit = item.unit!!
+        val row = unit.rowAt(listState.firstVisibleItemScrollOffset) ?: if (measured) return null else unit.rows.first()
+        return item.sectionOf(row) to row
     }
     val currentBook by remember { derivedStateOf { rowAtTop()?.first?.ctx?.book?.id } }
     val cur = secs.firstOrNull { it.ctx.book.id == currentBook } ?: secs.firstOrNull { it.ctx.book.id == openCtx.book.id } ?: secs.first()
@@ -762,7 +769,7 @@ private fun ReaderBody(
     }
     LaunchedEffect(listState, placed) {
         if (!placed) return@LaunchedEffect
-        snapshotFlow { rowAtTop() }
+        snapshotFlow { rowAtTop(measured = true) }
             .distinctUntilChanged { a, b -> a?.second === b?.second }
             .collect { top ->
                 val (sec, r) = top ?: return@collect
@@ -1035,8 +1042,12 @@ private fun ReaderBody(
                             val withMine = !split || !upper
                             if (paragraphs) {
                                 ParaBlock(u, main, others, if (withMine) mineFor else noMine, fontSize, secondSize,
-                                    { r -> r.ref in item.sectionOf(r).marked }, numbers, { r -> refLabel(item.sectionOf(r), r) },
+                                    { r -> r.ref in item.sectionOf(r).marked }, numbers, { r -> refLabel(item.sectionOf(r), r) }, places = !split || upper,
                                     onRef = { r -> passageTarget = PassageTarget(r, item.sectionOf(r)) })
+                            } else if (u.rows.size > 1) {
+                                RunBlock(u, main, others, if (withMine) mineFor else noMine, fontSize, secondSize,
+                                    { r -> r.ref in s.marked }, { r -> refLabel(s, r) }, places = !split || upper,
+                                    onRef = { r -> passageTarget = PassageTarget(r, s) })
                             } else {
                                 val row = u.rows.first()
                                 RowBlock(
@@ -1414,8 +1425,66 @@ private fun RowBlock(
     }
 }
 
+/**
+ * Passages that one version has as one and the other in several (verse layout): the main text's passages one by one,
+ * then the second text's, each labelled with all the passages it covers.
+ */
+@Composable
+private fun RunBlock(
+    unit: ReadUnit,
+    primary: Version?,
+    parallel: List<Version>,
+    mine: (AlignedRow) -> Map<Rendering, SavedTranslation>,
+    fontSize: Float,
+    secondSize: Float,
+    isMarked: (AlignedRow) -> Boolean,
+    refLabel: (AlignedRow) -> String,
+    places: Boolean,
+    onRef: (AlignedRow) -> Unit,
+) {
+    val rows = unit.rows
+    fun place(text: String, r: AlignedRow) = if (!places) Modifier else
+        Modifier.onPlaced { c -> unit.place(text to System.identityHashCode(r), listOf(c.positionInParent().y.toInt() to r)) }
+    Column(Modifier.fillMaxWidth()) {
+        if (primary != null) rows.forEach { r ->
+            if (primary.id in r.cells) androidx.compose.foundation.layout.Box(place("main", r)) {
+                RowBlock(r, primary, emptyList(), emptyMap(), fontSize, secondSize, isMarked(r), refLabel(r)) { onRef(r) }
+            }
+        }
+        rows.forEachIndexed { i, r ->
+            val own = mine(r)
+            val has = parallel.any { it.id in r.cells }
+            if (!has && own.isEmpty()) return@forEachIndexed
+            val next = (i + 1 until rows.size).firstOrNull { j -> parallel.any { it.id in rows[j].cells } } ?: rows.size
+            val label = if (has) rangeLabel(r.ref, refLabel(r), rows[next - 1].ref) else refLabel(r)
+            androidx.compose.foundation.layout.Box(place("second", r)) {
+                RowBlock(r, null, parallel, own, fontSize, secondSize, primary == null && isMarked(r), label) { onRef(r) }
+            }
+        }
+    }
+}
+
 /** One list item: a passage, or (paragraph layout) several passages run together. [start] = index of its first row. */
-internal class ReadUnit(val rows: List<AlignedRow>, val start: Int)
+internal class ReadUnit(val rows: List<AlignedRow>, val start: Int) {
+    /** Where each passage begins in the item as laid out (pixels from its top), by text: the main version's, and the second's. */
+    private val tops = androidx.compose.runtime.mutableStateMapOf<Any, List<Pair<Int, AlignedRow>>>()
+
+    fun place(text: Any, at: List<Pair<Int, AlignedRow>>) {
+        // Only what changed: the reader's place is worked out again whenever this is written.
+        if (tops[text]?.map { it.first } != at.map { it.first }) tops[text] = at
+    }
+
+    /** The passage at [offset] pixels from the top of the item; null while it isn't laid out. */
+    fun rowAt(offset: Int): AlignedRow? {
+        if (rows.size == 1) return rows.first()
+        val all = tops.values.flatten()
+        val top = all.filter { it.first <= offset }.maxOfOrNull { it.first } ?: return if (all.isEmpty()) null else rows.first()
+        return all.first { it.first == top }.second
+    }
+
+    /** Where row [k] begins (0 if it isn't laid out). */
+    fun offsetOf(k: Int): Int = tops.values.flatten().filter { it.second === rows[k] }.minOfOrNull { it.first } ?: 0
+}
 
 private val SENTENCE_END = Regex("""[.;·;?!׃।॥。？！۔:\u0589\u0703\u0704]['"’”»)\]]*\s*$""")
 
@@ -1425,12 +1494,14 @@ private val SENTENCE_END = Regex("""[.;·;?!׃।॥。？！۔:\u0589\u0703\u07
  * paragraph where the citation's upper level changes (1.9 -> 2.1), else after about 600 characters at the end of a
  * sentence (by the main version's text), and at the latest after about 1,400. Where [boundary] says two rows are in
  * different chapters, a new paragraph starts only at a paragraph mark (or, without marks, a sentence end).
+ * A row that is [continued] never starts a paragraph: the other version's passage runs on from the row before.
  */
 internal fun paragraphsOf(
     rows: List<AlignedRow>,
     mainId: Long,
     ends: ((AlignedRow) -> Boolean?)? = null,
     boundary: ((AlignedRow, AlignedRow) -> Boolean)? = null,
+    continued: (AlignedRow) -> Boolean = { false },
 ): List<ReadUnit> {
     val out = ArrayList<ReadUnit>()
     var cur = ArrayList<AlignedRow>()
@@ -1440,7 +1511,7 @@ internal fun paragraphsOf(
     fun upper(ref: String) = ref.split('.', ':', ',').dropLast(1).joinToString(".")
     rows.forEachIndexed { i, r ->
         val text = (r.cells[mainId] ?: r.cells.values.firstOrNull())?.text.orEmpty()
-        if (cur.isNotEmpty()) {
+        if (cur.isNotEmpty() && !continued(r)) {
             val prev = cur.last()
             val sentence = SENTENCE_END.containsMatchIn(lastText)
             val mark = ends?.invoke(prev)
@@ -1462,6 +1533,17 @@ internal fun paragraphsOf(
     return out
 }
 
+/** The verse layout: a row to each item, with the rows that are [continued] kept beside the passage they belong to. */
+internal fun versesOf(rows: List<AlignedRow>, continued: (AlignedRow) -> Boolean): List<ReadUnit> {
+    val out = ArrayList<ReadUnit>()
+    var start = 0
+    for (i in 1..rows.size) if (i == rows.size || !continued(rows[i])) {
+        if (i > start) out.add(ReadUnit(rows.subList(start, i), start))
+        start = i
+    }
+    return out
+}
+
 /** A paragraph: each shown version's passages run together, with small verse numbers you can tap. */
 @Composable
 private fun ParaBlock(
@@ -1474,6 +1556,7 @@ private fun ParaBlock(
     isMarked: (AlignedRow) -> Boolean,
     numbers: Boolean,
     numText: (AlignedRow) -> String,
+    places: Boolean,
     onRef: (AlignedRow) -> Unit,
 ) {
     val numColor = MaterialTheme.colorScheme.primary
@@ -1546,7 +1629,13 @@ private fun ParaBlock(
                 else -> MaterialTheme.colorScheme.onSurfaceVariant
             },
             style = TextStyle(textDirection = if (v?.rtl == true) TextDirection.Rtl else TextDirection.Content),
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).let { m -> if (v != null && !v.isEnglish) m.wordTap(text, v, { off ->
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).onPlaced { c ->
+                val l = layout
+                if (places && l != null) unit.place(own ?: v ?: 0, parts.mapIndexed { k, (r, _) ->
+                    val top = c.positionInParent().y + l.getLineTop(l.getLineForOffset(starts[k].coerceAtMost(l.layoutInput.text.length)))
+                    (if (k == 0 && v == primary) 0 else top.toInt()) to r
+                })
+            }.let { m -> if (v != null && !v.isEnglish) m.wordTap(text, v, { off ->
                 val k = (starts.indexOfLast { it <= off }).coerceAtLeast(0)
                 parts[k].first to parts[k].second.text
             }) { layout } else m },
