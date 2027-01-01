@@ -1,7 +1,7 @@
 """
-The preachers of the revivals: Jonathan Edwards, John Wesley, C. H. Spurgeon, F. B. Meyer.
+The preachers of the revivals, Jonathan Edwards, John Wesley, C. H. Spurgeon and F. B. Meyer, and Fulton J. Sheen on the radio.
 """
-from catalogue import Entry, ccel_text, webpage
+from catalogue import Entry, Text, ccel_text, webpage
 
 
 def edwards():
@@ -87,6 +87,16 @@ def meyer():
     yield Entry(A, "meyer.john-the-baptist", "John the Baptist", webpage(25904, "Project Gutenberg 25904", start=r"I\. The Interest"))
 
 
+def sheen():
+    """What he published by 1930; the renewal of The Mystical Body of Christ (1935) is R314498, 29 April 1963."""
+    A = "Fulton J. Sheen"
+    yield Entry(A, "sheen.life-of-all-living", "The Life of All Living: The Philosophy of Life",
+                Text("kept:sheen-life:life", edition="The Century Co., New York 1929, archive.org lifeofalllivingp0000unse"))
+    yield Entry(A, "sheen.divine-romance", "The Divine Romance: Seven Addresses Delivered in the Catholic Radio Hour",
+                Text("kept:sheen-romance:romance", edition="Our Sunday Visitor, Huntington, Indiana 1930, distantreader.org"),
+                info="The addresses as first broadcast from March 9, 1930, and printed that year. The book of the same name from The Century Co. is a revised edition of them.")
+
+
 def entries():
-    for each in (edwards, wesley, spurgeon, meyer):
+    for each in (edwards, wesley, spurgeon, meyer, sheen):
         yield from each()

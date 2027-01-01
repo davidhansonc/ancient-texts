@@ -3,7 +3,7 @@
 A Text is one printed or typed text. `entries()` gives each work its text, or two: the original and an English
 translation, lined up chapter by chapter where both have the same chapters and by length where they do not.
 
-Only texts in the public domain are here: published before 1931, by an author who died before 1956. The one exception is
+Only texts in the public domain are here: published before 1932, by an author who died before 1957. The one exception is
 T. Austin-Sparks, whose publishers claim no copyright and ask that his texts be passed on unchanged and free of charge.
 Left out on purpose: reprints whose wording was modernized (several of A. B. Simpson's on archive.org), and pieces of
 M. E. Barber's first printed after 1930.
@@ -661,7 +661,7 @@ def ccel(path, text):
     return [c for c in (split_at(out, text.split) if text.split else out) if c.paragraphs]
 
 
-LANGUAGE = {"en": "English", "fr": "French", "de": "German", "nl": "Dutch", "da": "Danish", "es": "Spanish", "it": "Italian", "ru": "Russian", "grc": "Greek", "lat": "Latin", "zh": "Chinese"}
+LANGUAGE = {"en": "English", "fr": "French", "de": "German", "nl": "Dutch", "da": "Danish", "es": "Spanish", "it": "Italian", "cs": "Czech", "ru": "Russian", "grc": "Greek", "lat": "Latin", "zh": "Chinese"}
 
 
 def book_of(number, chapter, title, language):

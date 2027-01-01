@@ -1,0 +1,212 @@
+# work	leaf	height of the chapter's heading, in thousandths of the page	lines of heading (-1: to be found)	title; the last row of a work says where it ends
+viera	13	380	-1	Kapitola I
+viera	14	122	-1	Kapitola II. Viera
+viera	15	440	-1	Kapitola III. Petr
+viera	16	789	-1	Kapitola IV. Viera
+viera	18	108	-1	Kapitola V. Viery založenie
+viera	19	467	-1	Kapitola VI. Co jest věřiti
+viera	21	315	-1	Kapitola VII
+viera	22	531	-1	Kapitola VIII. O úžitku
+viera	23	699	-1	Kapitola IX. Tuto sě ukazuje, žě od viery sě učenie počíná
+viera	26	599	-1	Kapitola X. Jan, druhý článek
+viera	27	556	-1	Kapitola XI. Jakub, třetí článek
+viera	28	756	-1	Kapitola XII. Ondřěj, čtvrtý článek
+viera	29	449	-1	Kapitola XIII. Tomáš, pátý kus
+viera	30	478	-1	Kapitola XIV. Bartoš, šestý článek
+viera	31	238	-1	Kapitola XV. Filip, sedmý článek
+viera	32	122	-1	Kapitola XVI. Matúš, osmý článek
+viera	34	785	-1	Kapitola XVII. Jakub menší
+viera	36	280	-1	Kapitola XVIII. Šimon, desátý článek
+viera	38	746	-1	Kapitola XIX. Judáš, jedenadstý článek
+viera	41	639	-1	Kapitola XX
+viera	46	358	-1	Kapitola XXI. Matěj
+viera	48	394	-1	Kapitola XXII
+viera	50	200	-1	Kapitola XXIII
+viera	53	246	-1	Kapitola XXIV
+viera	55	810	-1	Kapitola XXV
+viera	56	526	-1	Kapitola XXVI. Menší výklad na vieru
+viera	58	542	-1	Kapitola XXVII
+viera	59	213	-1	Kapitola XXVIII
+viera	64	435	-1	Kapitola XXIX
+viera	70	621	-1	Kapitola XXX
+viera	75	525	-1	Kapitola XXXII
+viera	76	788	-1	Kapitola XXXIII
+viera	81	188	-1	Kapitola XXXIV
+viera	84	552	-1	Kapitola XXXV
+viera	94	412	-1	Kapitola XXXVI. Druhé božie přikázanie
+viera	103	308	-1	Kapitola XXXVII. O přísazě
+viera	107	527	-1	Kapitola XXXVIII
+viera	120	247	-1	Kapitola XXXIX
+viera	128	515	-1	Kapitola XL
+viera	149	698	-1	Kapitola XLI
+viera	158	213	-1	Kapitola XLII
+viera	163	514	-1	Kapitola XLIII
+viera	165	792	-1	Kapitola XLIV
+viera	168	758	-1	Kapitola XLV
+viera	172	304	-1	Kapitola XLVI
+viera	176	383	-1	Kapitola XLVII
+viera	180	814	-1	Kapitola XLVIII
+viera	196	795	-1	Kapitola XLIX
+viera	198	793	-1	Kapitola L
+viera	202	262	-1	Kapitola LI
+viera	204	285	-1	Kapitola LII
+viera	208	807	-1	Kapitola LIII
+viera	212	243	-1	Kapitola LIV
+viera	216	132	-1	Kapitola LV
+viera	219	772	-1	Kapitola LVI
+viera	225	245	-1	Kapitola LVII
+viera	229	130	-1	Kapitola LVIII
+viera	233	316	-1	Kapitola LIX
+viera	235	463	-1	Kapitola LX
+viera	236	621	-1	Kapitola LXI
+viera	240	763	-1	Kapitola LXII
+viera	246	423	-1	Kapitola LXIII. O zlé radě
+viera	249	492	-1	Kapitola LXIV
+viera	251	508	-1	Kapitola LXV
+viera	256	465	-1	Kapitola LXVI
+viera	258	655	-1	Kapitola LXVII
+viera	260	359	-1	Kapitola LXVIII
+viera	266	294	-1	Kapitola LXIX. Svárové
+viera	268	748	-1	Kapitola LXX
+viera	270	327	-1	Kapitola LXXI
+viera	274	635	-1	Kapitola LXXII
+viera	278	130	-1	Kapitola LXXIII. O slibu nezřiezeném
+viera	283	299	-1	Kapitola LXXIV
+viera	284	253	-1	Kapitola LXXV. Oplzlost
+viera	285	120	-1	Kapitola LXXVI. Mrzkomluvenie
+viera	286	298	-1	Kapitola LXXVII
+viera	291	818	-1	Kapitola LXXVIII
+viera	298	108	-1	Kapitola LXXIX
+viera	300	433	-1	Kapitola LXXX. Výklad na páteř
+viera	303	480	-1	Kapitola LXXXI
+viera	311	130	-1	Kapitola LXXXII. O miestu modlitby
+viera	317	721	-1	Kapitola LXXXIII. Čas modlenie
+viera	320	526	-1	Kapitola LXXXIV
+viera	321	240	-1	Kapitola LXXXV
+viera	323	530	-1	Kapitola LXXXVI
+viera	326	807	-1	Kapitola LXXXVII. Otče náš
+viera	331	684	-1	Kapitola LXXXVIII
+viera	332	754	-1	Kapitola LXXXIX
+viera	334	342	-1	Kapitola XC
+viera	336	830	-1	Kapitola XCI
+viera	340	111	-1	Kapitola XCII
+viera	345	232	-1	Kapitola XCIII
+viera	356	641	-1	Kapitola XCIV
+viera	367	418	-1	Kapitola XCV
+viera	369	304	-1	Kapitola XCVI. Výklad menší na páteř
+viera	370	1000	0	end
+svatokupectvi	401	402	-1	Kapitula I
+svatokupectvi	404	120	-1	Kapitula II
+svatokupectvi	410	122	-1	Kapitula III
+svatokupectvi	415	490	-1	Kapitula IV
+svatokupectvi	425	135	-1	Kapitula V
+svatokupectvi	436	394	-1	Kapitula VI
+svatokupectvi	445	241	-1	Kapitula VII
+svatokupectvi	458	352	-1	Kapitula VIII
+svatokupectvi	464	619	-1	Kapitula IX
+svatokupectvi	472	186	-1	Kapitula X
+svatokupectvi	486	1000	0	end
+postilla	10	736	-1	Čtenie neděle prvé v Advent
+postilla	15	721	-1	Čtenie druhé neděle v Advent
+postilla	22	385	-1	Čtenie třétie neděle v Advent
+postilla	27	663	-1	Čtenie neděle čtvrté v Advent
+postilla	31	389	-1	Prvá neděle po Kristovu narození
+postilla	35	612	-1	Neděle druhá po Kristovu narození
+postilla	41	527	-1	Neděle třétie po narození Kristovu
+postilla	49	364	-1	Neděle čtvrtá po Kristovu narození
+postilla	56	656	-1	Neděle pátá po Kristovu narození
+postilla	59	106	-1	Neděle šestá po Kristovu narození
+postilla	62	429	-1	Neděle sedmá po Kristovu narození
+postilla	69	592	-1	Neděle, jenž slove devietník
+postilla	78	630	-1	Neděle po narození božiem devátá
+postilla	85	493	-1	Neděle na masopust
+postilla	93	742	-1	Neděle prvnie u puostě
+postilla	103	457	-1	Neděle druhá u puostě
+postilla	108	302	-1	Neděle třétie u puostě
+postilla	115	100	-1	Neděle čtvrtá u puostě
+postilla	123	634	-1	Neděle pátá u puostě
+postilla	133	104	-1	Čtenie na Květnú neděli
+postilla	141	100	-1	Na Velikú noc
+postilla	146	761	-1	U pondělí po Velicě noci
+postilla	152	110	-1	V úterý po Velicě noci
+postilla	163	209	-1	Neděle prvá po Velicě noci
+postilla	173	365	-1	Neděle druhá po Velicě noci
+postilla	185	363	-1	Neděle třétie po Velicě noci
+postilla	189	441	-1	Neděle čtvrtá po Velicě noci
+postilla	196	385	-1	Neděle pátá po Velicě noci
+postilla	203	575	-1	Neděle šestá po Velicě noci
+postilla	215	213	-1	Na den svatého Ducha
+postilla	221	179	-1	U pondělí po světiem duše
+postilla	226	211	-1	V úterý po světiem duše
+postilla	235	551	-1	Na den svaté Trojice
+postilla	245	591	-1	Neděle prvá po svaté Trojici
+postilla	258	265	-1	Neděle druhá po svaté Trojici
+postilla	267	575	-1	Neděle třétie po svaté Trojici
+postilla	275	445	-1	Neděle čtvrtá po svaté Trojici
+postilla	285	576	-1	Neděle pátá po svaté Trojici
+postilla	289	349	-1	Neděle šestá po svaté Trojici
+postilla	297	522	-1	Neděle sedmá po svaté Trojici
+postilla	299	811	-1	Neděle osmá po svaté Trojici
+postilla	305	505	-1	Neděle devátá po svaté Trojici
+postilla	314	295	-1	Neděle desátá po svaté Trojici
+postilla	322	453	-1	Neděle jedenadctá po svaté Trojici
+postilla	327	574	-1	Neděle dvanadctá po svaté Trojici
+postilla	335	108	-1	Neděle třinadctá po svaté Trojici
+postilla	347	747	-1	Neděle čtrnadctá po svaté Trojici
+postilla	352	567	-1	Neděle patnadctá po svaté Trojici
+postilla	361	100	-1	Neděle šestnadctá po svaté Trojici
+postilla	367	579	-1	Neděle sedmnadctá po svaté Trojici
+postilla	374	78	-1	Neděle osmnadctá po svaté Trojici
+postilla	383	97	-1	Neděle devatynadctá po svaté Trojici
+postilla	386	789	-1	Neděle dvadcátá po svaté Trojici
+postilla	391	411	-1	Neděle jedenmezcietmá po svaté Trojici
+postilla	396	170	-1	Neděle dvamezcietmá po svaté Trojici
+postilla	403	676	-1	Neděle třímezcietmá po svaté Trojici
+postilla	410	84	-1	Neděle čtyrmezcietmá po svaté Trojici
+postilla	415	261	-1	Na posvěcenie kostela toto čtenie čtú
+postilla	424	97	-1	Čtenie druhé na posvěcenie kostelnie
+postilla	436	344	-1	Jiné kázaní na čtení 46
+postilla	442	1000	0	end
+piesnicky	11	277	1	Předmluva
+piesnicky	18	222	1	Kapitola prvá
+piesnicky	34	97	0	Kapitola druhá
+piesnicky	45	150	1	Kapitola třetie
+piesnicky	52	467	1	Kapitola čtvrtá
+piesnicky	66	241	1	Kapitola pátá
+piesnicky	81	589	1	Kapitola šestá
+piesnicky	91	406	1	Kapitola sedmá
+piesnicky	102	608	1	Kapitola osmá
+piesnicky	113	1000	0	end
+dcerka	114	316	-1	O poznání cěsty pravé k spasení
+dcerka	114	783	-1	Kapitula prvnie
+dcerka	117	580	-1	Kapitula druhá
+dcerka	119	679	-1	Kapitula třětie
+dcerka	122	131	-1	Kapitula čtvrtá
+dcerka	128	489	-1	Kapitula pátá
+dcerka	130	381	-1	Kapitula šestá
+dcerka	132	843	-1	Kapitula sedmá
+dcerka	134	264	-1	Kapitula osmá
+dcerka	135	127	-1	Kapitula devátá
+dcerka	138	212	-1	Kapitula desátá
+dcerka	140	1000	0	end
+mensi	141	316	-1	Zrcadlo člověka hřiešného
+mensi	152	303	-1	Zrcadlo hřiešníka menší
+mensi	157	341	-1	Devět kusuov zlatých
+mensi	162	283	-1	Provázek třípramený
+mensi	172	683	-1	Řád lásky vedlé řeči svatého Augustina
+mensi	180	309	-1	Kázanie na den památky těla božieho
+mensi	188	322	-1	O sedmi smrtedlných hříších
+mensi	201	309	-1	O brání odmrtí neb nápadóv odumrlých věcí
+mensi	207	303	-1	O manželství
+mensi	222	328	-1	O šesti bludích
+mensi	251	299	-1	Knížky proti knězi kuchmistrovi
+mensi	265	332	-1	Jádro učenie křesťanského
+mensi	272	290	-1	Písně nábožné
+mensi	278	366	-1	Modlitba
+mensi	279	0	0	-
+mensi	301	310	2	O vieře (úlomek)
+mensi	310	0	0	-
+mensi	311	450	-1	Kázaní první o Antikristu
+mensi	314	344	-1	Kázaní druhé o Antikristu a šelmě
+mensi	322	299	-1	Napomenutí kněžstvu
+mensi	325	1000	0	end
