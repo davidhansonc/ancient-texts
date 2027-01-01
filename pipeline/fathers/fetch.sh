@@ -28,8 +28,10 @@ curl -fsSL --retry 4 -o "$src/fathers.sqlite.gz" \
 echo "647012f6e53720ff95b1c3caa67c955ee60a3b8c503825a1c7f7522cd79b60aa  $src/fathers.sqlite.gz" | sha256sum -c -
 gzip -dcf "$src/fathers.sqlite.gz" > "$src/fathers.sqlite" && rm "$src/fathers.sqlite.gz"
 for pack in greek latin; do
-  curl -fsSL --retry 4 "https://github.com/davidhansonc/ancient-texts/releases/download/pack-$pack/$pack-pack.db.gz" \
-    | gzip -dc > "$src/$pack-pack.db"
+  # Missing (404) for some seconds while a new build of the pack replaces it
+  curl -fsSL --retry 10 --retry-delay 20 --retry-all-errors -o "$src/$pack-pack.db.gz" \
+    "https://github.com/davidhansonc/ancient-texts/releases/download/pack-$pack/$pack-pack.db.gz"
+  gzip -dcf "$src/$pack-pack.db.gz" > "$src/$pack-pack.db" && rm "$src/$pack-pack.db.gz"
 done
 
 # The Vienna edition and the Patristic Text Archive are in Perseus' format: Greek Reader's pipeline reads them.
