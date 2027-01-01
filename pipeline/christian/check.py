@@ -22,6 +22,7 @@ PACKS = {
             ("christian.guyon.moyen-court", "oraison", "prayer"),
             ("christian.guyon.torrens", "torrent", "torrent"),
             ("christian.penn-lewis.war-on-the-saints", None, "deception"),
+            ("christian.penn-lewis.conquest-of-canaan", None, "Curse ye bitterly the same"),      # on its last page
             ("christian.taylor.retrospect", None, "Ningpo"),
             ("christian.barber.verses", None, "If the path I travel"),
             ("christian.kempis.imitation", "sequitur me", "follow"),

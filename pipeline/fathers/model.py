@@ -50,22 +50,58 @@ def roman(s):
     return sum(-x if i + 1 < len(v) and v[i + 1] > x else x for i, x in enumerate(v))
 
 
+# Words that end in a full stop inside a sentence: titles, books of the Bible, and what stands before a number.
+ABBREVIATIONS = frozenset("""
+    St Sts Ste SS Mr Mrs Messrs Mme Dr Drs Prof Rev Revs Hon Esq Bp Abp Jun Sen No Nos viz Viz vs cf Cf comp Comp vid Vid
+    Gen Ge Exod Ex Lev Num Deut Deu Josh Jos Judg Jud Sam Kin Kgs Chron Chr Chro Neh Esth Ps Pss Psa Psal Prov Pro Eccl Eccles Ecclus Cant Isa Esa Jer Jerem Lam Ezek Eze Ezech
+    Dan Hos Obad Jon Mic Nah Hab Zeph Hag Zech Zach Mal Mat Matt Matth Mt Mk Lk Luk Luc Marc Jno Joh Joan Ioan Jn Act Rom Cor Gal Eph Ephes Phil Philip Col Coloss Thess Thes Tim Tit Philem Heb Hebr Jas Jam Jac Pet Petr Apoc Wisd Sap Macc Mach Tob Bar
+    Röm Kor Apg Mos Offb Jes Hes Joël Kap Vgl vgl bzw Bd Jahrh Nr sogen
+    ver vers vv ch chap Chap chaps cap Cap capp lib Lib vol Vol vols tom Tom tome sect Sect sec Sec par p pp pag fol col art Art qu quest quæst quaest dist Dist can Can prop arg resp Resp ad
+    hom Hom homil Homil serm Serm tract Tract ep Ep Epist epist orat Orat Dial praef præf prol prooem princ cons med sup Sup supr corp seq seqq sq sqq ff ib ibid Ibid Ib id Id op loc cit ed Ed edit trans tr Dom COSS Coss Kal
+    Hist Gesch Jahrb Johan transl Edinb Lond Berl Leipz
+    Aug August Hieron Chrys Ambr Greg Orig Euseb Tertull Cypr Iren Athan Basil Bern Clem Hilar Damasc Arist Aristot Cic
+    гл ст св Св Ап ап преп Преп стр
+    Ἀποκρ Ἐρωτ Κεφ κεφ
+""".split())
+
+
+def break_cost(text, end, small=False):
+    """How badly a piece would end here, just after a stop and the space behind it: 0 at the end of a sentence.
+    small: in this text sentences begin with a small letter."""
+    before = text[max(0, end - 40):end].rstrip().rstrip("'\")»”’")
+    after = text[end]
+    if before[-1:] in "?!" and before:
+        return 1000 if after.islower() and not small else 0
+    if before[-1:] == ",":
+        return 2000
+    if before[-1:] != ".":
+        return 250
+    word = re.search(r"[^\s(\[{—–“‘\"'«]*$", before[:-1])[0]
+    if word in ABBREVIATIONS or after in ".,;:·)]" or not word:
+        return 3000
+    if after.islower() and not small or after.isdigit() or re.fullmatch(r"[^\W\d_]|\d{1,3}|[ivxlc]+|(?:\w{1,2}\.)+\w{1,2}", word):      # "i. 3", "J. Smith", "a.d. 407"
+        return 1000
+    return 0
+
+
 def split_long(text, limit=LONG_PASSAGE):
     """A long paragraph in pieces of about 900 characters, cut at sentence ends."""
     if len(text) <= limit:
         return [text]
     pieces, start = [], 0
     inside = [m.span() for m in re.finditer(r"[(\[][^()\[\]]{0,80}[)\]]", text)]        # not within "(Psal. CXVIII, 106)"
-    ends = [m.end() for m in re.finditer(r"[.?!;:·;]['\")»”’]*\s+(?=\S)", text)
+    begins = re.findall(r"\w{4}[.?!] +([^\W\d_])", text)
+    small = len(begins) > 3 and sum(c.islower() for c in begins) > 0.8 * len(begins)
+    ends = [(m.end(), break_cost(text, m.end(), small)) for m in re.finditer(r"[.?!;:·;,]['\")»”’]*\s+(?=\S)", text)
             if not any(a < m.start() < b for a, b in inside)]
     while len(text) - start > limit:
-        good = [e for e in ends if start + 600 <= e <= start + limit]
+        good = [e for e in ends if start + 600 <= e[0] <= start + limit]
         if not good:
             space = text.find(" ", start + limit)
             if space < 0:
                 break
-            good = [space + 1]
-        best = min(good, key=lambda e: abs(e - start - 950) + (0 if text[:e].rstrip()[-1] in ".?!" else 250))
+            good = [(space + 1, 0)]
+        best = min(good, key=lambda e: abs(e[0] - start - 950) + e[1])[0]
         pieces.append(text[start:best].strip())
         start = best
     pieces.append(text[start:].strip())
