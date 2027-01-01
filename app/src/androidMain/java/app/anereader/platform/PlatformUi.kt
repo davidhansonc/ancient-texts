@@ -1,16 +1,23 @@
 package app.anereader.platform
 
+import android.app.Activity
+import android.content.Context
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalOverscrollConfiguration
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalTextToolbar
@@ -19,9 +26,12 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import app.anereader.R
 import app.anereader.data.AiAction
 import app.anereader.ui.CitingClipboard
+import app.anereader.ui.EInk
 import app.anereader.ui.ReaderTextToolbar
 
 /** Bundled Noto Sans Cuneiform (SIL OFL), so cuneiform signs show on every phone. */
@@ -49,6 +59,43 @@ fun platformColorScheme(dark: Boolean): ColorScheme? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
     val c = LocalContext.current
     return if (dark) dynamicDarkColorScheme(c) else dynamicLightColorScheme(c)
+}
+
+/**
+ * What a look needs of the window: status and navigation bar icons that show on it (the app's light or dark may differ
+ * from the phone's), and with [eink] no stretch at the end of a list. See also [AppMotion].
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun PlatformLook(dark: Boolean, eink: Boolean, content: @Composable () -> Unit) {
+    val view = LocalView.current
+    val window = (LocalContext.current as? Activity)?.window
+    if (window != null) SideEffect {
+        WindowCompat.getInsetsController(window, view).run {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+    }
+    CompositionLocalProvider(
+        LocalOverscrollConfiguration provides if (eink) null else LocalOverscrollConfiguration.current,
+        content = content,
+    )
+}
+
+/** In a dialog, for e-ink: the page behind isn't darkened, and the dialog doesn't fade in. */
+@Composable
+fun PlainDialogWindow() {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window ?: return
+    SideEffect {
+        window.setDimAmount(0f)
+        window.setWindowAnimations(0)
+    }
+}
+
+/** How long Compose's animations take: no time at all in e-ink mode, else as the phone is set ("Remove animations"). */
+class AppMotion(private val context: Context) : MotionDurationScale {
+    override val scaleFactor: Float
+        get() = if (EInk.on) 0f else Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
 }
 
 /** Returns a function that asks where to save a new file (named [suggestedName]) and passes it on. */

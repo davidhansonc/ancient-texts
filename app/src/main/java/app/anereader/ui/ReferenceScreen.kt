@@ -22,14 +22,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -172,15 +168,15 @@ fun LexiconContent(vm: LibraryViewModel, req: ReferenceRequest, onOpenChat: () -
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { submitted = query.trim() }),
             )
-            Button(onClick = { submitted = query.trim() }, modifier = Modifier.padding(top = 4.dp)) { Text("Look up") }
+            MainButton(onClick = { submitted = query.trim() }, modifier = Modifier.padding(top = 4.dp)) { Text("Look up") }
         }
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text("All") })
+            ChoiceChip(selected = filter == null, onClick = { filter = null }, label = "All")
             LANG_FILTERS.forEach { (label, _) ->
-                FilterChip(selected = filter == label, onClick = { filter = label }, label = { Text(label) })
+                ChoiceChip(selected = filter == label, onClick = { filter = label }, label = label)
             }
         }
         if (lexicon == null) {
@@ -232,7 +228,7 @@ fun LexiconContent(vm: LibraryViewModel, req: ReferenceRequest, onOpenChat: () -
 private fun ParsingCard(parses: List<WordParse>) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Parsing", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-        OutlinedCard(Modifier.fillMaxWidth()) {
+        OutlinedCard(Modifier.fillMaxWidth(), border = cardBorder()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 parses.forEach { wp ->
                     var all by remember(wp.word) { mutableStateOf(false) }
@@ -277,7 +273,7 @@ private fun LazyListScope.entryGroups(entries: List<LexEntry>, keyPrefix: String
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(lex.name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 4.dp))
-                OutlinedCard(Modifier.fillMaxWidth()) {
+                OutlinedCard(Modifier.fillMaxWidth(), border = cardBorder()) {
                     group.forEachIndexed { i, e ->
                         if (i > 0) HorizontalDivider()
                         EntryRow(e) { onAsk(e) }
