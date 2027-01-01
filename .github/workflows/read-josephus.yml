@@ -1,0 +1,39 @@
+# Reads the six volumes of Niese's Josephus from archive.org's scans (pipeline/josephus/read_scan.py) and keeps the results
+# in the "scans" release. A volume that is there already is not read again.
+name: Read Niese's Josephus
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: [pipeline/josephus/read_scan.py, .github/workflows/read-josephus.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        volume: [1, 2, 3, 4, 5, 6]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OUT: josephus-niese-${{ matrix.volume }}.tsv.xz
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read
+        run: |
+          if gh release view scans --json assets --jq '.assets[].name' | grep -qx "$OUT"; then echo "Already read"; exit 0; fi
+          sudo apt-get update -q && sudo apt-get install -yq tesseract-ocr
+          pip install -q opencv-python-headless numpy
+          mkdir tessdata
+          for m in grc lat script/Greek; do
+            curl -sSfL --retry 5 -o tessdata/$(basename $m).traineddata https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/$m.traineddata
+          done
+          cp -r /usr/share/tesseract-ocr/*/tessdata/configs tessdata/
+          python3 pipeline/josephus/read_scan.py operaediditetapp0${{ matrix.volume }}jose "$OUT" --tessdata tessdata
+          gh release upload scans "$OUT" --clobber
