@@ -65,6 +65,11 @@ class ReadingPrefs {
         get() = prefs.getLong("split", 0L) == 1L
         set(v) = prefs.putLong("split", if (v) 1L else 0L)
 
+    /** In split screen, the other half has the main text's footnotes instead of the second text. */
+    var splitNotes: Boolean
+        get() = prefs.getLong("split_notes", 0L) == 1L
+        set(v) = prefs.putLong("split_notes", if (v) 1L else 0L)
+
     /** The upper pane's share of the height in split screen. */
     var splitRatio: Float
         get() = prefs.getFloat("split_ratio", 0.5f)

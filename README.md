@@ -68,6 +68,7 @@ unchanged and free, with the statement in `catalogue.py`.
 
 Footnotes are an optional table of a pack, `notes` (book, section, language, source, text). The reader puts a mark such as
 [Gr], or [n] for an author's own notes, after the section, and a tap opens the note (`ui/NotesUi.kt`). Packs without the table work as before.
+"Split screen with footnotes" (⋮ menu) keeps them open in the other half, where they follow the text.
 
 ## Manuscript readings
 
