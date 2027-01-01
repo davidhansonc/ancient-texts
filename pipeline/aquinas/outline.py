@@ -2,7 +2,7 @@
 import re
 from collections import namedtuple
 
-from vives import ended, join, number, spelt
+from vives import OPENING, ended, join, number, spelt
 
 LEVELS = {
     "liber": r"LI?[BRE]{2,3}\w?",
@@ -24,6 +24,15 @@ Section = namedtuple("Section", "path name title paragraphs leaf")          # pa
 def caps(s):
     big, small = len(re.findall(r"[A-ZÆŒ]", s)), len(re.findall(r"[a-zæœ]", s))
     return big > 3 and big > 2.5 * small
+
+
+CITING = re.compile(r"\b(?:cap|lib|Gen|Exod|Levit|Num|Deut|Job|Ps|Psal|Prov|Eccl|Cant|Sap|Isa|Jer|Ezech|Dan|Matth|Marc|Luc|Joan|Act|Rom|Cor|Gal|Ephes|Coloss|Thess|Tim|Tit|Hebr|Jac|Petr|Apoc)\.$")
+
+
+def cited(before, line):
+    """Whether a line that looks like a new paragraph goes on with a place begun before it: "Dominus dicit Matth." and "vi, 21 : Ubi est"."""
+    return bool(CITING.search(before[-12:])) and (before.endswith(", cap.") and not OPENING.match(line) and not caps(line)
+                                                  or bool(re.match(r"\W{0,2}[,:;] ?\S|(?:\d{1,3}|[ivxlcIVXLC]+) ?[,:;]", line)))
 
 
 def heading(row, levels):
@@ -112,7 +121,7 @@ def sections(rows, levels, start=0, end=10 ** 6, begin=(), implied=True):
                                                      or current.title and current.title[-1][:5] == "Utrum" and not re.search(r"[.?]$", current.title[-1])):
             current.title.append(r.text)
             titled = r.kind != "head" and bool(re.search(r"[.?]$", r.text))
-        elif not current.paragraphs or r.kind in ("para", "head"):
+        elif not current.paragraphs or r.kind in ("para", "head") and not cited(current.paragraphs[-1], r.text):
             current.paragraphs.append(r.text)
         else:
             current.paragraphs[-1] = join(current.paragraphs[-1], r.text)
