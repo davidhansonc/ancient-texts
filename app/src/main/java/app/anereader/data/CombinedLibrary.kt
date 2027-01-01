@@ -112,6 +112,8 @@ class Library private constructor(private val packs: List<Pair<Pack, PackLibrary
 
     fun notes(bookId: Long): List<Note> = on(bookId) { _, l, r -> l.notes(r) }.orEmpty()
 
+    fun figures(bookId: Long): List<Figure> = on(bookId) { _, l, r -> l.figures(r) }.orEmpty()
+
     fun versionsAt(bookId: Long, ref: String): List<Pair<Version, String>> =
         on(bookId) { p, l, r -> l.versionsAt(r, ref).map { (v, t) -> v.of(p) to t } }.orEmpty()
 

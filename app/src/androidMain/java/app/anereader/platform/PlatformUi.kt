@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalTextToolbar
@@ -81,6 +82,10 @@ fun PlatformLook(dark: Boolean, eink: Boolean, content: @Composable () -> Unit) 
         content = content,
     )
 }
+
+/** A PNG or JPEG file as a picture. */
+fun decodeImage(bytes: ByteArray): androidx.compose.ui.graphics.ImageBitmap? =
+    android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
 
 /** In a dialog, for e-ink: the page behind isn't darkened, and the dialog doesn't fade in. */
 @Composable
