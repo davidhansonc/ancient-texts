@@ -34,6 +34,12 @@ DROP_TAGS = {
 CHOICE_DROP = {"sic", "orig", "abbr"}
 
 
+# Text the manuscripts have and the editor took for a later addition (<del>) is kept in [square brackets], as the
+# printed editions have it: whole sections are marked so, such as Josephus on Jesus (Antiquities 18.63-64).
+KEEP_DEL = {"grc": re.compile(r"[\u0370-\u03ff\u1f00-\u1fff]"), "lat": re.compile(r"[A-Za-z]")}
+_NOT_TEXT = {"grc": re.compile(r"[0-9A-Za-z]"), "lat": re.compile(r"[0-9]")}   # scraps of an editor's notes
+
+
 LONG_PASSAGE = 8000   # characters; longer passages get split into paragraphs
 
 
@@ -130,8 +136,18 @@ def _enumerate_level(root, pat: _Pattern, prefix: tuple[str, ...]):
         yield n, el
 
 
-def element_text(el: etree._Element) -> str:
-    """Reading text of an element: drops notes/apparatus, keeps lemma readings."""
+def _bracketed(node: etree._Element, before: str, lang: str | None) -> bool:
+    """Whether a <del> is kept, in brackets: whole words of the text's own language."""
+    if lang not in KEEP_DEL or node.getparent().tag in ("choice", "subst", "app"):
+        return False
+    words = "".join(node.itertext())
+    after = node.tail or ""
+    return (bool(KEEP_DEL[lang].search(words)) and not _NOT_TEXT[lang].search(words)
+            and not before[-1:].isalpha() and not after[:1].isalpha())
+
+
+def element_text(el: etree._Element, lang: str | None = None) -> str:
+    """Reading text of an element: drops notes/apparatus, keeps lemma readings; [lang] as in KEEP_DEL."""
     parts: list[str] = []
 
     def walk(node, in_choice=False):
@@ -141,6 +157,10 @@ def element_text(el: etree._Element) -> str:
                 parts.append(node.tail)
             return
         drop = tag in DROP_TAGS or (in_choice and tag in CHOICE_DROP)
+        bracket = tag == "del" and _bracketed(node, next((p for p in reversed(parts) if p), ""), lang)
+        if bracket:
+            drop = False
+            parts.append(DEL_OPEN)
         # Perseus's English translations tag places as <name><reg>Bodrum [27.466,37.5] (inhabited place),
         # ...</reg><placeName>Halicarnassus</placeName></name>: the <reg> is a gazetteer entry, not text.
         if tag == "reg" and node.getparent() is not None and node.getparent().tag == "name":
@@ -158,6 +178,8 @@ def element_text(el: etree._Element) -> str:
                 parts.append(node.text)
             for child in node:
                 walk(child, in_choice=(tag == "choice"))
+        if bracket:
+            parts.append(DEL_CLOSE)
         if node.tail:
             parts.append(node.tail)
 
@@ -168,13 +190,13 @@ def element_text(el: etree._Element) -> str:
     return normalize("".join(parts))
 
 
-def element_paragraphs(el: etree._Element) -> list[str] | None:
+def element_paragraphs(el: etree._Element, lang: str | None = None) -> list[str] | None:
     """Split an element at its top-level <p> descendants, or None if that would lose text."""
     ps = [p for p in el.iter("p") if not any(a.tag == "p" for a in p.iterancestors()) and p is not el]
     if len(ps) < 2:
         return None
-    paras = [t for t in (element_text(p) for p in ps) if t]
-    whole = element_text(el)
+    paras = [t for t in (element_text(p, lang) for p in ps) if t]
+    whole = element_text(el, lang)
     if sum(len(t) for t in paras) < 0.9 * len(whole):
         return None
     return paras
@@ -182,12 +204,16 @@ def element_paragraphs(el: etree._Element) -> list[str] | None:
 
 _WS_RE = re.compile(r"\s+")
 PARA_MARK = "\ue000"          # private-use placeholder for a paragraph break while collecting text
+DEL_OPEN, DEL_CLOSE = "\ue001", "\ue002"      # the brackets around a kept <del>, until spaces are settled
 _PARA_RE = re.compile(r"\s*(?:\ue000\s*)+")
 
 
 def normalize(s: str) -> str:
     """NFC, collapse whitespace to single spaces; paragraph marks become a single "\n"."""
     s = unicodedata.normalize("NFC", s)
+    s = _WS_RE.sub(" ", s)
+    s = re.sub(f"{DEL_OPEN}([ {PARA_MARK}]*)", r"\1[", s)
+    s = re.sub(f"([ {PARA_MARK}]*){DEL_CLOSE}", r"]\1", s)
     s = _WS_RE.sub(" ", s)
     s = _PARA_RE.sub("\n", s)
     return s.strip()
@@ -243,6 +269,10 @@ def parse_file(path: str | Path) -> ParsedText:
     urn = edition.get("n") if edition is not None else None
     lang = edition.get("{http://www.w3.org/XML/1998/namespace}lang") if edition is not None else None
 
+    # What the file's name says (…-grc2.xml): xml:lang is missing or wrong in some. Translations keep no <del>.
+    m = re.search(r"-(grc|lat)[a-z]*\d*$", path.stem)
+    script = m.group(1) if m else None
+
     out = ParsedText(path=path, urn=urn, levels=[p.name for p in patterns], lang=lang)
 
     alt_state: dict = {}
@@ -252,9 +282,9 @@ def parse_file(path: str | Path) -> ParsedText:
         for n, el in _enumerate_level(root, pat, prefix):
             ref = prefix + (n,)
             if level_idx == len(patterns) - 1:
-                text = element_text(el)
+                text = element_text(el, script)
                 if text:
-                    paras = element_paragraphs(el) if len(text) > LONG_PASSAGE else None
+                    paras = element_paragraphs(el, script) if len(text) > LONG_PASSAGE else None
                     out.passages.append(Passage(ref, text, paras, alt_refs(el, alt_state)))
             else:
                 recurse(level_idx + 1, ref)
