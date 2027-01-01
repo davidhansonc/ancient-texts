@@ -32,6 +32,17 @@ def column(page):
     return near(lefts) / page.width, near(rights) / page.width
 
 
+def narrowed(page, box, width):
+    """The column of a page where most lines have run into the notes beside them: as wide as on the other pages, from the edge that more lines keep."""
+    if not box or box[1] - box[0] < 1.05 * width:
+        return box
+    left, right = box
+    lines = [(l.left / page.width, l.right / page.width) for l in page.lines]
+    a = sum(abs(x - (right - width)) < 0.012 for x, _ in lines)
+    b = sum(abs(y - (left + width)) < 0.012 for _, y in lines)
+    return (right - width, right) if a >= b else (left, left + width)
+
+
 def read(item, leaf, box, tessdata, keep, languages):
     kept = keep / f"{leaf:04d}.tsv"
     if not kept.exists():
@@ -63,6 +74,20 @@ def read(item, leaf, box, tessdata, keep, languages):
     return kept.read_text("utf-8")
 
 
+def columns(xml, first, last):
+    """{leaf: (left, right)}, as shares of the page's width."""
+    book = [p for p in scan.pages(xml) if first <= p.leaf <= last]
+    boxes = {p.leaf: column(p) for p in book}
+    for size in {p.width for p in book}:                   # a scan may have pages of two sizes
+        same = [p for p in book if p.width == size]
+        widths = sorted(b[1] - b[0] for p in same if (b := boxes[p.leaf]))
+        width = next((w for w in widths if sum(0 <= x - w < 0.012 for x in widths) >= 0.08 * len(widths)), 1)
+        boxes.update({p.leaf: narrowed(p, boxes[p.leaf], width) for p in same})
+    size = {p.leaf: p.width for p in book}
+    usual = lambda l: [b for m, b in boxes.items() if b and l % 2 == m % 2 and size[l] == size[m]] or [(0, 1)]
+    return {l: boxes[l] or tuple(statistics.median(b[i] for b in usual(l)) for i in (0, 1)) for l in size}
+
+
 def main(item, first, last, tessdata, out, languages="Latin+lat"):
     item = item.removesuffix(".k")
     keep = Path(out + ".pages")
@@ -70,12 +95,9 @@ def main(item, first, last, tessdata, out, languages="Latin+lat"):
     xml = keep / "archive.xml"
     if not xml.exists():
         urllib.request.urlretrieve(f"https://archive.org/download/{item}/{item}_djvu.xml", xml)
-    boxes = {p.leaf: column(p) for p in scan.pages(xml)}
-    usual = {k: [b for l, b in boxes.items() if b and l % 2 == k and first <= l <= last] for k in (0, 1)}
-    leaves = range(first, last + 1)
-    box = lambda l: boxes.get(l) or tuple(statistics.median(b[i] for b in usual[l % 2]) for i in (0, 1))
+    boxes = columns(xml, first, last)
     with ThreadPoolExecutor(4) as pool:
-        text = list(pool.map(lambda l: read(item, l, box(l), tessdata, keep, languages), leaves))
+        text = list(pool.map(lambda l: read(item, l, boxes[l], tessdata, keep, languages), boxes))
     with lzma.open(out, "wt", encoding="utf-8") as f:
         f.write("\n".join(t for t in text if t) + "\n")
 
