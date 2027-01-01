@@ -60,6 +60,11 @@ jobs:
           cp -r /usr/share/tesseract-ocr/*/tessdata/configs tessdata/
       - name: Read
         run: |
+          if [ "${{ matrix.scan.psm }}" = column ]; then
+            python3 -c "import PIL" 2>/dev/null || sudo apt-get install -yq python3-pil
+            python3 pipeline/scans/cropped.py ${{ matrix.scan.item }} ${{ matrix.scan.first }} ${{ matrix.scan.last }} tessdata ${{ matrix.scan.item }}.tsv.xz ${{ matrix.scan.model }}
+          else
           python3 pipeline/scans/ocr.py ${{ matrix.scan.item }} ${{ matrix.scan.model }} ${{ matrix.scan.first }} ${{ matrix.scan.last }} \
             ${{ matrix.scan.item }}.tsv.xz --tessdata tessdata --psm ${{ matrix.scan.psm }} --width ${{ matrix.scan.width }}
+          fi
           gh release upload $TAG ${{ matrix.scan.item }}.tsv.xz --clobber

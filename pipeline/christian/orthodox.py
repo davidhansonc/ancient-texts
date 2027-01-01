@@ -3,6 +3,8 @@ Orthodox writers from Theodore the Studite to John of Kronstadt.
 
 Greek: Migne's Patrologia Graeca (see greek.py). Russian: see russian.py.
 """
+from pathlib import Path
+
 from catalogue import Entry, Text
 
 PAGES = "read by machine (github.com/Fabio3rs/BibliothecaPatristica)"
@@ -140,6 +142,14 @@ def john_of_kronstadt():
     yield Entry("John of Kronstadt", "john.my-life-en", "My Life in Christ", Text("kept:orthodox-russian:john.my-life-en", edition="translated by E. E. Goulaeff (1897), archive.org MyLifeInChrist"), info="Extracts from the diary; the Russian original is in this pack too, in two volumes.")
 
 
+def azbyka():
+    """Works listed in data/azbyka-works.tsv, made by made/azbyka.py."""
+    for row in (Path(__file__).resolve().parent / "data/azbyka-works.tsv").read_text("utf-8").splitlines():
+        if not row.startswith("#"):
+            author, key, _, title, edition, info, _ = row.split("\t")
+            yield Entry(author, key, title, Text(f"kept:orthodox-azbyka:{key}", language="ru", edition=edition), info=info)
+
+
 def entries():
-    for each in (theodore, photius, symeon, symeon_russian, theophylact, gregory_of_sinai, palamas, cabasilas, mark_of_ephesus, philokalia, nicodemus, philaret, ignatius, theophan, pilgrim, john_of_kronstadt):
+    for each in (theodore, photius, symeon, symeon_russian, theophylact, gregory_of_sinai, palamas, cabasilas, mark_of_ephesus, philokalia, nicodemus, philaret, ignatius, theophan, pilgrim, john_of_kronstadt, azbyka):
         yield from each()
