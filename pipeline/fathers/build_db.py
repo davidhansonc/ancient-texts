@@ -6,6 +6,7 @@ Build the Church Fathers pack: the Latin and Greek Fathers the other packs do no
 
 SRC is the folder fetch.sh fills. Sources, best text first where two have the same work:
   irenaeus-lat.tsv (data/)   the old Latin Irenaeus, cut out of PG 7 by irenaeus.py
+  nestorius-*.tsv (data/)    Nestorius in Syriac, Greek and Latin, see nestorius.py
   csel.db, pta.db            Vienna edition and Patristic Text Archive, built by Greek Reader's pipeline
   patristic-sources          Migne's Patrologia Latina from Corpus Corporum
   migne-greek                Migne's Patrologia Graeca, OCR mended by corrections.py
@@ -28,6 +29,7 @@ import catalogue as C                                            # noqa: E402
 import migne_greek                                               # noqa: E402
 import migne_latin                                               # noqa: E402
 import missing_volumes                                           # noqa: E402
+import nestorius                                                 # noqa: E402
 from convert_cts import INDEXES, SCHEMA, SCHEMA_VERSION, fold    # noqa: E402
 from english import English                                      # noqa: E402
 from english_map import BORROWED, ENGLISH, ENGLISH_AUTHORS, ENGLISH_SKIP, FILL, SCHEMES, UNNUMBERED    # noqa: E402
@@ -310,7 +312,7 @@ def main(argv=None):
                 out[n] = out.get(n, 0) + len(t)
         return out
 
-    works = [irenaeus()]
+    works = [irenaeus(), *nestorius.works()]
     works += from_cts(src / "csel.db", C.CSEL_AUTHORS, C.CSEL_SKIP, "csel", "Latin · CSEL",
                       "Corpus Scriptorum Ecclesiasticorum Latinorum, digital text of Open Greek and Latin (Leipzig)", "CC BY-SA 4.0")
     works += from_cts(src / "pta.db", C.PTA_AUTHORS, set(), "pta", "Greek · PTA",

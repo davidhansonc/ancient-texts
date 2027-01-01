@@ -78,8 +78,8 @@ object Packs {
 
     val fathers = Pack(
         key = "fathers", index = 5, name = "Church Fathers",
-        blurb = "Irenaeus, Augustine, Chrysostom, Ambrose, Jerome, the Cappadocians and some 200 more, complete in Latin " +
-            "or Greek where an open text exists, with the Ante-Nicene and Nicene Fathers and other older English " +
+        blurb = "Irenaeus, Augustine, Chrysostom, Ambrose, Jerome, the Cappadocians and some 200 more, complete in Latin, " +
+            "Greek or Syriac where an open text exists, with the Ante-Nicene and Nicene Fathers and other older English " +
             "translations beside them. Works already in the Greek and Latin packs are mostly not repeated.",
         dbName = "fathers-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-fathers/manifest.json",
@@ -248,6 +248,9 @@ private val FATHERS_SOURCES = listOf(
     "Irenaeus, Against Heresies" to "The old Latin translation, complete, from Migne's Patrologia Graeca 7 (Massuet's text), " +
         "read by machine (github.com/Fabio3rs/BibliothecaPatristica, CC0) and divided into Massuet's chapters and sections. " +
         "Some sections of books 3 to 5 are damaged where the page prints Greek beside the Latin.",
+    "Nestorius" to "The Bazaar of Heracleides in Syriac from Bedjan's edition (1910), with the English of Driver and Hodgson " +
+        "(1925) as transcribed by Roger Pearse; letters, sermons and fragments in Greek, Latin and Syriac from Loofs, " +
+        "Nestoriana (1905). Read by machine from scans at archive.org and corrected. All public domain.",
     "Greek Fathers" to "Patristic Text Archive, Berlin-Brandenburg Academy (github.com/PatristicTextArchive/pta_data, CC BY and " +
         "CC BY-SA 4.0). The rest is Migne's Patrologia Graeca, read by machine and not corrected " +
         "(github.com/clement315/Patrologiae-Graecae-Patris-Migne, MIT): expect a wrong letter every line or two. A few " +
