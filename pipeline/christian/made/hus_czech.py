@@ -49,7 +49,7 @@ OPENINGS = {
 
 def clean(text):
     """A line without the signs of notes; the edition writes ú, never ů, and the reading often gives both for one letter."""
-    if re.search(r"Husi? sebran|^\W*\d{1,3}\W*$", text):                     # the printer's mark at the foot of a sheet
+    if re.search(r"sebran\w{0,2} spis|V Časop\. Česk|^v Praze z r\. 1472|^\W*\d{1,3}\W*$", text):                     # the printer's mark at the foot of a sheet
         return ""
     words = text.split()
     if text.count("—") > 2 or len(words) > 7 and sum(len(w) < 4 for w in words) > .85 * len(words) and not re.search(r"[^\W\d_]{6}", text.lower().replace("o", "")):
@@ -64,6 +64,7 @@ def clean(text):
     text = re.sub(r"(?<!\w)['‘’´`\"”]+(?=\w)", "", text)
     text = re.sub(r"(?<=\b[aikosuvz])['‘’´`](?=[^\W\d_]{1,})", " ", text)
     text = re.sub(r"(?<=[.!?] )[jíil] (?=[A-ZÁČĎÉÍŇÓŘŠŤÚÝŽ])", "", text)
+    text = re.sub(r"(?<=[,.;:!?])['‘’´`*^°!]+(?=\s|$)", "", text)
     text = text.replace("„> ", "")
     text = re.sub(r"\bV(?=v\w)", "", text)
     return re.sub(r"\s+", " ", text).strip()
@@ -95,6 +96,25 @@ def opening(title, paragraphs, heading=""):
     return [re.sub(r"\bs[eéě]\b", form, p) for p in found if p]
 
 
+GOSPEL = re.compile(r"^\W*(?:\w\W+|Si\W)?(Píše )?(?:[Ss](?:v\.|vat[ýy]|[.,]))?\s*(Jan|Mat|Mar[ek]+|Mat[úůu]š|Luk\w*)\W+v\W+([\dIl]+)\W+kap\w*[.,]*\s*")
+
+
+def gospel(title, paragraphs, heading):
+    """A chapter of the Postil, with the place of its Gospel as a line of its own."""
+    place = next((m for h in heading.split(" / ") if (m := GOSPEL.match(h))), None)
+    found = opening(title, paragraphs, heading)
+    while len(found) > 1 and not place and len(found[0]) < 90 and not re.search(r"v\W+[\dIl]+\W+kap", found[0]):
+        found = found[1:]
+    if found and not place:
+        bare = re.sub(r"^.{0,60}?(?=S[.v,]|Píše)", "", found[0]) if re.search(r"v\W+[\dIl]+\W+kap", found[0][:100]) else found[0]
+        if (place := GOSPEL.match(bare)):
+            found[0] = bare[place.end():]
+    if found:                                                                       # the reading gives the marks of the glosses as ! and ?
+        found[0] = re.sub(r"(?<=\w)[!?“](?= [^\W\dA-ZÁČĎÉÍŇÓŘŠŤÚÝŽ])", "", found[0]).lstrip("„ ")
+    found = [p for n, p in enumerate(found) if not (0 < n < 4 and len(p) < 900 and len(p) / len(re.split(r"[.:;)] ", p)) < 30)]      # glosses
+    return ([f"Sv. {'Lukáš' if place[2][0] == 'L' else 'Matúš' if place[2][:3] == 'Mat' else place[2]} v {place[3]} kapitole."] if place else []) + [p for p in found if p]
+
+
 def make(folder, only=None):
     rows = column_text.starts("hus-czech-chapters.tsv")
     out, books = [], {}
@@ -104,7 +124,7 @@ def make(folder, only=None):
         if volume not in books:
             books[volume] = scan.reread(Path(folder) / f"sebranespisyesk0{volume}husjuoft.k.tsv.xz")
         found = column_text.chapters(books[volume], rows[key], clean, middle=key == "postilla")
-        out.append((key, volume, [(title, SONGS if title.startswith("Písně") else opening(title, paragraphs, heading), heading) for title, paragraphs, heading in found if title != "-"]))
+        out.append((key, volume, [(title, SONGS if title.startswith("Písně") else (gospel if key == "postilla" else opening)(title, paragraphs, heading), heading) for title, paragraphs, heading in found if title != "-"]))
     return out
 
 

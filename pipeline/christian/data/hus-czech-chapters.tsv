@@ -201,11 +201,14 @@ mensi	207	303	-1	O manželství
 mensi	222	328	-1	O šesti bludích
 mensi	251	299	-1	Knížky proti knězi kuchmistrovi
 mensi	265	332	-1	Jádro učenie křesťanského
+mensi	269	0	0	-
 mensi	272	290	-1	Písně nábožné
 mensi	278	366	-1	Modlitba
 mensi	279	0	0	-
 mensi	301	310	2	O vieře (úlomek)
-mensi	310	0	0	-
+mensi	309	340	0	-
+mensi	309	375	1	List asi z roku 1413 (dodatek k listům)
+mensi	311	0	0	-
 mensi	311	450	-1	Kázaní první o Antikristu
 mensi	314	344	-1	Kázaní druhé o Antikristu a šelmě
 mensi	322	299	-1	Napomenutí kněžstvu

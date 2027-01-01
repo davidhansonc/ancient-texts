@@ -100,6 +100,7 @@ trialogus	405	553	-1	Liber IV, cap. XLI. De corporibus beatorum
 trialogus	409	182	-1	Liber IV, cap. XLII. De animabus beatorum
 trialogus	412	482	-1	Liber IV, cap. XLIII. De poenis damnatorum
 trialogus	414	518	-1	Liber IV, cap. XLIV. De beatorum sensibus tam internis quam externis
+trialogus	417	0	0	-
 trialogus	419	337	-1	Supplementum, cap. I. Ecclesiae dotationem a clero per nefas acceptam esse demonstratur
 trialogus	424	411	-1	Supplementum, cap. II. Argumenta eorum, qui dotationem a clero juste acceptam esse contendunt, refutantur
 trialogus	429	695	-1	Supplementum, cap. III. Leges de decimis exigendis latas legi Christi contrarias esse
@@ -134,7 +135,7 @@ ecclesia	509	418	-1	Caput XX
 ecclesia	529	121	-1	Caput XXI
 ecclesia	555	715	-1	Caput XXII
 ecclesia	587	123	-1	Caput XXIII
-ecclesia	612	1000	0	end
+ecclesia	625	415	0	end
 eucharistia	83	239	-1	Caput I
 eucharistia	101	615	-1	Caput II
 eucharistia	125	651	-1	Caput III
@@ -144,7 +145,7 @@ eucharistia	230	339	-1	Caput VI
 eucharistia	261	697	-1	Caput VII
 eucharistia	304	196	-1	Caput VIII
 eucharistia	344	378	-1	Caput IX
-eucharistia	398	165	0	end
+eucharistia	398	175	0	end
 confessione	401	262	-1	Caput I
 confessione	403	584	-1	Caput II
 confessione	406	122	-1	Caput III

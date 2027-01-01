@@ -23,7 +23,7 @@ def body(page, middle=False):
     if not lines:
         return []
     tall = statistics.median(l.bottom - l.top for l in lines)
-    lines = sorted((l for l in lines if l.bottom - l.top > 0.5 * tall), key=lambda l: l.top)
+    lines = sorted((l for l in lines if l.bottom - l.top > (0.3 if re.search(r"[^\W\d_]{4}", l.text) else 0.5) * tall), key=lambda l: l.top)
     while len(lines) > 1 and lines[0].top < 0.14 * page.height and HEAD.match(lines[0].text) and not HEADING.match(lines[0].text):
         lines = lines[1:]
     steps = [b.top - a.top for a, b in zip(lines, lines[1:])]
@@ -71,6 +71,15 @@ def clean_edges(lines):
     return lines
 
 
+def tidy_end(paragraphs):
+    """A chapter's paragraphs without the dirt read after its last sentence: a few signs and no whole word."""
+    if paragraphs and (m := re.search(r"(?<=[.!?])[“”\"')]?([^.!?]{1,50}[.!?\s]*|(?:[^\w]*\b\w{1,4}\b[^\w]*){1,9})$", paragraphs[-1])):
+        rest = m[1]
+        if not re.search(r"[^\W\d_]{4}", re.sub(r"\bLIBER\b", "", rest)) and re.search(r"\w|[^\w\s]", rest):
+            paragraphs[-1] = paragraphs[-1][:m.start(1)].rstrip()
+    return paragraphs
+
+
 def starts(name):
     """{work: [(leaf, height in thousandths of the page, lines of heading, title)]}, and where each work ends."""
     works = {}
@@ -98,5 +107,5 @@ def chapters(book, rows, clean, middle=False, trim=lambda lines: lines):
         for page in inside:
             for l in page:
                 l.text = clean(l.text)
-        out.append((title, scan.paragraphs([[l for l in page if l.text.strip()] for page in inside], 1700), " / ".join(l.text for l in heading)))
+        out.append((title, tidy_end(scan.paragraphs([[l for l in page if l.text.strip()] for page in inside], 1700)), " / ".join(l.text for l in heading)))
     return out
