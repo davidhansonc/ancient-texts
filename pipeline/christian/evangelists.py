@@ -134,6 +134,12 @@ def kuyper():
         yield Entry(A, f"kuyper.gemeene-gratie-{n}", f"De gemeene gratie {n}: {title}",
                     scanned(item, f"kuyper-gratie-{n}", f"De gemeene gratie {n}, archive.org {item}", language="nl", reread=True, foot=True, exact=True,
                             clean=(r"\s[_—|.,:;-]*(?:_|——|\.\.\.\.|…)[^A-Za-z]*(?:\S{1,4}[^A-Za-z]*){0,3}$", r"\s[^\w\s]*(?:_|——)[\W_\d]*(?=\s)")))
+    theirs = scanned("encyclopediaofsa00unknuoft", "kuyper-encyclopedia", "Encyclopedia of Sacred Theology: Its Principles, translated by J. Hendrik de Vries, New York 1898, archive.org encyclopediaofsa00unknuoft", foot=True)
+    for n, title, part in ((1, "Inleidend deel", (0, *range(1, 36))), (2, "Algemeen deel", range(36, 107)), (3, "Bijzonder deel", None)):
+        yield Entry(A, f"kuyper.encyclopaedie-{n}", f"Encyclopaedie der heilige Godgeleerdheid {n}: {title}",
+                    scanned(f"encyclopaedieder0{n}kuyp", f"kuyper-encyclopaedie-{n}", f"Amsterdam 1894, archive.org encyclopaedieder0{n}kuyp", language="nl", reread=True, foot=True, exact=True),
+                    dataclasses.replace(theirs, pick=tuple(part)) if part else None,
+                    info={1: "The English translation has § 1-35, not the history of theological encyclopedia.", 2: "", 3: "Never translated."}[n])
     yield Entry(A, "kuyper.near-unto-god", "To Be Near unto God", ccel_text("kuyper", "near", "translated by John Hendrik de Vries, 1918, CCEL"))
     yield Entry(A, "kuyper.gomer", "Gomer voor den Sabbath", web(37014, "1889", language="nl", pick=range(2, 62), unlabel=r"^.* · "))
 
