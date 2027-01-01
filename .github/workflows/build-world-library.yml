@@ -5,7 +5,7 @@ name: Build world library
 on:
   push:
     branches: [main, "claude/**"]
-    paths: [pipeline/world/**, "!pipeline/world/build_lexicon.py", "!pipeline/world/fetch_lexica.sh", .github/workflows/build-world-library.yml]
+    paths: [pipeline/world/**, "!pipeline/world/build_lexicon.py", "!pipeline/world/fetch_lexica.sh", pipeline/packs/readings.sh, pipeline/packs/letter_key.py, .github/workflows/build-world-library.yml]
   schedule:
     - cron: "41 9 3 * *"      # monthly: the 3rd at 09:41 UTC
   workflow_dispatch:

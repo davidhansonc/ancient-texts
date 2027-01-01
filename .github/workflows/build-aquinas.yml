@@ -5,7 +5,7 @@ name: Build Aquinas pack
 on:
   push:
     branches: [main, "claude/**"]
-    paths: [pipeline/aquinas/**, .github/workflows/build-aquinas.yml]
+    paths: [pipeline/aquinas/**, pipeline/packs/readings.sh, pipeline/packs/letter_key.py, .github/workflows/build-aquinas.yml]
   workflow_dispatch:
 
 permissions:
@@ -36,6 +36,7 @@ jobs:
         run: |
           python3 pipeline/aquinas/build_pack.py --sources src --out dist/aquinas-pack.db --report dist/pack_report.json
           python3 pipeline/aquinas/check.py dist/aquinas-pack.db
+          bash pipeline/packs/readings.sh aquinas dist/aquinas-pack.db src
 
       - name: Compress and write the manifest
         run: |

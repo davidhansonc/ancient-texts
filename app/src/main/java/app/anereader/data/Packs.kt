@@ -222,7 +222,9 @@ private val ANE_SOURCES = listOf(
         "Links between the Bible and the rabbinic texts: Sefaria, where its export provides them.",
     "Manuscript readings" to "Hebrew Bible: the margin's readings from the Open Scriptures Hebrew Bible (CC BY 4.0) and the Samaritan " +
         "Pentateuch of the University of Copenhagen (github.com/DT-UCPH/sp, CC BY-NC 4.0). Septuagint: H. B. Swete's edition, read by " +
-        "machine in First1KGreek (CC BY-SA 4.0). Sumerian literature: ETCSL.",
+        "machine in First1KGreek (CC BY-SA 4.0). Sumerian literature: ETCSL. Targums: the ETCBC's texts of Onkelos, Pseudo-Jonathan, " +
+        "Neofiti, the Fragment Targums and the Cairo Genizah (github.com/ETCBC/targum, CC BY-NC 4.0). Peshitta: ETCBC. Vulgate: " +
+        "Vercellone, Variae lectiones (1860–64), and the Codex Amiatinus by Heyse and Tischendorf (1873), read by machine.",
 )
 
 private val GREEK_SOURCES = listOf(
@@ -287,6 +289,7 @@ private val AQUINAS_SOURCES = listOf(
         "github.com/ajmc/aquinas-summa-contra-gentiles (corrected by Andrew McAlorum, CC BY 4.0) and github.com/Geremia/AquinasOperaOmnia.",
     "Left out" to "Works of the edition that are not his, and what others added to his unfinished works. Most translations of his other " +
         "works are still under copyright.",
+    "Manuscript readings" to "The notes of the Leonine edition (1882–1918), read by machine, so some are garbled. Its later volumes are not included.",
 )
 
 private val PREACHERS_SOURCES = listOf(
@@ -303,6 +306,8 @@ private val REFORMERS_SOURCES = listOf(
         "from Tholuck's New Testament (1833-1834) and the Calvini opera (Brunswick 1882-1891).",
     "Bibles" to "Luther's in modern spelling from github.com/scrollmapper/bible_databases; Tyndale's in his own from github.com/gratis-bible/bible.",
     "Left out" to "Later translations still under copyright, and modern introductions printed with older texts.",
+    "Manuscript readings" to "Luther: differences between the early printings, from the notes of the Weimar edition, read by machine, so many " +
+        "are garbled.",
 )
 
 private val ORTHODOX_SOURCES = listOf(
@@ -333,6 +338,8 @@ private val MEDIEVAL_SOURCES = listOf(
     "Wycliffe and Hus" to "Wycliffe's Latin from Lechler's Trialogus (1869) and the Wyclif Society's editions (1886-1892); Hus's Czech from " +
         "Erben's edition (1865-1868).",
     "Wycliffe's Bible" to "The later version, about 1395, from github.com/scrollmapper/bible_databases (public domain).",
+    "Manuscript readings" to "Read by machine from the Wyclif Society's editions, Lechler's Trialogus (1869) and the Quaracchi edition of " +
+        "Bonaventure, so some are garbled.",
 )
 
 private val WORLD_SOURCES = listOf(
@@ -357,5 +364,7 @@ private val WORLD_SOURCES = listOf(
     "Original scripts" to "Pali in Brahmi, Sinhala and Devanagari, and the Avesta in Avestan script, are generated in the app " +
         "from the romanized texts (fonts: Noto Sans Brahmi and Noto Sans Avestan, SIL OFL). AI translation always works from the romanized text.",
     "Manuscript readings" to "Pali Canon and Chinese Āgamas: the variant notes of SuttaCentral (CC0). Qur'an: the readings of six other " +
-        "transmitters (github.com/quran-ws/quran-text, CC BY 4.0). Book of Mormon: the manuscript of 1829 and the edition of 1830 compared with today's text.",
+        "transmitters (github.com/quran-ws/quran-text, CC BY 4.0). Book of Mormon: the manuscript of 1829 and the edition of 1830 compared with today's text. " +
+        "Mahabharata, Gita and Ramayana: the critical editions of Pune and Baroda, and the " +
+        "Paippalada Atharvaveda (CC BY-NC-SA 4.0), all from GRETIL.",
 )

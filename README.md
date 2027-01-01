@@ -73,7 +73,8 @@ Footnotes are an optional table of a pack, `notes` (book, section, language, sou
 
 Notes whose language is `var-` and the text's language list the other readings of a section, one on each line
 ("words of the text] reading WITNESSES"). `pipeline/packs/readings.sh` puts them into a finished pack, as the last step but
-one of the Greek, Latin, Fathers, Ancient Near East and world builds, and fetches its sources itself:
+one of the Greek, Latin, Fathers, Ancient Near East, world, Aquinas, medieval and Reformers builds, and fetches its sources
+itself:
 
 * `apparatus.py`: the critical notes of the editions in Perseus, First1KGreek, CSEL and the Patristic Text Archive. A note
   is placed by the words around it, not by section numbers, which differ between file and pack. Swete's notes stand
@@ -82,9 +83,17 @@ one of the Greek, Latin, Fathers, Ancient Near East and world builds, and fetche
 * `hebrew_readings.py`: ketiv and qere, the Samaritan Pentateuch, and the other manuscripts of Sumerian texts.
 * `world_readings.py`: SuttaCentral's variants (Pali, Chinese), the other readings of the Qur'an, and the 1829 manuscript
   and 1830 edition of the Book of Mormon.
+* `targum_readings.py`: the variants of Targum Onkelos, and beside it the verse in the other Targums (ETCBC/targum).
+* `peshitta_readings.py`: the second Syriac text of Tobit, 1 Maccabees and the Prayer of Manasseh.
+* `epic_readings.py`: the Mahabharata's lines that only some manuscripts have, the Gita and Ramayana against the critical
+  editions, and the other recensions of the Atharvaveda and Yajurveda (GRETIL).
+* `load_readings.py`: readings in `pipeline/packs/data`, taken from scans by scripts that are run by hand: the Vulgate
+  (`made_vulgate.py`), Aquinas (`made_leonine.py`), Luther, Wyclif and Bonaventure (`made_later.py`). If those packs'
+  sections change, run these again; each says at its top what it needs.
+* `letter_key.py`: last, the line "Manuscripts: A Alexandrinus; ..." for the editions whose own list of letters was checked.
 
-Many of the editions were read by machine, so some readings are garbled, and most files do not say what the letters for the
-manuscripts stand for. `readings.sh` fails if a reading has no passage to stand at, or if there are fewer than 1,000.
+Many of the editions were read by machine, so some readings are garbled, and for most editions the letters of the manuscripts
+are still unexplained. No free source was found for variants of the Sikh scriptures, the Rigveda or the rest of the Peshitta. `readings.sh` fails if a reading has no passage to stand at, or if there are fewer than 1,000.
 
 ## Early texts of the Book of Mormon
 
