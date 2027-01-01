@@ -24,12 +24,7 @@ from convert_cts import INDEXES, SCHEMA, SCHEMA_VERSION, fold    # noqa: E402
 from model import cut_long_books                                 # noqa: E402
 
 
-# Footnotes to a section of a book, as in the Fathers pack.
-NOTES = """
-CREATE TABLE notes (
-    id INTEGER PRIMARY KEY, book_id INTEGER NOT NULL, ref TEXT NOT NULL, ord INTEGER NOT NULL, language TEXT NOT NULL,
-    source TEXT NOT NULL, text TEXT NOT NULL);
-CREATE INDEX notes_book ON notes(book_id, ord);
+FIGURES = """
 -- Pictures that stand after a passage: PNG files as base64.
 CREATE TABLE figures (
     id INTEGER PRIMARY KEY, book_id INTEGER NOT NULL, ref TEXT NOT NULL, ord INTEGER NOT NULL, caption TEXT NOT NULL, png TEXT NOT NULL);
@@ -46,7 +41,7 @@ def write(works, out, pack, versions):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)
     con = sqlite3.connect(out)
-    con.executescript("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;" + SCHEMA + NOTES)
+    con.executescript("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;" + SCHEMA + FIGURES)
     by_author, keys = {}, set()
     for w in works:
         if w.key in keys:
