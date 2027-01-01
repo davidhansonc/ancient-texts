@@ -72,22 +72,24 @@ fun rememberOpenFilePicker(onResult: (DocFile) -> Unit): () -> Unit {
 }
 
 /**
- * The reader's text-selection menu: Translate / Parse / Define / Explain / Lexicon / Copy / Select all
- * (Android: the floating toolbar).
+ * The reader's text-selection menu: Lexicon / Translate / Simplify / Parse / Define / Explain / Copy / Select all
+ * (Android: the floating toolbar). Simplify is only there when the text on screen [hasGreek].
  */
 @Composable
 fun ReaderSelectionMenu(
     onAiAction: (AiAction, String) -> Unit,
     onReference: (String) -> Unit,
+    hasGreek: () -> Boolean,
     content: @Composable () -> Unit,
 ) {
     val view = LocalView.current
     // The callbacks change with the reader's state; the toolbar calls the newest ones.
     val ai by rememberUpdatedState(onAiAction)
     val ref by rememberUpdatedState(onReference)
+    val greek by rememberUpdatedState(hasGreek)
     val clipboard by rememberUpdatedState(LocalClipboardManager.current as? CitingClipboard)
     val toolbar = remember(view) {
-        ReaderTextToolbar(view, clipboard = { clipboard }, onAiAction = { a, t -> ai(a, t) }, onReference = { ref(it) })
+        ReaderTextToolbar(view, clipboard = { clipboard }, onAiAction = { a, t -> ai(a, t) }, onReference = { ref(it) }, hasGreek = { greek() })
     }
     CompositionLocalProvider(LocalTextToolbar provides toolbar, content = content)
 }

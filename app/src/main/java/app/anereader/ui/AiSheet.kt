@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -52,7 +53,7 @@ data class AiTarget(
 )
 
 /**
- * Bottom sheet with Translate / Parse / Define / Explain tabs for a selection; a result can be carried into the AI chat.
+ * Bottom sheet with Translate / Simplify (for Greek) / Parse / Define / Explain tabs for a selection; a result can be carried into the AI chat.
  * Each tab is requested the first time it's opened and kept while the sheet is open.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,9 +72,10 @@ fun AiSheet(
     val shown = action to style.takeIf { action == AiAction.Translate }
     var attempt by remember { mutableIntStateOf(0) }
     val hasKey = settings.hasKey
+    val suits = remember(target, action) { action.suits(target.selection) }
 
     LaunchedEffect(target, shown, attempt) {
-        if (!hasKey || results[shown] != null) return@LaunchedEffect
+        if (!hasKey || !suits || results[shown] != null) return@LaunchedEffect
         val request = AiRequest(action, target.selection, target.context, target.source, target.language, style)
         results[shown] = try {
             Result.success(AiClient(settings.apiKey, settings.model).run(request))
@@ -102,9 +104,14 @@ fun AiSheet(
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
-            TabRow(selectedTabIndex = action.ordinal) {
-                AiAction.entries.forEach { a ->
-                    Tab(selected = a == action, onClick = { action = a }, text = { Text(a.label) })
+            // The action picked in the menu stays among the tabs, also when it can't be used here.
+            val actions = remember(target) { AiAction.entries.filter { it == target.action || it.suits(target.selection) } }
+            TabRow(selectedTabIndex = actions.indexOf(action).coerceAtLeast(0)) {
+                actions.forEach { a ->
+                    // Smaller and without the usual side padding, so that five fit side by side on a phone.
+                    Tab(selected = a == action, onClick = { action = a }, modifier = Modifier.height(48.dp)) {
+                        Text(a.label, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
+                    }
                 }
             }
 
@@ -119,14 +126,15 @@ fun AiSheet(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 120.dp, max = 520.dp),
-                contentAlignment = if (result == null) Alignment.Center else Alignment.TopStart,
+                contentAlignment = if (result == null && suits) Alignment.Center else Alignment.TopStart,
             ) {
                 when {
+                    !suits -> Text("Simplify rewrites Greek in easier Koine Greek, and this selection has no Greek in it.")
                     !hasKey -> Column(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text("Add your Anthropic API key in Settings to use Translate, Parse, Define and Explain.")
+                        Text("Add your Anthropic API key in Settings to use Translate, Simplify, Parse, Define and Explain.")
                         Button(onClick = onOpenSettings) { Text("Open Settings") }
                     }
                     result == null -> CircularProgressIndicator()

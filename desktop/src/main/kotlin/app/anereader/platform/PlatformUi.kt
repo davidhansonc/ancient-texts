@@ -103,13 +103,15 @@ fun rememberOpenFilePicker(onResult: (DocFile) -> Unit): () -> Unit {
 
 /**
  * The reader's text-selection menu. On desktop it is the right-click (Control-click) menu of the
- * selected text: Translate / Parse / Define / Explain / Lexicon, then the usual Copy and Select All.
+ * selected text: Lexicon / Translate / Simplify (for Greek) / Parse / Define / Explain, then the usual
+ * Copy and Select All. The menu knows the selected text here, so it does not need [hasGreek].
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReaderSelectionMenu(
     onAiAction: (AiAction, String) -> Unit,
     onReference: (String) -> Unit,
+    hasGreek: () -> Boolean,
     content: @Composable () -> Unit,
 ) {
     val ai by rememberUpdatedState(onAiAction)
@@ -123,7 +125,7 @@ fun ReaderSelectionMenu(
                     val text = textManager.selectedText.text.replace(Regex("\\s+"), " ").trim()
                     if (text.isEmpty()) emptyList()
                     else listOf(ContextMenuItem("Lexicon") { ref(text) }) +
-                        AiAction.entries.map { a -> ContextMenuItem(a.label) { ai(a, text) } }
+                        AiAction.entries.filter { it.suits(text) }.map { a -> ContextMenuItem(a.label) { ai(a, text) } }
                 }) {
                     default.Area(textManager, state, content)
                 }

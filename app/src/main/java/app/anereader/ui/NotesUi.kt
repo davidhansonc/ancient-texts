@@ -94,7 +94,7 @@ internal fun NotesSheet(
                     val clipboard = LocalClipboardManager.current
                     val citing = remember(clipboard, open, n) { CitingClipboard(clipboard) { "${open.place} (${n.credit})" } }
                     CompositionLocalProvider(LocalClipboardManager provides citing) {
-                        ReaderSelectionMenu(onAiAction = onAiAction, onReference = onReference) {
+                        ReaderSelectionMenu(onAiAction = onAiAction, onReference = onReference, hasGreek = { AiAction.Simplify.suits(n.text) }) {
                             SelectionContainer { NoteText(open.row, n, size) }
                         }
                     }

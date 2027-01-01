@@ -949,6 +949,10 @@ private fun ReaderBody(
             openNotes = null
         }
     }
+    // Whether there is Greek to select: a Greek version, your own Koine translations, or Greek quoted in another text.
+    fun greekShown(): Boolean = shown.any { it.language == "grc" } ||
+        showMine && secs.any { s -> s.mineByRef.values.any { m -> m.keys.any { it.target == Target.Koine && isShown(it) } } } ||
+        rows.any { r -> shown.any { v -> r.cells[v.id]?.let { AiAction.Simplify.suits(it.text) } == true } }
     val onSelectionReference = { text: String ->
         vm.pendingReference = refRequest(text)
         openNotes = null
@@ -1008,7 +1012,7 @@ private fun ReaderBody(
         CompositionLocalProvider(LocalWordTap provides { t: WordTap -> tapped = t }, LocalScrollLayer provides scrollLayer,
             LocalNoteLayer provides noteLayer) {
         CompositionLocalProvider(LocalClipboardManager provides citing) {
-        ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference) {
+        ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference, hasGreek = ::greekShown) {
             val listPadding = { bottom: Boolean ->
                 PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp,
                     bottom = (if (bottom) padding.calculateBottomPadding() else 0.dp) + 24.dp)
@@ -1338,6 +1342,8 @@ private fun guessLanguage(text: String, shown: List<Version>): String {
     val sel = script(text)
     val hit = shown.firstOrNull { v -> !v.isEnglish && v.rtl == (sel == Character.UnicodeScript.HEBREW || sel == Character.UnicodeScript.SYRIAC) &&
         (sel != Character.UnicodeScript.GREEK || v.language == "grc") && (sel != Character.UnicodeScript.LATIN || v.language !in setOf("hbo", "arc", "syc", "grc")) }
+    // Greek on a page with no Greek version: a Koine translation of your own, or a quotation.
+    if (hit == null && sel == Character.UnicodeScript.GREEK) return "Greek"
     return (hit ?: shown.firstOrNull())?.languageName ?: "the original language"
 }
 
