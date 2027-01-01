@@ -250,7 +250,7 @@ def read(text, src):
                 p.lines = [x for x in p.lines if not re.search(r"__|—_|_—|\.{5}|…\.|\W{6}", x.text) or len(re.findall(r"[a-z]{3,}", x.text)) > 3]
             for line in (x for p in book for x in p.lines):
                 line.text = re.sub("i?ĳj?", "ij", line.text)
-        rows = [r for r in listed(text.chapters) if r[1] != "="]
+        rows = [r for r in listed(text.chapters) if r[1] not in ("=", "~")]
         fixes = [(old, new) for _, mark, old, new in listed(text.chapters) if mark == "="]     # misread anywhere in the book
         for line in (x for p in book for x in p.lines if fixes):
             for old, new in fixes:
@@ -292,6 +292,14 @@ def read(text, src):
         found = [Chapter(label, [mender.text(p) if mender else p for p in ps if p.strip() and not garbled(p) and not re.fullmatch(r"\W*(?:CHAPTER|Chapter) [\w.]{1,8}\W*", p)]) for label, ps in found]
         if feet:
             found = [with_lifted(c, feet) for c in found]
+        for _, mark, old, new in listed(text.chapters):  # put right by hand in the finished text, where it stands once: "\\n" ends a line, "\\n\\n" a paragraph
+            if mark == "~":
+                old, new = old.replace("\\n", "\n"), new.replace("\\n", "\n")
+                wholes = ["\n\n".join(c.paragraphs) for c in found]
+                if sum(w.count(old) for w in wholes) != 1:
+                    raise SystemExit(f"{text.chapters}: {old!r} stands {sum(w.count(old) for w in wholes)} times")
+                at = next(i for i, w in enumerate(wholes) if old in w)
+                found[at].paragraphs = [p for p in wholes[at].replace(old, new).split("\n\n") if p.strip()]
         if text.foot == "*":                             # calls whose notes were not read
             for c in found:
                 c.paragraphs = [re.sub(r"(?<=[a-zà-ÿ.,;:?!])[1-9]\)(?=[\s.,;:?]|$)|(?<=[A-Za-z][.,] \d)[1-9]\)|(?<=[A-Za-z][.,] \d\d)[1-9]\)|(?<=[A-Za-z][.,] \d\d\d)[1-9]\)", "", p) for p in c.paragraphs]
