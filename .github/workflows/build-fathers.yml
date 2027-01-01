@@ -40,6 +40,7 @@ jobs:
           python3 pipeline/fathers/build_db.py --sources src --out dist/fathers-pack.db --report dist/pack_report.json
           python3 pipeline/packs/index_originals.py dist/fathers-pack.db
           python3 pipeline/fathers/check.py dist/fathers-pack.db
+          bash pipeline/packs/readings.sh fathers dist/fathers-pack.db src
 
       - name: Compress and write the manifest
         run: |

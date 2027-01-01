@@ -106,6 +106,7 @@ jobs:
             --out dist/${{ matrix.pack }}-pack.db --report dist/pack_report.json
           rm -f src/*.db
           python3 pipeline/packs/index_originals.py dist/${{ matrix.pack }}-pack.db
+          bash pipeline/packs/readings.sh ${{ matrix.pack }} dist/${{ matrix.pack }}-pack.db work/corpora
           cat dist/pack_report.json
 
       - name: Compress and write the manifest
