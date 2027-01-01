@@ -1093,6 +1093,19 @@ LAURENT, MOLINOS = "Laurent de la Résurrection - La Pratique de La Présence de
 SCHOOL = r"!(?-i:THE [A-Z' ]{8,}$|LEARNING UNDER THE ANOINTING$|A ZERO POINT$)"
 
 
+def mcdonough():
+    yield Entry("Mary E. McDonough", "mcdonough.plan-of-redemption", "God's Plan of Redemption",
+                Text("kept:mcdonough:plan-of-redemption", edition="the American edition of 1920, as given by marymcdonough.ccws.org"),
+                info="An outline of Bible studies. The twelve figures are redrawn from the descriptions in the text.")
+
+
+# Pictures in the text: {work: [(what calls it, caption, file in data/figures)]}; each stands after the first passage that calls it.
+FIGURES = {"christian.mcdonough.plan-of-redemption": [(rf"See Fig\. {n}\.", f"Fig. {n}. {title}", f"mcdonough-{n}.png") for n, title in enumerate((
+    "The Triune God: Uncreated Life", "The First Adam: Created Life", "Spirit, soul and body", "Dead to God", "The God-Man, the Last Adam", "Made sin for us",
+    "The glorified God-Man", "Eternal Life in the Son", "The two spheres, and the Cross between them", "Regeneration", "The second crisis of appropriation",
+    "The future glorification of the believer"), 1)]}
+
+
 def taylor():
     A = "Hudson Taylor"
     yield Entry(A, "taylor.retrospect", "A Retrospect", gutenberg(26744, "Project Gutenberg"))
@@ -1285,7 +1298,7 @@ AUTHORS = {"T. Austin-Sparks": SHARE}
 
 
 def entries():
-    for each in (schaff, creeds_and_confessions, simpson, murray, guyon, penn_lewis, austin_sparks, taylor, fenelon, lawrence, molinos, kempis, law, darby, mackintosh, muller, govett, pember):
+    for each in (schaff, creeds_and_confessions, simpson, murray, guyon, penn_lewis, mcdonough, austin_sparks, taylor, fenelon, lawrence, molinos, kempis, law, darby, mackintosh, muller, govett, pember):
         yield from each()
 
 

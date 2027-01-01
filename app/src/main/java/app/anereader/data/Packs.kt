@@ -98,8 +98,8 @@ object Packs {
     )
     val writers = Pack(
         key = "writers", index = 7, name = "Christian writers",
-        blurb = "Philip Schaff, A. B. Simpson, Andrew Murray, Madame Guyon, Jessie Penn-Lewis, T. Austin-Sparks, " +
-            "Hudson Taylor, Fénelon, Brother Lawrence, Molinos, Thomas à Kempis, William Law, Darby, C. H. Mackintosh, George " +
+        blurb = "Philip Schaff, A. B. Simpson, Andrew Murray, Madame Guyon, Jessie Penn-Lewis, Mary E. McDonough, " +
+            "T. Austin-Sparks, Hudson Taylor, Fénelon, Brother Lawrence, Molinos, Thomas à Kempis, William Law, Darby, C. H. Mackintosh, George " +
             "Müller and others, and the creeds and confessions of the churches, in English and, where it could be found, in the " +
             "language they wrote.",
         dbName = "writers-pack.db",
@@ -258,6 +258,8 @@ private val WRITERS_SOURCES = listOf(
         "misread words remain. The long s of old French and German books is written s; their spelling is kept.",
     "T. Austin-Sparks" to "Not in the public domain, but shared freely: his publishers claim no copyright and ask that his words " +
         "be passed on unchanged and free of charge, with the statement that closes each of his books here. From archive.org.",
+    "Mary E. McDonough" to "God's Plan of Redemption, the American edition of 1920 as given by marymcdonough.ccws.org. Its twelve " +
+        "figures are redrawn from the descriptions in the text.",
     "M. E. Barber" to "Poems and letters printed by 1930, collected by the M. E. Barber Project (heritage.asweetsavor.org).",
     "Left out" to "Later reprints whose wording was modernized or that are still under copyright, among them several of Simpson's " +
         "books.",

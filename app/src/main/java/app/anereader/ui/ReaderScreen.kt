@@ -1,5 +1,6 @@
 package app.anereader.ui
 
+import app.anereader.data.Figure
 import app.anereader.data.Citation
 import app.anereader.data.Bookmark
 import app.anereader.data.Parsing
@@ -708,6 +709,11 @@ private fun ReaderBody(
         }
     }
 
+    // Pictures: each after the passage (or the paragraph) that it belongs to.
+    val figures by produceState(emptyMap<AlignedRow, List<Figure>>(), secs) {
+        value = withContext(Dispatchers.IO) { secs.fold(emptyMap()) { all, s -> all + placeFigures(library.figures(s.ctx.book.id), s.rows) } }
+    }
+
     val listState = rememberLazyListState()
     val lowerState = rememberLazyListState()
     // Where the reader is (chapter, passage ref): restored after a change of layout, saved as the reading position.
@@ -1061,6 +1067,7 @@ private fun ReaderBody(
                                     onRef = { passageTarget = PassageTarget(row, s) },
                                 )
                             }
+                            if (!split || upper) u.rows.forEach { r -> figures[r]?.forEach { FigureBlock(it) } }
                         }
                         item(key = "end") { Spacer(Modifier.heightIn(min = 120.dp)) }
                     }

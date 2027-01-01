@@ -67,6 +67,9 @@ data class Note(
     val languageName: String get() = LANGUAGES[language] ?: language
 }
 
+/** A picture that stands after the passage [ref] of a book: a PNG file as base64 (see Library.figures). */
+data class Figure(val ref: String, val caption: String, val png: String)
+
 /** A passage found by [Library.searchText] or [OriginalSearch]; [snippet] has the matched words between [OPEN] and [CLOSE]. */
 data class TextHit(
     val passageId: Long,
@@ -299,6 +302,15 @@ class PackLibrary private constructor(private val db: SqlDb) {
         "SELECT ref, language, source, text FROM notes WHERE book_id = ? ORDER BY ord",
         arrayOf(bookId.toString()),
     ) { Note(it.getString(0), it.getString(1), it.getString(2), it.getString(3)) }
+
+    /** Most packs have no pictures. */
+    private val hasFigures: Boolean by lazy { query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'figures'") { true }.isNotEmpty() }
+
+    /** The pictures of a book, in order. */
+    fun figures(bookId: Long): List<Figure> = if (!hasFigures) emptyList() else query(
+        "SELECT ref, caption, png FROM figures WHERE book_id = ? ORDER BY ord",
+        arrayOf(bookId.toString()),
+    ) { Figure(it.getString(0), it.getString(1), it.getString(2)) }
 
     /** The versions that have passage [ref] in a book, with their text. */
     fun versionsAt(bookId: Long, ref: String): List<Pair<Version, String>> {

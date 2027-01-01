@@ -7,6 +7,7 @@ Build a pack of later Christian writers: "writers" (catalogue.py), "preachers" (
 SRC is the folder fetch.py fills.
 """
 import argparse
+import base64
 import json
 import re
 import sqlite3
@@ -29,6 +30,10 @@ CREATE TABLE notes (
     id INTEGER PRIMARY KEY, book_id INTEGER NOT NULL, ref TEXT NOT NULL, ord INTEGER NOT NULL, language TEXT NOT NULL,
     source TEXT NOT NULL, text TEXT NOT NULL);
 CREATE INDEX notes_book ON notes(book_id, ord);
+-- Pictures that stand after a passage: PNG files as base64.
+CREATE TABLE figures (
+    id INTEGER PRIMARY KEY, book_id INTEGER NOT NULL, ref TEXT NOT NULL, ord INTEGER NOT NULL, caption TEXT NOT NULL, png TEXT NOT NULL);
+CREATE INDEX figures_book ON figures(book_id, ord);
 """
 
 
@@ -74,6 +79,10 @@ def write(works, out, pack, versions):
                 here = {p.ref for p in b.passages}
                 con.executemany("INSERT INTO notes(book_id, ref, ord, language, source, text) VALUES (?,?,?,?,?,?)",
                                 [(bid, *n[:1], i, *n[1:]) for i, n in enumerate(noted.get(re.sub(r"-?part\d+$", "", b.ref), [])) if n[0] in here])
+                for f_ord, (call, caption, file) in enumerate(catalogue.FIGURES.get(w.key, [])):
+                    for ref in [p.ref for p in b.passages if re.search(call, p.text)][:1]:
+                        con.execute("INSERT INTO figures(book_id, ref, ord, caption, png) VALUES (?,?,?,?,?)",
+                                    (bid, ref, f_ord, caption, base64.b64encode((HERE / "data/figures" / file).read_bytes()).decode()))
                 if eid:
                     con.executemany("INSERT INTO passages(book_id, version_id, ref, ord, text) VALUES (?,?,?,?,?)",
                                     [(bid, eid, p.ref, i, "\n\n".join(p.english)) for i, p in enumerate(b.passages) if p.english])
