@@ -34,11 +34,12 @@ NOTES = (("Greek+lat", 1), ("Greek+lat", 1.5), ("Greek+lat", 2), ("grc+lat", 1.5
 STAR = cv2.imread(str(Path(__file__).with_name("asterisk.png")), 0)
 
 
-def rule(page):
+def rule(page, faint=False):
     """The height of the line across the page that divides text and readings, or None."""
     high, wide = page.shape
-    dark = cv2.dilate((page < 150).astype(np.uint8), np.ones((5, 1), np.uint8))
-    lines = cv2.morphologyEx(dark, cv2.MORPH_OPEN, np.ones((1, 400), np.uint8)).sum(1)
+    dark = cv2.blur(page, (1, 41)).astype(int) - page > 12 if faint else page < 150
+    dark = cv2.dilate(dark.astype(np.uint8), np.ones((5, 1), np.uint8))
+    lines = cv2.morphologyEx(dark, cv2.MORPH_OPEN, np.ones((1, 150 if faint else 400), np.uint8)).sum(1)
     found = [y for y in range(int(high * .1), int(high * .95)) if lines[y] > wide * .3]
     if not found:
         return None
@@ -46,6 +47,19 @@ def rule(page):
     while last + 1 in found:
         last += 1
     return last + 4
+
+
+def straight(page):
+    """The page and its dividing rule, turned a little where the scan is askew and the rule is not seen at first."""
+    found = rule(page)
+    if found is None:
+        high, wide = page.shape
+        for angle in (a * sign for a in (.3, .6, .9, 1.2, 1.5, 1.8) for sign in (1, -1)):
+            turned = cv2.warpAffine(page, cv2.getRotationMatrix2D((wide / 2, high / 2), angle, 1), (wide, high), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+            if rule(turned):
+                return turned, rule(turned)
+        found = rule(page, faint=True)
+    return page, found
 
 
 def stars(part):
@@ -81,7 +95,7 @@ def leaf(a, n):
     image, part = a.work / f"{n:04d}.jpg", a.work / f"{n:04d}.png"
     fetch(f"https://archive.org/download/{a.item}/page/n{n}_w2400.jpg", image)
     page, rows = cv2.imread(str(image), 0), []
-    divide = rule(page)
+    page, divide = straight(page)
     pieces = [(page if divide is None else page[:divide - 8], 0, TEXT)]
     if divide:
         notes = page[divide:].copy()

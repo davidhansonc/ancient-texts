@@ -66,6 +66,9 @@ by hand, results in `data/ocr`, or for the books in `pipeline/scans/rereads.tsv`
 the `scans` release). `repair.py` mends misread words. T. Austin-Sparks is not in the public domain: his texts must stay
 unchanged and free, with the statement in `catalogue.py`.
 
+The manuscript readings of Josephus (`pipeline/packs/notes/josephus.tsv`) come from scans of Niese's edition:
+`pipeline/josephus/read_scan.py` reads the pages on GitHub, `readings.py` ties each reading to its words in the Greek text.
+
 Footnotes are an optional table of a pack, `notes` (book, section, language, source, text). The reader puts a mark such as
 [Gr], or [n] for an author's own notes, after the section, and a tap opens the note (`ui/NotesUi.kt`). Packs without the table work as before.
 
