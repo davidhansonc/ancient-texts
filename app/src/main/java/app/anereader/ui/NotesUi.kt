@@ -191,19 +191,26 @@ internal class NoteList private constructor(val items: List<Item>, private val s
 
 /**
  * Keeps the footnotes beside the text at the passages on screen ([top]: those at its top, and how far through them it is).
- * The text leads: the footnotes can be scrolled by themselves, until the text moves again.
+ * The text leads: the footnotes can be scrolled by themselves, until the text moves again, and go to those of [goTo] when asked.
  */
 @Composable
-internal fun NotesFollow(state: LazyListState, list: NoteList, top: () -> Pair<List<AlignedRow>, Float>?) {
+internal fun NotesFollow(state: LazyListState, list: NoteList, goTo: AlignedRow?, onWent: () -> Unit, top: () -> Pair<List<AlignedRow>, Float>?) {
     val topNow by rememberUpdatedState(top)
     // Where the text was when the footnotes last followed it: a list made anew (a chapter added, a bookmark) doesn't move them.
     val last = remember(state) { arrayOfNulls<Any>(1) }
-    LaunchedEffect(state, list) {
+    LaunchedEffect(state, list, goTo) {
         if (list.items.isEmpty()) return@LaunchedEffect
+        fun key(rows: List<AlignedRow>, part: Float) = Triple(rows.first().cells.values.map { it.id }, rows.size, part)
+        if (goTo != null) {
+            last[0] = topNow()?.let { (rows, part) -> key(rows, part) }
+            list.startOf(goTo)?.let { state.scrollToItem(it) }
+            onWent()
+            return@LaunchedEffect
+        }
         snapshotFlow { topNow() }.collectLatest { at ->
             val (rows, part) = at ?: return@collectLatest
             val place = list.placeOf(rows, part) ?: return@collectLatest
-            val here = Triple(rows.first().cells.values.map { it.id }, rows.size, part)
+            val here = key(rows, part)
             if (last[0] == here) return@collectLatest
             val i = place.toInt().coerceAtMost(list.items.size)
             fun height() = state.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size

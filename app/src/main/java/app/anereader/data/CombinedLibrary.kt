@@ -110,6 +110,8 @@ class Library private constructor(private val packs: List<Pair<Pack, PackLibrary
         l.passages(r, versionIds.map { raw(it) }).entries.associate { (vid, ps) -> enc(p, vid) to ps.map { it.of(p) } }
     }.orEmpty()
 
+    fun workHasNotes(workId: Long): Boolean = on(workId) { _, l, r -> l.workHasNotes(r) } == true
+
     fun notes(bookId: Long): List<Note> = on(bookId) { _, l, r -> l.notes(r) }.orEmpty()
 
     fun figures(bookId: Long): List<Figure> = on(bookId) { _, l, r -> l.figures(r) }.orEmpty()

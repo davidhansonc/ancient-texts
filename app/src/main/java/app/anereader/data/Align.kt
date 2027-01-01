@@ -111,6 +111,22 @@ fun rangeLabel(from: String, label: String, to: String): String {
     return label.substringBefore(" (") + "–" + if (upper(a) == upper(b)) b.removePrefix(upper(b)).trim() else b
 }
 
+/** The name of [v]'s tab among the [versions] to choose from: its language, or what tells it from others in that language. */
+fun versionTab(v: Version, versions: List<Version>): String {
+    val tag = versionTag(v)
+    return when {
+        versions.count { it.languageName == v.languageName } == 1 -> v.languageName
+        tag != "Eng" && versions.count { versionTag(it) == tag } == 1 -> tag
+        else -> {
+            // "English · Samuel Butler (1898)": the translator; with the year only when he has another.
+            fun name(o: Version) = o.label.removePrefix("${o.languageName} · ")
+            fun short(o: Version) = name(o).substringBefore(" (").ifBlank { name(o) }
+            (if (versions.count { short(it) == short(v) } == 1) short(v) else name(v))
+                .let { if (it.length > 32) it.take(31).trimEnd() + "…" else it }
+        }
+    }
+}
+
 /** Short tag shown before a parallel version's text. */
 fun versionTag(v: Version): String = when {
     v.key == "wlc" -> "MT"

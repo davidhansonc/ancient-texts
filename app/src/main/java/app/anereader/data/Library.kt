@@ -303,6 +303,11 @@ class PackLibrary private constructor(private val db: SqlDb) {
     /** Older packs have no footnotes. */
     private val hasNotes: Boolean by lazy { query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'notes'") { true }.isNotEmpty() }
 
+    /** Whether any book of a work has footnotes. */
+    fun workHasNotes(workId: Long): Boolean = hasNotes && query(
+        "SELECT 1 FROM notes WHERE book_id IN (SELECT id FROM books WHERE work_id = ?) LIMIT 1", arrayOf(workId.toString()),
+    ) { true }.isNotEmpty()
+
     /** The footnotes of a book, in order. */
     fun notes(bookId: Long): List<Note> = if (!hasNotes) emptyList() else query(
         "SELECT ref, language, source, text FROM notes WHERE book_id = ? ORDER BY ord",
