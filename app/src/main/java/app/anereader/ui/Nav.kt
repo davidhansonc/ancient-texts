@@ -1,5 +1,10 @@
 package app.anereader.ui
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavType
@@ -49,7 +54,11 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
         }
     }
 
-    NavHost(nav, startDestination = "home") {
+    NavHost(
+        nav, startDestination = "home",
+        enterTransition = { if (EInk.on) EnterTransition.None else fadeIn(tween(700)) },
+        exitTransition = { if (EInk.on) ExitTransition.None else fadeOut(tween(700)) },
+    ) {
         composable("home") {
             HomeScreen(
                 library = library,

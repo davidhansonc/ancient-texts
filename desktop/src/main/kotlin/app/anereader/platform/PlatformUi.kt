@@ -41,6 +41,15 @@ val GentiumFontFamily: FontFamily = FontFamily(
 @Composable
 fun platformColorScheme(dark: Boolean): ColorScheme? = null
 
+/** What a look needs of the window: nothing on desktop. */
+@Suppress("UNUSED_PARAMETER")
+@Composable
+fun PlatformLook(dark: Boolean, eink: Boolean, content: @Composable () -> Unit) = content()
+
+/** In a dialog, for e-ink: nothing on desktop (see the Android one). */
+@Composable
+fun PlainDialogWindow() = Unit
+
 /**
  * The Mac's dark mode, followed while the app runs (also "Auto" switching at sunset): read from the global
  * AppleInterfaceStyle default ("Dark", or missing in light mode) every few seconds. Compose's isSystemInDarkTheme

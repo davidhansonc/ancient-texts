@@ -2,7 +2,6 @@ package app.anereader.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -18,7 +17,7 @@ fun AppRoot(vm: LibraryViewModel) {
         Surface(Modifier.fillMaxSize()) {
             when (val s = vm.state) {
                 LibraryState.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    CircularProgressIndicator()
+                    Waiting()
                 }
                 is LibraryState.Missing -> SetupScreen(vm, s.error)
                 // A new generation (library updated) restarts navigation,

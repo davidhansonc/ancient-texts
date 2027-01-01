@@ -15,6 +15,7 @@ import app.anereader.data.Version
 import app.anereader.platform.CuneiformFontFamily
 import app.anereader.platform.GentiumFontFamily
 import app.anereader.platform.Platform
+import app.anereader.platform.PlatformLook
 import app.anereader.platform.platformSystemDark
 import app.anereader.platform.platformColorScheme
 
@@ -110,6 +111,9 @@ fun AneTheme(content: @Composable () -> Unit) {
         "dark" -> true
         else -> system
     }
-    val colors = platformColorScheme(dark) ?: if (dark) Dark else Light
-    MaterialTheme(colorScheme = colors, content = content)
+    val eink = EInk.on
+    val colors = if (eink) EInk.Colors else platformColorScheme(dark) ?: if (dark) Dark else Light
+    MaterialTheme(colorScheme = colors) {
+        PlatformLook(dark = dark && !eink, eink = eink) { EInkDefaults(content) }
+    }
 }

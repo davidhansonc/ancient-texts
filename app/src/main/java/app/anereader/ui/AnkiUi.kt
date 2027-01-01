@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -80,7 +78,7 @@ fun AnkiDialog(d: AnkiDraft, ai: AiSettings, onDismiss: () -> Unit) {
             .getOrNull()?.takeIf { it.isNotBlank() }?.let { translation = it }
         translating = false
     }
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         title = { Text("Anki cards") },
         text = {
@@ -94,7 +92,7 @@ fun AnkiDialog(d: AnkiDraft, ai: AiSettings, onDismiss: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4)
                     OutlinedTextField(translation, { translation = it }, label = { Text("Translation here") },
                         modifier = Modifier.fillMaxWidth(), singleLine = false)
-                    if (translating) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (translating) WorkingBar(Modifier.fillMaxWidth())
                     OutlinedTextField(parsing, { parsing = it }, label = { Text("Parsing") }, modifier = Modifier.fillMaxWidth())
                     if (d.ref.isNotBlank()) Text(d.ref, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -111,7 +109,7 @@ fun AnkiDialog(d: AnkiDraft, ai: AiSettings, onDismiss: () -> Unit) {
                 Text("Deck “${Anki.DECK}”, note type “${Anki.MODEL}”. " + if (Platform.isDesktop)
                     "Anki must be open with the AnkiConnect add-on (code 2055492159); otherwise the cards are saved to a file to import."
                 else "Sent to AnkiDroid.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (sending) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (sending) WorkingBar(Modifier.fillMaxWidth())
                 result?.let { r ->
                     val msg = when {
                         r.error != null -> r.error

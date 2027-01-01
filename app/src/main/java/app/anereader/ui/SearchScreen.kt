@@ -12,10 +12,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -92,19 +90,19 @@ fun SearchScreen(
                     maxLines = 4,
                 )
                 if (s.busy != null) OutlinedButton(onClick = { s.stop() }, modifier = Modifier.padding(top = 4.dp)) { Text("Stop") }
-                else Button(onClick = { go() }, modifier = Modifier.padding(top = 4.dp)) { Text("Search") }
+                else MainButton(onClick = { go() }, modifier = Modifier.padding(top = 4.dp)) { Text("Search") }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = ai, onClick = { mode = "ai" }, label = { Text("AI") })
-                FilterChip(selected = mode == "english", onClick = { mode = "english" }, label = { Text("English") })
-                FilterChip(selected = mode == "original", onClick = { mode = "original" }, label = { Text("Original languages") })
+                ChoiceChip(selected = ai, onClick = { mode = "ai" }, label = "AI")
+                ChoiceChip(selected = mode == "english", onClick = { mode = "english" }, label = "English")
+                ChoiceChip(selected = mode == "original", onClick = { mode = "original" }, label = "Original languages")
             }
             if (mode == "original") Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = !exact, onClick = { exact = false; if (s.originalHits != null) go() }, label = { Text("All forms") })
-                FilterChip(selected = exact, onClick = { exact = true; if (s.originalHits != null) go() }, label = { Text("As spelled") })
+                ChoiceChip(selected = !exact, onClick = { exact = false; if (s.originalHits != null) go() }, label = "All forms")
+                ChoiceChip(selected = exact, onClick = { exact = true; if (s.originalHits != null) go() }, label = "As spelled")
             }
             s.busy?.let {
-                LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp))
+                WorkingBar(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp))
                 Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp))
             }
@@ -122,7 +120,7 @@ fun SearchScreen(
                         Text(withGreekFont(s.summary), fontFamily = TextFont, style = MaterialTheme.typography.bodyLarge)
                     }
                     items(s.results) { r ->
-                        Card(Modifier.fillMaxWidth().clickable { onOpen(DeepLink(r.workKey, r.bookRef, r.ref, r.version, inApp = true)) }) {
+                        Card(Modifier.fillMaxWidth().einkBorder(CardDefaults.shape).clickable { onOpen(DeepLink(r.workKey, r.bookRef, r.ref, r.version, inApp = true)) }) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(r.label, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                 if (r.quote.isNotBlank()) Text(withGreekFont("“${r.quote}”"), fontFamily = TextFont, fontStyle = FontStyle.Italic)
