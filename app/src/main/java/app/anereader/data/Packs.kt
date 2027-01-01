@@ -147,7 +147,7 @@ object Packs {
     val medieval = Pack(
         key = "medieval", index = 10, name = "Medieval writers",
         blurb = "Anselm, Bernard of Clairvaux, Hugh of St. Victor, Bonaventure, Meister Eckhart, Tauler, Julian of Norwich, Catherine " +
-            "of Siena, Teresa of Ávila, John of the Cross, Wycliffe's Bible and John Hus, in English and in their own Latin, " +
+            "of Siena, Teresa of Ávila, John of the Cross, Wycliffe with his Bible and John Hus, in English and in their own Latin, " +
             "German, Italian, Spanish and Czech.",
         dbName = "medieval-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-medieval/manifest.json",
@@ -308,13 +308,14 @@ private val EVANGELISTS_SOURCES = listOf(
     "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org) and Project Gutenberg; the edition is named " +
         "with each text.",
     "Originals" to "Scans on archive.org read by machine and corrected by rule, so some misread words remain.",
-    "Left out" to "Bounds' The Weapon of Prayer, which is protected until 2027.",
 )
 
 private val MEDIEVAL_SOURCES = listOf(
     "Texts" to "The Latin Library (thelatinlibrary.com, from github.com/cltk/lat_text_latin_library), the Christian Classics Ethereal Library " +
         "(ccel.org) and Project Gutenberg; the edition is named with each text. Translations printed by 1930.",
     "Originals" to "Scans on archive.org read by machine and corrected by rule, so some misread words remain. The Latin of Anselm, Bernard and Hugh is Migne's, partly from github.com/Fabio3rs/BibliothecaPatristica.",
+    "Wycliffe and Hus" to "Wycliffe's Latin from Lechler's Trialogus (1869) and the Wyclif Society's editions (1886-1892); Hus's Czech from " +
+        "Erben's edition (1865-1868).",
     "Wycliffe's Bible" to "The later version, about 1395, from github.com/scrollmapper/bible_databases (public domain).",
 )
 
