@@ -100,7 +100,8 @@ object Packs {
         key = "writers", index = 7, name = "Christian writers",
         blurb = "Philip Schaff, A. B. Simpson, Andrew Murray, Madame Guyon, Jessie Penn-Lewis, T. Austin-Sparks, " +
             "Hudson Taylor, Fénelon, Brother Lawrence, Molinos, Thomas à Kempis, William Law, Darby, C. H. Mackintosh, George " +
-            "Müller and others, in English and, where it could be found, in the language they wrote.",
+            "Müller and others, and the creeds and confessions of the churches, in English and, where it could be found, in the " +
+            "language they wrote.",
         dbName = "writers-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-writers/manifest.json",
         lexicon = null,
@@ -259,7 +260,9 @@ private val WRITERS_SOURCES = listOf(
         "be passed on unchanged and free of charge, with the statement that closes each of his books here. From archive.org.",
     "M. E. Barber" to "Poems and letters printed by 1930, collected by the M. E. Barber Project (heritage.asweetsavor.org).",
     "Left out" to "Later reprints whose wording was modernized or that are still under copyright, among them several of Simpson's " +
-        "books, and Schaff's Creeds of Christendom, whose last edition is protected until 2027.",
+        "books.",
+    "Creeds and confessions" to "From Schaff's Creeds of Christendom, 6th edition 1931, which prints them in their own languages. Where " +
+        "it gives an English text, that stands beside the original.",
     "Originals beside English" to "Paired chapter by chapter; inside a chapter, paragraphs are matched by length.",
 )
 
