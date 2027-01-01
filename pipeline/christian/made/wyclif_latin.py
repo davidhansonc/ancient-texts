@@ -9,6 +9,7 @@ manuscripts at the foot and their notes in the margin are left out. The chapters
 """
 import lzma
 import re
+import statistics
 import sys
 import unicodedata
 from pathlib import Path
@@ -24,6 +25,27 @@ WORKS = {"trialogus": ("trialoguscumsupp00wycluoft", "ed. Gotthard Lechler, Oxfo
          "officio": ("iohanniswycliftr08wycl", "ed. A. W. Pollard and Charles Sayle, Wyclif Society, London 1887, archive.org")}
 
 
+# lines of the editors' notes: readings of the manuscripts A, B, C.., what stands in their margins, places in the canon law
+NOTE = re.compile(r"^\W*[\dSIlogr]{1,2}[.,] ?(?:[ABCDEP]{1,2}[,1]? ?[:;]|[ABCDEP][, ]{1,2}[ABCDEP]|Cf|Comp)|\b[Cc]od[ei]|\bcodd|\bDecr?[.]|\bOpp[.]|"
+                  r"in marg|Migne|\bl\. ?c\.|\bdeest\b|\bCorrexi\b|\b[AB]{1,2} ?: [a-z]")
+
+
+def trim(lines):
+    """A page's lines up to the notes, which a wider space parts from the text."""
+    if len(lines) < 8:
+        return lines
+    steps = [0] + [b.top - a.top for a, b in zip(lines, lines[1:])]
+    step = statistics.median(steps[1:])
+    for k, l in enumerate(lines):
+        if k > 0.35 * len(lines) and NOTE.search(l.text):
+            gap = max(range(k - 4, k + 1), key=lambda j: steps[j])
+            if steps[gap] > 1.15 * step:
+                return lines[:gap]
+            if re.match(r"\W*\d{1,2}\. ?[AB]{1,2}", l.text):
+                return lines[:k]
+    return lines
+
+
 def clean(text):
     """A line without the signs of notes."""
     text = text.replace("ſ", "s").replace("ﬁ", "fi").replace("ﬂ", "fl").replace("ß", "ss").replace("ð", "d")
@@ -33,6 +55,7 @@ def clean(text):
     text = re.sub(r"(?<=[^\W\d]{2})\d{1,2}(?=[\s,.;:)]|$)", "", text)
     text = re.sub(r"(?<=[^\W\d])[?!](?= [a-z])", "", text)
     text = re.sub(r"(?:^|(?<=\s))[*^°®™§|!?'‘’´`~<>=_—\\]+(?=\s|$)", "", text)
+    text = re.sub(r"(?<=\b[IVXL])[?*^°»]+(?=\W|$)|(?<=\b[IVXL][IVXL])[?*^°»]+(?=\W|$)", "", text)
     text = re.sub(r"(?<=[a-z]{2}) [1-9](?= [a-z]{2})", "", text)
     return re.sub(r"\s+", " ", text).strip()
 
@@ -59,7 +82,7 @@ def make(folder, only=None):
             continue
         if item not in books:
             books[item] = scan.reread(Path(folder) / f"{item}.k.tsv.xz")
-        out.append((key, edition, [(t, opened(ps), h) for t, ps, h in column_text.chapters(books[item], rows[key], clean)]))
+        out.append((key, edition, [(t, opened(ps), h) for t, ps, h in column_text.chapters(books[item], rows[key], clean, trim=trim)]))
     return out
 
 

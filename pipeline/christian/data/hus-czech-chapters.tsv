@@ -7,7 +7,7 @@ viera	18	108	-1	Kapitola V. Viery založenie
 viera	19	467	-1	Kapitola VI. Co jest věřiti
 viera	21	315	-1	Kapitola VII
 viera	22	531	-1	Kapitola VIII. O úžitku
-viera	23	699	-1	Kapitola IX
+viera	23	699	-1	Kapitola IX. Tuto sě ukazuje, žě od viery sě učenie počíná
 viera	26	599	-1	Kapitola X. Jan, druhý článek
 viera	27	556	-1	Kapitola XI. Jakub, třetí článek
 viera	28	756	-1	Kapitola XII. Ondřěj, čtvrtý článek
@@ -167,15 +167,15 @@ postilla	415	261	-1	Na posvěcenie kostela toto čtenie čtú
 postilla	424	97	-1	Čtenie druhé na posvěcenie kostelnie
 postilla	436	344	-1	Jiné kázaní na čtení 46
 postilla	442	1000	0	end
-piesnicky	11	277	-1	Předmluva
-piesnicky	18	222	-1	Kapitola prvá
-piesnicky	34	97	-1	Kapitola druhá
-piesnicky	45	150	-1	Kapitola třetie
-piesnicky	52	467	-1	Kapitola čtvrtá
-piesnicky	66	241	-1	Kapitola pátá
-piesnicky	81	589	-1	Kapitola šestá
-piesnicky	91	406	-1	Kapitola sedmá
-piesnicky	102	608	-1	Kapitola osmá
+piesnicky	11	277	1	Předmluva
+piesnicky	18	222	1	Kapitola prvá
+piesnicky	34	97	0	Kapitola druhá
+piesnicky	45	150	1	Kapitola třetie
+piesnicky	52	467	1	Kapitola čtvrtá
+piesnicky	66	241	1	Kapitola pátá
+piesnicky	81	589	1	Kapitola šestá
+piesnicky	91	406	1	Kapitola sedmá
+piesnicky	102	608	1	Kapitola osmá
 piesnicky	113	1000	0	end
 dcerka	114	316	-1	O poznání cěsty pravé k spasení
 dcerka	114	783	-1	Kapitula prvnie
@@ -203,6 +203,9 @@ mensi	251	299	-1	Knížky proti knězi kuchmistrovi
 mensi	265	332	-1	Jádro učenie křesťanského
 mensi	272	290	-1	Písně nábožné
 mensi	278	366	-1	Modlitba
+mensi	279	0	0	-
+mensi	301	310	2	O vieře (úlomek)
+mensi	310	0	0	-
 mensi	311	450	-1	Kázaní první o Antikristu
 mensi	314	344	-1	Kázaní druhé o Antikristu a šelmě
 mensi	322	299	-1	Napomenutí kněžstvu

@@ -120,7 +120,10 @@ def read(pages, work, skip=""):
             years = [t for t in titles if re.fullmatch(r"1[78]\d\d( год.?)?", t)]
             aside = [t for t in titles[1:] if t[0] == "(" and t not in years]            # where a sermon was given
             title = " · ".join(t.rstrip(".") for t in titles if t not in years and t not in aside) + (f" ({years[0][:4]})" if years else "")
-            found.append((title, aside + paragraphs))
+            if found and not title:                                                    # a page that goes on with the chapter before
+                found[-1][1].extend(paragraphs)
+            else:
+                found.append((title, aside + paragraphs))
     return found
 
 

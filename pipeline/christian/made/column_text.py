@@ -81,13 +81,13 @@ def starts(name):
     return works
 
 
-def chapters(book, rows, clean, middle=False):
+def chapters(book, rows, clean, middle=False, trim=lambda lines: lines):
     """[(title, paragraphs, heading as read)]. The last row only says where the work ends."""
     pages = {p.leaf: p for p in book if p.height > 1}
     lines = {}
     for leaf in range(rows[0][0], rows[-1][0] + 1):
         if leaf in pages:
-            lines[leaf] = clean_edges(body(pages[leaf], middle))
+            lines[leaf] = clean_edges(trim(body(pages[leaf], middle)))
     place = lambda leaf, line: (leaf, line.top * 1000 / pages[leaf].height)
     out = []
     for (leaf, at, heads, title), (to_leaf, to, *_) in zip(rows, rows[1:]):
