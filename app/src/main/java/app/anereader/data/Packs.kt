@@ -100,7 +100,8 @@ object Packs {
         key = "writers", index = 7, name = "Christian writers",
         blurb = "Philip Schaff, A. B. Simpson, Andrew Murray, Madame Guyon, Jessie Penn-Lewis, T. Austin-Sparks, " +
             "Hudson Taylor, Fénelon, Brother Lawrence, Molinos, Thomas à Kempis, William Law, Darby, C. H. Mackintosh, George " +
-            "Müller and others, in English and, where it could be found, in the language they wrote.",
+            "Müller and others, and the creeds and confessions of the churches, in English and, where it could be found, in the " +
+            "language they wrote.",
         dbName = "writers-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-writers/manifest.json",
         lexicon = null,
@@ -147,7 +148,7 @@ object Packs {
     val medieval = Pack(
         key = "medieval", index = 10, name = "Medieval writers",
         blurb = "Anselm, Bernard of Clairvaux, Hugh of St. Victor, Bonaventure, Meister Eckhart, Tauler, Julian of Norwich, Catherine " +
-            "of Siena, Teresa of Ávila, John of the Cross, Wycliffe's Bible and John Hus, in English and in their own Latin, " +
+            "of Siena, Teresa of Ávila, John of the Cross, Wycliffe with his Bible and John Hus, in English and in their own Latin, " +
             "German, Italian, Spanish and Czech.",
         dbName = "medieval-pack.db",
         manifestUrl = "$GH/ancient-texts/releases/download/pack-medieval/manifest.json",
@@ -267,7 +268,9 @@ private val WRITERS_SOURCES = listOf(
         "be passed on unchanged and free of charge, with the statement that closes each of his books here. From archive.org.",
     "M. E. Barber" to "Poems and letters printed by 1930, collected by the M. E. Barber Project (heritage.asweetsavor.org).",
     "Left out" to "Later reprints whose wording was modernized or that are still under copyright, among them several of Simpson's " +
-        "books, and Schaff's Creeds of Christendom, whose last edition is protected until 2027.",
+        "books.",
+    "Creeds and confessions" to "From Schaff's Creeds of Christendom, 6th edition 1931, which prints them in their own languages. Where " +
+        "it gives an English text, that stands beside the original.",
     "Originals beside English" to "Paired chapter by chapter; inside a chapter, paragraphs are matched by length.",
 )
 
@@ -316,13 +319,14 @@ private val EVANGELISTS_SOURCES = listOf(
     "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org) and Project Gutenberg; the edition is named " +
         "with each text.",
     "Originals" to "Scans on archive.org read by machine and corrected by rule, so some misread words remain.",
-    "Left out" to "Bounds' The Weapon of Prayer, which is protected until 2027.",
 )
 
 private val MEDIEVAL_SOURCES = listOf(
     "Texts" to "The Latin Library (thelatinlibrary.com, from github.com/cltk/lat_text_latin_library), the Christian Classics Ethereal Library " +
         "(ccel.org) and Project Gutenberg; the edition is named with each text. Translations printed by 1930.",
     "Originals" to "Scans on archive.org read by machine and corrected by rule, so some misread words remain. The Latin of Anselm, Bernard and Hugh is Migne's, partly from github.com/Fabio3rs/BibliothecaPatristica.",
+    "Wycliffe and Hus" to "Wycliffe's Latin from Lechler's Trialogus (1869) and the Wyclif Society's editions (1886-1892); Hus's Czech from " +
+        "Erben's edition (1865-1868).",
     "Wycliffe's Bible" to "The later version, about 1395, from github.com/scrollmapper/bible_databases (public domain).",
 )
 
