@@ -11,9 +11,26 @@ import java.net.URL
 
 enum class AiAction(val label: String) {
     Translate("Translate"),
+    Simplify("Simplify"),
     Parse("Parse"),
     Define("Define"),
     Explain("Explain"),
+    ;
+
+    /** Simplify rewrites Greek in easier Greek, so it needs a selection with Greek in it; the others take any language. */
+    fun suits(selection: String): Boolean = this != Simplify || hasGreekWord(selection)
+}
+
+/** Whether [text] has a Greek word in it: two Greek letters running, so not a siglum such as "α". */
+private fun hasGreekWord(text: String): Boolean {
+    var before = false
+    for (c in text) {
+        if (Character.getType(c) == Character.NON_SPACING_MARK.toInt()) continue   // an accent on its own
+        val greek = c.isLetter() && Character.UnicodeScript.of(c.code) == Character.UnicodeScript.GREEK
+        if (greek && before) return true
+        before = greek
+    }
+    return false
 }
 
 /** Target languages for passage and chapter translations. */
@@ -93,7 +110,8 @@ class AiException(message: String) : IOException(message)
 class AiClient(private val apiKey: String, private val model: String) {
 
     suspend fun run(req: AiRequest): String =
-        complete(system(req.language), selectionPrompt(req), maxTokens = 4000).text
+        // Polytonic Greek takes several times the tokens of English.
+        complete(system(req.language), selectionPrompt(req), maxTokens = if (req.action == AiAction.Simplify) 16000 else 4000).text
 
     /** Translate passages; returns ref -> translation. Refs the model skipped are absent. */
     suspend fun translate(req: TranslateRequest): Map<String, String> {
@@ -309,6 +327,21 @@ class AiClient(private val apiKey: String, private val model: String) {
         AiAction.Translate ->
             "Translate the selected $lang into English as it is used in this passage. " + english(style) +
                 " For a single word, give its meaning here in a few words. Give the translation only."
+        AiAction.Simplify ->
+            "Rewrite the selected Greek in simpler Koine Greek: the everyday Greek of the first century, as plain as the " +
+                "easiest narrative of the New Testament (Mark, John), for a learner who knows its common vocabulary but finds " +
+                "this text hard. Rewrite only the selection; the surrounding passage is there to show what it means. " +
+                "Replace rare, poetic, dialectal or technical words with common words of the New Testament and the Septuagint, " +
+                "and Attic, Homeric or later forms with the usual first-century ones. Break long periods into short sentences " +
+                "joined by καί, δέ, γάρ or οὖν, put the words in a plain order, and turn hard constructions (genitive absolutes, " +
+                "piled-up participles, optatives, articular infinitives, long hyperbata) into finite verbs and simple clauses " +
+                "with ὅτι, ἵνα, ὅτε or ὅς. Supply a subject or object where its absence makes the sentence hard. " +
+                "Keep the whole meaning and its order, with the same speakers, person and time: leave out nothing, add no ideas " +
+                "or comment, and do not turn figures of speech into explanations unless they cannot be understood otherwise. " +
+                "Keep proper names and divine names as they are. What is already simple stays as it is. " +
+                "For a single word or short phrase, give a simpler equivalent in the same form (case, number, tense, person), " +
+                "or the word itself if nothing simpler exists. Write polytonic Unicode with correct accents, breathings and " +
+                "punctuation. Where the text is broken, show gaps as […]. Give the Greek only: no English, notes or alternatives."
         AiAction.Parse ->
             "Parse each word of the selection in order, one line per word: the form as written, then the lemma " +
                 "(with its usual citation form and, for a transliteration, its normalized form), part of speech and full " +

@@ -11,17 +11,20 @@ import app.anereader.data.AiAction
 
 /**
  * Replaces the standard text-selection menu in the reader with
- * Translate / Parse / Define / Explain / Reference / Copy / Select all.
+ * Lexicon / Translate / Simplify / Parse / Define / Explain / Copy / Select all.
  *
  * Compose doesn't hand the selected text to a custom toolbar, so for the AI
  * actions we trigger Copy and take the text from the reader's [clipboard]
  * before it reaches the system's (which would also have the reference added).
+ * Copying also ends the selection, so the menu can't look at the text beforehand:
+ * whether to offer Simplify (Greek only) goes by what is on screen, [hasGreek].
  */
 internal class ReaderTextToolbar(
     private val view: View,
     private val clipboard: () -> CitingClipboard?,
     private val onAiAction: (AiAction, String) -> Unit,
     private val onReference: (String) -> Unit = {},
+    private val hasGreek: () -> Boolean = { true },
 ) : TextToolbar {
 
     private var actionMode: ActionMode? = null
@@ -79,7 +82,10 @@ internal class ReaderTextToolbar(
             if (onCopy != null) {
                 // Lexicon first (no AI needed), then the AI actions.
                 menu.add(Menu.NONE, ID_REFERENCE, 0, "Lexicon")
-                AiAction.entries.forEachIndexed { i, a -> menu.add(Menu.NONE, i, i + 1, a.label) }
+                val greek = hasGreek()
+                AiAction.entries.forEachIndexed { i, a ->
+                    if (a != AiAction.Simplify || greek) menu.add(Menu.NONE, i, i + 1, a.label)
+                }
                 menu.add(Menu.NONE, ID_COPY, 10, android.R.string.copy)
             }
             if (onSelectAll != null) menu.add(Menu.NONE, ID_SELECT_ALL, 11, android.R.string.selectAll)

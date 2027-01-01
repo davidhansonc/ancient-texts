@@ -14,7 +14,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-/** A result brought into a chat from Translate / Parse / Define / Explain or the Reference screen. */
+/** A result brought into a chat from Translate / Simplify / Parse / Define / Explain or the Reference screen. */
 data class ChatSeed(
     val label: String,     // "Explain", "Reference lookup", ...
     val text: String,      // the selection or the word looked up
