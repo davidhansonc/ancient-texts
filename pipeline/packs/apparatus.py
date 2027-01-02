@@ -529,14 +529,14 @@ def begin(con):
     con.execute("INSERT OR REPLACE INTO meta VALUES ('readings_from', ?)", (str(first),))
 
 
-def check(con):
+def check(con, least):
     """Stop a build whose readings came out empty or hang on sections that are not there."""
     first = int(con.execute("SELECT value FROM meta WHERE key = 'readings_from'").fetchone()[0])
     rows, books = con.execute("SELECT count(*), count(DISTINCT book_id) FROM notes WHERE id >= ?", (first,)).fetchone()
     lost = con.execute("SELECT count(*) FROM notes n WHERE id >= ? AND NOT EXISTS "
                        "(SELECT 1 FROM passages p WHERE p.book_id = n.book_id AND p.ref = n.ref)", (first,)).fetchone()[0]
     print(json.dumps({"sections with readings": rows, "books": books, "without a passage": lost}))
-    if rows < 1000 or lost:
+    if rows < least or lost:
         raise SystemExit("the readings are not right")
 
 
@@ -550,11 +550,12 @@ def main(argv=None):
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--begin", action="store_true", help="only take out the readings of an earlier run")
     ap.add_argument("--check", action="store_true", help="only look at what the readings came to")
+    ap.add_argument("--least", type=int, default=1000, help="with --check: how many sections must have readings")
     a = ap.parse_args(argv)
     sys.setrecursionlimit(10000)
     con = sqlite3.connect(a.pack)
     if a.begin or a.check:
-        begin(con) if a.begin else check(con)
+        begin(con) if a.begin else check(con, a.least)
         con.commit()
         return
     con.execute("PRAGMA synchronous=OFF")

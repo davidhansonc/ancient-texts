@@ -52,7 +52,7 @@ jobs:
         run: |
           python3 pipeline/christian/build_db.py "$PACK" --sources src --out "dist/$PACK-pack.db" --report dist/pack_report.json
           python3 pipeline/christian/check.py "dist/$PACK-pack.db" "$PACK"
-          case "$PACK" in medieval|reformers) bash pipeline/packs/readings.sh "$PACK" "dist/$PACK-pack.db" src ;; esac
+          case "$PACK" in medieval|reformers|writers|puritans) bash pipeline/packs/readings.sh "$PACK" "dist/$PACK-pack.db" src ;; esac
 
       - name: Compress and write the manifest
         run: |

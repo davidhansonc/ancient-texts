@@ -544,6 +544,11 @@ def lift_feet(book, call=r" ?{}\)(?![\w)])", first=r"\W?[1l]\) ", above=0.4, sta
     return kept
 
 
+# The notes in Gerardo's edition of John of the Cross, whose type is often no smaller: "(1) c. A. y B.", "(2) Añadido.", "(3) «Levemente.» (Mss. de Baeza"
+OF_MANUSCRIPTS = (r"\W?\(\d\) ?\W?(?:\d?[.:]? ?[acC]{1,2}1?[-.:]{1,3} ?(?:y c\. ?)?[A-D]\b|[2s]?[.:]? ?4?[A-D]\. ?(?:y|[B-DP]\b)|[csa]{1,2}e?\. [«<]|Mss?\.|Añadid|Variad|\W{0,2}Lo que sigue hasta|"
+                  r"«.{0,90}» ?\.? ?\((?:Mss?|Edic|A|B)\b|La primera Llama|Debe faltar|Quodlibeto)")
+
+
 def lift_small_feet(book):
     """Footnotes in smaller print, "1 ...", each opening a line, called by "word (1)" or "word1" on the page; returns them by mark."""
     kept = {}
@@ -557,7 +562,8 @@ def lift_small_feet(book):
         size = statistics.quantiles(sizes, n=10)[5]
         size = usual if size < 0.9 * usual else size     # a page that is mostly notes
         start = next((i for i in range(2, len(sizes)) if re.match(r"\W?\d{1,2}[*.]?\)? \W?\w|[*†‡] ?\w", p.lines[i].text)
-                      and max(statistics.mean(sizes[i:]), statistics.median(sizes[i:])) < (0.95 if p.lines[i].text.startswith("(1) ") else 0.88) * size), None)
+                      and max(statistics.mean(sizes[i:]), statistics.median(sizes[i:])) < (0.95 if p.lines[i].text.startswith("(1) ") else 0.88) * size
+                      or i > 0.4 * len(sizes) and re.match(OF_MANUSCRIPTS, p.lines[i].text)), None)
         start = len(sizes) if start is None else start
         small = lambda i: sizes[i] < 0.8 * size and len(p.lines[i].text) > 20
         while start > 2 and (small(start - 1) or start > 4 and sizes[start - 1] < 0.9 * size and small(start - 2) and small(start - 3)):   # the end of a note from the page before
@@ -1131,7 +1137,7 @@ def fenelon():
                           pick=(32, 0, 0, 0, 0, 17, 26, 0, 18, 0, 6, 0, 0, 0, 13, 0, 0, 2, 0, 0, 0, 30, (16, 23), 0, 21, 25, 8, 0, 31, 0, 0, 0, 11, 0, 27, 14, 22, 29, 28, 0, 0, 0)),
                 info="The English is Metcalf's translation of nineteen of the pieces; all he translated is in Christian Counsel.")
     yield Entry(A, "fenelon.maxims", "Explication des maximes des saints sur la vie intérieure",
-                Text("explicationdesm00fn", "explicationdesm00fn_djvu.xml", "fr", "the text of 1697, ed. A. Chérel, Paris 1911, archive.org explicationdesm00fn", chapters="fenelon-maximes", reread=True))
+                Text("explicationdesm00fn", "explicationdesm00fn_djvu.xml", "fr", "Fénelon's own correction of the edition of 1697, ed. A. Chérel, Paris 1911, archive.org explicationdesm00fn", chapters="fenelon-maximes", reread=True))
     yield Entry(A, "fenelon.maxims-english", "Maxims of the Saints", ccel_text("fenelon", "maxims", "abridged by T. C. Upham, CCEL"),
                 info="Upham's shortened English of the Explication des maximes des saints.")
     yield Entry(A, "fenelon.christian-counsel", "Christian Counsel and Spiritual Letters",

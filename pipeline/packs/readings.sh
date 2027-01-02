@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Put the manuscript readings into a finished pack, as footnotes (rows of its `notes` table with a language "var-...").
 #
-#   readings.sh greek|latin|fathers|ane|world|aquinas|medieval|reformers PACK.db SOURCES
+#   readings.sh greek|latin|fathers|ane|world|aquinas|medieval|reformers|writers|puritans PACK.db SOURCES
 #
 # SOURCES is a folder for the source repositories; those a build has already fetched there are used as they are.
 # Running it again on the same pack replaces the readings of the last run and leaves all other footnotes alone.
@@ -57,9 +57,13 @@ case "$name" in
     [ -d "$src/gretil" ] || git clone -q --filter=blob:none --no-checkout https://github.com/INDOLOGY/GRETIL-mirror "$src/gretil"
     git -C "$src/gretil" update-ref --no-deref HEAD 0baf718d8e450821eb0403c03aacc9a4a82316d7
     python3 "$here/epic_readings.py" "$db" --gretil "$src/gretil" ;;
-  # Scans read by the hand-run scripts made_leonine.py and made_later.py
-  aquinas|medieval|reformers) python3 "$here/load_readings.py" "$db" "$here/data/$name-readings.tsv.xz" ;;
+  # Scans read by the hand-run scripts made_leonine.py, made_later.py and made_writers.py (-2)
+  aquinas|medieval|reformers|writers|puritans)
+    python3 "$here/own_notes.py" "$db"
+    for f in "$here/data/$name"-readings*.tsv.xz; do python3 "$here/load_readings.py" "$db" "$f"; done ;;
   *) echo "unknown pack: $name" >&2; exit 2 ;;
 esac
 python3 "$here/letter_key.py" "$db"
-python3 "$here/apparatus.py" "$db" --check
+least=1000
+case "$name" in writers|puritans) least=100 ;; esac      # one author each
+python3 "$here/apparatus.py" "$db" --check --least "$least"

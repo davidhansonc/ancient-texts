@@ -279,6 +279,8 @@ private val WRITERS_SOURCES = listOf(
     "Creeds and confessions" to "From Schaff's Creeds of Christendom, 6th edition 1931, which prints them in their own languages. Where " +
         "it gives an English text, that stands beside the original.",
     "Originals beside English" to "Paired chapter by chapter; inside a chapter, paragraphs are matched by length.",
+    "Manuscript readings" to "Thomas à Kempis: what he added, moved and struck out in the manuscript he wrote in 1441, from Pohl's edition (1904). Fénelon's " +
+        "Maxims: the wording of the first printing (1697), which he corrected himself in the text shown here, from Chérel's edition (1911). Read by machine, so some are garbled.",
 )
 
 private val AQUINAS_SOURCES = listOf(
@@ -306,8 +308,9 @@ private val REFORMERS_SOURCES = listOf(
         "from Tholuck's New Testament (1833-1834) and the Calvini opera (Brunswick 1882-1891).",
     "Bibles" to "Luther's in modern spelling from github.com/scrollmapper/bible_databases; Tyndale's in his own from github.com/gratis-bible/bible.",
     "Left out" to "Later translations still under copyright, and modern introductions printed with older texts.",
-    "Manuscript readings" to "Luther: differences between the early printings, from the notes of the Weimar edition, read by machine, so many " +
-        "are garbled.",
+    "Manuscript readings" to "Luther: differences between the early printings, from the notes of the Weimar edition. Calvin's French Institutes: the " +
+        "earlier printings and the Latin, from the Calvini opera, vols. 3–4. Augsburg Confession: Tschackert's edition (1901). Melanchthon's Loci: " +
+        "Plitt and Kolde's. All read by machine, so many are garbled.",
 )
 
 private val ORTHODOX_SOURCES = listOf(
@@ -323,6 +326,8 @@ private val PURITANS_SOURCES = listOf(
     "Texts" to "Public domain books from the Christian Classics Ethereal Library (ccel.org) and Project Gutenberg, among them George " +
         "Offor's edition of Bunyan's works; the edition is named with each text.",
     "Originals" to "Scans on archive.org read by machine and corrected by rule, so some misread words remain.",
+    "Manuscript readings" to "Pascal's Pensées: what he crossed out and changed in the manuscript, from Brunschvicg's edition (1904), read by machine, so some " +
+        "are garbled.",
 )
 
 private val EVANGELISTS_SOURCES = listOf(
@@ -339,7 +344,8 @@ private val MEDIEVAL_SOURCES = listOf(
         "Erben's edition (1865-1868).",
     "Wycliffe's Bible" to "The later version, about 1395, from github.com/scrollmapper/bible_databases (public domain).",
     "Manuscript readings" to "Read by machine from the Wyclif Society's editions, Lechler's Trialogus (1869) and the Quaracchi edition of " +
-        "Bonaventure, so some are garbled.",
+        "Bonaventure, and from the notes of Gerberon's Anselm (Migne, PL 158), Silverio's Teresa (1915–1919), " +
+        "Gerardo's John of the Cross (1912–1914) and Misciattelli's Catherine, so some are garbled.",
 )
 
 private val WORLD_SOURCES = listOf(
