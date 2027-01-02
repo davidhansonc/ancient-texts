@@ -69,6 +69,7 @@ import androidx.compose.material.icons.filled.Close
 import app.anereader.data.WordGloss
 import app.anereader.data.LogeionGloss
 import app.anereader.data.Note
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.mutableIntStateOf
@@ -131,10 +132,12 @@ import app.anereader.data.TranslationJob
 import app.anereader.data.Version
 import app.anereader.data.align
 import app.anereader.data.jobPrefix
+import app.anereader.data.passagesWith
 import app.anereader.data.versionTab
 import app.anereader.data.versionTag
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -626,8 +629,18 @@ private fun ReaderBody(
     val primary = versions.firstOrNull { it.key == if (following != null) "wlc" else layers.primary }
         ?: versions.firstOrNull { it.key == layers.primary } ?: versions.firstOrNull()
     // Two texts at most: the main one and one more (a version, or your saved translations).
-    val parallel = layers.parallel.mapNotNull { k -> versions.firstOrNull { it.key == k } }.filter { it != primary }.take(1)
-    val showMine = layers.showMine && parallel.isEmpty()
+    val chosen = layers.parallel.mapNotNull { k -> versions.firstOrNull { it.key == k } }.firstOrNull { it != primary }
+    // Split screen: the versions that have text for the passages on screen (null: not known yet). Where the chosen one
+    // has none, the one read before it stands in, or else the usual second text, until the chosen one has text again.
+    var present by remember(openCtx.work.id, primary?.id) { mutableStateOf<Set<Long>?>(null) }
+    val lastChosen = remember(layerScope) { mutableStateListOf<String>() }
+    val missing = chosen?.takeIf { v -> split && present?.let { v.id !in it } == true }
+    val parallel = if (missing == null) listOfNotNull(chosen) else {
+        val here = versions.filter { it != primary && it.id in present.orEmpty() }
+        listOfNotNull((lastChosen.reversed() + defaultLayers(versions).parallel).firstNotNullOfOrNull { k -> here.firstOrNull { it.key == k } }
+            ?: here.firstOrNull())
+    }
+    val showMine = layers.showMine && chosen == null
     val shown = listOfNotNull(primary) + parallel
     // Which of your saved translations stay out of the text (chosen in the ⋮ menu).
     var hidden by remember { mutableStateOf(prefs.hiddenRenderings) }
@@ -757,6 +770,7 @@ private fun ReaderBody(
 
     val listState = rememberLazyListState()
     val lowerState = rememberLazyListState()
+    val lead = remember(listState) { SplitLead(listState) }
     // Where the reader is (chapter, passage ref): restored after a change of layout, saved as the reading position.
     var anchor by remember(openCtx.book.id) { mutableStateOf(openCtx.book.id to prefs.position(workKey, openCtx.book.ref)) }
     val layoutKey = "$paragraphs|$split|$shownIds"
@@ -768,6 +782,7 @@ private fun ReaderBody(
         var i = list.indexOfFirst { it.unit?.rows?.any { r -> r.ref == ref && it.sectionOf(r).ctx.book.id == book } == true }
         if (i < 0) i = list.indexOfFirst { it.section.ctx.book.id == book || it.unit?.rows?.any { r -> it.sectionOf(r).ctx.book.id == book } == true }
         i = i.coerceAtLeast(0)
+        lead.list = listState
         listState.scrollToItem(i)
         // Only when the lower pane is there: on a list that is never laid out, scrollToItem waits for ever.
         if (split && !notesTab && (parallel.isNotEmpty() || showMine)) lowerState.scrollToItem(i)
@@ -777,12 +792,6 @@ private fun ReaderBody(
         if (k <= 0) return
         androidx.compose.runtime.withFrameNanos { }
         listState.scrollToItem(i, list[i].unit!!.offsetOf(k))
-    }
-    LaunchedEffect(items, layoutKey) {
-        if (placedFor == layoutKey) return@LaunchedEffect
-        val (book, ref) = anchor
-        scrollToAnchor(book, ref)
-        placedFor = layoutKey
     }
     val placed = placedFor == layoutKey
 
@@ -800,6 +809,51 @@ private fun ReaderBody(
         val row = unit.rowAt(listState.firstVisibleItemScrollOffset) ?: if (measured) return null else unit.rows.first()
         return item.sectionOf(row) to row
     }
+    LaunchedEffect(items, layoutKey) {
+        if (placedFor == layoutKey) return@LaunchedEffect
+        val (book, ref) = anchor
+        // Another version in the other half leaves the main text as it is: no need to move it.
+        val onlyOther = split && placedFor?.substringBeforeLast('|') == layoutKey.substringBeforeLast('|')
+        val top = if (onlyOther) rowAtTop(measured = true) else null
+        if (top == null || top.first.ctx.book.id != book || top.second.ref != ref) scrollToAnchor(book, ref)
+        placedFor = layoutKey
+    }
+
+    // Which versions have text for which passages of the main one, for the chapters loaded.
+    val coverage = remember(openCtx.work.id, primary.id) { mutableStateMapOf<Long, Map<Long, Set<Long>>>() }
+    LaunchedEffect(split, coverage, books.toList()) {
+        if (split) books.toList().filter { it !in coverage }.forEach { id ->
+            coverage[id] = withContext(Dispatchers.Default) {
+                val all = library.passages(id, versions.map { it.id })
+                versions.filter { it.id != primary.id }.associate { it.id to passagesWith(primary, it, all) }
+            }
+        }
+    }
+    // The main version's passages on screen, by chapter.
+    fun onScreen(): List<Pair<Long, Long>> {
+        val info = listState.layoutInfo
+        return info.visibleItemsInfo.flatMap { at ->
+            val item = itemsNow.getOrNull(at.index)?.takeIf { it.key == at.key } ?: return@flatMap emptyList()
+            item.unit?.rowsIn(-at.offset, info.viewportEndOffset - at.offset).orEmpty()
+                .mapNotNull { r -> r.cells[primary.id]?.let { item.sectionOf(r).ctx.book.id to it.id } }
+        }
+    }
+    val secondNow by androidx.compose.runtime.rememberUpdatedState(parallel.firstOrNull()?.id)
+    LaunchedEffect(split, coverage, secs, listState) {
+        if (!split) return@LaunchedEffect
+        val order = secs.flatMap { s -> s.rows.mapNotNull { r -> r.cells[primary.id]?.let { s.ctx.book.id to it.id } } }
+        snapshotFlow { onScreen() to coverage.keys.toSet() }.distinctUntilChanged().collectLatest { (ids, known) ->
+            if (ids.isEmpty() || ids.any { it.first !in known }) return@collectLatest
+            // Only when the scrolling stops, so that the tabs don't come and go under the reader's eyes.
+            if (present != null) kotlinx.coroutines.delay(250)
+            fun has(v: Long, at: List<Pair<Long, Long>>) = at.any { (book, id) -> coverage[book]?.get(v)?.contains(id) == true }
+            // The version being read stays until it is a passage away: at the very edge it must not come and go.
+            val from = (order.indexOf(ids.first()) - 1).coerceAtLeast(0)
+            val near = order.subList(from, (order.indexOf(ids.last()) + 2).coerceIn(from, order.size))
+            present = versions.map { it.id }.filter { v -> v != primary.id && has(v, if (v == secondNow) near + ids else ids) }.toSet()
+        }
+    }
+
     // The passages at the top of the screen and how far through them it is (0 to 1), for the footnotes to keep up.
     fun spanAtTop(): Pair<List<AlignedRow>, Float>? {
         val i = listState.firstVisibleItemIndex
@@ -1118,7 +1172,8 @@ private fun ReaderBody(
                 // The selection menu goes inside each pane: the footnotes' half has its own, and on the Mac nested ones add up.
                 ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference, hasGreek = ::greekShown,
                     highlights = selectionHighlights) {
-                androidx.compose.foundation.layout.Box(modifier) { SelectionContainer(Modifier.fillMaxSize()) {
+                val watch = remember(lead, state) { lead.watch(state) }
+                androidx.compose.foundation.layout.Box(modifier.nestedScroll(watch)) { SelectionContainer(Modifier.fillMaxSize()) {
                     LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = listPadding(bottom)) {
                         items(items, key = { it.key }) { item ->
                             val s = item.section
@@ -1166,7 +1221,7 @@ private fun ReaderBody(
             if (!split) {
                 Pane(listState, upper = true, bottom = true, modifier = Modifier.weight(1f))
             } else {
-                if (!notesTab) SyncScroll(listState, lowerState)
+                if (!notesTab) SyncScroll(lead, lowerState, items)
                 else if (noteList != null) NotesFollow(notesState, noteList, noteAt, { noteAt = null }, ::spanAtTop)
                 var ratio by remember { mutableFloatStateOf(prefs.splitRatio) }
                 androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) {
@@ -1180,8 +1235,10 @@ private fun ReaderBody(
                         val others = versions.filter { it != primary }
                         SplitTabs(buildList {
                             if (hasNotes) add(SplitTab("Footnotes", notesTab) { setSplitNotes(true) })
-                            others.forEach { v -> add(SplitTab(versionTab(v, others), !notesTab && v in parallel) {
+                            // Only those with text for what is on screen: the others come back where they have some.
+                            others.filter { v -> v in parallel || present?.contains(v.id) != false }.forEach { v -> add(SplitTab(versionTab(v, others), !notesTab && v in parallel) {
                                 setSplitNotes(false)
+                                (parallel.firstOrNull()?.key)?.let { k -> lastChosen.remove(k); lastChosen.add(k) }
                                 setLayers(layers.copy(parallel = listOf(v.key), showMine = false))
                             }) }
                             if (saved.isNotEmpty() || showMine) add(SplitTab("My translations", !notesTab && showMine) {
@@ -1190,6 +1247,9 @@ private fun ReaderBody(
                                 setLayers(layers.copy(parallel = emptyList(), showMine = true))
                             })
                         })
+                        if (missing != null && !notesTab) Text("${versionTab(missing, others)} has no text here. It comes back where it has.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
                         if (notesTab) {
                             if (noteList != null) NotesPane(
                                 noteList, notesState, secondSize, PaddingValues(start = 16.dp, end = 16.dp, bottom = padding.calculateBottomPadding() + 24.dp),
@@ -1198,6 +1258,8 @@ private fun ReaderBody(
                                 onPlace = { book, ref -> scope.launch { scrollToAnchor(book, ref) } },
                                 modifier = m,
                             )
+                        } else if (missing != null && parallel.isEmpty()) {
+                            Text("No other version has text here.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = m.padding(16.dp))
                         } else if (parallel.isEmpty() && !showMine) {
                             Column(m.padding(16.dp)) {
                                 Text("Choose the second text in Versions… (⋮ menu).",
@@ -1635,6 +1697,16 @@ internal class ReadUnit(val rows: List<AlignedRow>, val start: Int) {
         return rows.subList(from, to) to part(top, all.filter { it.first > top }.minOfOrNull { it.first } ?: height)
     }
 
+    /** The passages between [top] and [bottom], in pixels from the top of the item; all of them while it isn't laid out. */
+    fun rowsIn(top: Int, bottom: Int): List<AlignedRow> {
+        if (rows.size == 1) return rows
+        val all = tops.values.flatten().sortedBy { it.first }
+        if (all.isEmpty()) return rows
+        return all.filterIndexed { i, (y, _) ->
+            y < bottom && (all.drop(i + 1).firstOrNull { it.first > y }?.first ?: Int.MAX_VALUE) > top
+        }.map { it.second }
+    }
+
     /** Where row [k] begins (0 if it isn't laid out). */
     fun offsetOf(k: Int): Int = tops.values.flatten().filter { it.second === rows[k] }.minOfOrNull { it.first } ?: 0
 }
@@ -1805,41 +1877,53 @@ private fun ParaBlock(
     }
 }
 
+/** Which half of the split screen was last scrolled by hand; the main text to begin with. */
+private class SplitLead(val main: androidx.compose.foundation.lazy.LazyListState) {
+    var list = main
+
+    /** Notices when [state]'s list is scrolled by hand: moves made by the app, and by a new layout, don't pass here. */
+    fun watch(state: androidx.compose.foundation.lazy.LazyListState) = object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+        override fun onPostScroll(
+            consumed: androidx.compose.ui.geometry.Offset,
+            available: androidx.compose.ui.geometry.Offset,
+            source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+        ): androidx.compose.ui.geometry.Offset {
+            if (consumed.y != 0f) list = state
+            return androidx.compose.ui.geometry.Offset.Zero
+        }
+    }
+}
+
 /**
- * Keeps two lists on the same passage, as in Global Bible Tools: whichever one moves by itself (a drag, a fling,
- * a mouse wheel or trackpad, the keyboard) leads, and the other is scrolled to the same item at the same fraction
- * of its height. Moves this code makes are recognized by their position and not followed back.
+ * Keeps two lists on the same passage, as in Global Bible Tools: whichever one is moved by hand (a drag, a fling,
+ * a mouse wheel or trackpad) leads, and the other is scrolled to the same item at the same fraction of its height.
+ * A list that moves because its text changed, or is too short to follow all the way, doesn't pull the other along.
  */
 @Composable
-private fun SyncScroll(a: androidx.compose.foundation.lazy.LazyListState, b: androidx.compose.foundation.lazy.LazyListState) {
-    LaunchedEffect(a, b) {
-        val expected = HashMap<androidx.compose.foundation.lazy.LazyListState, Pair<Int, Int>>()
-        // Coming from another tab, [b] is still where it was left: it has to catch up first, or it would lead [a] there.
-        match(a, b, expected)
-        launch { follow(a, b, expected) }
-        launch { follow(b, a, expected) }
+private fun SyncScroll(lead: SplitLead, b: androidx.compose.foundation.lazy.LazyListState, content: Any) {
+    val a = lead.main
+    LaunchedEffect(a, b, content) {
+        // Coming from another tab, or with new content, [b] has to catch up with the main text, once it is laid out.
+        lead.list = a
+        androidx.compose.runtime.withFrameNanos { }
+        match(a, b)
+        launch { follow(a, b, lead) }
+        launch { follow(b, a, lead) }
     }
 }
 
 private suspend fun follow(
     from: androidx.compose.foundation.lazy.LazyListState,
     to: androidx.compose.foundation.lazy.LazyListState,
-    expected: HashMap<androidx.compose.foundation.lazy.LazyListState, Pair<Int, Int>>,
+    lead: SplitLead,
 ) {
-    snapshotFlow { from.firstVisibleItemIndex to from.firstVisibleItemScrollOffset }.collect { pos ->
-        // Our own move of this list: don't send it back.
-        if (expected[from] == pos) return@collect
-        expected.remove(from)
-        match(from, to, expected)
+    snapshotFlow { from.firstVisibleItemIndex to from.firstVisibleItemScrollOffset }.collect {
+        if (lead.list === from) match(from, to)
     }
 }
 
 /** Scrolls [to] to the item at the top of [from], and as far through it. */
-private suspend fun match(
-    from: androidx.compose.foundation.lazy.LazyListState,
-    to: androidx.compose.foundation.lazy.LazyListState,
-    expected: HashMap<androidx.compose.foundation.lazy.LazyListState, Pair<Int, Int>>,
-) {
+private suspend fun match(from: androidx.compose.foundation.lazy.LazyListState, to: androidx.compose.foundation.lazy.LazyListState) {
     val i = from.firstVisibleItemIndex
     val off = from.firstVisibleItemScrollOffset
     val h = from.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: return
@@ -1850,7 +1934,6 @@ private suspend fun match(
         th = to.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: 0
     }
     to.scrollToItem(i, (frac * th).toInt())
-    expected[to] = to.firstVisibleItemIndex to to.firstVisibleItemScrollOffset
 }
 
 private class SplitTab(val label: String, val selected: Boolean, val onClick: () -> Unit)
