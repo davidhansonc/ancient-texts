@@ -126,7 +126,9 @@ jobs:
               --notes "The ${{ matrix.pack }} library pack for the app (built by .github/workflows/build-packs.yml)."
           fi
           cd dist
+          # GitHub sometimes answers with an error; stopping between the database and its manifest would leave a pack the app refuses.
+          upload() { for wait in 5 20 60 120 0; do gh release upload "$TAG" "$1" --clobber && return 0; sleep $wait; done; return 1; }
           # The database first, the manifest last: the app never sees a manifest for a file not yet uploaded.
-          gh release upload "$TAG" ${{ matrix.pack }}-pack.db.gz --clobber
-          for f in build_report.json translations_report.json pack_report.json greek-parse.db.gz; do [ -f "$f" ] && gh release upload "$TAG" "$f" --clobber; done
-          gh release upload "$TAG" manifest.json --clobber
+          upload ${{ matrix.pack }}-pack.db.gz
+          for f in build_report.json translations_report.json pack_report.json greek-parse.db.gz; do if [ -f "$f" ]; then upload "$f"; fi; done
+          upload manifest.json
