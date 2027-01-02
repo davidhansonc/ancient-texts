@@ -21,6 +21,8 @@ import app.anereader.data.LibraryInstaller
 import app.anereader.data.LibraryManifest
 import app.anereader.data.ReadingPrefs
 import app.anereader.data.ScrollDb
+import app.anereader.data.SyncManager
+import app.anereader.data.SyncSettings
 import app.anereader.data.TranslationStore
 import app.anereader.data.Translator
 import app.anereader.platform.Platform
@@ -72,12 +74,17 @@ class LibraryViewModel : ViewModel() {
 
     val prefs = ReadingPrefs()
     val ai = AiSettings()
-    val keysBackup = KeysBackup(ai, prefs)
+    private val syncSettings = SyncSettings()
+    val keysBackup = KeysBackup(ai, syncSettings)
     val translations = TranslationStore()
     val bookmarks = app.anereader.data.BookmarkStore()
     val highlights = app.anereader.data.HighlightStore(viewModelScope)
     /** Runs AI translations; lives here so a chapter keeps translating when you leave the reader. */
     val translator = Translator(translations, ai, viewModelScope)
+
+    /** Keeps what you saved the same on your devices, through a private GitHub repository. */
+    val sync = SyncManager(viewModelScope, syncSettings, listOf(bookmarks.synced, translations.synced),
+        revision = { bookmarks.revision + translations.revision }, busy = { translator.busy })
 
     var state: LibraryState by mutableStateOf(LibraryState.Loading)
         private set

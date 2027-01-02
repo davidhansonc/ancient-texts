@@ -134,6 +134,15 @@ the scroll cards, the chapter overview and reading a single scroll (`data/Scroll
 [List of the Dead Sea Scrolls](https://en.wikipedia.org/wiki/List_of_the_Dead_Sea_Scrolls) (CC BY-SA), links to the
 photographs of the Leon Levy Dead Sea Scrolls Digital Library, and short notes written for the app.
 
+## Sync between devices
+
+Settings → "Sync between devices" keeps bookmarks and saved translations the same on every device through a **private**
+GitHub repository of your own (`ancient-texts-sync`; the app refuses a public one) and a fine-grained token with
+Contents: Read and write on that repository only. `data/SyncTable.kt` merges one SQL table with its files by comparing
+both with the last state they shared, kept in the same database; `data/Sync.kt` runs it and `data/GitHubRepo.kt` talks to
+GitHub. To sync another table, give it keys that are the same on every device, describe it as a `SyncTable` and add it to
+`LibraryViewModel.sync`. The API key, the token and the settings are never synced.
+
 ## Moving over from the older apps
 
 Settings → "From the older reader apps" → Import a file: the older apps' exports of saved translations and

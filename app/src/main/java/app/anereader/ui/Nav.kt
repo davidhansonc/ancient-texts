@@ -137,6 +137,7 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
             SavedScreen(
                 library = library,
                 store = vm.translations,
+                syncProblem = vm.sync.problem.takeIf { vm.sync.needsYou },
                 onBack = { nav.popBackStack() },
                 onOpen = { nav.navigate("reader/$it") },
             )
@@ -144,6 +145,7 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
         composable("bookmarks") {
             BookmarksScreen(
                 store = vm.bookmarks,
+                syncProblem = vm.sync.problem.takeIf { vm.sync.needsYou },
                 onBack = { nav.popBackStack() },
                 onOpen = { b -> vm.pendingLink = app.anereader.DeepLink(b.workKey, b.bookRef, b.ref, inApp = true) },
             )

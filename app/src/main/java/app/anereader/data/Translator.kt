@@ -41,6 +41,9 @@ class Translator(
 
     fun isRunning(key: String) = jobs[key]?.isActive == true
 
+    /** Whether any chapter is being translated. */
+    val busy: Boolean get() = jobs.values.any { it.isActive }
+
     /** The renderings of a chapter being translated now, whose passages may not all be saved yet. */
     fun running(workKey: String, bookRef: String?): List<Rendering> {
         val prefix = jobPrefix(workKey, bookRef)

@@ -12,7 +12,7 @@ import java.time.Instant
 
 /**
  * A file on the device (Documents, Downloads, ...) holding the Anthropic API key, model, Koine
- * divine name and GitHub token, as in the Greek and Spanish readers. The app's own storage is
+ * divine name and the GitHub token and repository for syncing, as in the Greek and Spanish readers. The app's own storage is
  * erased on uninstall; this file is not. Save it once: the app keeps write access and rewrites it
  * whenever the keys change. After a reinstall, Restore reads it back.
  *
@@ -20,7 +20,7 @@ import java.time.Instant
  * object), but only their API key and model: their GitHub token is for a different repository.
  * Their files are never written to. The file is plain JSON: the key and token are in clear text.
  */
-class KeysBackup(private val ai: AiSettings, private val reading: ReadingPrefs) {
+class KeysBackup(private val ai: AiSettings, private val sync: SyncSettings) {
 
     private val prefs = Platform.prefs(AiSettings.PREFS)
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -39,7 +39,8 @@ class KeysBackup(private val ai: AiSettings, private val reading: ReadingPrefs) 
                 .put("apiKey", ai.apiKey)
                 .put("model", ai.model)
                 .put("divineName", ai.divineName)
-                .put("ghToken", reading.githubToken),
+                .put("syncToken", sync.token)
+                .put("syncRepo", sync.repo),
         )
         .toString(1)
 
@@ -70,7 +71,8 @@ class KeysBackup(private val ai: AiSettings, private val reading: ReadingPrefs) 
             s.optString("model").trim().takeIf { m -> AiSettings.MODELS.any { it.first == m } }?.let { ai.model = it }
             if (own) {
                 s.optString("divineName").trim().takeIf { it.isNotEmpty() }?.let { ai.divineName = it }
-                s.optString("ghToken").trim().takeIf { it.isNotEmpty() }?.let { reading.githubToken = it; got += "GitHub token" }
+                s.optString("syncRepo").trim().takeIf { it.isNotEmpty() }?.let { sync.repo = it }
+                s.optString("syncToken").trim().takeIf { it.isNotEmpty() }?.let { sync.token = it; got += "GitHub token" }
                 keep(f)   // our own file: keep it up to date from now on
             }
             val name = f.name
