@@ -153,6 +153,7 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
         composable("highlights") {
             HighlightsScreen(
                 store = vm.highlights,
+                syncProblem = vm.sync.problem.takeIf { vm.sync.needsYou },
                 library = library,
                 onBack = { nav.popBackStack() },
                 onOpen = { h -> vm.pendingLink = app.anereader.DeepLink(h.work, h.from.book, h.from.ref, version = h.version, inApp = true) },

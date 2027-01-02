@@ -91,6 +91,16 @@ class HighlightStore(private val scope: CoroutineScope) {
             }
         }
     }
+    /** How highlights and groups sync between devices ([SyncManager]): of one changed on both, the newest stays. */
+    val synced: List<SyncTable> = listOf(HIGHLIGHT, GROUP).map { t ->
+        SyncTable(
+            name = t, open = { db }, keys = listOf("id"), text = listOf("json"), numbers = listOf("updated_at"),
+            ownsFile = { it == "$t.json" }, fileOf = { "$t.json" },
+            conflict = { c -> listOf(if (c.local["updated_at"] as Long > c.remote["updated_at"] as Long) c.local else c.remote) },
+            onChanged = { scope.launch(Dispatchers.Main) { load() } },
+        )
+    }
+
     private val prefs = Platform.prefs("highlights")
     private val writing = Mutex()
 

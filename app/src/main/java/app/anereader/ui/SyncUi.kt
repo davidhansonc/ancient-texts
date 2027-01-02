@@ -37,7 +37,7 @@ fun SyncSection(sync: SyncManager, onKeysChanged: () -> Unit) {
     Text("Sync between devices", style = MaterialTheme.typography.titleMedium)
     if (settings.on) {
         Text(
-            "Bookmarks with their notes and saved translations sync through ${settings.repo} on GitHub: when you " +
+            "Bookmarks with their notes, highlights and saved translations sync through ${settings.repo} on GitHub: when you " +
                 "open the app, every few minutes while it is open, and after a change. Your API key and the token are not synced.",
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -60,7 +60,7 @@ fun SyncSection(sync: SyncManager, onKeysChanged: () -> Unit) {
     var token by remember { mutableStateOf("") }
     var repo by remember { mutableStateOf(settings.repo) }
     Text(
-        "Keep bookmarks with their notes and saved translations the same on your phone and Mac, through a private " +
+        "Keep bookmarks with their notes, highlights and saved translations the same on your phone and Mac, through a private " +
             "repository in your GitHub account.\n\n" +
             "1. Create the repository (once). It must be private.\n" +
             "2. Create a token: under Repository access choose \"Only select repositories\" and pick ${SyncSettings.DEFAULT_REPO}. " +
