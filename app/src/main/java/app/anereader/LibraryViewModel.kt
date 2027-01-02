@@ -78,6 +78,7 @@ class LibraryViewModel : ViewModel() {
     val keysBackup = KeysBackup(ai, syncSettings)
     val translations = TranslationStore()
     val bookmarks = app.anereader.data.BookmarkStore()
+    val highlights = app.anereader.data.HighlightStore(viewModelScope)
     /** Runs AI translations; lives here so a chapter keeps translating when you leave the reader. */
     val translator = Translator(translations, ai, viewModelScope)
 
@@ -246,6 +247,7 @@ class LibraryViewModel : ViewModel() {
 
     init {
         viewModelScope.launch { load() }
+        viewModelScope.launch { runCatching { highlights.load() } }
         viewModelScope.launch { swapLock.withLock { openLexicons() } }
         viewModelScope.launch { scrolls = withContext(Dispatchers.IO) { runCatching { ScrollDb.open() }.getOrNull() } }
     }

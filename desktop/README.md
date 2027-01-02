@@ -7,7 +7,7 @@ files, SQLite (sqlite-jdbc here), file dialogs, the selection menu and opening l
 
 - Data lives in `~/Library/Application Support/Ancient Texts` (library, lexicons, chats,
   translations, settings).
-- Select text in the reader and Control-click (right-click) it for Lexicon, Translate, Simplify
+- Select text in the reader and Control-click (right-click) it for Lexicon, Highlight, Translate, Simplify
   (Greek only), Parse, Define and Explain.
 - `ancienttexts://open?...` and `ancienttexts://goto?...` links open in the app.
 

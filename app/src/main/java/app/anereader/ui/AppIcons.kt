@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 
-/** Two Material icons (Apache 2.0) not in the core icon set, so the app needs no icons-extended. */
+/** Some Material icons (Apache 2.0) not in the core icon set, so the app needs no icons-extended. */
 object AppIcons {
     /** Material "chat_bubble_outline". */
     val Chat: ImageVector = icon("Chat",
@@ -26,6 +26,11 @@ object AppIcons {
     /** Material "bookmark_border". */
     val BookmarkBorder: ImageVector = icon("BookmarkBorder",
         "M17,3H7c-1.1,0 -2,0.9 -2,2v16l7,-3 7,3V5c0,-1.1 -0.9,-2 -2,-2zM17,18l-5,-2.18L7,18V5h10v13z")
+
+    /** Material "border_color": a marker over a line. */
+    val Highlight: ImageVector = icon("Highlight",
+        "M22,24H2v-4h20V24zM13.06,5.19l3.75,3.75L7.75,18H4v-3.75L13.06,5.19zM17.88,7.87l-3.75,-3.75l1.83,-1.83" +
+            "c0.39,-0.39 1.02,-0.39 1.41,0l2.34,2.34c0.39,0.39 0.39,1.02 0,1.41L17.88,7.87z")
 
     private fun icon(name: String, path: String): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)

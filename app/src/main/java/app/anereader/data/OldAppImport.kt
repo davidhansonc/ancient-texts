@@ -29,6 +29,10 @@ object OldAppImport {
                 val n = vm.translations.importJson(text)
                 "Imported $n saved translation${if (n == 1) "" else "s"} from ${f.name}."
             }
+            o.has("highlights") -> {
+                val n = vm.highlights.importJson(text)
+                "Imported $n new highlight${if (n == 1) "" else "s"} from ${f.name}."
+            }
             o.has("bookmarks") -> {
                 val arr = o.getJSONArray("bookmarks")
                 val greek = arr.length() > 0 && arr.optJSONObject(0)?.has("w") == true

@@ -3,6 +3,7 @@ package app.anereader.ui
 import app.anereader.data.Figure
 import app.anereader.data.Citation
 import app.anereader.data.Bookmark
+import app.anereader.data.Highlight
 import app.anereader.data.Parsing
 
 import androidx.compose.foundation.clickable
@@ -170,6 +171,8 @@ internal class WordTap(
     val version: Version?,
     /** The footnote it is in, if it is not in the text itself. */
     val note: Note? = null,
+    /** The highlight it is in. */
+    val highlight: String? = null,
 )
 
 private val WORD_PUNCT = "᾽᾿ʼ’'"
@@ -199,11 +202,13 @@ internal fun Modifier.wordTap(
 ): Modifier {
     val onWord = LocalWordTap.current ?: return this
     var coords by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
+    val highlights by androidx.compose.runtime.rememberUpdatedState(LocalHighlightLayer.current)
     return this.onGloballyPositioned { coords = it }.pointerInput(text) {
         detectTapGestures(onLongPress = {}) { pos ->
             val l = layout() ?: return@detectTapGestures
             val off = l.getOffsetForPosition(pos)
             if (text.getLinkAnnotations(off, off + 1).isNotEmpty()) return@detectTapGestures
+            val highlight = highlights?.at(text, off)?.id
             val word = wordAt(text.text, off) ?: return@detectTapGestures
             // Where the word is on screen (its line, at the tap), for the gloss to open beside it.
             val line = l.getLineForOffset(off.coerceAtMost(text.length - 1).coerceAtLeast(0))
@@ -213,7 +218,7 @@ internal fun Modifier.wordTap(
                 c.localToWindow(androidx.compose.ui.geometry.Offset(pos.x + 1, l.getLineBottom(line))),
             ) else androidx.compose.ui.geometry.Rect.Zero
             val (row, context) = passageAt(off)
-            onWord(WordTap(word, rect, row, context, version, note))
+            onWord(WordTap(word, rect, row, context, version, note, highlight))
         }
     }
 }
@@ -237,7 +242,8 @@ private class NextToWord(val word: androidx.compose.ui.geometry.Rect, val gapPx:
 
 /** The quick gloss beside the tapped word: dictionary form, short meaning and parsing. */
 @Composable
-private fun GlossCard(word: String, gloss: WordGloss?, hasLexicon: Boolean, onMore: () -> Unit, onAnki: (() -> Unit)?, onClose: () -> Unit) {
+private fun GlossCard(word: String, gloss: WordGloss?, hasLexicon: Boolean, onMore: () -> Unit, onAnki: (() -> Unit)?, onClose: () -> Unit,
+    highlight: @Composable () -> Unit = {}) {
     androidx.compose.material3.Surface(tonalElevation = 3.dp, shadowElevation = if (EInk.on) 0.dp else 8.dp,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
         border = if (EInk.on) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.outline)
@@ -272,6 +278,7 @@ private fun GlossCard(word: String, gloss: WordGloss?, hasLexicon: Boolean, onMo
                     }
                 }
             }
+            highlight()
         }
     }
 }
@@ -324,6 +331,7 @@ fun ReaderScreen(
     onOpenChat: () -> Unit = {},
     onOpenReference: () -> Unit = {},
     onOpenSearch: () -> Unit = {},
+    onOpenHighlights: () -> Unit = {},
 ) = androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
     // A wide window (the Mac, a tablet in landscape): Chat, Search and Lexicon open in a drawer beside the text.
     val wide = maxWidth >= 900.dp
@@ -337,7 +345,7 @@ fun ReaderScreen(
     val openReference = { study("reference", onOpenReference) }
     androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
         androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxHeight()) {
-            ReaderPage(library, vm, bookId, onBack, onOpenSettings, openChat, openReference, openSearch)
+            ReaderPage(library, vm, bookId, onBack, onOpenSettings, openChat, openReference, openSearch, onOpenHighlights)
         }
         val tab = drawer
         if (wide && tab != null) {
@@ -370,6 +378,7 @@ private fun ReaderPage(
     onOpenChat: () -> Unit,
     onOpenReference: () -> Unit,
     onOpenSearch: () -> Unit,
+    onOpenHighlights: () -> Unit,
 ) {
     val prefs = vm.prefs
     val store = vm.translations
@@ -421,6 +430,7 @@ private fun ReaderPage(
                 ctx = ctx,
                 onVersions = { menu = false; showLayers = true },
                 onGoTo = { menu = false; showGoTo = true },
+                onHighlights = { menu = false; onOpenHighlights() },
                 library = library,
                 paragraphs = paragraphs,
                 onParagraphs = { menu = false; paragraphs = it; prefs.paragraphs = it },
@@ -472,6 +482,7 @@ private fun ReaderMenu(
     ctx: BookContext?,
     onVersions: () -> Unit,
     onGoTo: () -> Unit,
+    onHighlights: () -> Unit,
     library: Library,
     paragraphs: Boolean,
     onParagraphs: (Boolean) -> Unit,
@@ -510,6 +521,9 @@ private fun ReaderMenu(
         Toggle("Paragraphs", paragraphs) { onParagraphs(!paragraphs) }
         if (paragraphs) Toggle("Verse numbers", numbers) { onNumbers(!numbers) }
         if ((ctx?.work?.bookCount ?: 0) > 1) Toggle("Chapter headings", breaks) { onBreaks(!breaks) }
+        if (vm.highlights.current.all.isNotEmpty()) Toggle("Show highlights", vm.highlights.showAll) {
+            onDismiss(); vm.highlights.showAll = !vm.highlights.showAll
+        }
         if (hebrew) {
             Toggle("Hebrew vowels", vowels) { onVowels(!vowels) }
             Toggle("Hebrew cantillation", accents) { onAccents(!accents) }
@@ -525,6 +539,8 @@ private fun ReaderMenu(
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) })
             DropdownMenuItem(text = { Text("Bookmark this place") }, onClick = { onDismiss(); chapterRequests.value = "bookmark" to "" },
                 leadingIcon = { Icon(AppIcons.Bookmark, contentDescription = null) })
+            DropdownMenuItem(text = { Text("Highlights…") }, onClick = onHighlights,
+                leadingIcon = { Icon(AppIcons.Highlight, contentDescription = null) })
             val mapUrl = rememberQuery(ctx.work.key, ctx.book.ref) { GoTo.mapLink(library, ctx.work.key, ctx.book.ref, null) }
             if (mapUrl != null) DropdownMenuItem(text = { Text("Places on the map") },
                 onClick = { onDismiss(); Platform.openExternal(mapUrl, "Ancient Maps") },
@@ -1008,6 +1024,33 @@ private fun ReaderBody(
     }
     val citing = remember(clipboard) { CitingClipboard(clipboard) { reference(it) } }
 
+    // Highlights: the passages on screen, by the marks their texts carry, and what is highlighted in them.
+    val highlightStore = vm.highlights
+    var editing by remember { mutableStateOf<String?>(null) }
+    var justMade by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf<Notice?>(null) }
+    val highlightLines = remember(secs, scrollLayer, following?.key, primary.id, shownIds, showMine) {
+        highlightLines(secs, shown, showMine, primary, scrollLayer, following?.key)
+    }
+    val highlighted = highlightStore.current.all.filter { it.work == workKey && highlightStore.isShown(it) }
+    val highlightLayer = remember(highlightLines, highlighted, editing) {
+        HighlightLayer(highlightLines, highlighted, editing) { justMade = false; editing = it }
+    }
+    val selectionHighlights = SelectionHighlights(
+        add = { sel ->
+            val had = highlightStore.current
+            val h = highlightLayer.add(sel, highlightStore, workKey) { marks -> referenceFor(secs, marks, following?.siglum) }
+            tapped = null
+            if (h == null) notice = Notice("Select words of the text to highlight.") else {
+                notice = null
+                justMade = had.highlight(h.id) == null && h.groups.isEmpty()
+                editing = h.id
+            }
+        },
+        touching = { highlightLayer.touching(it) },
+        edit = { justMade = false; editing = it.id },
+    )
+
     val wordPopup: @Composable () -> Unit = {
         tapped?.let { tap ->
             val w = tap.word
@@ -1031,6 +1074,11 @@ private fun ReaderBody(
                         }
                     },
                     onClose = { tapped = null },
+                    highlight = {
+                        tap.highlight?.let { highlightStore.current.highlight(it) }?.let { h ->
+                            HighlightLink(h, highlightStore.current.groupsOf(h)) { tapped = null; justMade = false; editing = h.id }
+                        }
+                    },
                 )
             }
         }
@@ -1056,8 +1104,8 @@ private fun ReaderBody(
         val marks = remember(noteLayer, noteList) {
             if (noteList == null) noteLayer else noteLayer?.let { l -> NoteLayer(l.notes) { r, _ -> noteAt = r; setSplitNotes(true) } }
         }
-        CompositionLocalProvider(LocalWordTap provides { t: WordTap -> tapped = t }, LocalScrollLayer provides scrollLayer,
-            LocalNoteLayer provides marks) {
+        CompositionLocalProvider(LocalWordTap provides { t: WordTap -> tapped = t; editing = null }, LocalScrollLayer provides scrollLayer,
+            LocalNoteLayer provides marks, LocalHighlightLayer provides highlightLayer) {
         CompositionLocalProvider(LocalClipboardManager provides citing) {
             val listPadding = { bottom: Boolean ->
                 PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp,
@@ -1068,7 +1116,8 @@ private fun ReaderBody(
                 // The size (weight) goes on a plain Box: on the Mac, SelectionContainer wraps its content in a
                 // context-menu area of its own, so a weight given to it never reaches the Row or Column.
                 // The selection menu goes inside each pane: the footnotes' half has its own, and on the Mac nested ones add up.
-                ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference, hasGreek = ::greekShown) {
+                ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference, hasGreek = ::greekShown,
+                    highlights = selectionHighlights) {
                 androidx.compose.foundation.layout.Box(modifier) { SelectionContainer(Modifier.fillMaxSize()) {
                     LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = listPadding(bottom)) {
                         items(items, key = { it.key }) { item ->
@@ -1177,6 +1226,14 @@ private fun ReaderBody(
             }
         }
         }
+        val below = PaddingValues(bottom = padding.calculateBottomPadding())
+        editing?.let { highlightStore.current.highlight(it) }?.let { h ->
+            HighlightPanel(h, justMade, highlightStore, below, onDone = { editing = null }, onRemove = {
+                editing = null
+                highlightStore.remove(h)
+                notice = Notice("Highlight removed") { highlightStore.put(h) }
+            })
+        } ?: notice?.let { NoticeBar(it, below) { notice = null } }
         if (openNotes == null) wordPopup()
     }
     openNotes?.let { o ->
@@ -1479,18 +1536,21 @@ private fun RowBlock(
         val tagColor = MaterialTheme.colorScheme.secondary
         mine.forEach { (t, m) ->
             key(t) {
+                val text = buildAnnotatedString {
+                    append(markedPassage(withGreekFont(m.text), copyMark(row, null, t)))
+                    if (mine.size > 1) withStyle(SpanStyle(fontSize = (secondSize * 0.72f).sp, color = tagColor,
+                        fontFamily = FontFamily.Default, fontStyle = FontStyle.Normal)) { append(tagText(t.short)) }
+                }
+                var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
                 Text(
-                    buildAnnotatedString {
-                        append(markedPassage(withGreekFont(m.text), copyMark(row, null, t)))
-                        if (mine.size > 1) withStyle(SpanStyle(fontSize = (secondSize * 0.72f).sp, color = tagColor,
-                            fontFamily = FontFamily.Default, fontStyle = FontStyle.Normal)) { append(tagText(t.short)) }
-                    },
+                    text,
+                    onTextLayout = { layout = it },
                     fontFamily = TextFont,
                     fontSize = secondSize.sp,
                     lineHeight = (secondSize * 1.45f).sp,
                     fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = 4.dp).highlights(text) { layout }.highlightTap(text) { layout },
                 )
             }
         }
@@ -1669,7 +1729,7 @@ private fun ParaBlock(
             pushStringAnnotation(CopyMarks.BLOCK, "")
             fun passage(r: AlignedRow, t: AnnotatedString) {
                 val mark = copyMark(r, v, own, layer?.reads(idOf(r)) == true)
-                if (mark == null) append(t) else { pushStringAnnotation(CopyMarks.PASSAGE, mark); append(t); pop() }
+                if (mark == null) append(t) else appendPassage(t, mark)
             }
             parts.forEachIndexed { k, (r, t) ->
                 if (k > 0) append(" ")
@@ -1728,10 +1788,10 @@ private fun ParaBlock(
                     val top = c.positionInParent().y + l.getLineTop(l.getLineForOffset(starts[k].coerceAtMost(l.layoutInput.text.length)))
                     (if (k == 0 && v == primary) 0 else top.toInt()) to r
                 })
-            }.let { m -> if (v != null && !v.isEnglish) m.wordTap(text, v, { off ->
+            }.highlights(text) { layout }.let { m -> if (v != null && !v.isEnglish) m.wordTap(text, v, { off ->
                 val k = (starts.indexOfLast { it <= off }).coerceAtLeast(0)
                 parts[k].first to parts[k].second.text
-            }) { layout } else m },
+            }) { layout } else m.highlightTap(text) { layout } },
         )
     }
     Column(Modifier.fillMaxWidth().padding(bottom = (fontSize * 0.9f).dp)) {
@@ -1873,9 +1933,7 @@ private fun VersionText(p: Passage, v: Version, size: Float, tag: String?, row: 
         notes?.notes?.get(p.id)?.let { ns -> if (row != null) appendNoteMark(row, ns, size, noteColor, notes.onMark) }
     } else buildAnnotatedString {
         pushStringAnnotation(CopyMarks.BLOCK, "")
-        if (mark != null) pushStringAnnotation(CopyMarks.PASSAGE, mark)
-        append(withGreekFont(shown))
-        if (mark != null) pop()
+        withGreekFont(shown).let { if (mark != null) appendPassage(it, mark) else append(it) }
         // Where the text comes from, after it, small, in its own direction.
         withStyle(SpanStyle(fontSize = (size * 0.72f).sp, color = tagColor, fontFamily = FontFamily.Default)) {
             append(tagText(tag))
@@ -1890,7 +1948,8 @@ private fun VersionText(p: Passage, v: Version, size: Float, tag: String?, row: 
         lineHeight = (size * 1.5f).sp,
         color = if (tag == null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         style = TextStyle(textDirection = if (v.rtl) TextDirection.Rtl else TextDirection.Content),
-        modifier = Modifier.fillMaxWidth().padding(top = if (tag == null) 0.dp else 4.dp).let { m -> if (!v.isEnglish) m.wordTap(text, v, { row to shown }) { layout } else m },
+        modifier = Modifier.fillMaxWidth().padding(top = if (tag == null) 0.dp else 4.dp).highlights(text) { layout }
+            .let { m -> if (!v.isEnglish) m.wordTap(text, v, { row to shown }) { layout } else m.highlightTap(text) { layout } },
     )
 }
 
@@ -2246,6 +2305,26 @@ private fun referenceFor(secs: List<Section>, marks: List<String>, scroll: Strin
 private fun copyMark(row: AlignedRow, v: Version?, mine: Rendering?, scroll: Boolean = false): String? {
     val p = (if (v != null) row.cells[v.id] else row.cells.values.firstOrNull()) ?: return null
     return "${p.versionId}/${p.id}/${mine?.code ?: if (scroll) SCROLL_MARK else ""}"
+}
+
+/** The texts on screen passage by passage, for highlights: each version's, your translations', and the scroll's being read ([follow]). */
+private fun highlightLines(secs: List<Section>, shown: List<Version>, showMine: Boolean, primary: Version, layer: ScrollLayer?, follow: String?): List<HighlightLine> {
+    val out = ArrayList<HighlightLine>()
+    secs.forEach { s ->
+        val seen = HashMap<Pair<String, String>, Int>()
+        fun add(r: AlignedRow, version: String, mark: String?, text: String) {
+            if (mark != null) out.add(HighlightLine(version, s.ctx.book.ref, r.ref, seen.merge(version to r.ref, 1, Int::plus)!! - 1, mark, text))
+        }
+        s.rows.forEach { r ->
+            shown.forEach { v ->
+                val p = r.cells[v.id] ?: return@forEach
+                val scroll = if (v == primary && follow != null && layer?.reads(p.id) == true) layer.texts[p.id]?.text else null
+                add(r, if (scroll != null) Highlight.scrollVersion(follow!!) else v.key, copyMark(r, v, null, scroll != null), scroll ?: p.text)
+            }
+            if (showMine) s.mineByRef[r.ref]?.forEach { (t, m) -> add(r, Highlight.myVersion(t.code), copyMark(r, null, t), m.text) }
+        }
+    }
+    return out
 }
 
 /** The section a footnote belongs to: "Adversus haereses (Against Heresies) 1.10.2". */
