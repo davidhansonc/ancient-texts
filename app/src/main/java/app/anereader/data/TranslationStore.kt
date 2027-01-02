@@ -55,6 +55,27 @@ class TranslationStore {
     var revision by mutableIntStateOf(0)
         private set
 
+    /**
+     * How translations sync between devices ([SyncManager]), a file per work. When both made one of the same kind
+     * and number for a passage, both stay: this device's takes the next free number.
+     */
+    val synced = SyncTable(
+        name = "translations", open = { db },
+        keys = listOf("work_key", "book_ref", "ref", "target"),
+        text = listOf("text", "source_version", "model", "work_title", "book_label"), numbers = listOf("created_at"),
+        ownsFile = { it.startsWith("translations/") },
+        fileOf = { "translations/" + SyncTable.fileName(it["work_key"].toString()) + ".json" },
+        conflict = { c ->
+            val kind = Rendering.of(c.local["target"].toString())?.kind
+            if (c.local["text"] == c.remote["text"] || kind == null) listOf(SyncTable.mergeColumns(c))
+            else {
+                val free = generateSequence(1) { it + 1 }.map { c.local + ("target" to kind.copy(n = it).code) }.first { !c.taken(it) }
+                listOf(c.remote, free)
+            }
+        },
+        onChanged = { revision++ },
+    )
+
     private fun rows(sql: String, args: Array<String>): List<SavedTranslation> =
         db.query(sql, args) { c ->
             Rendering.of(c.getString(3))?.let { rendering ->

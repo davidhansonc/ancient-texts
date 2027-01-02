@@ -36,7 +36,7 @@ import java.util.Date
 
 /** Your saved AI translations, by chapter and kind; export and import for backup. */
 @Composable
-fun SavedScreen(library: Library, store: TranslationStore, onBack: () -> Unit, onOpen: (Long) -> Unit) {
+fun SavedScreen(library: Library, store: TranslationStore, syncProblem: String?, onBack: () -> Unit, onOpen: (Long) -> Unit) {
     val books by produceState<List<SavedBook>?>(null, store.revision) { value = store.books() }
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<String?>(null) }
@@ -74,6 +74,7 @@ fun SavedScreen(library: Library, store: TranslationStore, onBack: () -> Unit, o
     ) { padding ->
         val list = books ?: return@ScreenScaffold Loading(padding)
         LazyColumn(contentPadding = padding) {
+            syncProblem?.let { p -> item { SyncProblem(p) } }
             message?.let { m -> item { Text(m, Modifier.padding(16.dp)) } }
             if (list.isEmpty()) {
                 item {

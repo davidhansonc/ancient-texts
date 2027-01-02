@@ -25,11 +25,6 @@ class ReadingPrefs {
 
     fun setInstalledVersion(slot: String, v: Long) = prefs.putLong("installed|$slot", v)
 
-    /** GitHub token, only needed while the library's repository is private. */
-    var githubToken: String
-        get() = prefs.getString("github_token", "") ?: ""
-        set(v) = prefs.putString("github_token", v.trim())
-
     /** Reader layout: passages run together as paragraphs (false = one passage per line, as verses). */
     var paragraphs: Boolean
         get() = prefs.getLong("paragraphs", 0L) == 1L
