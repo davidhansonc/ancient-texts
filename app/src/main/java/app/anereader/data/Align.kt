@@ -102,6 +102,29 @@ fun continuedRows(rows: List<AlignedRow>, versions: List<Long>): Set<AlignedRow>
     return out
 }
 
+/**
+ * The passages of [main] that [version] has text for, by id: its own passage, or a longer one still running on
+ * ([continuedRows]). A Dead Sea Scroll is cut verse by verse like the Hebrew Bible, so there a gap is always a gap.
+ */
+fun passagesWith(main: Version, version: Version, byVersion: Map<Long, List<Passage>>): Set<Long> {
+    val rows = align(listOf(main.id, version.id), byVersion)
+    val running = if (version.key.startsWith("dss.")) emptySet() else continuedRows(rows, listOf(main.id, version.id))
+    val out = HashSet<Long>()
+    var last: Long? = null
+    var early = false       // text before the first passage of the main version
+    rows.forEach { r ->
+        val cell = r.cells[version.id]
+        val has = if (cell != null) cell.text.isNotBlank() else r in running
+        val id = r.cells[main.id]?.id
+        if (id != null) {
+            if (has || early) out.add(id)
+            early = false
+            last = id
+        } else if (has) last.let { if (it != null) out.add(it) else early = true }
+    }
+    return out
+}
+
 /** The refs a passage covers, as a label: "197–203" for a passage at 197 that runs on to 203. */
 fun rangeLabel(from: String, label: String, to: String): String {
     if (from == to || baseRef(from) == baseRef(to)) return label
