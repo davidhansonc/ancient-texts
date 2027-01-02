@@ -40,6 +40,26 @@ class BookmarkStore {
     var revision by mutableIntStateOf(0)
         private set
 
+    /** How bookmarks sync between devices ([SyncManager]). A note written on both is kept whole, one after the other. */
+    val synced = SyncTable(
+        name = "bookmarks", open = { db },
+        keys = listOf("work_key", "book_ref", "ref"), text = listOf("work_title", "book_label", "snippet", "note"),
+        numbers = listOf("created_at"),
+        ownsFile = { it == "bookmarks.json" }, fileOf = { "bookmarks.json" },
+        conflict = { c ->
+            val mine = c.local["note"].toString()
+            val theirs = c.remote["note"].toString()
+            val was = c.base?.get("note")?.toString()
+            val note = when {
+                theirs == was || mine in theirs -> if (theirs == was) mine else theirs
+                mine == was || theirs in mine -> if (mine == was) theirs else mine
+                else -> "$theirs\n\n$mine"
+            }
+            listOf(SyncTable.mergeColumns(c) + ("note" to note))
+        },
+        onChanged = { revision++ },
+    )
+
     private val columns = "work_key, book_ref, ref, work_title, book_label, snippet, note, created_at"
 
     private fun rows(sql: String, args: Array<String>): List<Bookmark> =

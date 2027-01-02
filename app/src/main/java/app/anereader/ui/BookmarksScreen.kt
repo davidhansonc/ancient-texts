@@ -41,7 +41,7 @@ import java.util.Date
 
 /** Your bookmarks, newest first: open one, add a note, delete; export and import for backup. */
 @Composable
-fun BookmarksScreen(store: BookmarkStore, onBack: () -> Unit, onOpen: (Bookmark) -> Unit) {
+fun BookmarksScreen(store: BookmarkStore, syncProblem: String?, onBack: () -> Unit, onOpen: (Bookmark) -> Unit) {
     val list by produceState<List<Bookmark>?>(null, store.revision) { value = store.all() }
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<String?>(null) }
@@ -80,6 +80,7 @@ fun BookmarksScreen(store: BookmarkStore, onBack: () -> Unit, onOpen: (Bookmark)
     ) { padding ->
         val items = list ?: return@ScreenScaffold Loading(padding)
         LazyColumn(contentPadding = padding) {
+            syncProblem?.let { p -> item { SyncProblem(p) } }
             message?.let { m -> item { Text(m, Modifier.padding(16.dp)) } }
             if (items.isEmpty()) {
                 item {

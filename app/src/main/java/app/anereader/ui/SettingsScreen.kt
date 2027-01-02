@@ -88,6 +88,7 @@ fun SettingsScreen(
             backup.restoreFrom(u)
                 .onSuccess { msg ->
                     reload()
+                    vm.sync.now()
                     backup.updateLater()
                     backupName = withContext(Dispatchers.IO) { backup.fileName() }
                     backupStatus = msg to false
@@ -129,6 +130,8 @@ fun SettingsScreen(
                         label = label)
                 }
             }
+            HorizontalDivider()
+            SyncSection(vm.sync, onKeysChanged = { backup.updateLater() })
             HorizontalDivider()
             Text("Library packs", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -233,10 +236,10 @@ fun SettingsScreen(
             HorizontalDivider()
             Text("Backup file", style = MaterialTheme.typography.titleMedium)
             Text(
-                if (Platform.isDesktop) "Save the API key to a file (e.g. in Documents) to copy them to " +
+                if (Platform.isDesktop) "Save the API key and the sync token to a file (e.g. in Documents) to copy them to " +
                     "another computer or restore them later. Restore also reads the Greek and Spanish readers' backup " +
                     "files (their API key), so a file copied from the phone works here too."
-                else "The API key is erased if the app is uninstalled. Save them to a file on the phone " +
+                else "The API key and the sync token are erased if the app is uninstalled. Save them to a file on the phone " +
                     "(e.g. Documents) and restore from it after reinstalling. Installing a new APK over the old one " +
                     "keeps them anyway. Restore also reads the Greek and Spanish readers' backup files (their API key).",
                 style = MaterialTheme.typography.bodyMedium,
@@ -263,7 +266,7 @@ fun SettingsScreen(
                 Text(msg, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
             }
             Text(
-                "The file holds the key in plain text: keep it on the ${Platform.device}, not in a shared or synced folder.",
+                "The file holds the key and token in plain text: keep it on the ${Platform.device}, not in a shared or synced folder.",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
