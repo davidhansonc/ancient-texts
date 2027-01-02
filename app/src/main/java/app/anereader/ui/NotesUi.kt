@@ -83,18 +83,21 @@ internal fun placeNotes(notes: List<Note>, rows: List<AlignedRow>, version: Vers
         .groupBy({ it.first }, { it.second })
 }
 
-/** The mark of a footnote, after the text it belongs to: "[Gr]", "[n]" for a note of the author's, "[v]" where manuscript readings come first. */
+/** The mark of a footnote, after the text it belongs to: "[Gr]", "[n]" for a footnote of the book itself, "[v]" where manuscript readings come first. */
 internal fun AnnotatedString.Builder.appendNoteMark(row: AlignedRow, notes: List<Note>, size: Float, color: Color, onMark: (AlignedRow, List<Note>) -> Unit) {
     withLink(LinkAnnotation.Clickable("note:${row.ref}") { onMark(row, notes) }) {
         withStyle(SpanStyle(fontSize = (size * 0.5f).sp, color = color, baselineShift = BaselineShift.Superscript, fontFamily = FontFamily.Default)) {
-            append(notes.first().let { if (it.isReadings) CopyMarks.READINGS_MARK else CopyMarks.noteMark(it.languageName) })
+            append(notes.first().let { if (it.isReadings) CopyMarks.READINGS_MARK else CopyMarks.noteMark(if (it.fromElsewhere) it.languageName else "English") })
         }
     }
 }
 
+/** A number or a sign for a source: a footnote of the edition itself, which need not be in English. */
+private val Note.fromElsewhere get() = language != "en" && !source.matches(Regex("(?:\\d{1,3}|[*†‡])?"))
+
 /** An original beside the text says where it is from; a note of the author's own has only its number in the book ([Note.source]). */
-private val Note.heading get() = if (isReadings) "Manuscript readings · $source" else if (language != "en") "$languageName · from $source" else if (source.isBlank()) "Footnote" else "Footnote $source"
-private val Note.credit get() = if (isReadings) "manuscript readings: $source" else if (language != "en") "$languageName: $source" else heading.lowercase()
+private val Note.heading get() = if (isReadings) "Manuscript readings · $source" else if (fromElsewhere) "$languageName · from $source" else if (source.isBlank()) "Footnote" else "Footnote $source"
+private val Note.credit get() = if (isReadings) "manuscript readings: $source" else if (fromElsewhere) "$languageName: $source" else heading.lowercase()
 
 /** The footnotes of a passage. Words can be tapped and text selected as in the reader; [popup] is the reader's word popup. */
 @OptIn(ExperimentalMaterial3Api::class)
