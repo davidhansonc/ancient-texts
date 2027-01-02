@@ -130,6 +130,7 @@ import app.anereader.data.TranslationJob
 import app.anereader.data.Version
 import app.anereader.data.align
 import app.anereader.data.jobPrefix
+import app.anereader.data.versionTab
 import app.anereader.data.versionTag
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -167,6 +168,8 @@ internal class WordTap(
     val row: AlignedRow?,
     val context: String,
     val version: Version?,
+    /** The footnote it is in, if it is not in the text itself. */
+    val note: Note? = null,
 )
 
 private val WORD_PUNCT = "᾽᾿ʼ’'"
@@ -191,6 +194,7 @@ internal fun Modifier.wordTap(
     version: Version?,
     /** The passage at a character offset of [text] and that passage's text. */
     passageAt: (Int) -> Pair<AlignedRow?, String>,
+    note: Note? = null,
     layout: () -> androidx.compose.ui.text.TextLayoutResult?,
 ): Modifier {
     val onWord = LocalWordTap.current ?: return this
@@ -209,7 +213,7 @@ internal fun Modifier.wordTap(
                 c.localToWindow(androidx.compose.ui.geometry.Offset(pos.x + 1, l.getLineBottom(line))),
             ) else androidx.compose.ui.geometry.Rect.Zero
             val (row, context) = passageAt(off)
-            onWord(WordTap(word, rect, row, context, version))
+            onWord(WordTap(word, rect, row, context, version, note))
         }
     }
 }
@@ -387,6 +391,7 @@ private fun ReaderPage(
     var showGoTo by remember { mutableStateOf(false) }
     var paragraphs by remember { mutableStateOf(prefs.paragraphs) }
     var split by remember { mutableStateOf(prefs.split) }
+    var splitNotes by remember { mutableStateOf(prefs.splitNotes) }
     var numbers by remember { mutableStateOf(prefs.verseNumbers) }
     var breaks by remember { mutableStateOf(prefs.chapterBreaks) }
     var accents by remember { mutableStateOf(prefs.hebrewAccents) }
@@ -448,7 +453,8 @@ private fun ReaderPage(
         if (openCtx == null) return@ScreenScaffold Loading(padding)
         CompositionLocalProvider(LocalHebrewMarks provides HebrewMarks(accents, vowels)) {
         ReaderBody(library, vm, openCtx, fontSize, secondSize, { m, sc -> mainScript = m; secondScript = sc }, padding, showLayers,
-            { showLayers = it }, onOpenSettings, onOpenChat, onOpenReference, paragraphs, split, numbers, breaks, scrollMarks,
+            { showLayers = it }, onOpenSettings, onOpenChat, onOpenReference, paragraphs, split, splitNotes,
+            { splitNotes = it; prefs.splitNotes = it }, numbers, breaks, scrollMarks,
             onCurrent = { currentId = it })
         }
     }
@@ -577,12 +583,17 @@ private fun ReaderBody(
     onOpenReference: () -> Unit,
     paragraphs: Boolean,
     split: Boolean,
+    splitNotes: Boolean,
+    setSplitNotes: (Boolean) -> Unit,
     numbers: Boolean,
     breaks: Boolean,
     scrollMarks: Boolean,
     onCurrent: (Long) -> Unit,
 ) {
     val prefs = vm.prefs
+    // The other half of the split screen has tabs: the footnotes, where the work has any, and every other version.
+    val hasNotes = rememberQuery(library, openCtx.work.id) { library.workHasNotes(openCtx.work.id) } == true
+    val notesTab = split && splitNotes && hasNotes
     val store = vm.translations
     val bookmarks = vm.bookmarks
     val workKey = openCtx.work.key
@@ -635,7 +646,8 @@ private fun ReaderBody(
     if (secs == null || secs.isEmpty() || primary == null || sourceVersion == null) return Loading(padding)
 
     // What the list shows: a heading per chapter, then its passages (verse layout) or paragraphs.
-    val items = remember(secs, paragraphs, primary.id, breaks) {
+    // Made anew with the split too: places measured with the second text under the main one don't hold without it.
+    val items = remember(secs, paragraphs, primary.id, breaks, split) {
         val out = ArrayList<ReaderItem>()
         if (paragraphs && !breaks) {
             // No chapter headings: the paragraphs run on across chapters, and a chapter starts a new paragraph only
@@ -704,10 +716,23 @@ private fun ReaderBody(
         val notes = withContext(Dispatchers.IO) {
             secs.map { s -> placeNotes(library.notes(s.ctx.book.id), s.rows, primary) }.fold(emptyMap<Long, List<Note>>()) { a, b -> a + b }
         }
-        value = if (notes.isEmpty()) null else NoteLayer(notes) { r, ns ->
+        value = NoteLayer(notes) { r, ns ->
             secs.firstOrNull { s -> s.rows.any { it === r } }?.let { s -> openNotes = OpenNotes(r, notePlace(s, ns.first()), ns) }
         }
     }
+    // The same footnotes one after another, for the split screen.
+    val noteList = remember(secs, noteLayer, primary.id, split) {
+        val notes = noteLayer?.notes
+        if (!split || notes == null) null else NoteList.of(secs.flatMap { s ->
+            s.rows.map { r ->
+                val p = r.cells[primary.id]
+                NoteList.Passage(r, p?.id ?: 0, s.ctx.book.id, p?.let { notes[it.id] }.orEmpty()) { n -> notePlace(s, n) }
+            }
+        })
+    }
+    val notesState = rememberLazyListState()
+    // A tapped mark's passage, until the footnotes have gone to it.
+    var noteAt by remember { mutableStateOf<AlignedRow?>(null) }
 
     // Pictures: each after the passage (or the paragraph) that it belongs to.
     val figures by produceState(emptyMap<AlignedRow, List<Figure>>(), secs) {
@@ -718,7 +743,7 @@ private fun ReaderBody(
     val lowerState = rememberLazyListState()
     // Where the reader is (chapter, passage ref): restored after a change of layout, saved as the reading position.
     var anchor by remember(openCtx.book.id) { mutableStateOf(openCtx.book.id to prefs.position(workKey, openCtx.book.ref)) }
-    val layoutKey = "$paragraphs|$shownIds"
+    val layoutKey = "$paragraphs|$split|$shownIds"
     var placedFor by remember(openCtx.book.id) { mutableStateOf<String?>(null) }
     val itemsNow by androidx.compose.runtime.rememberUpdatedState(items)
     // Scroll so that passage [ref] of chapter [book] is at the top, also inside a paragraph that runs across chapters.
@@ -729,7 +754,7 @@ private fun ReaderBody(
         i = i.coerceAtLeast(0)
         listState.scrollToItem(i)
         // Only when the lower pane is there: on a list that is never laid out, scrollToItem waits for ever.
-        if (split && (parallel.isNotEmpty() || showMine)) lowerState.scrollToItem(i)
+        if (split && !notesTab && (parallel.isNotEmpty() || showMine)) lowerState.scrollToItem(i)
         val rows = list.getOrNull(i)?.unit?.rows ?: return
         val k = rows.indexOfFirst { r -> r.ref == ref && list[i].sectionOf(r).ctx.book.id == book }
             .takeIf { it > 0 } ?: rows.indexOfFirst { r -> list[i].sectionOf(r).ctx.book.id == book }
@@ -758,6 +783,14 @@ private fun ReaderBody(
         val unit = item.unit!!
         val row = unit.rowAt(listState.firstVisibleItemScrollOffset) ?: if (measured) return null else unit.rows.first()
         return item.sectionOf(row) to row
+    }
+    // The passages at the top of the screen and how far through them it is (0 to 1), for the footnotes to keep up.
+    fun spanAtTop(): Pair<List<AlignedRow>, Float>? {
+        val i = listState.firstVisibleItemIndex
+        val unit = itemsNow.getOrNull(i)?.unit
+            ?: return itemsNow.getOrNull(i + 1)?.unit?.rows?.firstOrNull()?.let { listOf(it) to 0f }
+        val height = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: return null
+        return unit.spanAt(listState.firstVisibleItemScrollOffset, height)
     }
     val currentBook by remember { derivedStateOf { rowAtTop()?.first?.ctx?.book?.id } }
     val cur = secs.firstOrNull { it.ctx.book.id == currentBook } ?: secs.firstOrNull { it.ctx.book.id == openCtx.book.id } ?: secs.first()
@@ -931,32 +964,34 @@ private fun ReaderBody(
     fun contextOf(text: String): String = openNotes?.notes?.joinToString("\n") { it.text }?.take(5000)
         ?: contextAround(rows, primary.id, text, visibleRowIndex())
     fun languageOf(text: String): String = openNotes?.notes?.first()?.languageName ?: guessLanguage(text, shown)
-    fun refRequest(text: String) = ReferenceRequest(
+    // [note]: the footnote the words are in, when they are in the footnotes' half of the split screen.
+    fun refRequest(text: String, note: Note? = null) = ReferenceRequest(
         query = text,
-        context = contextOf(text),
+        context = note?.text?.take(5000) ?: contextOf(text),
         source = title,
-        language = languageOf(text),
+        language = note?.languageName ?: languageOf(text),
     )
-    val onSelectionAi = { action: AiAction, text: String ->
+    fun selectionAi(action: AiAction, text: String, note: Note? = null) {
         // Parse: the parsing download answers without AI when it knows every word (up to three) of the selection.
         val words = Parsing.words(text, max = 4)
         val known = action == AiAction.Parse && words.size in 1..3 &&
             vm.lexicon?.parse(text)?.size == words.size
         if (known) {
-            vm.pendingReference = refRequest(text)
+            vm.pendingReference = refRequest(text, note)
             openNotes = null
             onOpenReference()
         } else {
             aiTarget = AiTarget(
                 action = action,
                 selection = text,
-                context = contextOf(text),
+                context = note?.text?.take(5000) ?: contextOf(text),
                 source = title,
-                language = languageOf(text),
+                language = note?.languageName ?: languageOf(text),
             )
             openNotes = null
         }
     }
+    val onSelectionAi = { action: AiAction, text: String -> selectionAi(action, text) }
     // Whether there is Greek to select: a Greek version, your own Koine translations, or Greek quoted in another text.
     fun greekShown(): Boolean = shown.any { it.language == "grc" } ||
         showMine && secs.any { s -> s.mineByRef.values.any { m -> m.keys.any { it.target == Target.Koine && isShown(it) } } } ||
@@ -987,7 +1022,7 @@ private fun ReaderBody(
                     word = w,
                     gloss = gloss,
                     hasLexicon = vm.lexicon != null,
-                    onMore = { vm.pendingReference = refRequest(w); tapped = null; openNotes = null; onOpenReference() },
+                    onMore = { vm.pendingReference = refRequest(w, tap.note); tapped = null; openNotes = null; onOpenReference() },
                     onAnki = gloss?.let { g ->
                         {
                             val sec = tap.row?.let { r -> items.firstOrNull { it.unit?.rows?.any { x -> x === r } == true }?.sectionOf(r) }
@@ -1017,10 +1052,13 @@ private fun ReaderBody(
             }
         }
         following?.let { s -> ScrollBanner(s, onCard = { cardOf = s }, onClose = { vm.followScroll = null }) }
+        // In split screen a mark opens its notes in the Footnotes tab, not over the text.
+        val marks = remember(noteLayer, noteList) {
+            if (noteList == null) noteLayer else noteLayer?.let { l -> NoteLayer(l.notes) { r, _ -> noteAt = r; setSplitNotes(true) } }
+        }
         CompositionLocalProvider(LocalWordTap provides { t: WordTap -> tapped = t }, LocalScrollLayer provides scrollLayer,
-            LocalNoteLayer provides noteLayer) {
+            LocalNoteLayer provides marks) {
         CompositionLocalProvider(LocalClipboardManager provides citing) {
-        ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference, hasGreek = ::greekShown) {
             val listPadding = { bottom: Boolean ->
                 PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp,
                     bottom = (if (bottom) padding.calculateBottomPadding() else 0.dp) + 24.dp)
@@ -1029,6 +1067,8 @@ private fun ReaderBody(
             fun Pane(state: androidx.compose.foundation.lazy.LazyListState, upper: Boolean, bottom: Boolean, modifier: Modifier) {
                 // The size (weight) goes on a plain Box: on the Mac, SelectionContainer wraps its content in a
                 // context-menu area of its own, so a weight given to it never reaches the Row or Column.
+                // The selection menu goes inside each pane: the footnotes' half has its own, and on the Mac nested ones add up.
+                ReaderSelectionMenu(onAiAction = onSelectionAi, onReference = onSelectionReference, hasGreek = ::greekShown) {
                 androidx.compose.foundation.layout.Box(modifier) { SelectionContainer(Modifier.fillMaxSize()) {
                     LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = listPadding(bottom)) {
                         items(items, key = { it.key }) { item ->
@@ -1072,11 +1112,13 @@ private fun ReaderBody(
                         item(key = "end") { Spacer(Modifier.heightIn(min = 120.dp)) }
                     }
                 } }
+                }
             }
             if (!split) {
                 Pane(listState, upper = true, bottom = true, modifier = Modifier.weight(1f))
             } else {
-                SyncScroll(listState, lowerState)
+                if (!notesTab) SyncScroll(listState, lowerState)
+                else if (noteList != null) NotesFollow(notesState, noteList, noteAt, { noteAt = null }, ::spanAtTop)
                 var ratio by remember { mutableFloatStateOf(prefs.splitRatio) }
                 androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) {
                     // A wide window (the Mac, a tablet in landscape) puts the two texts side by side;
@@ -1084,8 +1126,30 @@ private fun ReaderBody(
                     val wide = maxWidth >= 720.dp && maxWidth > maxHeight * 0.9f
                     val total = (if (wide) constraints.maxWidth else constraints.maxHeight).toFloat().coerceAtLeast(1f)
                     @Composable
-                    fun Lower(m: Modifier) {
-                        if (parallel.isEmpty() && !showMine) {
+                    fun Lower(outer: Modifier) = Column(outer) {
+                        val m = Modifier.weight(1f).fillMaxWidth()
+                        val others = versions.filter { it != primary }
+                        SplitTabs(buildList {
+                            if (hasNotes) add(SplitTab("Footnotes", notesTab) { setSplitNotes(true) })
+                            others.forEach { v -> add(SplitTab(versionTab(v, others), !notesTab && v in parallel) {
+                                setSplitNotes(false)
+                                setLayers(layers.copy(parallel = listOf(v.key), showMine = false))
+                            }) }
+                            if (saved.isNotEmpty() || showMine) add(SplitTab("My translations", !notesTab && showMine) {
+                                setSplitNotes(false)
+                                if (saved.all { it.code in hidden }) hide(hidden - saved.map { it.code }.toSet())
+                                setLayers(layers.copy(parallel = emptyList(), showMine = true))
+                            })
+                        })
+                        if (notesTab) {
+                            if (noteList != null) NotesPane(
+                                noteList, notesState, secondSize, PaddingValues(start = 16.dp, end = 16.dp, bottom = padding.calculateBottomPadding() + 24.dp),
+                                onAiAction = ::selectionAi,
+                                onReference = { text, note -> vm.pendingReference = refRequest(text, note); onOpenReference() },
+                                onPlace = { book, ref -> scope.launch { scrollToAnchor(book, ref) } },
+                                modifier = m,
+                            )
+                        } else if (parallel.isEmpty() && !showMine) {
                             Column(m.padding(16.dp)) {
                                 Text("Choose the second text in Versions… (⋮ menu).",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1111,7 +1175,6 @@ private fun ReaderBody(
                     }
                 }
             }
-        }
         }
         }
         if (openNotes == null) wordPopup()
@@ -1156,6 +1219,7 @@ private fun ReaderBody(
             onChange = {
                 // Turned on here with every one of them off: show them all rather than nothing.
                 if (it.showMine && !layers.showMine && saved.all { r -> r.code in hidden }) hide(hidden - saved.map { r -> r.code }.toSet())
+                if (it.parallel != layers.parallel || it.showMine != layers.showMine) setSplitNotes(false)
                 setLayers(it)
             },
             onDismiss = { setShowLayers(false) },
@@ -1490,6 +1554,27 @@ internal class ReadUnit(val rows: List<AlignedRow>, val start: Int) {
         return all.first { it.first == top }.second
     }
 
+    /**
+     * The passages at [offset] pixels from the top of the item, [height] pixels high, and how far through them that is
+     * (0 to 1): all those up to the next one whose beginning is further down. Null while the item isn't laid out.
+     */
+    fun spanAt(offset: Int, height: Int): Pair<List<AlignedRow>, Float>? {
+        fun part(from: Int, to: Int) = ((offset - from).toFloat() / (to - from).coerceAtLeast(1)).coerceIn(0f, 1f)
+        if (rows.size == 1) return rows to part(0, height)
+        // Of each text (the verse layout places its passages one by one), where its passages begin, from the top down.
+        val texts = tops.entries.groupBy({ (it.key as? Pair<*, *>)?.first ?: it.key }, { it.value }).values
+            .map { l -> l.flatten().sortedBy { it.first } }
+        val all = texts.flatten()
+        if (all.isEmpty()) return null
+        val top = all.filter { it.first <= offset }.maxOfOrNull { it.first } ?: return rows.take(1) to 0f
+        val text = texts.first { l -> l.any { it.first == top } }
+        fun index(r: AlignedRow) = rows.indexOfFirst { it === r }
+        val from = index(text.first { it.first == top }.second)
+        val to = text.firstOrNull { it.first > top }?.let { index(it.second) } ?: rows.size
+        if (from < 0 || to <= from) return null
+        return rows.subList(from, to) to part(top, all.filter { it.first > top }.minOfOrNull { it.first } ?: height)
+    }
+
     /** Where row [k] begins (0 if it isn't laid out). */
     fun offsetOf(k: Int): Int = tops.values.flatten().filter { it.second === rows[k] }.minOfOrNull { it.first } ?: 0
 }
@@ -1669,6 +1754,8 @@ private fun ParaBlock(
 private fun SyncScroll(a: androidx.compose.foundation.lazy.LazyListState, b: androidx.compose.foundation.lazy.LazyListState) {
     LaunchedEffect(a, b) {
         val expected = HashMap<androidx.compose.foundation.lazy.LazyListState, Pair<Int, Int>>()
+        // Coming from another tab, [b] is still where it was left: it has to catch up first, or it would lead [a] there.
+        match(a, b, expected)
         launch { follow(a, b, expected) }
         launch { follow(b, a, expected) }
     }
@@ -1683,16 +1770,47 @@ private suspend fun follow(
         // Our own move of this list: don't send it back.
         if (expected[from] == pos) return@collect
         expected.remove(from)
-        val (i, off) = pos
-        val h = from.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: return@collect
-        val frac = if (h > 0) off.toFloat() / h else 0f
-        var th = to.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size
-        if (th == null) {
-            to.scrollToItem(i)
-            th = to.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: 0
-        }
-        to.scrollToItem(i, (frac * th).toInt())
-        expected[to] = to.firstVisibleItemIndex to to.firstVisibleItemScrollOffset
+        match(from, to, expected)
+    }
+}
+
+/** Scrolls [to] to the item at the top of [from], and as far through it. */
+private suspend fun match(
+    from: androidx.compose.foundation.lazy.LazyListState,
+    to: androidx.compose.foundation.lazy.LazyListState,
+    expected: HashMap<androidx.compose.foundation.lazy.LazyListState, Pair<Int, Int>>,
+) {
+    val i = from.firstVisibleItemIndex
+    val off = from.firstVisibleItemScrollOffset
+    val h = from.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: return
+    val frac = if (h > 0) off.toFloat() / h else 0f
+    var th = to.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size
+    if (th == null) {
+        to.scrollToItem(i)
+        th = to.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: 0
+    }
+    to.scrollToItem(i, (frac * th).toInt())
+    expected[to] = to.firstVisibleItemIndex to to.firstVisibleItemScrollOffset
+}
+
+private class SplitTab(val label: String, val selected: Boolean, val onClick: () -> Unit)
+
+/** What the other half of the split screen can show, side by side; a long row scrolls. */
+@Composable
+private fun SplitTabs(tabs: List<SplitTab>) {
+    if (tabs.isEmpty()) return
+    val at = tabs.indexOfFirst { it.selected }
+    androidx.compose.material3.ScrollableTabRow(
+        selectedTabIndex = at.coerceAtLeast(0),
+        edgePadding = 4.dp,
+        containerColor = MaterialTheme.colorScheme.surface,
+        divider = {},      // it would end with the last tab
+        indicator = { places ->
+            if (at in places.indices) androidx.compose.material3.TabRowDefaults.SecondaryIndicator(
+                with(androidx.compose.material3.TabRowDefaults) { Modifier.tabIndicatorOffset(places[at]) })
+        },
+    ) {
+        tabs.forEach { t -> AppTab(selected = t.selected, onClick = t.onClick, label = t.label) }
     }
 }
 
@@ -1839,7 +1957,7 @@ private fun LayersSheet(
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text("Second text", style = MaterialTheme.typography.titleMedium)
-            Text("Shown under each passage, or in the lower pane in split screen.",
+            Text("Shown under each passage, or in the other half in split screen.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val secondKey = layers.parallel.firstOrNull { k -> k != layers.primary && versions.any { it.key == k } }
             @Composable
