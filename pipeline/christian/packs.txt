@@ -1,4 +1,4 @@
 # The packs that .github/workflows/build-christian.yml builds and publishes when this file changes. All there are:
 # writers preachers reformers evangelists puritans medieval orthodox
-# 2027-01-01: Mary E. McDonough, God's Plan of Redemption, with its figures
-writers
+# 2027-01-01: manuscript readings as footnotes (Luther, Wyclif, Bonaventure)
+medieval reformers
