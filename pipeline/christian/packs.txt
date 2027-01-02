@@ -1,4 +1,4 @@
 # The packs that .github/workflows/build-christian.yml builds and publishes when this file changes. All there are:
 # writers preachers reformers evangelists puritans medieval orthodox
-# 2027-01-01: manuscript readings as footnotes (Luther, Wyclif, Bonaventure)
-medieval reformers
+# 2027-01-01: manuscript readings as footnotes (Luther, Wyclif, Bonaventure); 2027-01-02: of Anselm, Teresa, John of the Cross, Calvin, Melanchthon, Kempis, Fénelon, Pascal
+medieval reformers writers puritans

@@ -8,7 +8,7 @@ A key to the manuscript letters: after the readings of the editions below, a las
 The names are from the lists printed in the editions themselves: Swete's Introduction to the Old Testament in Greek (the table of
 uncials), Adler's Suidae Lexicon, Cohn and Wendland's Philo (vols. I-III), Holl's Epiphanius (vols. I-II), Heyse and Tischendorf's
 Codex Amiatinus (preface), the prefaces of the Leonine edition (numbers checked on the page images), the introductions of the
-Wyclif Society's volumes, and Lechler's Trialogus. apparatus.py does the same for files that carry their own list. A letter that
+Wyclif Society's volumes, Lechler's Trialogus, and those of Gerberon (Anselm), Gerardo (John of the Cross), Tschackert and Plitt-Kolde. apparatus.py does the same for files that carry their own list. A letter that
 is not explained there stays as it is.
 """
 from __future__ import annotations
@@ -51,12 +51,17 @@ KEYS = [
     (r"Leonine edition, 1918", r"contra-gentiles", PIANA | table("A Thomas's own handwriting; B Ottobonianus 186; C Ottobonianus 211; D Vatican lat. 789")),
     (r"Wyclif Society", r"eucharistia", table("A Vienna 3927; B Vienna 3932; C Vienna; D Prague IV. D. 22; E Prague XI. E. 3")),
     (r"Wyclif Society", r"ecclesia", table("A Vienna 1294; B Prague X. D. 11; D Dublin, Trinity College")),
+    (r"Gerberon", r"anselm", table("Vict Saint-Victor, Paris; Thu the library of de Thou; Cister Cîteaux; Gem Jumièges; Bec Bec; Mich Mont Saint-Michel; Corb Corbie; Germ Saint-Germain; Joly the manuscript of Joly, precentor of Paris; Goth two early editions in black letter")),
+    (r"Gerardo", r"ascent|dark-night|living-flame", table("A Alba de Tormes; B Burgos; C Calatayud; D Madrid 2201; G Gayangos; P Pamplona; P. Br Father Bretón's book; T the Carmelite nuns of Toledo")),
+    (r"Tschackert", r"confessio-augustana", table("Nor Nuremberg; Hann Hanover; Marb Marburg; Onold Ansbach; Dess Dessau; Dresd Dresden")),
+    (r"Tschackert", r"augsburger-konfession", table("Nürnb Nuremberg; Ansb Ansbach; Marb Marburg; Reutl Reutlingen; Zerbst Zerbst; Dresd Dresden; Mainz Mainz (now in Vienna)")),
+    (r"Plitt", r"loci", table("A the first printing, 1521; B the second, 1521; C Melanchthon's edition of 1522")),
     (r"Lechler", r"trialogus", table("A Vienna 1387; B Vienna 3930; C Vienna 4505; D Vienna 3932") | {"ed. pr.": "the first printed edition"}),
 ]
 GREEK = str.maketrans("ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ", "ABEZHIKMNOPTYX")
 
 
-def letters(text: str, key: dict, greek: bool) -> list[str]:
+def letters(text: str, key: dict, greek: bool, spanish: bool = False) -> list[str]:
     """Which letters of the key stand in the readings: alone, or written together as in "ABF" or "Gab"."""
     used = set()
     for line in text.split("\n"):
@@ -64,6 +69,8 @@ def letters(text: str, key: dict, greek: bool) -> list[str]:
         for m in re.finditer(r"(?<![^\W\d_])([A-ZΑ-Ω]{1,12})([a-d]{0,3})[\dᵃᵇᶜᵈ]*(?![^\W_])", line):
             if m[1] + m[2] in ("Ab", "Ac", "Ad", "Da", "Ea"):
                 continue                                     # Latin words
+            if spanish and (re.match(r"\.? (?:Br|José)", line[m.end():]) or re.match(r" [a-záéíóú]{2}", line[m.end():])):
+                continue                                     # Padre Bretón; the word "A" at the head of a quotation
             group = m[1].translate(GREEK) if greek else m[1]
             if all(c in key for c in group) and len(set(group)) == len(group):
                 used |= set(group)
@@ -77,9 +84,9 @@ def main(db):
     done = 0
     for i, work, source, language, text in con.execute(
             "SELECT n.id, w.key, n.source, n.language, n.text FROM notes n JOIN books b ON b.id = n.book_id JOIN works w ON w.id = b.work_id "
-            "WHERE n.id >= ? AND n.language LIKE 'var-%'", (first,)).fetchall():
+            "WHERE (n.id >= ? OR n.source LIKE 'Gerardo%' OR n.source LIKE 'Plitt%') AND n.language LIKE 'var-%'", (first,)).fetchall():
         key = next((k for s, w, k in KEYS if re.match(s, source) and re.search(w, work)), None)
-        if key and "\nManuscripts: " not in text and (used := letters(text, key, language == "var-grc")):
+        if key and "\nManuscripts: " not in text and (used := letters(text, key, language == "var-grc", language == "var-es")):
             con.execute("UPDATE notes SET text = ? WHERE id = ?", (f"{text}\nManuscripts: " + "; ".join(f"{k} {key[k]}" for k in used), i))
             done += 1
     con.commit()

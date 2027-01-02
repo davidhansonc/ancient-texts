@@ -77,7 +77,7 @@ In split screen the other half has a tab for them, beside those of the other ver
 
 Notes whose language is `var-` and the text's language list the other readings of a section, one on each line
 ("words of the text] reading WITNESSES"). `pipeline/packs/readings.sh` puts them into a finished pack, as the last step but
-one of the Greek, Latin, Fathers, Ancient Near East, world, Aquinas, medieval and Reformers builds, and fetches its sources
+one of the Greek, Latin, Fathers, Ancient Near East, world, Aquinas, medieval, Reformers, writers and Puritans builds, and fetches its sources
 itself:
 
 * `apparatus.py`: the critical notes of the editions in Perseus, First1KGreek, CSEL and the Patristic Text Archive. A note
@@ -92,12 +92,17 @@ itself:
 * `epic_readings.py`: the Mahabharata's lines that only some manuscripts have, the Gita and Ramayana against the critical
   editions, and the other recensions of the Atharvaveda and Yajurveda (GRETIL).
 * `load_readings.py`: readings in `pipeline/packs/data`, taken from scans by scripts that are run by hand: the Vulgate
-  (`made_vulgate.py`), Aquinas (`made_leonine.py`), Luther, Wyclif and Bonaventure (`made_later.py`). If those packs'
+  (`made_vulgate.py`), Aquinas (`made_leonine.py`), Luther, Wyclif and Bonaventure (`made_later.py`), and Anselm,
+  Melanchthon, Calvin, Kempis, Fénelon and Pascal (`made_writers.py`). If those packs'
   sections change, run these again; each says at its top what it needs.
+* `own_notes.py`: the footnotes of Teresa, John of the Cross, Catherine and Melanchthon that speak of manuscripts or printings; they are in
+  the pack already, and only become readings.
 * `letter_key.py`: last, the line "Manuscripts: A Alexandrinus; ..." for the editions whose own list of letters was checked.
 
 Many of the editions were read by machine, so some readings are garbled, and for most editions the letters of the manuscripts
-are still unexplained. No free source was found for variants of the Sikh scriptures, the Rigveda or the rest of the Peshitta. `readings.sh` fails if a reading has no passage to stand at, or if there are fewer than 1,000.
+are still unexplained. No free source was found for variants of the Sikh scriptures, the Rigveda or the rest of the Peshitta,
+nor for the other later Christian writers. `readings.sh` fails if a reading has no passage to stand at, or if there are fewer than 1,000
+(100 for the writers and Puritans packs).
 
 ## Early texts of the Book of Mormon
 
