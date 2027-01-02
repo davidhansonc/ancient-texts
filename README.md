@@ -136,7 +136,7 @@ photographs of the Leon Levy Dead Sea Scrolls Digital Library, and short notes w
 
 ## Sync between devices
 
-Settings → "Sync between devices" keeps bookmarks and saved translations the same on every device through a **private**
+Settings → "Sync between devices" keeps bookmarks, highlights and saved translations the same on every device through a **private**
 GitHub repository of your own (`ancient-texts-sync`; the app refuses a public one) and a fine-grained token with
 Contents: Read and write on that repository only. `data/SyncTable.kt` merges one SQL table with its files by comparing
 both with the last state they shared, kept in the same database; `data/Sync.kt` runs it and `data/GitHubRepo.kt` talks to

@@ -83,8 +83,8 @@ class LibraryViewModel : ViewModel() {
     val translator = Translator(translations, ai, viewModelScope)
 
     /** Keeps what you saved the same on your devices, through a private GitHub repository. */
-    val sync = SyncManager(viewModelScope, syncSettings, listOf(bookmarks.synced, translations.synced),
-        revision = { bookmarks.revision + translations.revision }, busy = { translator.busy })
+    val sync = SyncManager(viewModelScope, syncSettings, listOf(bookmarks.synced, translations.synced) + highlights.synced,
+        revision = { bookmarks.revision + translations.revision + highlights.revision }, busy = { translator.busy })
 
     var state: LibraryState by mutableStateOf(LibraryState.Loading)
         private set

@@ -478,7 +478,7 @@ private fun compareRefs(a: String, b: String): Int {
 
 /** Your highlights by group: show or hide each, rename and recolor it, open a highlight; export and import for backup. */
 @Composable
-fun HighlightsScreen(store: HighlightStore, library: Library, onBack: () -> Unit, onOpen: (Highlight) -> Unit) {
+fun HighlightsScreen(store: HighlightStore, syncProblem: String?, library: Library, onBack: () -> Unit, onOpen: (Highlight) -> Unit) {
     val scope = rememberCoroutineScope()
     val now = store.current
     var open by rememberSaveable { mutableStateOf<String?>(null) }
@@ -520,6 +520,7 @@ fun HighlightsScreen(store: HighlightStore, library: Library, onBack: () -> Unit
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 24.dp)) {
+                syncProblem?.let { p -> item(key = "sync") { SyncProblem(p) } }
                 item(key = "all") {
                     Row(Modifier.fillMaxWidth().toggleable(store.showAll, role = Role.Switch) { store.showAll = it }.padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically) {
