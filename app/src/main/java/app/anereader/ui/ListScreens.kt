@@ -111,6 +111,7 @@ fun HomeScreen(
     onContinue: (Long) -> Unit,
     onSaved: () -> Unit,
     onBookmarks: () -> Unit = {},
+    onHighlights: () -> Unit = {},
     onSearch: () -> Unit = {},
     onAbout: () -> Unit,
     onSettings: () -> Unit,
@@ -140,6 +141,8 @@ fun HomeScreen(
                         onClick = { menu = false; onSearch() })
                     DropdownMenuItem(text = { Text("Saved translations") }, leadingIcon = { Icon(Icons.Filled.Star, null) },
                         onClick = { menu = false; onSaved() })
+                    DropdownMenuItem(text = { Text("Highlights") }, leadingIcon = { Icon(AppIcons.Highlight, null) },
+                        onClick = { menu = false; onHighlights() })
                     HorizontalDivider()
                     DropdownMenuItem(text = { Text("Settings") }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
                         onClick = { menu = false; onSettings() })

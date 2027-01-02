@@ -19,6 +19,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.platform.Font
 import app.anereader.data.AiAction
+import app.anereader.ui.SelectionHighlights
+import androidx.compose.ui.platform.LocalFocusManager
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
@@ -117,7 +119,7 @@ fun rememberOpenFilePicker(onResult: (DocFile) -> Unit): () -> Unit {
 
 /**
  * The reader's text-selection menu. On desktop it is the right-click (Control-click) menu of the
- * selected text: Lexicon / Translate / Simplify (for Greek) / Parse / Define / Explain, then the usual
+ * selected text: Lexicon / Highlight / Translate / Simplify (for Greek) / Parse / Define / Explain, then the usual
  * Copy and Select All. The menu knows the selected text here, so it does not need [hasGreek].
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -126,21 +128,34 @@ fun ReaderSelectionMenu(
     onAiAction: (AiAction, String) -> Unit,
     onReference: (String) -> Unit,
     hasGreek: () -> Boolean,
+    highlights: SelectionHighlights? = null,
     content: @Composable () -> Unit,
 ) {
     val ai by rememberUpdatedState(onAiAction)
     val ref by rememberUpdatedState(onReference)
+    val hl by rememberUpdatedState(highlights)
+    val focus = LocalFocusManager.current
     val default = LocalTextContextMenu.current
     val menu = remember(default) {
         object : TextContextMenu {
             @Composable
             override fun Area(textManager: TextContextMenu.TextManager, state: ContextMenuState, content: @Composable () -> Unit) {
-                ContextMenuDataProvider({
-                    val text = textManager.selectedText.text.replace(Regex("\\s+"), " ").trim()
+                // Compose makes the items once for each provider and keeps them, so a menu opened on another selection
+                // would still have the old one's text: every opening gets a provider of its own.
+                val manager by rememberUpdatedState(textManager)
+                val items = remember(state.status) { {
+                    val selected = manager.selectedText
+                    val text = selected.text.replace(Regex("\\s+"), " ").trim()
                     if (text.isEmpty()) emptyList()
                     else listOf(ContextMenuItem("Lexicon") { ref(text) }) +
+                        hl?.let { h ->
+                            // Without the focus the selection goes away, so that the color shows.
+                            listOf(ContextMenuItem("Highlight") { h.add(selected); focus.clearFocus() }) +
+                                listOfNotNull(h.touching(selected)?.let { x -> ContextMenuItem("Edit highlight") { h.edit(x); focus.clearFocus() } })
+                        }.orEmpty() +
                         AiAction.entries.filter { it.suits(text) }.map { a -> ContextMenuItem(a.label) { ai(a, text) } }
-                }) {
+                } }
+                ContextMenuDataProvider(items) {
                     default.Area(textManager, state, content)
                 }
             }

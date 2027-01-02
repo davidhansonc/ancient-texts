@@ -3,7 +3,7 @@
 One reader app (Android, and Mac via Compose for Desktop) for ancient and sacred texts in their original
 languages, the ancient translations and open English translations, with AI translation into English
 (literal or readable) or first-century Koine Greek (your own Anthropic API key), saved translations (several per
-passage if you like), bookmarks, AI chat and search,
+passage if you like), bookmarks, highlights, AI chat and search,
 Go to, and open lexicons.
 
 It joins three earlier apps: ANE Reader (`davidhansonc/ane-reader`, whose code this repository continues),
@@ -72,6 +72,17 @@ The manuscript readings of Josephus (`pipeline/packs/notes/josephus.tsv`) come f
 Footnotes are an optional table of a pack, `notes` (book, section, language, source, text). The reader puts a mark such as
 [Gr], or [n] for an author's own notes, after the section, and a tap opens the note (`ui/NotesUi.kt`). Packs without the table work as before.
 In split screen the other half has a tab for them, beside those of the other versions, and they follow the text.
+
+## Highlights
+
+Selected words can be highlighted in eight colors and put in groups (topics), as in the Greek Bible app. A tap on a highlight, or
+the link in the card of a tapped word, opens it at the bottom of the reader; Highlights… in the ⋮ menu shows or hides each group
+and lists what is in it. In e-ink mode each color is a line of its own kind (`ui/HighlightsUi.kt`).
+
+A highlight belongs to one version of a text and is kept by passage and place of the word in it, with the word itself, so it stays
+where it is when Hebrew points are hidden or the layout changes, and finds its words again if a pack update changes the text.
+They are in `highlights.db` (`data/HighlightStore.kt`): a row for each, with its id, the time of its last change and its JSON; a
+removed one stays as a mark, so that two copies can be merged.
 
 ## Manuscript readings
 

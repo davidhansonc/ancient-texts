@@ -34,6 +34,7 @@ import app.anereader.data.AiAction
 import app.anereader.ui.CitingClipboard
 import app.anereader.ui.EInk
 import app.anereader.ui.ReaderTextToolbar
+import app.anereader.ui.SelectionHighlights
 
 /** Bundled Noto Sans Cuneiform (SIL OFL), so cuneiform signs show on every phone. */
 val CuneiformFontFamily: FontFamily = FontFamily(Font(R.font.noto_sans_cuneiform))
@@ -124,7 +125,7 @@ fun rememberOpenFilePicker(onResult: (DocFile) -> Unit): () -> Unit {
 }
 
 /**
- * The reader's text-selection menu: Lexicon / Translate / Simplify / Parse / Define / Explain / Copy / Select all
+ * The reader's text-selection menu: Lexicon / Highlight / Translate / Simplify / Parse / Define / Explain / Copy / Select all
  * (Android: the floating toolbar). Simplify is only there when the text on screen [hasGreek].
  */
 @Composable
@@ -132,6 +133,7 @@ fun ReaderSelectionMenu(
     onAiAction: (AiAction, String) -> Unit,
     onReference: (String) -> Unit,
     hasGreek: () -> Boolean,
+    highlights: SelectionHighlights? = null,
     content: @Composable () -> Unit,
 ) {
     val view = LocalView.current
@@ -139,9 +141,11 @@ fun ReaderSelectionMenu(
     val ai by rememberUpdatedState(onAiAction)
     val ref by rememberUpdatedState(onReference)
     val greek by rememberUpdatedState(hasGreek)
+    val hl by rememberUpdatedState(highlights)
     val clipboard by rememberUpdatedState(LocalClipboardManager.current as? CitingClipboard)
     val toolbar = remember(view) {
-        ReaderTextToolbar(view, clipboard = { clipboard }, onAiAction = { a, t -> ai(a, t) }, onReference = { ref(it) }, hasGreek = { greek() })
+        ReaderTextToolbar(view, clipboard = { clipboard }, onAiAction = { a, t -> ai(a, t) }, onReference = { ref(it) }, hasGreek = { greek() },
+            highlights = { hl })
     }
     CompositionLocalProvider(LocalTextToolbar provides toolbar, content = content)
 }

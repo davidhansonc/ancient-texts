@@ -13,6 +13,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.anereader.LibraryViewModel
+import app.anereader.data.Highlight
 import app.anereader.data.Library
 import app.anereader.data.Work
 
@@ -38,10 +39,25 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
         // Show the version the link names, beside the main text if it isn't already on screen.
         link.version?.let { vk ->
             val versions = library.bookContext(id)?.versions.orEmpty()
-            if (versions.any { it.key == vk }) {
-                val scope = versions.map { it.key }.sorted().joinToString(",")
-                val cur = vm.prefs.layers(scope) ?: defaultLayers(versions)
-                if (cur.primary != vk && vk !in cur.parallel) vm.prefs.saveLayers(scope, cur.copy(parallel = listOf(vk) + cur.parallel))
+            val scope = versions.map { it.key }.sorted().joinToString(",")
+            val cur = vm.prefs.layers(scope) ?: defaultLayers(versions)
+            val mine = vk.substringAfter(Highlight.myVersion(""), "")
+            val scroll = vk.substringAfter(Highlight.scrollVersion(""), "")
+            when {
+                // A highlight in one of your translations, or in a Dead Sea Scroll.
+                mine.isNotEmpty() -> {
+                    vm.prefs.hiddenRenderings -= mine
+                    vm.prefs.saveLayers(scope, cur.copy(parallel = emptyList(), showMine = true))
+                    vm.prefs.splitNotes = false
+                }
+                scroll.isNotEmpty() -> vm.followScroll = scroll
+                versions.any { it.key == vk } -> {
+                    if (vk == "wlc") vm.followScroll = null
+                    if (cur.primary != vk && vk !in cur.parallel.filter { it != cur.primary }.take(1)) {
+                        vm.prefs.saveLayers(scope, cur.copy(parallel = listOf(vk) + (cur.parallel - vk)))
+                    }
+                    if (cur.primary != vk) vm.prefs.splitNotes = false
+                }
             }
         }
         // From another app, the passage is the only screen, so the phone's Back button returns to that app.
@@ -68,6 +84,7 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 onContinue = { nav.navigate("reader/$it") },
                 onSaved = { nav.navigate("saved") },
                 onBookmarks = { nav.navigate("bookmarks") },
+                onHighlights = { nav.navigate("highlights") },
                 onSearch = { nav.navigate("search") },
                 onAbout = { nav.navigate("about") },
                 onSettings = { nav.navigate("settings") },
@@ -107,6 +124,7 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 onOpenChat = { nav.navigate("chat") },
                 onOpenReference = { nav.navigate("reference") },
                 onOpenSearch = { nav.navigate("search") },
+                onOpenHighlights = { nav.navigate("highlights") },
                 onGoToBook = { id ->
                     // Replace the current reader rather than stacking chapters.
                     nav.navigate("reader/$id") {
@@ -128,6 +146,14 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 store = vm.bookmarks,
                 onBack = { nav.popBackStack() },
                 onOpen = { b -> vm.pendingLink = app.anereader.DeepLink(b.workKey, b.bookRef, b.ref, inApp = true) },
+            )
+        }
+        composable("highlights") {
+            HighlightsScreen(
+                store = vm.highlights,
+                library = library,
+                onBack = { nav.popBackStack() },
+                onOpen = { h -> vm.pendingLink = app.anereader.DeepLink(h.work, h.from.book, h.from.ref, version = h.version, inApp = true) },
             )
         }
         composable("chat") {

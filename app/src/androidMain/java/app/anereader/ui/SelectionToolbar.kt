@@ -11,7 +11,7 @@ import app.anereader.data.AiAction
 
 /**
  * Replaces the standard text-selection menu in the reader with
- * Lexicon / Translate / Simplify / Parse / Define / Explain / Copy / Select all.
+ * Lexicon / Highlight / Translate / Simplify / Parse / Define / Explain / Copy / Select all.
  *
  * Compose doesn't hand the selected text to a custom toolbar, so for the AI
  * actions we trigger Copy and take the text from the reader's [clipboard]
@@ -25,6 +25,7 @@ internal class ReaderTextToolbar(
     private val onAiAction: (AiAction, String) -> Unit,
     private val onReference: (String) -> Unit = {},
     private val hasGreek: () -> Boolean = { true },
+    private val highlights: () -> SelectionHighlights? = { null },
 ) : TextToolbar {
 
     private var actionMode: ActionMode? = null
@@ -80,11 +81,12 @@ internal class ReaderTextToolbar(
 
         private fun populate(menu: Menu) {
             if (onCopy != null) {
-                // Lexicon first (no AI needed), then the AI actions.
+                // Lexicon and Highlight first (no AI needed), then the AI actions.
                 menu.add(Menu.NONE, ID_REFERENCE, 0, "Lexicon")
+                if (highlights() != null) menu.add(Menu.NONE, ID_HIGHLIGHT, 1, "Highlight")
                 val greek = hasGreek()
                 AiAction.entries.forEachIndexed { i, a ->
-                    if (a != AiAction.Simplify || greek) menu.add(Menu.NONE, i, i + 1, a.label)
+                    if (a != AiAction.Simplify || greek) menu.add(Menu.NONE, i, i + 2, a.label)
                 }
                 menu.add(Menu.NONE, ID_COPY, 10, android.R.string.copy)
             }
@@ -98,6 +100,7 @@ internal class ReaderTextToolbar(
                     val text = selectedText()
                     if (text.isNotEmpty()) onReference(text)
                 }
+                ID_HIGHLIGHT -> onCopy?.let { copy -> clipboard()?.selection(copy) }?.let { highlights()?.add?.invoke(it) }
                 ID_SELECT_ALL -> {
                     onSelectAll?.invoke()
                     return true      // keep the menu open on the larger selection
@@ -126,5 +129,6 @@ internal class ReaderTextToolbar(
         const val ID_COPY = 100
         const val ID_SELECT_ALL = 101
         const val ID_REFERENCE = 102
+        const val ID_HIGHLIGHT = 103
     }
 }

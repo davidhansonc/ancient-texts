@@ -3,6 +3,7 @@ package app.anereader.ui
 import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
+import app.anereader.data.TextWords
 
 /**
  * Copying from the reader adds where the text is from: "— Homer, Iliad 1.1–7".
@@ -15,6 +16,8 @@ internal object CopyMarks {
     const val PASSAGE = "passage"
     /** On the whole of a text that stands on its own lines. */
     const val BLOCK = "block"
+    /** On each word of a passage, for highlights; the item is its place among the passage's words ([TextWords]). */
+    const val WORD = "word"
 
     /** The passages that [text] has some words of, in order. */
     fun passages(text: AnnotatedString): List<String> =
@@ -51,8 +54,16 @@ internal object CopyMarks {
 /** [text] marked as a text of its own that is wholly the passage [mark]. */
 internal fun markedPassage(text: AnnotatedString, mark: String?): AnnotatedString = buildAnnotatedString {
     pushStringAnnotation(CopyMarks.BLOCK, "")
-    if (mark != null) pushStringAnnotation(CopyMarks.PASSAGE, mark)
+    if (mark != null) appendPassage(text, mark) else append(text)
+}
+
+/** Adds the text of the passage [mark], with its words counted. */
+internal fun AnnotatedString.Builder.appendPassage(text: AnnotatedString, mark: String) {
+    val at = length
+    pushStringAnnotation(CopyMarks.PASSAGE, mark)
     append(text)
+    pop()
+    TextWords.of(text.text).forEachIndexed { i, w -> addStringAnnotation(CopyMarks.WORD, i.toString(), at + w.first, at + w.last + 1) }
 }
 
 /** The clipboard the reader's selection copies to: [cite] gives the reference for the copied passages, or null. */
@@ -61,18 +72,21 @@ internal class CitingClipboard(
     private val cite: (List<String>) -> String?,
 ) : ClipboardManager by base {
 
-    private var capture: ((String) -> Unit)? = null
+    private var capture: ((AnnotatedString) -> Unit)? = null
 
     override fun setText(annotatedString: AnnotatedString) {
+        capture?.let { return it(annotatedString) }
         val text = CopyMarks.lines(annotatedString)
-        capture?.let { return it(text) }
         val ref = CopyMarks.passages(annotatedString).takeIf { it.isNotEmpty() }?.let(cite)
         base.setText(AnnotatedString(withReference(text, ref)))
     }
 
     /** The selected text by itself, for Translate, Lexicon and so on: what [copy] copies, kept off the clipboard. */
-    fun selected(copy: () -> Unit): String {
-        var out = ""
+    fun selected(copy: () -> Unit): String = CopyMarks.lines(selection(copy))
+
+    /** The same with the invisible marks that say what is selected. */
+    fun selection(copy: () -> Unit): AnnotatedString {
+        var out = AnnotatedString("")
         capture = { out = it }
         try { copy() } finally { capture = null }
         return out
